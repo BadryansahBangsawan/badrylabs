@@ -41,6 +41,11 @@ class SessionStore(
 
     suspend fun end() = lock.withLock { clear() }
 
+    /** For the start of the app: removes what a session left behind if it ended half-way. */
+    suspend fun wipeIfSignedOut() = lock.withLock {
+        if (state.value == null) wipe()
+    }
+
     /** Runs [block] only while [token] is still the session, so a late answer is not stored. */
     suspend fun whileCurrent(token: String, block: suspend () -> Unit) = lock.withLock {
         if (state.value == token) block()

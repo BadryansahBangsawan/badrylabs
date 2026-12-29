@@ -101,7 +101,7 @@ class SignInTest {
         session.start("secret-token")
         wipes = 0
         var before: String? = null
-        assertTrue(SignIn(api(session), session) { before = session.token() }.signOut())
+        assertTrue(SignIn(api(session), session, beforeSignOut = { before = session.token() }).signOut())
         assertEquals("secret-token", before)
         assertEquals("Bearer secret-token", server.requests.single().headers[HttpHeaders.Authorization])
         assertNull(session.token())

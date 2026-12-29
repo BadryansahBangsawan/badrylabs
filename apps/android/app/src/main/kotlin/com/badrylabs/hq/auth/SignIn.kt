@@ -19,6 +19,7 @@ class SignIn(
     private val session: SessionStore,
     /** What needs the session one last time, such as taking this phone off the push list. */
     private val beforeSignOut: suspend () -> Unit = {},
+    private val afterSignIn: () -> Unit = {},
 ) {
     /** The password was right. Not printable on purpose. */
     class CodeStep internal constructor(internal val cookie: String)
@@ -44,6 +45,7 @@ class SignIn(
     private suspend fun verify(path: String, step: CodeStep, code: String) {
         val answer = api.auth("/api/auth/two-factor/$path", body("code" to code), step.cookie)
         session.start(answer.headers["set-auth-token"] ?: throw HqException.Unreadable())
+        afterSignIn()
     }
 
     /**
