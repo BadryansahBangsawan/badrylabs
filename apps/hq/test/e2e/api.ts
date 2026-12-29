@@ -31,6 +31,8 @@ export async function serveApi(page: Page, day?: string) {
       request.method(),
       reading ? undefined : request.postDataJSON(),
     )
+    const endsSession = pathname === '/api/auth/sign-out' || pathname === '/api/v1/sessions'
+    if (!reading && endsSession && answer.ok) await page.context().clearCookies({ name: /session/ })
     await route.fulfill({ status: answer.status, json: await answer.json() })
   })
   return api

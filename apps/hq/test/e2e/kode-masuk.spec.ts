@@ -1,14 +1,24 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
+import { readSession } from './owner'
+
+// Who is signed in already is sent home.
+test.use({ storageState: { cookies: [], origins: [] } })
 
 const TOTP = '**/api/auth/two-factor/verify-totp'
 const RECOVERY = '**/api/auth/two-factor/verify-backup-code'
+
+const refusal = (field?: string) => ({
+  error: { code: 'unauthorized', message: 'Refused.', ...(field && { field }) },
+})
 
 async function answer(page: Page, url: string, status: number, body: object = {}, wait = 0) {
   const sent: unknown[] = []
   await page.route(url, async (route) => {
     sent.push(route.request().postDataJSON())
     await new Promise((resolve) => setTimeout(resolve, wait))
+    // The server would start a session here; without one the dashboard does not open.
+    if (status === 200) await page.context().addCookies(readSession())
     await route.fulfill({ status, json: body })
   })
   return sent
@@ -49,8 +59,29 @@ test('goes to the dashboard after the right code', async ({ page }) => {
   expect(sent).toEqual([{ code: '407123' }])
 })
 
+for (const [asked, reached] of [
+  ['%2Friwayat%3Fdays%3D90', '/riwayat?days=90'],
+  ['%2F%2Fevil.example', '/'],
+  ['%2F%5Cevil.example', '/'],
+  ['https%3A%2F%2Fevil.example', '/'],
+] as const) {
+  test(`goes on to ${reached} when ${asked} was asked for`, async ({ page }) => {
+    await page.route('**/api/auth/sign-in/email', (route) =>
+      route.fulfill({ json: { twoFactorRedirect: true } }),
+    )
+    await answer(page, TOTP, 200)
+    await page.goto(`/masuk?ke=${asked}`, { waitUntil: 'networkidle' })
+    await page.getByLabel('Email').fill('rina@contoh.id')
+    await page.getByLabel('Kata sandi', { exact: true }).fill('kata-sandi-contoh')
+    await page.keyboard.press('Enter')
+    await field(page).fill('407123')
+    await submit(page).click()
+    await expect(page).toHaveURL(reached)
+  })
+}
+
 test('says when the code is short or wrong and keeps it', async ({ page }) => {
-  const sent = await answer(page, TOTP, 401, { code: 'INVALID_CODE' })
+  const sent = await answer(page, TOTP, 401, refusal('code'))
   await open(page)
   await field(page).fill('407')
   await submit(page).click()
@@ -64,7 +95,7 @@ test('says when the code is short or wrong and keeps it', async ({ page }) => {
 })
 
 test('leads back to the password when that step is too old', async ({ page }) => {
-  await answer(page, TOTP, 401, { code: 'INVALID_TWO_FACTOR_COOKIE' })
+  await answer(page, TOTP, 401, refusal())
   await open(page)
   await field(page).fill('407123')
   await submit(page).click()
@@ -86,7 +117,7 @@ test('can be tried again after a failing server', async ({ page }) => {
 })
 
 test('sends once on a double tap', async ({ page }) => {
-  const sent = await answer(page, TOTP, 401, {}, 400)
+  const sent = await answer(page, TOTP, 401, refusal('code'), 400)
   await open(page)
   await field(page).fill('407123')
   await submit(page).dblclick()
@@ -96,7 +127,7 @@ test('sends once on a double tap', async ({ page }) => {
 })
 
 test('lets a recovery code in, and Back returns to the six digits', async ({ page }) => {
-  await answer(page, RECOVERY, 401)
+  await answer(page, RECOVERY, 401, refusal('code'))
   await open(page)
   await page.getByRole('link', { name: 'Pakai kode pemulihan' }).click()
   await expect(page.getByRole('heading', { name: 'Kode pemulihan' })).toBeVisible()

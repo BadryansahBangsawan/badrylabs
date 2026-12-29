@@ -10,6 +10,9 @@ const VIEWS: [name: string, path: string, act?: (page: Page) => Promise<void>][]
   ['riwayat', '/riwayat'],
   ['pengaturan', '/pengaturan'],
   ['ganti sandi', '/pengaturan', row(/^Ganti kata sandi/)],
+  ['autentikator', '/pengaturan', row(/^Autentikator/)],
+  ['kode pemulihan', '/pengaturan', row(/^Kode pemulihan/)],
+  ['kontak', '/pengaturan', row(/^WhatsApp/)],
   ['perangkat', '/pengaturan', row(/^Perangkat yang masuk/)],
 ]
 
