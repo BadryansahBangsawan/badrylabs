@@ -1,4 +1,4 @@
-import { type Bahasa, Gambar, Ikon, Stasiun } from './bagian'
+import { Adegan, type Bahasa, Gambar, Ikon, Stasiun } from './bagian'
 import avif from './gambar/monitorsuhu.avif'
 import webp from './gambar/monitorsuhu.webp'
 
@@ -45,43 +45,45 @@ const teks = {
 export function Lain({ lang }: { lang: Bahasa }) {
   const t = teks[lang]
   return (
-    <section className="adegan lain" id="lain" data-adegan="lain">
-      <h2 className="tersembunyi">{t.judul}</h2>
-      <ul data-daftar>
-        {proyek.map((satu) => (
-          <li key={satu.nama} data-baris={satu.nama}>
-            <h3>
-              <label>
-                <input
-                  type="radio"
-                  name="proyek"
-                  value={satu.nama}
-                  defaultChecked={satu.nama === 'MonitorSuhu'}
-                />
-                <Stasiun nama="lain" />
-                <span className="nama">{satu.nama}</span>
-              </label>
-            </h3>
-            {satu.nama === 'MonitorSuhu' ? (
-              <div className="bukti" data-bukti>
-                <div className="gambar" data-gambar>
-                  <Gambar avif={avif} webp={webp} width={1056} height={660} alt={t.gambar} />
+    <Adegan nama="lain" id="lain">
+      <h2 className="hanya-suara">{t.judul}</h2>
+      <div className="daftar" data-daftar>
+        <ul>
+          {proyek.map((satu) => (
+            <li key={satu.nama} data-baris={satu.nama}>
+              <h3>
+                <label>
+                  <input
+                    type="radio"
+                    name="proyek"
+                    value={satu.nama}
+                    defaultChecked={satu.nama === 'MonitorSuhu'}
+                  />
+                  <span className="nama">{satu.nama}</span>
+                </label>
+              </h3>
+              {satu.nama === 'MonitorSuhu' ? (
+                <div className="bukti" data-bukti>
+                  <div className="gambar" data-gambar>
+                    <Gambar avif={avif} webp={webp} width={1056} height={660} alt={t.gambar} />
+                  </div>
+                  <p className="keterangan" data-keterangan>
+                    {satu[lang]}
+                    <span className="sistem" role="img" aria-label={t.jalan}>
+                      <Ikon nama="apple-merek" />
+                      <Ikon nama="windows11" />
+                      <Ikon nama="linux" />
+                    </span>
+                  </p>
                 </div>
-                <p className="keterangan" data-keterangan>
-                  {satu[lang]}
-                  <span className="sistem" role="img" aria-label={t.jalan}>
-                    <Ikon nama="apple-merek" />
-                    <Ikon nama="windows11" />
-                    <Ikon nama="linux" />
-                  </span>
-                </p>
-              </div>
-            ) : (
-              <p className="isi-proyek">{satu[lang]}</p>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
+              ) : (
+                <p className="isi-proyek">{satu[lang]}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+        <Stasiun nama="lain" />
+      </div>
+    </Adegan>
   )
 }

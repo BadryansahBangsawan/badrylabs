@@ -1,12 +1,12 @@
+import { ProductLogo } from '../shell/logos'
 import {
-  cariApp,
+  Adegan,
   Gambar,
   gaya,
   Ikon,
   Judul,
-  Logo,
   Merek,
-  type PropAdegan,
+  type PropProduk,
   Stasiun,
   TombolApp,
 } from './bagian'
@@ -33,12 +33,10 @@ const teks = {
   },
 }
 
-export function Saldo({ snapshot, lang }: PropAdegan) {
-  const app = cariApp(snapshot, 'catatsaldo')
-  if (!app) return null
+export function Saldo({ app, lang }: PropProduk) {
   const t = teks[lang]
   return (
-    <section className="adegan saldo" id="catatsaldo" data-adegan="saldo">
+    <Adegan nama="saldo" id="catatsaldo">
       <div className="toples" data-toples>
         <svg className="bibir lebar" viewBox="0 0 714 46" aria-hidden="true">
           <path d="M0 46C0 20.6 20.6 0 46 0H610C660 0 664 46 714 46V48H0Z" fill="currentColor" />
@@ -62,7 +60,7 @@ export function Saldo({ snapshot, lang }: PropAdegan) {
       </div>
       <div className="teks">
         <Merek nama="CatatSaldo">
-          <Logo app="catatsaldo" />
+          <ProductLogo slug="catatsaldo" />
         </Merek>
         <Judul app={app} lang={lang} nama="CatatSaldo" bawaan={t.judul} />
         <TombolApp app={app} lang={lang} ikon="googleplay" />
@@ -76,7 +74,7 @@ export function Saldo({ snapshot, lang }: PropAdegan) {
           Rp <b data-keluar>{t.keluar}</b>
         </p>
       </div>
-      <div className="hp" data-hp>
+      <div className="layar" data-hp>
         <Gambar avif={avif} webp={webp} width={780} height={1688} alt={t.layar} />
         <b className="angka" data-keluar aria-hidden="true">
           {t.keluar}
@@ -84,7 +82,7 @@ export function Saldo({ snapshot, lang }: PropAdegan) {
         <Maskot />
       </div>
       <Stasiun nama="saldo" />
-    </section>
+    </Adegan>
   )
 }
 

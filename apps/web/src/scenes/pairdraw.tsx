@@ -1,13 +1,5 @@
-import {
-  cariApp,
-  Judul,
-  Logo,
-  Merek,
-  type PropAdegan,
-  Stasiun,
-  TombolApp,
-  TombolGitHub,
-} from './bagian'
+import { ProductLogo } from '../shell/logos'
+import { Adegan, Judul, Merek, type PropProduk, Stasiun, TombolApp, TombolGitHub } from './bagian'
 
 const teks = {
   id: {
@@ -24,12 +16,18 @@ const teks = {
   },
 }
 
-export function Pairdraw({ snapshot, lang }: PropAdegan) {
-  const app = cariApp(snapshot, 'pairdraw')
-  if (!app) return null
+export function Pairdraw({ app, lang }: PropProduk) {
   const t = teks[lang]
   return (
-    <section className="adegan pairdraw" id="pairdraw" data-adegan="pairdraw">
+    <Adegan
+      nama="pairdraw"
+      id="pairdraw"
+      atas={
+        <div className="bidang">
+          <Kursor nama="agen" label={t.agen} />
+        </div>
+      }
+    >
       <div className="bidang" data-bidang>
         <svg viewBox="0 0 624 624" aria-hidden="true">
           <path
@@ -53,11 +51,10 @@ export function Pairdraw({ snapshot, lang }: PropAdegan) {
         <svg className="seleksi" aria-hidden="true" data-seleksi>
           <circle cx="50%" cy="50%" fill="none" stroke="currentColor" />
         </svg>
-        <Kursor nama="agen" label={t.agen} />
       </div>
       <div className="teks">
         <Merek nama="Pairdraw">
-          <Logo app="pairdraw" polos />
+          <ProductLogo slug="pairdraw" polos />
         </Merek>
         <div className="bingkai" data-bingkai>
           <Judul app={app} lang={lang} nama="Pairdraw" bawaan={t.judul} panjang={21} />
@@ -71,7 +68,7 @@ export function Pairdraw({ snapshot, lang }: PropAdegan) {
           <TombolGitHub repo="pairdraw" />
         </div>
       </div>
-    </section>
+    </Adegan>
   )
 }
 

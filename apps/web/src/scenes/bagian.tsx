@@ -1,11 +1,12 @@
-import type { AppSlug, SiteApp, SiteSnapshot } from '@badrylabs/contract'
+import type { Locale, SiteApp } from '@badrylabs/contract'
 import type { CSSProperties, ReactNode } from 'react'
-import { garis, isi, logo } from './ikon'
+import { garis, isi } from './ikon'
 
-export type Bahasa = 'id' | 'en'
+export type Bahasa = Locale
 
-export interface PropAdegan {
-  snapshot: SiteSnapshot
+/** What the scene of a product gets. */
+export interface PropProduk {
+  app: SiteApp
   lang: Bahasa
 }
 
@@ -47,28 +48,24 @@ export function Ikon({ nama }: { nama: NamaIkon }) {
   )
 }
 
-/** The real logo. `polos` leaves out the tile, for a section that already has its colour. */
-export function Logo({ app, polos = false }: { app: keyof typeof logo; polos?: boolean }) {
+/** The stage of a scene, with what lies on top of the ball in `atas`. */
+export function Adegan({
+  nama,
+  id,
+  atas,
+  children,
+}: {
+  nama: string
+  /** The address of the scene, `#id`. */
+  id: string
+  atas?: ReactNode
+  children: ReactNode
+}) {
   return (
-    <svg className="logo" viewBox={polos ? '12 0 48 72' : '0 0 72 72'} aria-hidden="true">
-      {logo[app]
-        .slice(polos ? 1 : 0)
-        .map((bagian) =>
-          'stroke' in bagian ? (
-            <path
-              key={bagian.d}
-              d={bagian.d}
-              fill="none"
-              stroke={bagian.stroke}
-              strokeWidth={bagian.width}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          ) : (
-            <path key={bagian.d} d={bagian.d} fill={bagian.fill} fillRule="evenodd" />
-          ),
-        )}
-    </svg>
+    <section className={`adegan ${nama}`} id={id} data-adegan={nama} data-bar={nama}>
+      <div className="panggung lembar">{children}</div>
+      {atas && <div className="panggung lembar lembar-atas">{atas}</div>}
+    </section>
   )
 }
 
@@ -81,10 +78,9 @@ export function Merek({ nama, children }: { nama: string; children: ReactNode })
   )
 }
 
-export function cariApp(snapshot: SiteSnapshot, slug: AppSlug): SiteApp | undefined {
-  const app = snapshot.apps.find((satu) => satu.slug === slug)
-  return app?.status === 'hidden' ? undefined : app
-}
+/** Longer headlines shrink so that they keep the room of the drawn ones. */
+export const muat = (teks: string, panjang = 30) =>
+  Math.min(1, Math.sqrt(panjang / teks.length)).toFixed(2)
 
 /** The published headline; the one of the scene while the title is still only the product's name. */
 export function Judul({
@@ -102,18 +98,16 @@ export function Judul({
   panjang?: number
 }) {
   const teks = app.title[lang] === nama ? bawaan : app.title[lang]
-  // Longer headlines shrink so that they keep the room of the drawn ones.
-  const muat = Math.min(1, Math.sqrt(panjang / teks.length))
   return (
-    <h2 className="judul" style={gaya({ '--muat': muat.toFixed(2) })}>
+    <h2 className="judul" style={gaya({ '--muat': muat(teks, panjang) })}>
       {teks}
     </h2>
   )
 }
 
 /** A label that needs more than one line on a phone gets smaller letters. */
-export const kelasTombol = (label: string, tambahan = '') =>
-  ['tombol', tambahan, label.length > 24 && 'panjang'].filter(Boolean).join(' ')
+export const kelasTombol = (label: string, warna = 'hitam') =>
+  ['tombol', `tombol-${warna}`, label.length > 24 && 'tombol-panjang'].filter(Boolean).join(' ')
 
 const dibangun = { id: 'Lagi dibangun', en: 'In the works' }
 
@@ -137,7 +131,7 @@ export function TombolApp({ app, lang, ikon }: { app: SiteApp; lang: Bahasa; iko
   return app.link === null || app.status === 'soon' ? (
     <p className={kelas}>{isiTombol}</p>
   ) : (
-    <a className={kelas} href={app.link}>
+    <a className={kelas} href={app.link} data-app={app.slug}>
       {isiTombol}
     </a>
   )
@@ -145,7 +139,7 @@ export function TombolApp({ app, lang, ikon }: { app: SiteApp; lang: Bahasa; iko
 
 export function TombolGitHub({ repo }: { repo: string }) {
   return (
-    <a className="tombol terang" href={`https://github.com/BadryansahBangsawan/${repo}`}>
+    <a className="tombol tombol-putih" href={`https://github.com/BadryansahBangsawan/${repo}`}>
       <Ikon nama="github" />
       <span>GitHub</span>
     </a>
@@ -174,7 +168,7 @@ export function Gambar({
   )
 }
 
-/** Where the ball rests. It stays empty: the engine puts the one ball here. */
+/** Where the ball rests, one per scene. It stays empty: the engine puts the one ball here. */
 export function Stasiun({ nama }: { nama: string }) {
   return <span className="stasiun" data-stasiun={nama} />
 }

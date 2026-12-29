@@ -1,4 +1,6 @@
-import { type Bahasa, Ikon, kelasTombol, type PropAdegan, Stasiun } from './bagian'
+import type { Contacts } from '@badrylabs/contract'
+import { localePath } from '../seo/pages'
+import { Adegan, type Bahasa, Ikon, kelasTombol, Stasiun } from './bagian'
 import { huruf } from './tutup-huruf'
 
 const teks = {
@@ -16,8 +18,6 @@ const teks = {
   },
 }
 
-const alamat = { id: '/', en: '/en' }
-
 const jamSerui = () =>
   new Intl.DateTimeFormat('id-ID', {
     hour: '2-digit',
@@ -25,11 +25,11 @@ const jamSerui = () =>
     timeZone: 'Asia/Jayapura',
   }).format(new Date())
 
-export function Tutup({ snapshot: { contacts }, lang }: PropAdegan) {
+export function Tutup({ contacts, lang }: { contacts: Contacts; lang: Bahasa }) {
   const t = teks[lang]
   const instagram = `https://www.instagram.com/${contacts.instagram}/`
   return (
-    <section className="adegan tutup" id="kontak" data-adegan="tutup">
+    <Adegan nama="tutup" id="kontak">
       <div className="kontak">
         <h2 className="judul">
           {t.judul[0]} <span>{t.judul[1]}</span>
@@ -39,7 +39,7 @@ export function Tutup({ snapshot: { contacts }, lang }: PropAdegan) {
             <Ikon nama="instagram" />
             <span>DM @{contacts.instagram}</span>
           </a>
-          <a className="tombol gelap" href={`https://wa.me/${contacts.whatsapp}`}>
+          <a className="tombol tombol-gelap" href={`https://wa.me/${contacts.whatsapp}`}>
             <Ikon nama="whatsapp" />
             <span>WhatsApp</span>
           </a>
@@ -65,19 +65,19 @@ export function Tutup({ snapshot: { contacts }, lang }: PropAdegan) {
           <a className="laptop-saja" href="https://github.com/BadryansahBangsawan">
             GitHub
           </a>
-          <a href={lang === 'id' ? '/privasi' : '/en/privasi'}>{t.privasi}</a>
+          <a href={localePath('/privasi', lang)}>{t.privasi}</a>
         </nav>
         <nav className="bahasa" aria-label={t.bahasa}>
           {(['id', 'en'] as Bahasa[]).map((satu) => (
             <a
               key={satu}
-              href={alamat[satu]}
+              href={localePath('/', satu)}
               hrefLang={satu}
               aria-current={satu === lang ? 'true' : undefined}
               data-bahasa={satu}
             >
               {satu.toUpperCase()}
-              <span className="tersembunyi">{satu === 'id' ? 'Bahasa Indonesia' : 'English'}</span>
+              <span className="hanya-suara">{satu === 'id' ? 'Bahasa Indonesia' : 'English'}</span>
             </a>
           ))}
         </nav>
@@ -91,7 +91,7 @@ export function Tutup({ snapshot: { contacts }, lang }: PropAdegan) {
           <Ikon nama="volume-x" />
         </button>
       </footer>
-    </section>
+    </Adegan>
   )
 }
 

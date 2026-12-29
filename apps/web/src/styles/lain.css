@@ -1,0 +1,168 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: the selectors meet different elements */
+/* 7 Yang lain */
+.lain {
+  background: var(--color-others);
+
+  .daftar {
+    position: relative;
+    padding: calc(96 * var(--u)) var(--tepi) calc(37 * var(--u));
+  }
+  li {
+    padding-block: calc(19.5 * var(--u));
+
+    & + li {
+      border-top: 2px solid #e4e5e9;
+    }
+  }
+  label {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    opacity: 0;
+  }
+  .nama {
+    display: block;
+    color: #6b6e76;
+    min-height: 44px;
+    font: 800 calc(42 * var(--u)) / calc(44 * var(--u)) var(--font-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  /* The ball lies in the chosen row; the rows above that one are closed and equally high. */
+  .daftar:has(li:nth-child(1) :checked) {
+    --baris: 0;
+  }
+  .daftar:has(li:nth-child(2) :checked) {
+    --baris: 1;
+  }
+  .daftar:has(li:nth-child(3) :checked) {
+    --baris: 2;
+  }
+  .daftar:has(li:nth-child(4) :checked) {
+    --baris: 3;
+  }
+  .daftar:has(li:nth-child(5) :checked) {
+    --baris: 4;
+  }
+  .stasiun {
+    top: calc(114.5 * var(--u) + var(--baris) * (39 * var(--u) + max(44px, 44 * var(--u)) + 2px));
+    left: var(--tepi);
+    width: calc(42 * var(--u));
+    height: calc(42 * var(--u));
+  }
+  .daftar:has(:focus-visible) .stasiun {
+    outline: 3px solid var(--k);
+    outline-offset: 4px;
+  }
+  li:has(:checked) .nama {
+    padding-left: calc(54 * var(--u));
+    color: var(--k);
+    font-size: calc(46 * var(--u));
+  }
+  li:not(:has(:checked)) :is(.bukti, .isi-proyek) {
+    display: none;
+  }
+  .isi-proyek {
+    margin-top: calc(8 * var(--u));
+    color: #33353b;
+  }
+  .gambar {
+    max-width: calc(350 * var(--u));
+    margin-top: calc(8 * var(--u));
+    border-radius: calc(26 * var(--u));
+    overflow: hidden;
+  }
+  .keterangan {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: calc(350 * var(--u));
+    margin-top: calc(8 * var(--u));
+    color: #33353b;
+  }
+  .sistem {
+    display: flex;
+    gap: 12px;
+    font-size: 1.06em;
+  }
+
+  @media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+    .panggung {
+      display: grid;
+      align-items: center;
+    }
+    .daftar {
+      padding-block: 0;
+      margin-top: calc(60 * var(--u));
+    }
+    li {
+      display: flex;
+      align-items: center;
+      height: calc(132 * var(--u));
+      padding: 0;
+    }
+    .nama {
+      min-width: calc(430 * var(--u));
+      font-size: calc(72 * var(--u));
+      line-height: 1.1;
+    }
+    .stasiun {
+      top: calc((28 + 132 * var(--baris)) * var(--u) + min(1px, var(--baris) * 1px));
+      width: calc(76 * var(--u));
+      height: calc(76 * var(--u));
+    }
+    li:has(:checked) .nama {
+      padding-inline: calc(96 * var(--u)) calc(24 * var(--u));
+      font-size: calc(88 * var(--u));
+    }
+    li .isi-proyek.isi-proyek {
+      display: block;
+      max-width: calc(320 * var(--u));
+      margin: 0;
+      color: #55585e;
+      font-size: max(15px, 20 * var(--u));
+      line-height: 1.3;
+    }
+    .gambar {
+      position: absolute;
+      top: calc(46 * var(--u));
+      right: calc(88 * var(--u));
+      width: calc(528 * var(--u));
+      max-width: none;
+      margin: 0;
+      border-radius: calc(32 * var(--u));
+      box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgb(0 0 0 / 18%);
+      rotate: -5deg;
+    }
+    .keterangan {
+      position: absolute;
+      top: calc(350 * var(--u));
+      right: calc(152 * var(--u));
+      gap: calc(14 * var(--u));
+      min-height: calc(60 * var(--u));
+      max-width: none;
+      padding: 8px calc(24 * var(--u));
+      margin: 0;
+      border-radius: 99px;
+      background: var(--k);
+      color: #fff;
+      font-weight: 600;
+      font-size: max(15px, 18 * var(--u));
+      line-height: 1.3;
+    }
+    .sistem {
+      gap: calc(14 * var(--u));
+      font-size: 1em;
+    }
+
+    /* Text stops shrinking here, so the caption moves away from the descriptions. */
+    @media (max-width: 1199px) {
+      .keterangan {
+        right: calc(88 * var(--u));
+      }
+    }
+  }
+}

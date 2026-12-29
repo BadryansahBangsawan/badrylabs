@@ -44,6 +44,7 @@
 }
 
 .tombol svg {
+  flex: none;
   width: 20px;
 }
 
@@ -150,6 +151,11 @@
 
 .b-kecil-titik[data-utuh] {
   opacity: 0;
+}
+
+/* The ball is the dot of the word here, so the B is whole again. */
+.bar[data-bar="tutup"] .b-kecil-titik[data-utuh] {
+  opacity: 1;
 }
 
 .bar-aplikasi {
@@ -287,6 +293,49 @@
   opacity: 0;
 }
 
+/* What the ball carries in the scenes where it is a handle; it stays upright while the ball rolls. */
+.bola-ikon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+#bola[data-di="awet"] .bola-ikon-awet,
+#bola[data-di="sakelar"] .bola-ikon-2,
+main:has(.ke-1 :checked) #bola[data-di="sakelar"] .bola-ikon-1,
+main:has(.ke-3 :checked) #bola[data-di="sakelar"] .bola-ikon-3 {
+  opacity: 1;
+}
+
+main:has(:is(.ke-1, .ke-3) :checked) #bola[data-di="sakelar"] .bola-ikon-2 {
+  opacity: 0;
+}
+
+.bola-ikon .ikon {
+  width: 33.3%;
+  height: 33.3%;
+}
+
+.bola-ikon-awet .ikon {
+  width: 30.6%;
+  height: 30.6%;
+}
+
+/* On the flooded track the knob is white. */
+main:has(.ke-3 :checked) #bola[data-di="sakelar"] {
+  --bola-warna: #ffffff;
+  --cincin: var(--color-brand-ink);
+}
+
+/* The same icons on the stage, for a page without the ball. */
+.hidup .batas .ikon,
+.hidup .titik:has(:checked) .ikon {
+  visibility: hidden;
+}
+
 [data-stasiun] {
   position: absolute;
   z-index: 1;
@@ -311,5 +360,13 @@ html:not(.hidup, .buka) [data-stasiun] {
   }
   .bola-kata {
     display: inline;
+  }
+  .bola-ikon .ikon {
+    width: 23.8%;
+    height: 23.8%;
+  }
+  .bola-ikon-awet .ikon {
+    width: 20.3%;
+    height: 20.3%;
   }
 }

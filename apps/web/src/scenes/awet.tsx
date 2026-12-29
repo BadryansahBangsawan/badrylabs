@@ -1,11 +1,11 @@
+import { ProductLogo } from '../shell/logos'
 import {
-  cariApp,
+  Adegan,
   Ikon,
   Judul,
-  Logo,
   Merek,
   type NamaIkon,
-  type PropAdegan,
+  type PropProduk,
   Stasiun,
   TombolApp,
   TombolGitHub,
@@ -26,12 +26,10 @@ const teks = {
 
 const ikon: NamaIkon[] = ['brush-cleaning', 'trash-2', 'hard-drive']
 
-export function Awet({ snapshot, lang }: PropAdegan) {
-  const app = cariApp(snapshot, 'awet')
-  if (!app) return null
+export function Awet({ app, lang }: PropProduk) {
   const t = teks[lang]
   return (
-    <section className="adegan awet" id="awet" data-adegan="awet">
+    <Adegan nama="awet" id="awet">
       <span className="angka" data-angka="atas" aria-hidden="true">
         80
       </span>
@@ -53,7 +51,7 @@ export function Awet({ snapshot, lang }: PropAdegan) {
       <span className="tali" data-tali />
       <div className="teks">
         <Merek nama="Awet">
-          <Logo app="awet" polos />
+          <ProductLogo slug="awet" polos />
         </Merek>
         <Judul app={app} lang={lang} nama="Awet" bawaan={t.judul} />
       </div>
@@ -85,6 +83,6 @@ export function Awet({ snapshot, lang }: PropAdegan) {
           <TombolGitHub repo="Awet" />
         </div>
       </div>
-    </section>
+    </Adegan>
   )
 }

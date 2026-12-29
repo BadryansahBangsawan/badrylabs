@@ -1,4 +1,4 @@
-import { type Bahasa, Ikon, type NamaIkon, Stasiun } from './bagian'
+import { Adegan, type Bahasa, Ikon, type NamaIkon, Stasiun } from './bagian'
 
 const teks: Record<Bahasa, { ajak: [string, string]; beres: string; tahap: [string, string][] }> = {
   id: {
@@ -27,7 +27,7 @@ const ikon: NamaIkon[] = ['message-circle', 'pencil-ruler', 'rocket']
 export function Sakelar({ lang }: { lang: Bahasa }) {
   const { ajak, beres, tahap } = teks[lang]
   return (
-    <section className="adegan sakelar" id="sakelar" data-adegan="sakelar">
+    <Adegan nama="sakelar" id="sakelar">
       <h2 className="judul" id="sakelar-judul">
         <span className="ajak">
           {ajak[0]} <span>{ajak[1]}</span>
@@ -57,6 +57,6 @@ export function Sakelar({ lang }: { lang: Bahasa }) {
           </div>
         ))}
       </div>
-    </section>
+    </Adegan>
   )
 }

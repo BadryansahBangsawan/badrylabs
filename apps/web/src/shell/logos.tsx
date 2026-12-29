@@ -114,13 +114,14 @@ const marks: Record<AppSlug, { tile: string; mark: ReactNode }> = {
   },
 }
 
-export function ProductLogo({ slug }: { slug: AppSlug }) {
+/** `polos` leaves out the tile, for a scene that already has its colour. */
+export function ProductLogo({ slug, polos = false }: { slug: AppSlug; polos?: boolean }) {
   const { tile, mark } = marks[slug]
   return (
     <svg
-      viewBox="0 0 30 30"
-      className="logo-produk"
-      style={{ background: tile }}
+      viewBox={polos ? '5 0 20 30' : '0 0 30 30'}
+      className={polos ? 'logo-produk logo-polos' : 'logo-produk'}
+      style={{ background: polos ? undefined : tile }}
       aria-hidden="true"
     >
       {mark}

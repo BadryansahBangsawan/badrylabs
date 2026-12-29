@@ -1,5 +1,6 @@
-import type { AppSlug } from '@badrylabs/contract'
-import { type Bahasa, gaya, Logo, type PropAdegan, Stasiun } from './bagian'
+import type { AppSlug, DayValue } from '@badrylabs/contract'
+import { ProductLogo } from '../shell/logos'
+import { Adegan, type Bahasa, gaya, Stasiun } from './bagian'
 import { kurva, puncak, titik } from './garis-kurva'
 
 const teks = {
@@ -27,7 +28,7 @@ const tulisHari = (date: string, lang: Bahasa) =>
     timeZone: 'UTC',
   }).format(new Date(date))
 
-export function Garis({ snapshot: { changes }, lang }: PropAdegan) {
+export function Garis({ changes, lang }: { changes: DayValue[]; lang: Bahasa }) {
   const hariIni = changes.at(-1)
   if (!hariIni) return null
   const t = teks[lang]
@@ -38,7 +39,7 @@ export function Garis({ snapshot: { changes }, lang }: PropAdegan) {
   const letak = tanda.map((satu) => changes.findIndex((hari) => hari.date === satu.date))
   const d = kurva(list)
   return (
-    <section className="adegan garis" id="garis" data-adegan="garis">
+    <Adegan nama="garis" id="garis">
       <h2 className="hitungan">
         <span
           className="jumlah"
@@ -79,7 +80,7 @@ export function Garis({ snapshot: { changes }, lang }: PropAdegan) {
             >
               <span className="tangkai" data-tangkai />
               <p>
-                <Logo app={satu.app} />
+                <ProductLogo slug={satu.app} />
                 {satu[lang]}
               </p>
             </div>
@@ -99,6 +100,6 @@ export function Garis({ snapshot: { changes }, lang }: PropAdegan) {
           <p data-hari>{t.kini}</p>
         </div>
       </div>
-    </section>
+    </Adegan>
   )
 }

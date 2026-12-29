@@ -1,10 +1,10 @@
 import {
+  Adegan,
   type Bahasa,
-  cariApp,
   Ikon,
   Judul,
   Merek,
-  type PropAdegan,
+  type PropProduk,
   Stasiun,
   TombolApp,
 } from './bagian'
@@ -24,12 +24,10 @@ const teks: Record<Bahasa, Record<'judul' | 'rana' | 'hasil' | 'kirim', string>>
   },
 }
 
-export function Berkas({ snapshot, lang }: PropAdegan) {
-  const app = cariApp(snapshot, 'catatberkas')
-  if (!app) return null
+export function Berkas({ app, lang }: PropProduk) {
   const t = teks[lang]
   return (
-    <section className="adegan berkas" id="catatberkas" data-adegan="berkas">
+    <Adegan nama="berkas" id="catatberkas">
       <div className="kertas" data-kertas>
         <Surat />
         <div className="tepi" data-tepi>
@@ -40,7 +38,7 @@ export function Berkas({ snapshot, lang }: PropAdegan) {
       </div>
       <div className="teks">
         <Merek nama="CatatBerkas">
-          <span className="logo folder">
+          <span className="folder">
             <Ikon nama="folder" />
           </span>
         </Merek>
@@ -62,7 +60,7 @@ export function Berkas({ snapshot, lang }: PropAdegan) {
           </span>
         </p>
       </div>
-    </section>
+    </Adegan>
   )
 }
 
