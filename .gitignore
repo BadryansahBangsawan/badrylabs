@@ -1,5 +1,21 @@
-.DS_Store
 node_modules/
-.env
-.dev.vars
+dist/
+.output/
 .wrangler/
+.tanstack/
+.dev.vars
+.env*
+!.env.example
+!.dev.vars.example
+.DS_Store
+.worktrees/
+.briefs/
+playwright-report/
+test-results/
+# Android
+.gradle/
+build/
+local.properties
+keystore.properties
+*.jks
+google-services.json
