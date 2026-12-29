@@ -1,0 +1,23 @@
+# Copy to .dev.vars for local development; in production set each with
+# `cf workers secrets update <NAME> --worker badrylabs-hq`. Never commit a value.
+
+# Signs the owner's sessions; any long random string locally.
+BETTER_AUTH_SECRET=
+# Calls CatatKerja's /api/ops/v1; the same value is set on that side.
+CATATKERJA_OPS_SECRET=
+# Calls CatatSaldo's /api/ops/v1; the same value is set on that side.
+CATATSALDO_OPS_SECRET=
+# Token of the Telegram bot that sends alerts.
+TELEGRAM_BOT_TOKEN=
+# Chat that receives the alerts.
+TELEGRAM_CHAT_ID=
+# Checks the bot challenge of the site's contact form.
+TURNSTILE_SECRET_KEY=
+# Reads releases, stars, downloads and changes from GitHub.
+GITHUB_TOKEN=
+# Service account JSON that sends push messages through FCM.
+FCM_SERVICE_ACCOUNT=
+# Service account JSON that reads crash, install and rating reports from Play.
+PLAY_SERVICE_ACCOUNT=
+# Reads Cloudflare usage for the plan limits.
+CLOUDFLARE_ANALYTICS_TOKEN=
