@@ -7,7 +7,7 @@ import { cleanText, redact } from '@badrylabs/ui/report'
 import { sha256 } from '../http'
 import { queuePending } from '../monitor/deliver'
 
-/** New rows, and so messages, per hour, whoever sends them. */
+/** New rows, and so messages, per hour and side, whoever sends them. */
 const NEW_PER_HOUR = 10
 const KEEP_MS = 30 * 86_400_000
 
@@ -34,7 +34,7 @@ export async function recordError(env: Env, report: ErrorFrom, now = Date.now())
          (key, app, side, message, script, line, path, version, count, first_at, last_at)
        select ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1, ?9, ?9
        where exists (select 1 from app_errors where key = ?1)
-          or (select count(*) from app_errors where first_at > ?10) < ?11
+          or (select count(*) from app_errors where first_at > ?10 and side = ?3) < ?11
        on conflict (key) do update set count = count + 1, last_at = ?9`,
     ).bind(
       key,

@@ -27,7 +27,8 @@ async function take(c: Ctx, report: ErrorFrom | null, ip: string | null) {
   const within =
     (ip === null ||
       (await withinLimit(c.env, `error:${await visitorHash(c.env, ip)}`, PER_VISITOR, HOUR))) &&
-    (await withinLimit(c.env, 'error:all', IN_TOTAL, HOUR))
+    // Each side has its own total, so a flood from browsers leaves the servers heard.
+    (await withinLimit(c.env, `error:all:${report.side}`, IN_TOTAL, HOUR))
   if (!within) {
     c.header('retry-after', '3600')
     return fail(c, 429, 'rate_limited', 'Terlalu sering. Coba lagi sejam lagi.')

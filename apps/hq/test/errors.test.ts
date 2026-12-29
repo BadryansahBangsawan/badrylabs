@@ -125,6 +125,15 @@ describe('errors of a browser', () => {
   })
 })
 
+describe('a flood from browsers', () => {
+  it('does not silence what a server reports', async () => {
+    for (let line = 1; line <= 15; line++) await post({ ...report, line }, `198.18.0.${line}`)
+    for (let i = 0; i < 200; i++) await post({ ...report, line: 1 }, `198.19.${i}.1`)
+    expect((await post({ ...report, side: 'server', message: 'RangeError' })).status).toBe(204)
+    expect((await rows()).filter((row) => row.side === 'server')).toHaveLength(1)
+  })
+})
+
 describe('old errors', () => {
   it('go thirty days after they were last seen, with the counts of their limits', async () => {
     await post(report)
