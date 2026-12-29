@@ -3,8 +3,9 @@ import type { ErrorReport } from '@badrylabs/contract'
 import { createDb, schema } from '@badrylabs/db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../src/server/api'
+import { runTick } from '../src/server/monitor/jobs'
 import { siteApi } from '../src/server/site-api'
-import { freshDatabase } from './monitor-env'
+import { freshDatabase, monitorEnv } from './monitor-env'
 
 const db = () => createDb(env.DB)
 const report: ErrorReport = {
@@ -121,5 +122,19 @@ describe('errors of a browser', () => {
     const total = (await rows()).reduce((sum, row) => sum + row.count, 0)
     // 15 of the 200 of this hour went to the new ones.
     expect(total).toBe(10 + 185)
+  })
+})
+
+describe('old errors', () => {
+  it('go thirty days after they were last seen, with the counts of their limits', async () => {
+    await post(report)
+    await post({ ...report, line: 8 })
+    vi.setSystemTime(new Date('2027-01-27T05:00:00Z'))
+    await post({ ...report, line: 8 })
+    vi.setSystemTime(new Date('2027-01-29T17:00:00Z'))
+    await runTick(monitorEnv(), new Date())
+    expect((await rows()).map((row) => row.line)).toEqual([8])
+    const limits = await db().select().from(schema.rateLimits)
+    expect(limits.filter((row) => row.key.startsWith('error:'))).toEqual([])
   })
 })

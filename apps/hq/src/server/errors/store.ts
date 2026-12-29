@@ -9,6 +9,7 @@ import { queuePending } from '../monitor/deliver'
 
 /** New rows, and so messages, per hour, whoever sends them. */
 const NEW_PER_HOUR = 10
+const KEEP_MS = 30 * 86_400_000
 
 export interface ErrorFrom extends ErrorReport {
   app: 'web' | 'hq'
@@ -67,4 +68,14 @@ export async function recordError(env: Env, report: ErrorFrom, now = Date.now())
   await queuePending(env).catch(() =>
     console.warn(JSON.stringify({ job: 'alerts', error: 'queue' })),
   )
+}
+
+/** Thirty days after it was last seen, so one that still happens stays one row. */
+export async function forgetErrors(env: Env, now = Date.now()) {
+  await env.DB.batch([
+    env.DB.prepare('delete from app_errors where last_at < ?').bind(now - KEEP_MS),
+    env.DB.prepare('delete from rate_limits where "window" < ? and key like \'error:%\'').bind(
+      Math.floor(now / 3_600_000),
+    ),
+  ])
 }

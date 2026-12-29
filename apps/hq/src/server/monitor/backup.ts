@@ -8,10 +8,12 @@ const KEEP_CHECKS_DAYS = 90
 /**
  * Left out on purpose. A restore must not bring back a signed-out session (and the push token that
  * hangs on it), a one-time code, or the visitor hashes that are meant to be gone by morning. The
- * limits hold such hashes too, and the salt in `settings` would undo them.
+ * limits hold such hashes too, and the salt in `settings` would undo them. Error reports are not
+ * worth keeping: a restored hq collects them again, and they are meant to be gone in 30 days.
  */
 const SKIPPED = [
   'd1_migrations',
+  'app_errors',
   'session',
   'devices',
   'verification',
