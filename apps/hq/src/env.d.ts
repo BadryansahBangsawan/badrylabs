@@ -14,5 +14,7 @@ declare namespace Cloudflare {
     CLOUDFLARE_ACCOUNT_ID?: string
     TELEGRAM_BOT_TOKEN?: string
     TELEGRAM_CHAT_ID?: string
+    /** Service account JSON for push messages; without it the phones get none. */
+    FCM_SERVICE_ACCOUNT?: string
   }
 }

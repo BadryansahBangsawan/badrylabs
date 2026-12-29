@@ -1,4 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi'
+import { requireCurrentApp } from './app-version'
 import { requireOwner } from './auth/guard'
 import { authRoutes } from './auth/routes'
 import { securityRoutes } from './auth/security'
@@ -7,6 +8,7 @@ import { errorRoutes } from './errors/routes'
 import { onError } from './log'
 import { notFound } from './not-found'
 import { alertRoutes } from './routes/alerts'
+import { deviceRoutes } from './routes/devices'
 import { heartbeatRoutes } from './routes/heartbeat'
 import { historyRoutes } from './routes/history'
 import { overviewRoutes } from './routes/overview'
@@ -19,12 +21,16 @@ export const api = new OpenAPIHono<{ Bindings: Env }>().basePath('/api')
 
 api.notFound(notFound)
 api.onError(onError)
+// Before the sign-in, so an old app hears that it is old and not that it is signed out.
+api.use('/auth/*', requireCurrentApp)
+api.use('/v1/*', requireCurrentApp)
 api.route('/auth', authRoutes)
 // Public: a browser reports before anybody signed in.
 api.route('/errors', errorRoutes)
 // Keep this above every /v1 route: routes added before it would be open.
 api.use('/v1/*', requireOwner)
 api.route('/v1/sessions', sessionRoutes)
+api.route('/v1/devices', deviceRoutes)
 api.route('/v1/security', securityRoutes)
 api.route('/v1', overviewRoutes)
 api.route('/v1', alertRoutes)

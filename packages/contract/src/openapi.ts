@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { ApiError, registry } from './common'
 import { type Endpoint, endpoints } from './endpoints'
+import './push'
 
 type Json = Record<string, unknown>
 
@@ -43,6 +44,15 @@ function operation(operationId: string, endpoint: Endpoint): Json {
       in: 'query',
       required: !field.safeParse(undefined).success,
       schema: inline(field),
+    })
+  }
+  // The Android app sends its `versionCode`; one that is too old gets 426.
+  if (endpoint.auth === 'owner') {
+    parameters.push({
+      name: 'X-App-Version',
+      in: 'header',
+      required: false,
+      schema: { type: 'integer', minimum: 1 },
     })
   }
   if (endpoint.idempotent) {
