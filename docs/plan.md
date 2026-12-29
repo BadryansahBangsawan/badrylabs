@@ -10,7 +10,8 @@ short, or tests time out for no reason of their own.
 ## Waves
 | Wave | Session | Piece | Needs |
 |---|---|---|---|
-| 0 | SUPER-2 | `00-foundation`: workspace, both Workers, D1, contract, CI, deploy, health | |
+| 0 | Sonnet a | `00a-apps`: workspace, both Workers, health, CI, deploy, budgets | |
+| 0 | Sonnet b | `00b-packages`: contract, samples, D1 schema, tokens and fonts | |
 | 1 | Opus A | `10-ball`: tokens and fonts, `Bola` engine, scenes 0 to 2, top bar | 0 |
 | 1 | Opus B | `20-hq-shell`: dashboard shell, dock, switcher, line chart with the ball, `aktivitas`, `satu-app`, all states, on sample data from the contract | 0 |
 | 1 | Opus C | `12-entry-screens`: sign-in, code, form, sent, 404, all states, without the ball's motion | 0 |
