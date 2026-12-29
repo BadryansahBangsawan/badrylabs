@@ -19,7 +19,12 @@ const inline = (schema: z.ZodType): Json => {
   return rest
 }
 
-const security = { web: [], owner: [{ cookie: [] }, { bearer: [] }], hq: [{ opsSecret: [] }] }
+const security = {
+  public: [],
+  web: [],
+  owner: [{ cookie: [] }, { bearer: [] }],
+  hq: [{ opsSecret: [] }],
+}
 
 function operation(operationId: string, endpoint: Endpoint): Json {
   const parameters: Json[] = []

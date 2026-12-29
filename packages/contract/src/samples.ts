@@ -497,6 +497,10 @@ export const samples = {
     normal: done,
     error: fail('totp_required', 'Kodenya salah atau sudah lewat.', 'totp'),
   },
+  getHeartbeat: {
+    normal: { lastRunAt: checkedAt, ageSeconds: 120 },
+    error: errors.server,
+  },
   opsHealth: { normal: health, error: errors.secret },
   opsTotals: { normal: totals, error: errors.secret },
   opsAccounts: { ...listAccounts, error: errors.secret },

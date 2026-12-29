@@ -32,6 +32,7 @@ describe('openapi.json', () => {
         'GET /api/v1/apps/{slug}/accounts',
         'GET /api/v1/apps/{slug}/organizations',
         'POST /api/v1/apps/{slug}/actions',
+        'GET /api/heartbeat',
         'GET /api/ops/v1/health',
         'GET /api/ops/v1/totals',
         'GET /api/ops/v1/accounts',

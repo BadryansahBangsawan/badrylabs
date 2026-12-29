@@ -11,7 +11,14 @@ import {
   OpsTotals,
 } from './ops'
 import { Overview, OverviewQuery } from './overview'
-import { Alerts, DeviceRegistration, DeviceRemoval, Settings, SettingsInput } from './owner'
+import {
+  Alerts,
+  DeviceRegistration,
+  DeviceRemoval,
+  Heartbeat,
+  Settings,
+  SettingsInput,
+} from './owner'
 import { Site, SiteDraft, SiteSnapshot } from './site'
 import {
   PublicStory,
@@ -27,8 +34,11 @@ export interface Endpoint {
   method: 'get' | 'post' | 'put' | 'patch' | 'delete'
   /** OpenAPI form: `/stories/{id}`. */
   path: string
-  /** `web`: the public Worker over its service binding. `owner`: session. `hq`: app secret. */
-  auth: 'web' | 'owner' | 'hq'
+  /**
+   * `web`: the public Worker over its service binding. `owner`: session. `hq`: app secret.
+   * `public`: anyone, for answers that hold nothing private.
+   */
+  auth: 'web' | 'owner' | 'hq' | 'public'
   status: 200 | 201 | 204
   query?: z.ZodObject
   params?: Record<string, z.ZodType | 'string'>
@@ -172,6 +182,13 @@ export const endpoints = {
     body: ActionRequest,
     response: OpsActionResult,
     idempotent: true,
+  },
+  getHeartbeat: {
+    method: 'get',
+    path: '/api/heartbeat',
+    auth: 'public',
+    status: 200,
+    response: Heartbeat,
   },
   opsHealth: {
     method: 'get',

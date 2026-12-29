@@ -1,6 +1,7 @@
 import { backUpIfDue } from './backup'
 import { queuePending } from './deliver'
 import { checkHealth } from './health'
+import { beat } from './heartbeat'
 import { snapshotTotals } from './snapshot'
 
 /** Everything hq does by itself, from one cron trigger every five minutes. */
@@ -17,6 +18,8 @@ export async function runTick(env: Env, now: Date) {
   }
   await run('health', () => checkHealth(env, now))
   await run('alerts', () => queuePending(env))
+  // What the outside check reads: a run counts when it checked the apps and queued the alerts.
+  if (failed.length === 0) await run('heartbeat', () => beat(env, now))
   // Once an hour; the run of 16:55 UTC (23:55 WIB) is the last one of the day.
   if (now.getUTCMinutes() >= 55) await run('snapshot', () => snapshotTotals(env, now))
   await run('backup', () => backUpIfDue(env, now))

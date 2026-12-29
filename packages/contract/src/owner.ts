@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AppSlug, instant, named } from './common'
+import { AppSlug, count, instant, named } from './common'
 import { Contacts } from './site'
 
 export const Alert = named(
@@ -63,3 +63,10 @@ export type DeviceRegistration = z.infer<typeof DeviceRegistration>
 
 export const DeviceRemoval = named('DeviceRemoval', DeviceRegistration.pick({ fcmToken: true }))
 export type DeviceRemoval = z.infer<typeof DeviceRemoval>
+
+/** For the outside check: when the jobs of hq last ran. */
+export const Heartbeat = named(
+  'Heartbeat',
+  z.object({ lastRunAt: instant.nullable(), ageSeconds: count.nullable() }),
+)
+export type Heartbeat = z.infer<typeof Heartbeat>
