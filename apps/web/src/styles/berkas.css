@@ -1,0 +1,231 @@
+/* 4 CatatBerkas */
+.berkas {
+  --huruf: 54;
+  --biru: var(--color-berkas-blue);
+  background: var(--color-berkas);
+
+  .folder {
+    display: grid;
+    place-items: center;
+    width: calc(48 * var(--u));
+    height: calc(48 * var(--u));
+    border-radius: calc(12 * var(--u));
+    background: #d9dadd;
+    font-size: calc(23 * var(--u));
+  }
+
+  .kertas {
+    position: absolute;
+    bottom: calc(107 * var(--u));
+    left: calc(50% - 145 * var(--u));
+    width: calc(290 * var(--u));
+    height: calc(385 * var(--u));
+    rotate: -7deg;
+  }
+  .surat {
+    height: 100%;
+    padding: calc(27 * var(--u)) calc(26 * var(--u));
+    background: var(--color-berkas-paper);
+    box-shadow: 0 calc(16 * var(--u)) calc(40 * var(--u)) rgb(0 0 0 / 14%);
+    text-align: center;
+    font-size: calc(12 * var(--u));
+    line-height: calc(19 * var(--u));
+
+    hr {
+      height: 2px;
+      margin: calc(9 * var(--u)) 0 calc(12 * var(--u));
+      border: 0;
+      background: var(--k);
+    }
+  }
+  .kop {
+    font-weight: 600;
+    font-size: calc(17 * var(--u));
+    line-height: 1.3;
+  }
+  .perihal {
+    font-weight: 600;
+    font-size: calc(13 * var(--u));
+    line-height: 1.3;
+  }
+  .kecil {
+    color: #55585e;
+    font-size: calc(14 * var(--u));
+    line-height: 1.3;
+  }
+  .alinea {
+    margin-top: calc(10 * var(--u));
+    color: #22242a;
+    text-align: left;
+  }
+  .lengkap {
+    display: none;
+  }
+
+  .tepi {
+    --d: calc(18 * var(--u));
+    position: absolute;
+    inset: 0;
+    border: calc(3 * var(--u)) solid var(--biru);
+    background: rgb(0 113 227 / 12%);
+  }
+  .sudut {
+    position: absolute;
+    width: var(--d);
+    height: var(--d);
+    margin: calc(var(--d) / -2 - 1.5 * var(--u));
+    border: calc(3 * var(--u)) solid var(--biru);
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .rana {
+    position: absolute;
+    bottom: calc(34 * var(--u));
+    left: calc(50% - 62 * var(--u));
+    width: calc(124 * var(--u));
+    height: calc(124 * var(--u));
+    border: calc(6 * var(--u)) solid var(--biru);
+    border-radius: 50%;
+    background: var(--color-berkas);
+
+    .stasiun {
+      inset: 0;
+      margin: auto;
+      width: calc(98 * var(--u));
+      height: calc(98 * var(--u));
+    }
+  }
+  .pdf {
+    display: none;
+  }
+
+  @media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+    --huruf: 96;
+    .teks {
+      position: absolute;
+      top: calc(50% - 300 * var(--u));
+      left: 55%;
+      right: calc(40 * var(--u));
+      padding: 0;
+    }
+    .folder {
+      width: calc(72 * var(--u));
+      height: calc(72 * var(--u));
+      border-radius: calc(17 * var(--u));
+      font-size: calc(35 * var(--u));
+    }
+    .kertas {
+      top: calc(50% - 306 * var(--u));
+      bottom: auto;
+      left: calc(27.36% - 260 * var(--u));
+      width: calc(520 * var(--u));
+      height: calc(690 * var(--u));
+      rotate: 0deg;
+    }
+    .surat {
+      padding: calc(54 * var(--u)) calc(52 * var(--u));
+      box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgb(0 0 0 / 14%);
+      font-size: calc(16 * var(--u));
+      line-height: calc(27 * var(--u));
+
+      hr {
+        margin: calc(18 * var(--u)) 0 calc(24 * var(--u));
+      }
+    }
+    .kop {
+      font-size: calc(26 * var(--u));
+    }
+    .kop + .kecil,
+    .perihal + .kecil {
+      margin-top: calc(6 * var(--u));
+    }
+    .perihal {
+      font-size: calc(19 * var(--u));
+    }
+    .alinea {
+      margin-top: calc(18 * var(--u));
+    }
+    .lengkap {
+      display: revert;
+    }
+    .tanda {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      margin-top: calc(36 * var(--u));
+
+      svg {
+        width: calc(120 * var(--u));
+        height: calc(46 * var(--u));
+        margin: calc(6 * var(--u)) 0;
+        color: var(--biru);
+      }
+      .nama {
+        font-weight: 600;
+        font-size: calc(15 * var(--u));
+        line-height: 1.3;
+      }
+    }
+    .tepi {
+      --d: calc(24 * var(--u));
+      opacity: 0;
+    }
+
+    .rana {
+      top: calc(50% + 140 * var(--u));
+      bottom: auto;
+      left: 55%;
+      width: calc(212 * var(--u));
+      height: calc(212 * var(--u));
+      border-width: calc(8 * var(--u));
+
+      .stasiun {
+        width: calc(148 * var(--u));
+        height: calc(148 * var(--u));
+      }
+    }
+    .pdf {
+      position: absolute;
+      top: calc(50% + 194 * var(--u));
+      left: calc(55% + 248 * var(--u));
+      display: flex;
+      align-items: center;
+      gap: calc(16 * var(--u));
+      min-height: calc(104 * var(--u));
+      padding: calc(18 * var(--u));
+      padding-right: calc(28 * var(--u));
+      border-radius: calc(30 * var(--u));
+      background: #fff;
+      line-height: 1.35;
+      white-space: nowrap;
+
+      b {
+        display: block;
+        font-weight: 600;
+        font-size: max(14px, 19 * var(--u));
+      }
+    }
+    .ikon-pdf {
+      display: grid;
+      place-items: center;
+      width: calc(64 * var(--u));
+      height: calc(64 * var(--u));
+      border-radius: calc(20 * var(--u));
+      background: var(--biru);
+      color: #fff;
+      font-size: calc(30 * var(--u));
+    }
+    .kirim {
+      display: flex;
+      align-items: center;
+      gap: calc(8 * var(--u));
+      color: #55585e;
+      font-size: max(13px, 16 * var(--u));
+
+      .ikon {
+        color: #12733a;
+      }
+    }
+  }
+}

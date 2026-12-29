@@ -1,0 +1,207 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: the selectors meet different elements */
+/* 9 Sakelar */
+.sakelar {
+  --huruf: 62;
+  background: var(--color-switch);
+
+  .judul {
+    padding: calc(92 * var(--u)) var(--tepi) 0;
+  }
+  .ajak span {
+    display: block;
+  }
+  .beres,
+  &:has(.ke-3 :checked) .ajak {
+    display: none;
+  }
+  &:has(.ke-3 :checked) .beres {
+    display: block;
+  }
+
+  /* The knob stands in the middle; the first and last step put it at the ends. */
+  .jalur {
+    --bola: calc(114 * var(--u));
+    --jarak: calc(184 * var(--u));
+    position: absolute;
+    top: calc(244 * var(--u));
+    right: calc(16 * var(--u));
+    left: var(--tepi);
+    height: calc(500 * var(--u));
+
+    &::before,
+    .banjir {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: calc(132 * var(--u));
+      border-radius: calc(66 * var(--u));
+      background: var(--color-switch-track);
+      content: "";
+    }
+    .banjir {
+      background: var(--color-ember);
+      visibility: hidden;
+    }
+    &:has(.ke-3 :checked) .banjir {
+      visibility: visible;
+    }
+    .stasiun {
+      top: calc(50% - var(--bola) / 2);
+      left: calc(9 * var(--u));
+      width: var(--bola);
+      height: var(--bola);
+    }
+    &:has(.ke-1 :checked) .stasiun {
+      top: calc(50% - var(--jarak) - var(--bola) / 2);
+    }
+    &:has(.ke-3 :checked) .stasiun {
+      top: calc(50% + var(--jarak) - var(--bola) / 2);
+      --bola-warna: #ffffff;
+    }
+    &:has(:focus-visible) .stasiun {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+    &:has(.ke-3 :focus-visible) .stasiun {
+      outline-color: var(--k);
+    }
+  }
+
+  .tahap {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+
+    &.ke-1 {
+      top: calc(50% - var(--jarak));
+    }
+    &.ke-3 {
+      top: calc(50% + var(--jarak));
+    }
+  }
+  .titik {
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--bola) / -2);
+    left: calc(9 * var(--u));
+    display: grid;
+    place-items: center;
+    width: var(--bola);
+    height: var(--bola);
+    border-radius: 50%;
+    color: #8b8b93;
+    font-size: calc(32 * var(--u));
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      opacity: 0;
+    }
+    &:has(:checked) {
+      color: var(--k);
+      font-size: calc(38 * var(--u));
+    }
+  }
+  .jalur:has(.ke-3 :checked) .titik {
+    color: var(--k);
+  }
+  .arti {
+    position: absolute;
+    top: calc(-42 * var(--u));
+    left: calc(156 * var(--u));
+    right: 0;
+    color: #6b6e76;
+    line-height: 1.44;
+  }
+  h3 {
+    margin-bottom: calc(6 * var(--u));
+    font: 800 calc(27 * var(--u)) / 0.94 var(--font-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+  .tahap:has(:checked) {
+    h3 {
+      color: var(--k);
+    }
+    p {
+      color: #33353b;
+    }
+  }
+
+  @media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+    --huruf: 110;
+
+    .judul {
+      position: absolute;
+      top: calc(50% - 318 * var(--u));
+      padding-top: 0;
+    }
+    .ajak span {
+      display: inline;
+    }
+    .jalur {
+      --bola: calc(252 * var(--u));
+      --jarak: calc(50% - 150 * var(--u));
+      top: calc(50% - 142 * var(--u));
+      right: var(--tepi);
+      height: calc(300 * var(--u));
+
+      &::before,
+      .banjir {
+        width: 100%;
+        border-radius: calc(150 * var(--u));
+      }
+      .stasiun,
+      &:has(:checked) .stasiun {
+        top: calc(24 * var(--u));
+        left: calc(50% - var(--bola) / 2);
+      }
+      &:has(.ke-1 :checked) .stasiun {
+        left: calc(24 * var(--u));
+      }
+      &:has(.ke-3 :checked) .stasiun {
+        left: calc(100% - var(--bola) - 24 * var(--u));
+      }
+    }
+    .tahap,
+    .tahap.ke-1,
+    .tahap.ke-3 {
+      top: 0;
+      bottom: 0;
+    }
+    .titik {
+      top: calc(24 * var(--u));
+      left: calc(50% - var(--bola) / 2);
+      font-size: calc(44 * var(--u));
+
+      &:has(:checked) {
+        font-size: calc(60 * var(--u));
+      }
+    }
+    .ke-1 .titik {
+      left: calc(24 * var(--u));
+    }
+    .ke-3 .titik {
+      left: calc(100% - var(--bola) - 24 * var(--u));
+    }
+    .arti {
+      top: calc(348 * var(--u));
+      right: auto;
+      left: 0;
+      width: calc(330 * var(--u));
+      font-size: max(15px, 19 * var(--u));
+    }
+    .ke-2 .arti {
+      left: calc(50% - 190 * var(--u));
+      width: calc(380 * var(--u));
+      text-align: center;
+    }
+    .ke-3 .arti {
+      right: 0;
+      left: auto;
+    }
+    h3 {
+      margin-bottom: calc(10 * var(--u));
+      font-size: calc(36 * var(--u));
+    }
+  }
+}

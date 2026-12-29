@@ -1,0 +1,194 @@
+/* What scenes 2 to 10 share. A scene keeps the rest in its own file, under its own class. */
+
+.adegan {
+  /* Ink of the scene, also of its focus rings. */
+  --k: var(--color-brand-ink);
+  --tepi: calc(20 * var(--u));
+  --atas: max(80px, 88 * var(--u));
+}
+
+.lembar {
+  color: var(--k);
+  font-size: max(15px, 16 * var(--u));
+  line-height: 1.45;
+}
+
+:where(.lembar) :is(button, input) {
+  appearance: none;
+  cursor: pointer;
+}
+
+:where(.lembar) svg {
+  overflow: visible;
+}
+
+:where(.lembar) img {
+  width: 100%;
+}
+
+/* A second stage over the first, for what lies on top of the ball. */
+.lembar-atas {
+  z-index: 21;
+  margin-top: -100svh;
+  pointer-events: none;
+}
+
+.lembar-ikon {
+  position: absolute;
+}
+
+.ikon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+.status .ikon {
+  font-size: 1.1em;
+}
+
+.stasiun {
+  display: block;
+  pointer-events: none;
+}
+
+.merek {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  height: calc(48 * var(--u));
+  font: 800 calc(24 * var(--u)) / 1 var(--font-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.merek .logo-produk {
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  border-radius: calc(12 * var(--u));
+}
+
+.merek .logo-polos {
+  width: calc(32 * var(--u));
+  border-radius: 0;
+}
+
+/* `--huruf` is the size in the drawing, `--muat` shrinks a longer headline. */
+.judul {
+  font-size: calc(var(--huruf) * var(--muat, 1) * var(--u));
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.teks {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(16 * var(--u));
+  padding: var(--atas) var(--tepi) 0;
+}
+
+.tombol-baris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(10 * var(--u));
+}
+
+/* A button whose label the owner writes: it wraps and grows. */
+.lembar .tombol {
+  justify-content: flex-start;
+  max-width: 100%;
+  height: auto;
+  min-height: max(52px, 54 * var(--u));
+  padding: 10px calc(22 * var(--u));
+  border-radius: max(26px, 27 * var(--u));
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.lembar .tombol > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lembar .tombol > .ikon {
+  width: 1.18em;
+  height: 1.18em;
+}
+
+.lembar .tombol-panjang {
+  font-size: max(13px, 13 * var(--u));
+  line-height: 1.25;
+}
+
+.tombol-hitam {
+  background: var(--color-brand-ink);
+  color: #ffffff;
+}
+
+.tombol-gelap {
+  background: #1c1c1f;
+  color: #ffffff;
+}
+
+.lembar :focus-visible {
+  outline-color: var(--k);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  color: #55585e;
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+  .adegan {
+    --tepi: calc(72 * var(--u));
+    --atas: calc(136 * var(--u));
+  }
+  .merek {
+    gap: calc(17 * var(--u));
+    height: calc(72 * var(--u));
+    font-size: calc(36 * var(--u));
+  }
+  .merek .logo-produk {
+    width: calc(72 * var(--u));
+    height: calc(72 * var(--u));
+    border-radius: calc(17 * var(--u));
+  }
+  .merek .logo-polos {
+    width: calc(48 * var(--u));
+    border-radius: 0;
+  }
+  .teks {
+    gap: calc(24 * var(--u));
+  }
+  .tombol-baris {
+    gap: calc(12 * var(--u));
+  }
+  .lembar .tombol {
+    min-height: max(52px, 60 * var(--u));
+    padding-inline: calc(26 * var(--u));
+    border-radius: max(26px, 30 * var(--u));
+  }
+  .status {
+    gap: calc(10 * var(--u));
+    font-size: max(15px, 19 * var(--u));
+  }
+}
+
+/* The four corners of the paper and of the selected headline. */
+:is(.kiri-atas, .kanan-atas) {
+  top: 0;
+}
+:is(.kiri-bawah, .kanan-bawah) {
+  bottom: 0;
+}
+:is(.kiri-atas, .kiri-bawah) {
+  left: 0;
+}
+:is(.kanan-atas, .kanan-bawah) {
+  right: 0;
+}

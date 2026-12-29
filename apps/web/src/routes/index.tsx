@@ -1,22 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Beranda } from '../scenes/beranda'
-import { Kerja } from '../scenes/kerja'
-import { Placeholders } from '../scenes/placeholders'
-import { Ball } from '../shell/ball'
-import { TopBar } from '../shell/top-bar'
+import { publishedSite } from '../published'
+import { Home } from '../scenes/home'
 
-export const Route = createFileRoute('/')({ component: Home })
-
-function Home() {
-  return (
-    <>
-      <TopBar />
-      <main>
-        <Ball />
-        <Beranda />
-        <Kerja />
-        <Placeholders />
-      </main>
-    </>
-  )
-}
+export const Route = createFileRoute('/')({
+  loader: () => publishedSite(),
+  component: () => <Home snapshot={Route.useLoaderData()} lang="id" />,
+})

@@ -1,32 +1,40 @@
-import type { AppSlug } from '@badrylabs/contract'
+import type { AppSlug, Locale } from '@badrylabs/contract'
+import { talkPath } from '../entry/words'
+import { localePath } from '../seo/pages'
 import { ProductLogo, SmallB } from './logos'
 
-const PRODUCTS: { slug: AppSlug; name: string }[] = [
-  { slug: 'catatkerja', name: 'CatatKerja' },
-  { slug: 'catatsaldo', name: 'CatatSaldo' },
-  { slug: 'catatberkas', name: 'CatatBerkas' },
-  { slug: 'pairdraw', name: 'Pairdraw' },
-  { slug: 'awet', name: 'Awet' },
-]
+const NAMES: Record<AppSlug, string> = {
+  catatkerja: 'CatatKerja',
+  catatsaldo: 'CatatSaldo',
+  catatberkas: 'CatatBerkas',
+  pairdraw: 'Pairdraw',
+  awet: 'Awet',
+}
+
+const text = {
+  id: { top: 'badry.labs, ke atas', apps: 'Aplikasi', talk: 'Ngobrol' },
+  en: { top: 'badry.labs, to the top', apps: 'Apps', talk: 'Say hello' },
+}
 
 /** `client/top-bar.ts` sets `data-bar` to the world under the bar and moves the marker. */
-export function TopBar() {
+export function TopBar({ apps, lang }: { apps: AppSlug[]; lang: Locale }) {
+  const t = text[lang]
   return (
     <header className="bar" data-bar="gelap">
-      <a className="bar-merek" href="/" aria-label="badry.labs, ke atas">
+      <a className="bar-merek" href={localePath('/', lang)} aria-label={t.top}>
         <SmallB />
         <span>badry.labs</span>
       </a>
-      <nav className="bar-aplikasi" aria-label="Aplikasi">
+      <nav className="bar-aplikasi" aria-label={t.apps}>
         <span className="bar-penanda" data-penanda="" />
-        {PRODUCTS.map(({ slug, name }) => (
-          <a key={slug} href={`#${slug}`} aria-label={name} title={name}>
+        {apps.map((slug) => (
+          <a key={slug} href={`#${slug}`} aria-label={NAMES[slug]} title={NAMES[slug]}>
             <ProductLogo slug={slug} />
           </a>
         ))}
       </nav>
-      <a className="bar-ngobrol" href="/ngobrol">
-        Ngobrol
+      <a className="bar-ngobrol" href={talkPath[lang]}>
+        {t.talk}
       </a>
     </header>
   )

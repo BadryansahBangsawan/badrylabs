@@ -8,7 +8,7 @@ export const beforePaint = `(() => {
   const page = document.documentElement.classList
   page.add('gerak', 'siaga')
   try {
-    if (location.pathname !== '/' || location.hash || sessionStorage.getItem('buka')) return
+    if (!/^\\/(en\\/?)?$/.test(location.pathname) || location.hash || sessionStorage.getItem('buka')) return
     sessionStorage.setItem('buka', '1')
     page.add('buka')
   } catch {}

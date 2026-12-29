@@ -47,26 +47,11 @@
   left: calc(20 * var(--u));
 }
 
-.merek {
-  display: flex;
-  align-items: center;
-  gap: calc(12 * var(--u));
-  height: calc(48 * var(--u));
-  font: 800 calc(24 * var(--u)) / 1 var(--font-heading);
-  letter-spacing: var(--tracking-heading);
-}
-
-.merek .logo-produk {
-  width: calc(48 * var(--u));
-  height: calc(48 * var(--u));
-  border-radius: calc(12 * var(--u));
-}
-
 .kerja h2 {
-  max-width: 6em;
+  max-width: calc(6em / var(--muat, 1));
   margin-top: calc(16 * var(--u));
-  font-size: calc(54 * var(--u));
-  line-height: calc(51 * var(--u));
+  font-size: calc(54 * var(--muat, 1) * var(--u));
+  line-height: calc(51 * var(--muat, 1) * var(--u));
 }
 
 .kerja-tombol {
@@ -78,6 +63,14 @@
 
 .kerja .tombol {
   height: max(48px, 54 * var(--u));
+}
+
+.kerja .kerja-panjang {
+  max-width: calc(350 * var(--u));
+  padding-block: 8px;
+  font-size: max(13px, 13 * var(--u));
+  line-height: 1.25;
+  white-space: normal;
 }
 
 .kerja-tempat {
@@ -200,20 +193,10 @@
     top: 15.11svh;
     left: calc(72 * var(--u));
   }
-  .merek {
-    gap: calc(17 * var(--u));
-    height: calc(72 * var(--u));
-    font-size: calc(36 * var(--u));
-  }
-  .merek .logo-produk {
-    width: calc(72 * var(--u));
-    height: calc(72 * var(--u));
-    border-radius: calc(17 * var(--u));
-  }
   .kerja h2 {
     margin-top: calc(24 * var(--u));
-    font-size: calc(96 * var(--u));
-    line-height: calc(90 * var(--u));
+    font-size: calc(96 * var(--muat, 1) * var(--u));
+    line-height: calc(90 * var(--muat, 1) * var(--u));
   }
   .kerja-tombol {
     margin-top: calc(24 * var(--u));

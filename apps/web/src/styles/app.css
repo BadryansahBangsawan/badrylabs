@@ -3,7 +3,16 @@
 @import "@badrylabs/ui/fonts.css";
 @import "./shell.css" layer(components);
 @import "./beranda.css" layer(components);
+@import "./adegan.css" layer(components);
 @import "./kerja.css" layer(components);
+@import "./saldo.css" layer(components);
+@import "./berkas.css" layer(components);
+@import "./pairdraw.css" layer(components);
+@import "./awet.css" layer(components);
+@import "./lain.css" layer(components);
+@import "./garis.css" layer(components);
+@import "./sakelar.css" layer(components);
+@import "./tutup.css" layer(components);
 
 /*
  * Classes the scripts put on <html>:

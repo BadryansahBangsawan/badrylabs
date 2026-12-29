@@ -62,3 +62,11 @@ export interface Adegan {
   /** The ball was taken away, or the visitor scrolled back to before the landing. */
   pergi?(): void
 }
+
+/** A scene without a behaviour of its own: the ball leaps to its resting place and stays. */
+export function leapIn({ istirahat, tahan }: Ukuran): Stasiun[] {
+  return [
+    { ...istirahat, pada: -0.1, lewat: 'lompat', benturan: { x: 0, y: -1 }, istirahat: true },
+    { ...istirahat, pada: Math.max(tahan, 0) },
+  ]
+}

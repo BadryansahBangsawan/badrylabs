@@ -1,18 +1,8 @@
-import type { SiteApp } from '@badrylabs/contract'
 import screenAvif from '../assets/kerja-layar.avif'
 import screenWebp from '../assets/kerja-layar.webp'
 import { Android, ArrowUpRight, Camera, Check, Globe, Monitor } from '../shell/icons'
 import { ProductLogo } from '../shell/logos'
-
-/** The texts of the drawing in the shape the published snapshot has. */
-const sample: SiteApp = {
-  slug: 'catatkerja',
-  order: 0,
-  status: 'shown',
-  title: { id: 'Absen masuk, gaji beres', en: 'Clock in, get paid right' },
-  button: { id: 'catatkerja.com', en: 'catatkerja.com' },
-  link: 'https://catatkerja.com',
-}
+import { gaya, Merek, muat, type PropProduk } from './bagian'
 
 const text = {
   id: {
@@ -47,8 +37,10 @@ function CardFace({ done }: { done: boolean }) {
   )
 }
 
-export function Kerja({ app = sample, lang = 'id' }: { app?: SiteApp; lang?: 'id' | 'en' }) {
+export function Kerja({ app, lang }: PropProduk) {
   const t = text[lang]
+  const label = app.button[lang]
+  const kelas = `tombol tombol-putih${label.length > 24 ? ' kerja-panjang' : ''}`
   return (
     <section className="adegan kerja" data-adegan="kerja" data-bar="kerja" id="catatkerja">
       <div className="panggung">
@@ -57,17 +49,18 @@ export function Kerja({ app = sample, lang = 'id' }: { app?: SiteApp; lang?: 'id
           <span className="centang-panjang" data-lengan="panjang" />
         </div>
         <div className="kerja-teks">
-          <div className="merek">
+          <Merek nama="CatatKerja">
             <ProductLogo slug="catatkerja" />
-            <span>CatatKerja</span>
-          </div>
-          <h2>{app.title[lang]}</h2>
+          </Merek>
+          <h2 style={gaya({ '--muat': muat(app.title[lang]) })}>{app.title[lang]}</h2>
           <div className="kerja-tombol">
-            {app.link && (
-              <a className="tombol tombol-putih" href={app.link}>
-                {app.button[lang]}
+            {app.link && app.status === 'shown' ? (
+              <a className={kelas} href={app.link} data-app={app.slug}>
+                {label}
                 <ArrowUpRight />
               </a>
+            ) : (
+              <p className={kelas}>{label}</p>
             )}
             <span className="kerja-tempat" role="img" aria-label={t.places}>
               <Globe />
