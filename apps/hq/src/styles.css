@@ -1,0 +1,107 @@
+@import "tailwindcss";
+@import "@badrylabs/ui/tokens.css";
+@import "@badrylabs/ui/fonts.css";
+
+/* Three values of design/dasbor.fig that the shared tokens do not have yet. */
+:root {
+  --review: #ffd54a;
+  --neutral: #d5d8dc;
+  --spring: linear(
+    0,
+    0.05 5%,
+    0.45 17%,
+    0.78 27%,
+    0.98 37%,
+    1.045 46%,
+    1.05 54%,
+    1.015 70%,
+    0.998 84%,
+    1
+  );
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --neutral: #3a3e44;
+  }
+}
+
+:root[data-theme="dark"] {
+  --neutral: #3a3e44;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-review: var(--review);
+  --color-neutral: var(--neutral);
+}
+
+@layer base {
+  html {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  a,
+  button,
+  select {
+    touch-action: manipulation;
+  }
+}
+
+/* The press answers before anything is loaded. */
+@utility press {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 120ms ease-out;
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The 1040 px column of the drawing; screens bring their own side padding on a phone. */
+@utility wide {
+  margin-inline: auto;
+  @media (width >= 48rem) {
+    width: min(1040px, 100% - 64px);
+  }
+}
+
+/* 104 px on a phone and 136 px on a laptop, less when a number has too many digits for the column. */
+@utility hero-number {
+  font-size: min(6.5rem, (100vw - 40px) / (var(--digits) * 0.6));
+  line-height: 98px;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  @media (width >= 48rem) {
+    font-size: 8.5rem;
+    line-height: 128px;
+  }
+}

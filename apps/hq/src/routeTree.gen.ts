@@ -9,13 +9,54 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as DasborRouteImport } from './routes/_dasbor'
+import { Route as DasborIndexRouteImport } from './routes/_dasbor/index'
+import { Route as DasborPengaturanRouteImport } from './routes/_dasbor/pengaturan'
+import { Route as DasborPenggunaRouteImport } from './routes/_dasbor/pengguna'
+import { Route as DasborPengumumanRouteImport } from './routes/_dasbor/pengumuman'
+import { Route as DasborPeringatanRouteImport } from './routes/_dasbor/peringatan'
+import { Route as DasborRiwayatRouteImport } from './routes/_dasbor/riwayat'
+import { Route as DasborSitusRouteImport } from './routes/_dasbor/situs'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 
-const IndexRoute = IndexRouteImport.update({
+const DasborRoute = DasborRouteImport.update({
+  id: '/_dasbor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DasborIndexRoute = DasborIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => DasborRoute,
+} as any)
+const DasborPengaturanRoute = DasborPengaturanRouteImport.update({
+  id: '/pengaturan',
+  path: '/pengaturan',
+  getParentRoute: () => DasborRoute,
+} as any)
+const DasborPenggunaRoute = DasborPenggunaRouteImport.update({
+  id: '/pengguna',
+  path: '/pengguna',
+  getParentRoute: () => DasborRoute,
+} as any)
+const DasborPengumumanRoute = DasborPengumumanRouteImport.update({
+  id: '/pengumuman',
+  path: '/pengumuman',
+  getParentRoute: () => DasborRoute,
+} as any)
+const DasborPeringatanRoute = DasborPeringatanRouteImport.update({
+  id: '/peringatan',
+  path: '/peringatan',
+  getParentRoute: () => DasborRoute,
+} as any)
+const DasborRiwayatRoute = DasborRiwayatRouteImport.update({
+  id: '/riwayat',
+  path: '/riwayat',
+  getParentRoute: () => DasborRoute,
+} as any)
+const DasborSitusRoute = DasborSitusRouteImport.update({
+  id: '/situs',
+  path: '/situs',
+  getParentRoute: () => DasborRoute,
 } as any)
 const ApiSplatRoute = ApiSplatRouteImport.update({
   id: '/api/$',
@@ -24,39 +65,133 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof DasborIndexRoute
+  '/pengaturan': typeof DasborPengaturanRoute
+  '/pengguna': typeof DasborPenggunaRoute
+  '/pengumuman': typeof DasborPengumumanRoute
+  '/peringatan': typeof DasborPeringatanRoute
+  '/riwayat': typeof DasborRiwayatRoute
+  '/situs': typeof DasborSitusRoute
   '/api/$': typeof ApiSplatRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/pengaturan': typeof DasborPengaturanRoute
+  '/pengguna': typeof DasborPenggunaRoute
+  '/pengumuman': typeof DasborPengumumanRoute
+  '/peringatan': typeof DasborPeringatanRoute
+  '/riwayat': typeof DasborRiwayatRoute
+  '/situs': typeof DasborSitusRoute
   '/api/$': typeof ApiSplatRoute
+  '/': typeof DasborIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_dasbor': typeof DasborRouteWithChildren
+  '/_dasbor/pengaturan': typeof DasborPengaturanRoute
+  '/_dasbor/pengguna': typeof DasborPenggunaRoute
+  '/_dasbor/pengumuman': typeof DasborPengumumanRoute
+  '/_dasbor/peringatan': typeof DasborPeringatanRoute
+  '/_dasbor/riwayat': typeof DasborRiwayatRoute
+  '/_dasbor/situs': typeof DasborSitusRoute
   '/api/$': typeof ApiSplatRoute
+  '/_dasbor/': typeof DasborIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/$'
+  fullPaths:
+    | '/'
+    | '/pengaturan'
+    | '/pengguna'
+    | '/pengumuman'
+    | '/peringatan'
+    | '/riwayat'
+    | '/situs'
+    | '/api/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/$'
-  id: '__root__' | '/' | '/api/$'
+  to:
+    | '/pengaturan'
+    | '/pengguna'
+    | '/pengumuman'
+    | '/peringatan'
+    | '/riwayat'
+    | '/situs'
+    | '/api/$'
+    | '/'
+  id:
+    | '__root__'
+    | '/_dasbor'
+    | '/_dasbor/pengaturan'
+    | '/_dasbor/pengguna'
+    | '/_dasbor/pengumuman'
+    | '/_dasbor/peringatan'
+    | '/_dasbor/riwayat'
+    | '/_dasbor/situs'
+    | '/api/$'
+    | '/_dasbor/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  DasborRoute: typeof DasborRouteWithChildren
   ApiSplatRoute: typeof ApiSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_dasbor': {
+      id: '/_dasbor'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof DasborRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_dasbor/': {
+      id: '/_dasbor/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof DasborIndexRouteImport
+      parentRoute: typeof DasborRoute
+    }
+    '/_dasbor/pengaturan': {
+      id: '/_dasbor/pengaturan'
+      path: '/pengaturan'
+      fullPath: '/pengaturan'
+      preLoaderRoute: typeof DasborPengaturanRouteImport
+      parentRoute: typeof DasborRoute
+    }
+    '/_dasbor/pengguna': {
+      id: '/_dasbor/pengguna'
+      path: '/pengguna'
+      fullPath: '/pengguna'
+      preLoaderRoute: typeof DasborPenggunaRouteImport
+      parentRoute: typeof DasborRoute
+    }
+    '/_dasbor/pengumuman': {
+      id: '/_dasbor/pengumuman'
+      path: '/pengumuman'
+      fullPath: '/pengumuman'
+      preLoaderRoute: typeof DasborPengumumanRouteImport
+      parentRoute: typeof DasborRoute
+    }
+    '/_dasbor/peringatan': {
+      id: '/_dasbor/peringatan'
+      path: '/peringatan'
+      fullPath: '/peringatan'
+      preLoaderRoute: typeof DasborPeringatanRouteImport
+      parentRoute: typeof DasborRoute
+    }
+    '/_dasbor/riwayat': {
+      id: '/_dasbor/riwayat'
+      path: '/riwayat'
+      fullPath: '/riwayat'
+      preLoaderRoute: typeof DasborRiwayatRouteImport
+      parentRoute: typeof DasborRoute
+    }
+    '/_dasbor/situs': {
+      id: '/_dasbor/situs'
+      path: '/situs'
+      fullPath: '/situs'
+      preLoaderRoute: typeof DasborSitusRouteImport
+      parentRoute: typeof DasborRoute
     }
     '/api/$': {
       id: '/api/$'
@@ -68,8 +203,31 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DasborRouteChildren {
+  DasborPengaturanRoute: typeof DasborPengaturanRoute
+  DasborPenggunaRoute: typeof DasborPenggunaRoute
+  DasborPengumumanRoute: typeof DasborPengumumanRoute
+  DasborPeringatanRoute: typeof DasborPeringatanRoute
+  DasborRiwayatRoute: typeof DasborRiwayatRoute
+  DasborSitusRoute: typeof DasborSitusRoute
+  DasborIndexRoute: typeof DasborIndexRoute
+}
+
+const DasborRouteChildren: DasborRouteChildren = {
+  DasborPengaturanRoute: DasborPengaturanRoute,
+  DasborPenggunaRoute: DasborPenggunaRoute,
+  DasborPengumumanRoute: DasborPengumumanRoute,
+  DasborPeringatanRoute: DasborPeringatanRoute,
+  DasborRiwayatRoute: DasborRiwayatRoute,
+  DasborSitusRoute: DasborSitusRoute,
+  DasborIndexRoute: DasborIndexRoute,
+}
+
+const DasborRouteWithChildren =
+  DasborRoute._addFileChildren(DasborRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  DasborRoute: DasborRouteWithChildren,
   ApiSplatRoute: ApiSplatRoute,
 }
 export const routeTree = rootRouteImport
