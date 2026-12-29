@@ -102,6 +102,26 @@ class Say(private val words: Resources, private val zone: ZoneId = ZoneId.system
         }
     }
 
+    private val fullDay = DateTimeFormatter.ofPattern("d MMM yyyy", locale)
+
+    /** `Hari ini`, `Kemarin`, `12 hari lalu`, and the date after a month. */
+    fun daysAgo(at: String, now: Long): String {
+        val day = dayOf(millis(at))
+        val days = ChronoUnit.DAYS.between(day, dayOf(now))
+        return when {
+            days <= 0 -> words.getString(R.string.today)
+            days == 1L -> words.getString(R.string.yesterday)
+            days <= 30 -> words.getString(R.string.days_ago, days)
+            else -> fullDay.format(day)
+        }
+    }
+
+    /** `12 Agu 2026` */
+    fun fullDay(at: String): String = fullDay.format(dayOf(millis(at)))
+
+    fun employees(value: Long): String =
+        words.getQuantityString(R.plurals.employees_count, if (value == 1L) 1 else 2, count(value))
+
     /** Today a clock time, then the day. */
     fun recent(at: String, now: Long): String =
         if (dayOf(millis(at)) == dayOf(now)) clock(millis(at)) else ago(at, now)

@@ -7,9 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.badrylabs.hq.R
+import com.badrylabs.hq.api.ErrorCode
 import com.badrylabs.hq.api.HqException
 
-private fun connected(context: Context): Boolean {
+fun connected(context: Context): Boolean {
     val manager = context.getSystemService(ConnectivityManager::class.java)
     val network = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
     return network.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
@@ -25,6 +26,15 @@ private fun said(error: HqException): String? = when {
     error !is HqException.Refused || error.code == null || error.status >= 500 -> null
     error.status == 429 -> LocalSay.current.tooOften(error.retryAfterSeconds)
     else -> error.message
+}
+
+/** What an app behind hq did not do: not set up yet, or not answering. */
+@Composable
+fun silenceOf(error: HqException?, app: String): String? {
+    if (error !is HqException.Refused || error.code != ErrorCode.app_unavailable) return null
+    // hq has one code for both and tells them apart in words only.
+    val words = if ("disambungkan" in error.message.orEmpty()) R.string.app_not_connected else R.string.app_not_answering
+    return stringResource(words, app)
 }
 
 /** Why there is nothing to show. */

@@ -69,6 +69,8 @@ fun Field(
     onAction: (() -> Unit)? = null,
     hidden: Boolean = false,
     prose: Boolean = false,
+    /** The room for a longer text; one line scrolls sideways. */
+    lines: Int = 1,
     end: (@Composable () -> Unit)? = null,
 ) {
     val c = Hq.colors
@@ -85,7 +87,8 @@ fun Field(
                 if (problem != null) error(problem)
             },
             textStyle = Type.body.copy(color = c.ink),
-            singleLine = true,
+            singleLine = lines == 1,
+            minLines = lines,
             interactionSource = source,
             cursorBrush = SolidColor(c.ink),
             visualTransformation = if (hidden) PasswordVisualTransformation() else VisualTransformation.None,
@@ -102,7 +105,8 @@ fun Field(
                     .background(c.soft, RoundedCornerShape(20.dp))
                     .border(2.dp, if (problem != null) c.danger else if (focused) c.ink else Color.Transparent, RoundedCornerShape(20.dp))
                     .heightIn(min = 56.dp)
-                    .padding(start = 16.dp, end = if (end == null) 16.dp else 6.dp),
+                    .padding(start = 16.dp, end = if (end == null) 16.dp else 6.dp)
+                    .padding(vertical = if (lines == 1) 0.dp else 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f)) {

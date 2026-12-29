@@ -155,6 +155,9 @@ private val LocalColors = staticCompositionLocalOf { Light }
 object Hq {
     val colors: Colors @Composable @ReadOnlyComposable get() = LocalColors.current
 
+    /** For what is drawn in the colours of another app. */
+    val dark: Boolean @Composable @ReadOnlyComposable get() = LocalColors.current === Dark
+
     /** Tablets and landscape: the laptop half of the drawings. */
     val wide: Boolean @Composable @ReadOnlyComposable get() =
         LocalWindowInfo.current.containerDpSize.width >= 768.dp

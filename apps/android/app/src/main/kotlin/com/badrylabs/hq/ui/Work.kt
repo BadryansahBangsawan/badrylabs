@@ -98,6 +98,10 @@ class Work(
         shown.value = null
     }
 
+    fun tell(text: String) {
+        shown.value = Notice(text)
+    }
+
     private fun say(text: Int, failed: Boolean = false, undo: (() -> Unit)? = null) {
         shown.value = Notice(words().getString(text), failed, undo)
     }

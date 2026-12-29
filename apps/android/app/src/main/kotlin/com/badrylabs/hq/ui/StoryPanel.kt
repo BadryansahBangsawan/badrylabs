@@ -125,9 +125,9 @@ private fun ColumnScope.StoryContent(story: Story, receivedAt: Long, work: Work,
     }
     Column(Modifier.padding(top = 16.dp)) {
         val answered = story.state == StoryState.answered
-        if (answered) StoryAction(Icons.MailOpen, stringResource(R.string.mark_unanswered), first = true) { work.setStateSoon(story, StoryState.read) }
+        if (answered) PanelAction(Icons.MailOpen, stringResource(R.string.mark_unanswered), first = true) { work.setStateSoon(story, StoryState.read) }
         val archived = story.state == StoryState.archived
-        StoryAction(
+        PanelAction(
             if (archived) Icons.ArchiveRestore else Icons.Archive,
             stringResource(if (archived) R.string.unarchive else R.string.archive),
             first = !answered,
@@ -135,7 +135,7 @@ private fun ColumnScope.StoryContent(story: Story, receivedAt: Long, work: Work,
             onClose()
             work.archiveSoon(story)
         }
-        StoryAction(Icons.Trash2, stringResource(R.string.delete_story), danger = true) { asking = true }
+        PanelAction(Icons.Trash2, stringResource(R.string.delete_story), danger = true) { asking = true }
     }
     if (asking) DeleteQuestion(story, work, { asking = false }, onClose)
 }
@@ -165,8 +165,9 @@ private fun DeleteQuestion(story: Story, work: Work, onStay: () -> Unit, onGone:
     )
 }
 
+/** One thing that can be done with what a panel shows. */
 @Composable
-private fun StoryAction(icon: ImageVector, label: String, first: Boolean = false, danger: Boolean = false, onClick: () -> Unit) {
+fun PanelAction(icon: ImageVector, label: String, first: Boolean = false, danger: Boolean = false, onClick: () -> Unit) {
     val color = if (danger) Hq.colors.danger else Hq.colors.ink
     if (!first) Rule()
     Row(
