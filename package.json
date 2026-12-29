@@ -19,7 +19,8 @@
     "types": "bun scripts/types.ts",
     "test": "vitest run",
     "size": "bun scripts/size-budget.ts apps/web",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "e2e:ops": "bun scripts/e2e-ops/run.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
@@ -28,6 +29,7 @@
     "@types/node": "26.1.1",
     "cf": "1.4.0",
     "esbuild": "0.28.2",
+    "miniflare": "5.20261217.1",
     "typescript": "5.9.3",
     "vite": "8.4.6",
     "vitest": "5.1.2"
