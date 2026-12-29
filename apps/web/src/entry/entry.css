@@ -1,6 +1,6 @@
 /* biome-ignore-all lint/style/noDescendingSpecificity: each page has its own block of rules */
 /*
- * The pages beside the story: ngobrol, terkirim and hilang. Sizes from design/situs.fig.
+ * The pages beside the story: ngobrol, terkirim, hilang and privasi. Sizes from design/situs.fig.
  * The top bar is not part of these pages; --bar-top and the paddings leave its place free.
  */
 @import "tailwindcss/theme.css" layer(theme);
@@ -259,6 +259,12 @@
     text-align: center;
   }
 
+  .talk-privacy a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   .talk-links {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -379,6 +385,98 @@
     background: var(--color-ember);
   }
 
+  /* privasi: the bar is that of the shell, with the languages where Ngobrol is. */
+  .privacy {
+    padding: calc(var(--bar-top) + 98px) 20px 64px;
+  }
+
+  /* On the story the bar stays in view; here it would lie over the text. */
+  .side.privacy .bar {
+    position: absolute;
+  }
+
+  .privacy .bar-merek {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .privacy-languages {
+    display: flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--dok);
+  }
+
+  .privacy-languages a {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--reply);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .privacy-languages a[aria-current] {
+    background: var(--penanda);
+    color: #fff;
+  }
+
+  .privacy h1 {
+    font-size: clamp(56px, 18.46vw, 110px);
+  }
+
+  .privacy-text {
+    max-width: 608px;
+    margin-top: 36px;
+    line-height: 1.55;
+  }
+
+  .privacy-intro {
+    font-size: 21px;
+    line-height: 1.45;
+  }
+
+  .privacy section {
+    margin-top: 52px;
+  }
+
+  .privacy h2 {
+    font: 800 28px / 1.1 var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+
+  .privacy section p {
+    margin-top: 14px;
+  }
+
+  .privacy .talk-links {
+    margin-top: 26px;
+  }
+
+  .privacy .talk-links a {
+    background: #fff;
+    color: var(--color-brand-ink);
+  }
+
+  .privacy .talk-links a:focus-visible {
+    outline-color: var(--color-paper);
+  }
+
+  .privacy-date {
+    margin-top: 52px;
+    color: var(--reply);
+    font-size: 15px;
+  }
+
+  @media (min-width: 700px) {
+    .privacy {
+      padding: calc(var(--bar-top) + 144px) 40px 80px;
+    }
+  }
+
   @media (min-width: 1024px) {
     .side {
       --bar-top: 28px;
@@ -476,6 +574,29 @@
     .sent-reply {
       font-size: 22px;
       line-height: 29px;
+    }
+
+    .privacy {
+      padding: calc(var(--bar-top) + 132px) 72px 96px;
+    }
+
+    .privacy main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) min(42.3vw, 608px);
+      column-gap: 40px;
+      align-items: start;
+    }
+
+    .privacy h1 {
+      font-size: min(10.28vw, 148px);
+    }
+
+    .privacy-text {
+      margin-top: 14px;
+    }
+
+    .privacy .talk-links {
+      flex-direction: row;
     }
 
     .lost {

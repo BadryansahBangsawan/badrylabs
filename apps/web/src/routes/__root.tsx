@@ -20,6 +20,11 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'stylesheet', href: stylesheet },
+      // The .ico first: a browser that can draw the .svg takes the later one.
+      { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'manifest', href: '/site.webmanifest' },
       ...[gabarito, geistMedium, geistSemibold].map((href) => ({
         rel: 'preload',
         as: 'font',

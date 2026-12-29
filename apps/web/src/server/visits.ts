@@ -41,13 +41,19 @@ export function withVisits(app: Fetch, options: VisitOptions) {
     }
 
     const response = await app(request)
+    const found = findPage(pathname)
     if (
-      findPage(pathname) &&
+      found &&
       request.method === 'GET' &&
       response.status === 200 &&
       !request.headers.get('sec-purpose')?.includes('prefetch')
     ) {
-      report(options, request, { type: 'view', path: pathname })
+      // hq knows a page by its Indonesian path, with `/en` before it for the English one.
+      const { path } = found.page
+      report(options, request, {
+        type: 'view',
+        path: found.locale === 'id' ? path : `/en${path === '/' ? '' : path}`,
+      })
     }
     return response
   }

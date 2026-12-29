@@ -12,10 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as NgobrolRouteImport } from './routes/ngobrol'
+import { Route as PrivasiRouteImport } from './routes/privasi'
 import { Route as TerkirimRouteImport } from './routes/terkirim'
 import { Route as EnIndexRouteImport } from './routes/en/index'
 import { Route as EnSplatRouteImport } from './routes/en/$'
 import { Route as EnNgobrolRouteImport } from './routes/en/ngobrol'
+import { Route as EnPrivacyRouteImport } from './routes/en/privacy'
 import { Route as EnTerkirimRouteImport } from './routes/en/terkirim'
 
 const IndexRoute = IndexRouteImport.update({
@@ -31,6 +33,11 @@ const SplatRoute = SplatRouteImport.update({
 const NgobrolRoute = NgobrolRouteImport.update({
   id: '/ngobrol',
   path: '/ngobrol',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivasiRoute = PrivasiRouteImport.update({
+  id: '/privasi',
+  path: '/privasi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TerkirimRoute = TerkirimRouteImport.update({
@@ -53,6 +60,11 @@ const EnNgobrolRoute = EnNgobrolRouteImport.update({
   path: '/en/ngobrol',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnPrivacyRoute = EnPrivacyRouteImport.update({
+  id: '/en/privacy',
+  path: '/en/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnTerkirimRoute = EnTerkirimRouteImport.update({
   id: '/en/terkirim',
   path: '/en/terkirim',
@@ -63,9 +75,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/ngobrol': typeof NgobrolRoute
+  '/privasi': typeof PrivasiRoute
   '/terkirim': typeof TerkirimRoute
   '/en/$': typeof EnSplatRoute
   '/en/ngobrol': typeof EnNgobrolRoute
+  '/en/privacy': typeof EnPrivacyRoute
   '/en/terkirim': typeof EnTerkirimRoute
   '/en/': typeof EnIndexRoute
 }
@@ -73,9 +87,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/ngobrol': typeof NgobrolRoute
+  '/privasi': typeof PrivasiRoute
   '/terkirim': typeof TerkirimRoute
   '/en/$': typeof EnSplatRoute
   '/en/ngobrol': typeof EnNgobrolRoute
+  '/en/privacy': typeof EnPrivacyRoute
   '/en/terkirim': typeof EnTerkirimRoute
   '/en': typeof EnIndexRoute
 }
@@ -84,9 +100,11 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/ngobrol': typeof NgobrolRoute
+  '/privasi': typeof PrivasiRoute
   '/terkirim': typeof TerkirimRoute
   '/en/$': typeof EnSplatRoute
   '/en/ngobrol': typeof EnNgobrolRoute
+  '/en/privacy': typeof EnPrivacyRoute
   '/en/terkirim': typeof EnTerkirimRoute
   '/en/': typeof EnIndexRoute
 }
@@ -96,9 +114,11 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/ngobrol'
+    | '/privasi'
     | '/terkirim'
     | '/en/$'
     | '/en/ngobrol'
+    | '/en/privacy'
     | '/en/terkirim'
     | '/en/'
   fileRoutesByTo: FileRoutesByTo
@@ -106,9 +126,11 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/ngobrol'
+    | '/privasi'
     | '/terkirim'
     | '/en/$'
     | '/en/ngobrol'
+    | '/en/privacy'
     | '/en/terkirim'
     | '/en'
   id:
@@ -116,9 +138,11 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/ngobrol'
+    | '/privasi'
     | '/terkirim'
     | '/en/$'
     | '/en/ngobrol'
+    | '/en/privacy'
     | '/en/terkirim'
     | '/en/'
   fileRoutesById: FileRoutesById
@@ -127,9 +151,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
   NgobrolRoute: typeof NgobrolRoute
+  PrivasiRoute: typeof PrivasiRoute
   TerkirimRoute: typeof TerkirimRoute
   EnSplatRoute: typeof EnSplatRoute
   EnNgobrolRoute: typeof EnNgobrolRoute
+  EnPrivacyRoute: typeof EnPrivacyRoute
   EnTerkirimRoute: typeof EnTerkirimRoute
   EnIndexRoute: typeof EnIndexRoute
 }
@@ -155,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/ngobrol'
       fullPath: '/ngobrol'
       preLoaderRoute: typeof NgobrolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privasi': {
+      id: '/privasi'
+      path: '/privasi'
+      fullPath: '/privasi'
+      preLoaderRoute: typeof PrivasiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terkirim': {
@@ -185,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnNgobrolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/privacy': {
+      id: '/en/privacy'
+      path: '/en/privacy'
+      fullPath: '/en/privacy'
+      preLoaderRoute: typeof EnPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/terkirim': {
       id: '/en/terkirim'
       path: '/en/terkirim'
@@ -199,9 +239,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
   NgobrolRoute: NgobrolRoute,
+  PrivasiRoute: PrivasiRoute,
   TerkirimRoute: TerkirimRoute,
   EnSplatRoute: EnSplatRoute,
   EnNgobrolRoute: EnNgobrolRoute,
+  EnPrivacyRoute: EnPrivacyRoute,
   EnTerkirimRoute: EnTerkirimRoute,
   EnIndexRoute: EnIndexRoute,
 }

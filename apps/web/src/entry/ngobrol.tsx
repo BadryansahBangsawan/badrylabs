@@ -1,7 +1,9 @@
 import type { Contacts, Locale } from '@badrylabs/contract'
 import type { ReactNode } from 'react'
+import { localePath } from '../seo/pages'
 import type { StoryField } from './check'
-import { AlertIcon, ArrowIcon, CloseIcon, InstagramIcon, WhatsAppIcon } from './icons'
+import { ContactLinks } from './contact-links'
+import { AlertIcon, ArrowIcon, CloseIcon } from './icons'
 import type { Attempt } from './story'
 import { talkPath, words } from './words'
 
@@ -79,21 +81,11 @@ export function Ngobrol({ locale, contacts, siteKey, attempt }: Props) {
           <span data-label>{t.send}</span>
           <ArrowIcon />
         </button>
-        <p className="talk-privacy">{t.privacy}</p>
+        <p className="talk-privacy">
+          {t.privacy} · <a href={localePath('/privasi', locale)}>{t.privacyLink}</a>
+        </p>
       </form>
-      {contacts && (
-        <div className="talk-links">
-          <a className="side-button" href={`https://ig.me/m/${contacts.instagram}`}>
-            <InstagramIcon />
-            <span className="wide">DM @{contacts.instagram}</span>
-            <span className="narrow">Instagram</span>
-          </a>
-          <a className="side-button" href={`https://wa.me/${contacts.whatsapp}`}>
-            <WhatsAppIcon />
-            WhatsApp
-          </a>
-        </div>
-      )}
+      {contacts && <ContactLinks contacts={contacts} />}
       <a className="talk-close" href={words[locale].home} aria-label={t.close} title={t.close}>
         <CloseIcon />
       </a>

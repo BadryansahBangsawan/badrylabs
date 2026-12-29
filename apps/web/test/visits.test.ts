@@ -24,6 +24,17 @@ describe('visits', () => {
     expect(sent[0]?.headers.get('x-client-agent')).toBe('Phone')
   })
 
+  it('names a page with an English path of its own as hq knows it', async () => {
+    const { sent, app } = site()
+    for (const path of ['/privasi', '/en/privacy', '/en/ngobrol', '/en']) await app(at(path))
+    expect(sent.map((s) => JSON.parse(s.body).path)).toEqual([
+      '/privasi',
+      '/en/privasi',
+      '/en/ngobrol',
+      '/en',
+    ])
+  })
+
   it('counts neither prefetches nor other paths', async () => {
     const { sent, app } = site()
     await app(at('/', { headers: { 'sec-purpose': 'prefetch' } }))

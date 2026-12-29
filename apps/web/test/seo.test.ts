@@ -6,7 +6,8 @@ import { PAGES, type SitePage } from '../src/seo/pages'
 import { headTags, sitemap, withSeo } from '../src/server/seo'
 
 const origin = 'https://badrylabs.com'
-const html = '<!doctype html><html><head><title>x</title></head><body></body></html>'
+const html =
+  '<!doctype html><html><head><title>x</title><meta name="description" content="x"/></head><body></body></html>'
 const app = withSeo(
   async () => new Response(html, { headers: { 'content-type': 'text/html' } }),
   env.SNAPSHOT,
@@ -20,6 +21,7 @@ describe('what search engines read', () => {
   it('gives a page its title, description, canonical and picture', async () => {
     const page = await (await get('/?utm=1')).text()
     expect(page).toContain('<title>badry.labs: Satu orang, lima aplikasi</title>')
+    expect(page.match(/name="description"/g)).toHaveLength(1)
     expect(page).toContain('<link rel="canonical" href="https://badrylabs.com/">')
     expect(page).toContain('content="https://badrylabs.com/og/home-id.png"')
     const data = JSON.parse(page.match(/ld\+json">(.*?)<\/script>/)?.[1] ?? '{}')
@@ -45,6 +47,10 @@ describe('what search engines read', () => {
     expect(all).toContain('<loc>https://badrylabs.com/en</loc>')
     const live = await (await get('/sitemap.xml')).text()
     expect(live).toContain('<loc>https://badrylabs.com/</loc>')
+    expect(live).toContain(
+      '<loc>https://badrylabs.com/privasi</loc><xhtml:link rel="alternate" hreflang="id" href="https://badrylabs.com/privasi"/><xhtml:link rel="alternate" hreflang="en" href="https://badrylabs.com/en/privacy"/>',
+    )
+    expect(live).toContain('<loc>https://badrylabs.com/en/privacy</loc>')
     expect(await (await get('/robots.txt')).text()).toContain(
       'Sitemap: https://badrylabs.com/sitemap.xml',
     )

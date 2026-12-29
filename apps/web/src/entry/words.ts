@@ -16,6 +16,7 @@ interface EntryWords {
     send: string
     sending: string
     privacy: string
+    privacyLink: string
     close: string
     trap: string
     errors: Record<StoryError, string>
@@ -37,6 +38,7 @@ export const words: Record<Locale, EntryWords> = {
       send: 'Kirim cerita',
       sending: 'Lagi dikirim…',
       privacy: 'Cuma dipakai buat balas kamu',
+      privacyLink: 'Privasi',
       close: 'Tutup',
       trap: 'Kosongin yang ini',
       errors: {
@@ -78,6 +80,7 @@ export const words: Record<Locale, EntryWords> = {
       send: 'Send it over',
       sending: 'Sending…',
       privacy: 'Only used to reply to you',
+      privacyLink: 'Privacy',
       close: 'Close',
       trap: 'Leave this one empty',
       errors: {

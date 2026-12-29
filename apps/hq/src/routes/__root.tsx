@@ -9,7 +9,7 @@ import {
   useLocation,
 } from '@tanstack/react-router'
 import { NothingFound } from '../components/states'
-import { readTheme } from '../lib/theme'
+import { readTheme, type Theme } from '../lib/theme'
 import styles from '../styles.css?url'
 
 const font = (href: string) => ({
@@ -20,6 +20,20 @@ const font = (href: string) => ({
   href,
 })
 
+/** The colour of the browser around the page: `--page` of the theme. */
+const PAGE = { light: '#ffffff', dark: '#0c0d0e' }
+
+/** Not in `head` of the route: the router keeps only the last `meta` of a name. */
+const ThemeColor = ({ theme }: { theme: Theme }) =>
+  theme === 'auto' ? (
+    <>
+      <meta name="theme-color" content={PAGE.light} media="(prefers-color-scheme: light)" />
+      <meta name="theme-color" content={PAGE.dark} media="(prefers-color-scheme: dark)" />
+    </>
+  ) : (
+    <meta name="theme-color" content={PAGE[theme]} />
+  )
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: () => ({ theme: readTheme() }),
   head: () => ({
@@ -29,7 +43,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: 'robots', content: 'noindex' },
       { title: 'badry.labs hq' },
     ],
-    links: [font(medium), font(semibold), { rel: 'stylesheet', href: styles }],
+    links: [
+      font(medium),
+      font(semibold),
+      { rel: 'stylesheet', href: styles },
+      // The .ico first: a browser that can draw the .svg takes the later one.
+      { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'manifest', href: '/site.webmanifest' },
+    ],
   }),
   notFoundComponent: UnknownPage,
   component: Root,
@@ -41,6 +64,7 @@ function Root() {
     <html lang="id" data-theme={theme === 'auto' ? undefined : theme}>
       <head>
         <HeadContent />
+        <ThemeColor theme={theme} />
       </head>
       <body>
         <Outlet />

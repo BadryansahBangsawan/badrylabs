@@ -6,7 +6,8 @@ export default defineConfig({
     name: 'badrylabs-web',
     compatibilityDate: '2026-08-15',
     compatibilityFlags: ['nodejs_compat'],
-    observability: { enabled: true },
+    // Without the log of each request: it would hold the visitor's address and browser.
+    observability: { enabled: true, logs: { enabled: true, invocationLogs: false } },
     entrypoint,
     env: {
       // Only web reaches this entrypoint: hq's public address does not serve it.
