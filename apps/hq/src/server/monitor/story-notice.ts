@@ -15,5 +15,5 @@ export function storyNotice(env: Env, storyId: string, now: number) {
     `insert into alerts (id, key, kind, title, detail, opened_at, closed_at, closed_sent_at, push_closed_sent_at)
      select ?1, 'story:' || id, ?2, 'Cerita baru masuk', ?3 || id, ?4, ?4, ?4, ?4
      from stories where id = ?5`,
-  ).bind(crypto.randomUUID(), STORY_KIND, `${HQ_URL}/situs?cerita=`, now, storyId)
+  ).bind(crypto.randomUUID(), STORY_KIND, `${HQ_URL}/situs?story=`, now, storyId)
 }

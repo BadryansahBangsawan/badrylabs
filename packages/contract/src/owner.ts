@@ -134,3 +134,46 @@ export const HistoryPage = named(
   }),
 )
 export type HistoryPage = z.infer<typeof HistoryPage>
+
+const password = z.string().min(1).max(128)
+const totp = z.string().regex(/^\d{6}$/)
+
+export const SecurityStatus = named(
+  'SecurityStatus',
+  z.object({ totpEnabled: z.boolean(), recoveryCodesLeft: count }),
+)
+export type SecurityStatus = z.infer<typeof SecurityStatus>
+
+/** Ends every other session. */
+export const PasswordChange = named(
+  'PasswordChange',
+  z.object({ currentPassword: password, newPassword: z.string().min(12).max(128), totp }),
+)
+export type PasswordChange = z.infer<typeof PasswordChange>
+
+export const PasswordCheck = named('PasswordCheck', z.object({ password, totp }))
+export type PasswordCheck = z.infer<typeof PasswordCheck>
+
+/** Exactly one of `totp` and `recoveryCode`: the second for an owner without the phone. */
+export const AuthenticatorStart = named(
+  'AuthenticatorStart',
+  z
+    .object({ password, totp: totp.optional(), recoveryCode: z.string().max(40).optional() })
+    .refine((v) => (v.totp === undefined) !== (v.recoveryCode === undefined), { path: ['totp'] }),
+)
+export type AuthenticatorStart = z.infer<typeof AuthenticatorStart>
+
+/** The new `otpauth:` address. The old authenticator works until the new one is confirmed. */
+export const AuthenticatorSetup = named('AuthenticatorSetup', z.object({ totpUri: z.string() }))
+export type AuthenticatorSetup = z.infer<typeof AuthenticatorSetup>
+
+/** A code of the new authenticator. */
+export const AuthenticatorCheck = named('AuthenticatorCheck', z.object({ totp }))
+export type AuthenticatorCheck = z.infer<typeof AuthenticatorCheck>
+
+/** Answered once; the earlier codes stop working. */
+export const RecoveryCodes = named(
+  'RecoveryCodes',
+  z.object({ recoveryCodes: z.array(z.string()) }),
+)
+export type RecoveryCodes = z.infer<typeof RecoveryCodes>

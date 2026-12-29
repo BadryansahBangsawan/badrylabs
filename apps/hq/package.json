@@ -13,6 +13,7 @@
     "owner:create": "bun scripts/create-owner.ts"
   },
   "dependencies": {
+    "@better-auth/utils": "0.5.3",
     "@badrylabs/contract": "workspace:*",
     "@badrylabs/db": "workspace:*",
     "@badrylabs/ui": "workspace:*",

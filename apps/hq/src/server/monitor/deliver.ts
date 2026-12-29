@@ -92,7 +92,9 @@ const minutes = (alert: Alert) =>
 const openedText = (alert: Alert) =>
   alert.kind === 'new_story'
     ? `📩 ${alert.title}\n${alert.detail}`
-    : `🔴 ${alert.title}\n${alert.detail}\nSejak ${wibClock(alert.openedAt)} WIB`
+    : alert.kind === 'security'
+      ? `🔐 ${alert.title}\n${alert.detail}\nPukul ${wibClock(alert.openedAt)} WIB`
+      : `🔴 ${alert.title}\n${alert.detail}\nSejak ${wibClock(alert.openedAt)} WIB`
 
 const closedText = (alert: Alert) =>
   `🟢 ${closedTitle(alert)}\n${alert.app ? `${alert.app} · ` : ''}${minutes(alert)} menit, sampai ${wibClock(alert.closedAt as Date)} WIB`
@@ -112,7 +114,9 @@ export async function deliverAlert(env: Env, id: string, now: Date, channels = c
     for (const name of Object.keys(MARKS) as ChannelName[]) await skip(db, alert, name, now)
     return
   }
-  if (notifications.quietHours && within(wibClock(now), notifications.quietHours)) return
+  // Someone else in the account cannot wait for the morning.
+  const quiet = alert.kind !== 'security' && notifications.quietHours
+  if (quiet && within(wibClock(now), quiet)) return
   if (!channels.some((channel) => channel.configured)) return
 
   const failed: unknown[] = []

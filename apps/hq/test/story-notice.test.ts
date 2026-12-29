@@ -60,7 +60,7 @@ describe('a new story', () => {
     await post('key-0001')
     await work()
     const [{ id } = { id: '' }] = await createDb(env.DB).select().from(schema.stories)
-    expect(sent).toEqual([`📩 Cerita baru masuk\nhttps://hq.badrylabs.com/situs?cerita=${id}`])
+    expect(sent).toEqual([`📩 Cerita baru masuk\nhttps://hq.badrylabs.com/situs?story=${id}`])
     expect(await pendingAlerts(env)).toEqual([])
     const [row] = await createDb(env.DB).select().from(schema.alerts)
     expect(JSON.stringify(row)).not.toMatch(/sari|Sari|kasir/)
