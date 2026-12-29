@@ -2,7 +2,7 @@ import type { AppSlug, Locale } from '@badrylabs/contract'
 
 /** A public page that may be kept at the edge and listed for search engines. */
 export interface SitePage {
-  /** Indonesian path; English is the same under `/en`. */
+  /** Indonesian path; `localePath` gives the English one. */
   path: string
   app?: AppSlug
   /** Set when the route exists, per language. scripts/seo-routes.test.ts keeps it true. */
@@ -133,13 +133,16 @@ export const PAGES: SitePage[] = [
   },
 ]
 
-/** `/en/awet` is the page `/awet` in English. */
-export function findPage(pathname: string): { page: SitePage; locale: Locale } | null {
-  const english = pathname === '/en' || pathname.startsWith('/en/')
-  const path = english ? pathname.slice(3) || '/' : pathname
-  const page = PAGES.find((candidate) => candidate.path === path)
-  return page ? { page, locale: english ? 'en' : 'id' } : null
-}
+/** English paths that are more than `/en` before the Indonesian one. */
+const ENGLISH: Record<string, string> = { '/': '/en', '/privasi': '/en/privacy' }
 
 export const localePath = (path: string, locale: Locale) =>
-  locale === 'id' ? path : path === '/' ? '/en' : `/en${path}`
+  locale === 'id' ? path : (ENGLISH[path] ?? `/en${path}`)
+
+/** `/en/awet` is the page `/awet` in English. */
+export function findPage(pathname: string): { page: SitePage; locale: Locale } | null {
+  const locale = /^\/en(\/|$)/.test(pathname) ? 'en' : 'id'
+  const asked = pathname === '/en/' ? '/en' : pathname
+  const page = PAGES.find((candidate) => localePath(candidate.path, locale) === asked)
+  return page ? { page, locale } : null
+}
