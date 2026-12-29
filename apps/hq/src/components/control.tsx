@@ -279,18 +279,31 @@ function ListOfApp({
   const online = useOnline()
   const { data, error, isFetching, isPlaceholderData, dataUpdatedAt, refetch } = result
   const { name } = APPS[app]
+  const top = useRef<HTMLDivElement>(null)
+  /** The next page starts at its first row, for the eyes and for the keyboard. */
+  const toTop = () => {
+    const list = top.current
+    if (!list) return
+    if (list.getBoundingClientRect().top < 0) list.scrollIntoView()
+    list.focus({ preventScroll: true })
+  }
   // Another app may still have what is looked for.
   if (!alone && data?.total === 0) return null
 
   const body = data ? (
-    <div className={isPlaceholderData ? 'opacity-60' : ''}>
+    <div
+      ref={top}
+      tabIndex={-1}
+      // A last page of a few rows is still as high as the screen, so the list stays where it is.
+      className={`scroll-mt-4 outline-none ${page > 1 ? 'min-h-dvh' : ''} ${isPlaceholderData ? 'opacity-60' : ''}`}
+    >
       <Rows app={app} rows={data.items} now={dataUpdatedAt} />
       {alone && data.items.length === 0 && (
         <p className="py-4 text-body text-ink-second">Halaman ini kosong.</p>
       )}
       {alone && (data.total > data.pageSize || page > 1) && (
         <div className="pt-1.5">
-          <Pager page={page} size={data.pageSize} total={data.total} param="hal" />
+          <Pager page={page} size={data.pageSize} total={data.total} param="hal" onTurn={toTop} />
         </div>
       )}
     </div>

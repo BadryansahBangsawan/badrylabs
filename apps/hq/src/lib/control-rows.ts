@@ -1,8 +1,8 @@
 import type { OpsAccount, OpsAction, OpsAppSlug, OpsOrganization } from '@badrylabs/contract'
 import { type Kind, sourcesOf } from './control-search'
 
-/** As many as fit on a laptop without scrolling, like in the drawing. */
-export const ROWS_PER_PAGE = 6
+/** More than the drawing shows: with six, 1.200 people were 200 pages. */
+export const ROWS_PER_PAGE = 20
 /** Per app when two of them are on one screen. */
 export const ROWS_PER_APP = 5
 
