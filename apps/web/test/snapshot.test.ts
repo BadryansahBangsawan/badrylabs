@@ -9,7 +9,7 @@ const snapshot: SiteSnapshot = samples.publishSite.normal
 const publish = (value: SiteSnapshot) => env.SNAPSHOT.put(SNAPSHOT_KEY, JSON.stringify(value))
 const cache = (caches as unknown as { default: Cache }).default
 
-function site(commit: string) {
+function site(build: string) {
   let renders = 0
   const work: Promise<unknown>[] = []
   const app = withEdgeCache(
@@ -18,7 +18,7 @@ function site(commit: string) {
       const published = await readSnapshot(env.SNAPSHOT)
       return new Response(`version ${published?.snapshot.version}`)
     },
-    { kv: env.SNAPSHOT, cache, commit, keep: (p) => void work.push(p) },
+    { kv: env.SNAPSHOT, cache, build, keep: (p) => void work.push(p) },
   )
   return {
     renders: () => renders,

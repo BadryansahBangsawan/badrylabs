@@ -11,8 +11,8 @@ CATATSALDO_OPS_SECRET=
 TELEGRAM_BOT_TOKEN=
 # Chat that receives the alerts.
 TELEGRAM_CHAT_ID=
-# Checks the bot challenge of the site's contact form. Without it no story is taken; locally use
-# Cloudflare's published test secret.
+# Checks the bot challenge of the site's contact form. Without it no story is taken. `vite dev` has
+# Cloudflare's published test secret already, see vite.config.ts.
 TURNSTILE_SECRET_KEY=
 # Reads releases, stars, downloads, changes and builds from GitHub: a fine-grained token with read
 # access to the contents, metadata and actions of the owner's repositories.

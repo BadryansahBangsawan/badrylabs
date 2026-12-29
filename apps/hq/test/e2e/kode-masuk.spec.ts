@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 const TOTP = '**/api/auth/two-factor/verify-totp'
 const RECOVERY = '**/api/auth/two-factor/verify-backup-code'

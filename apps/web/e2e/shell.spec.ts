@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { AT_CHECK, ball, card, comesToRest, LAPTOP, open, PHONE, scrollTo } from './page'
 
 test.describe('the opening', () => {

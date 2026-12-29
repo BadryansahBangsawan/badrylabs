@@ -10,7 +10,7 @@ function post(values: Record<string, string>, accept = 'text/html') {
   return new Request('https://example.com/ngobrol', {
     method: 'POST',
     headers: { accept },
-    body: new URLSearchParams(values),
+    body: new URLSearchParams({ 'cf-turnstile-response': 'token', ...values }),
   })
 }
 
@@ -41,7 +41,7 @@ describe('the rules of the form', () => {
 })
 
 describe('receiving a story', () => {
-  it('sends it and shows the sent page with the contact, without JavaScript', async () => {
+  it('sends it and shows the sent page with the contact', async () => {
     const send = arrives()
     const response = await receiveStory(post(good), 'id', send, drawn)
     expect(response.status).toBe(303)
@@ -75,6 +75,17 @@ describe('receiving a story', () => {
       errors: { contact: 'contact_number' },
       failure: null,
     })
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it('answers a post without a token, as without JavaScript, and never asks hq', async () => {
+    const send = arrives()
+    const bare = { ...good, 'cf-turnstile-response': '' }
+    const page = await receiveStory(post(bare), 'id', send, drawn)
+    expect(await page.json()).toEqual({ values: good, errors: {}, failure: 'bot_check_failed' })
+    const script = await receiveStory(post(bare, 'application/json'), 'id', send, drawn)
+    expect(script.status).toBe(403)
+    expect(ApiError.parse(await script.json()).error.code).toBe('bot_check_failed')
     expect(send).not.toHaveBeenCalled()
   })
 

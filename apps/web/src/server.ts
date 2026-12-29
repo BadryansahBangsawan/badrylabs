@@ -4,6 +4,7 @@ import { withEdgeCache } from './server/edge'
 import { withHealth } from './server/health'
 import { withErrorShape } from './server/not-found'
 import { renderDocument } from './server/render'
+import { withSecurityHeaders } from './server/security'
 import { withSeo } from './server/seo'
 import { withVisits } from './server/visits'
 
@@ -16,10 +17,14 @@ const pages = import.meta.env.DEV
   : withEdgeCache(render, {
       kv: env.SNAPSHOT,
       cache: (caches as unknown as { default: Cache }).default,
-      commit: __APP_COMMIT__,
+      // The form carries the site key, so another key is another page.
+      build: `${__APP_COMMIT__}-${env.TURNSTILE_SITE_KEY}`,
       keep: waitUntil,
     })
 
 const counted = withVisits(pages, { hq: env.HQ, keep: waitUntil })
 
-export default { fetch: withHealth(withErrorShape(counted)) }
+const answers = withHealth(withErrorShape(counted))
+
+// `vite dev` adds inline scripts of its own, which the policy would refuse.
+export default { fetch: import.meta.env.DEV ? answers : withSecurityHeaders(answers) }

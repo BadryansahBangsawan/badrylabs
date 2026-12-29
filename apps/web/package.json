@@ -7,7 +7,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "cf deploy --prebuilt --no-provision",
+    "deploy": "bun ../../scripts/check-site-key.ts && cf deploy --prebuilt --no-provision",
     "cf-typegen": "cf workers types",
     "e2e": "vite build --mode sample && playwright test"
   },

@@ -2,6 +2,7 @@
 import type { ApiError, Locale } from '@badrylabs/contract'
 import { checkStory, cleanStory, STORY_FIELDS, type StoryField } from '../entry/check'
 import { type SendFailure, sentPath, words } from '../entry/words'
+import { botCheck } from './turnstile'
 
 const DRAFT = 'ngobrol'
 const TIMEOUT_MS = 15_000
@@ -18,6 +19,9 @@ function attach(form: HTMLFormElement) {
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')
   const label = form.querySelector('[data-label]')
   let sending = false
+  const check = botCheck(form.querySelector('[data-turnstile]') as HTMLElement, locale)
+  form.addEventListener('focusin', check.load)
+  form.addEventListener('input', check.load)
 
   const values = () =>
     cleanStory({
@@ -76,7 +80,9 @@ function attach(form: HTMLFormElement) {
 
   // Back from the sent page can bring this one back as it was left, still locked.
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) lock(false)
+    if (!event.persisted) return
+    lock(false)
+    check.again()
   })
 
   form.addEventListener('submit', async (event) => {
@@ -93,8 +99,14 @@ function attach(form: HTMLFormElement) {
 
     lock(true)
     say('form', undefined)
-    const failure = await send(form)
+    const token = await check.token()
+    if (!token) {
+      lock(false)
+      return fail(navigator.onLine ? 'bot_check_failed' : 'offline')
+    }
+    const failure = await send(form, token)
     if (failure) {
+      check.again()
       lock(false)
       return fail(failure)
     }
@@ -111,12 +123,14 @@ function attach(form: HTMLFormElement) {
   })
 }
 
-async function send(form: HTMLFormElement): Promise<SendFailure | null> {
+async function send(form: HTMLFormElement, token: string): Promise<SendFailure | null> {
+  const body = new FormData(form)
+  body.set('cf-turnstile-response', token)
   try {
     const response = await fetch(form.action, {
       method: 'POST',
       headers: { accept: 'application/json' },
-      body: new FormData(form),
+      body,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (response.ok) return null

@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Site, StoriesPage } from '@badrylabs/contract'
-import { expect, type Page, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { SampleSite } from '../../src/data/samples-site'
+import { expect, test } from './fixtures'
 
 interface Call {
   method: string

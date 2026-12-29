@@ -55,11 +55,18 @@ export async function receiveStory<Drawn>(
     return refuse({ code: 'invalid_request', message, field }, errors, null)
   }
 
+  // Without JavaScript there is no token, so hq is not asked: the answer can only be no.
+  const turnstileToken = read('cf-turnstile-response')
+  if (!turnstileToken) {
+    const message = words.id.talk.failures.bot_check_failed
+    return refuse({ code: 'bot_check_failed', message }, {}, 'bot_check_failed')
+  }
+
   const answer = await send(
     {
       ...values,
       locale,
-      turnstileToken: read('cf-turnstile-response'),
+      turnstileToken,
       website: read('website').slice(0, 200),
     },
     await storyKey(values),
