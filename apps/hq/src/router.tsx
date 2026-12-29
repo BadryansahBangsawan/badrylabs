@@ -1,8 +1,8 @@
-import { watchVersion } from '@badrylabs/ui/version'
 import { QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
 import { ApiFailure } from './data/answer'
+import { watchNewVersion } from './lib/new-version'
 import { reportError } from './lib/report-errors'
 import { routeTree } from './routeTree.gen'
 
@@ -30,16 +30,7 @@ export function getRouter() {
   })
   setupRouterSsrQueryIntegration({ router, queryClient })
 
-  if (typeof window !== 'undefined') {
-    watchVersion({
-      running: { version: __APP_VERSION__, commit: __APP_COMMIT__ },
-      onNavigate: (listener) =>
-        router.subscribe('onBeforeNavigate', (event) => {
-          if (event.pathChanged) listener(event.toLocation.href)
-        }),
-      reload: (href) => window.location.assign(href),
-    })
-  }
+  watchNewVersion(router, queryClient)
 
   return router
 }

@@ -1,4 +1,5 @@
 import handler from '@tanstack/react-start/server-entry'
+import { withBuildHeader } from './server/build-header'
 import { withHealth } from './server/health'
 import { withRequestLog } from './server/log'
 import { type AlertMessage, consumeAlerts } from './server/monitor/deliver'
@@ -8,7 +9,9 @@ import { withErrorShape } from './server/not-found'
 export { SiteEntrypoint } from './server/site-entrypoint'
 
 export default {
-  fetch: withRequestLog(withHealth(withErrorShape((request) => handler.fetch(request)))),
+  fetch: withBuildHeader(
+    withRequestLog(withHealth(withErrorShape((request) => handler.fetch(request)))),
+  ),
   scheduled: (controller: ScheduledController, env: Env) =>
     runTick(env, new Date(controller.scheduledTime)),
   queue: (batch: MessageBatch<unknown>, env: Env) =>

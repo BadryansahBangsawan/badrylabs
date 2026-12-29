@@ -1,6 +1,7 @@
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { getCookie, getRequest } from '@tanstack/react-start/server'
 import { readCookie } from '../lib/cookie'
+import { readBuild } from '../lib/new-version'
 import { readAnswer } from './answer'
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
@@ -16,7 +17,7 @@ const send = createIsomorphicFn()
     const cookie = headers.get('cookie') ?? ''
     return api.fetch(new Request(new URL(path, url), { headers: { cookie } }), env)
   })
-  .client((path: string, init?: RequestInit) => fetch(path, init))
+  .client((path: string, init?: RequestInit) => fetch(path, init).then(readBuild))
 
 const sampleName = createIsomorphicFn()
   .server(() => getCookie('contoh'))
