@@ -1,6 +1,10 @@
 package com.badrylabs.hq
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
@@ -18,14 +22,32 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.badrylabs.hq.nav.DeepLink
 import com.badrylabs.hq.nav.Destination
 import com.badrylabs.hq.ui.ThemeMode
+import java.io.File
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Before
 import org.junit.Rule
+import org.junit.rules.RuleChain
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 
 /** The whole app on the phone, from a clean start for each test. */
 abstract class HqTest {
-    @get:Rule val compose = createEmptyComposeRule()
+    val compose = createEmptyComposeRule()
+
+    /** What was on screen when a test failed, in the app's own files. */
+    private val picture = object : TestWatcher() {
+        override fun failed(e: Throwable, description: Description) {
+            val shot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
+            File(app.getExternalFilesDir("failed"), "${description.methodName}.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+
+        // Not in @After, which would close the screen before the picture.
+        override fun finished(description: Description) {
+            if (::scenario.isInitialized) scenario.close()
+        }
+    }
+
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(compose).around(picture)
 
     protected val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as TestApp
     protected val server get() = app.server
@@ -42,13 +64,11 @@ abstract class HqTest {
         server.requests.clear()
     }
 
-    @After
-    fun close() {
-        if (::scenario.isInitialized) scenario.close()
-    }
+    protected fun close() = scenario.close()
 
     protected fun open(to: Destination? = null, signedIn: Boolean = true) {
-        if (signedIn) runBlocking { app.session.start("token") }
+        // A second opening in one test goes on with the session and what it stored.
+        if (signedIn) runBlocking { if (app.session.token() == null) app.session.start("token") }
         val intent = Intent(app, MainActivity::class.java).setAction(Intent.ACTION_VIEW)
         if (to != null) intent.data = DeepLink.of(to)
         scenario = ActivityScenario.launch(intent)
@@ -76,13 +96,34 @@ abstract class HqTest {
     protected fun tap(text: String) {
         see(text)
         val target = compose.onAllNodes(hasText(text) and androidx.compose.ui.test.hasClickAction()).onFirst()
-        runCatching { target.performScrollTo() }
-        target.performClick()
+        target.press()
+    }
+
+    /** Taps once it stands still: sheets slide in, and the keyboard pushes the screen up. */
+    protected fun SemanticsNodeInteraction.press() {
+        var last: Rect? = null
+        var still = 0
+        compose.waitUntil("standing still", 10_000) {
+            runCatching { performScrollTo() }
+            SystemClock.sleep(80)
+            val now = fetchSemanticsNode().boundsInWindow
+            still = if (now == last) still + 1 else 0
+            last = now
+            still == 3
+        }
+        performClick()
     }
 
     protected fun type(field: String, text: String) {
         val node = compose.onNode(hasSetTextAction() and hasContentDescription(field))
         node.performTextReplacement(text)
+        // It comes when the phone gets to it, and moves what is tapped next.
+        compose.waitUntil("the keyboard", 10_000) { "mInputShown=true" in shell("dumpsys input_method") }
+    }
+
+    private fun shell(command: String): String {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        return ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use { it.readBytes().decodeToString() }
     }
 
     protected fun asked(request: String) = compose.waitUntil("$request sent", 10_000) {
@@ -94,5 +135,9 @@ abstract class HqTest {
         assertIsDisplayed()
     }
 
-    protected fun back() = scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+    /** Waits first: what back does can depend on what was just typed. */
+    protected fun back() {
+        compose.waitForIdle()
+        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+    }
 }
