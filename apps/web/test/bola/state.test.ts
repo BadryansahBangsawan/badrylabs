@@ -34,6 +34,13 @@ describe('who moves the ball', () => {
     }
   })
 
+  it('goes back without a throw, and leaps to a station that moved', () => {
+    for (const state of ['dipegang', 'dilempar', 'terpasang', 'melompat'] as const) {
+      expect(run(state, 'kembali', 'sampai')).toBe('mengikuti')
+      expect(run(state, 'berangkat', 'sampai')).toBe('mengikuti')
+    }
+  })
+
   it('rolls down by itself when the keyboard lets go', () => {
     expect(run('mengikuti', 'pasang', 'lepas')).toBe('dilempar')
   })
