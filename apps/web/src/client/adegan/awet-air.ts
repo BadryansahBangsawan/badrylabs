@@ -91,7 +91,7 @@ export class Permukaan {
       this.columns.map(({ value }, i) => value + (REST[i] as number)),
       WIDE,
       1,
-    )}V130H0Z`
+    )}V54H0Z`
   }
 
   /** The straight edge under which the digits turn dark, in pixels. */

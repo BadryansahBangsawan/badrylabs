@@ -36,7 +36,7 @@ export function Awet({ app, lang }: PropProduk) {
       <div className="air" data-air aria-hidden="true">
         <svg viewBox="0 0 1440 28" preserveAspectRatio="none" aria-hidden="true" data-ombak>
           <path
-            d="M0 14C240 -8 420 34 720 14C1020 -6 1200 34 1440 14V130H0Z"
+            d="M0 14C240 -8 420 34 720 14C1020 -6 1200 34 1440 14V54H0Z"
             fill="currentColor"
             data-permukaan
           />

@@ -34,10 +34,10 @@
       width: 100%;
       height: calc(28 * var(--u));
     }
-    /* It reaches below the section, so that nothing shows under water that is lifted. */
+    /* From below the deepest wave to below the section, so that lifted water shows no gap. */
     .badan {
       position: absolute;
-      inset: calc(128 * var(--u)) 0 calc(-240 * var(--u));
+      inset: calc(52 * var(--u)) 0 calc(-240 * var(--u));
       background: var(--color-awet-water);
     }
   }
