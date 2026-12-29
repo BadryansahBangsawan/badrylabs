@@ -1,5 +1,6 @@
 /* 10 Penutup */
 .tutup {
+  --tahan: 0.4;
   --huruf: 58;
   --k: var(--color-wordmark);
   --w: min(100vw / 390, 1.08 * var(--u));

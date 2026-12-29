@@ -153,8 +153,9 @@
   opacity: 0;
 }
 
-/* The ball is the dot of the word here, so the B is whole again. */
-.bar[data-bar="tutup"] .b-kecil-titik[data-utuh] {
+/* The ball is the dot of the word here, so the B is whole again: once it has landed. */
+.bar[data-bar="tutup"][data-pulih] .b-kecil-titik[data-utuh],
+html:not(.hidup) .bar[data-bar="tutup"] .b-kecil-titik[data-utuh] {
   opacity: 1;
 }
 
