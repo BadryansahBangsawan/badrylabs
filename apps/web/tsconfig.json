@@ -5,6 +5,8 @@
     "src/**/*.tsx",
     "test/**/*.ts",
     "dev/**/*.ts",
+    "e2e/**/*.ts",
+    "playwright.config.ts",
     "vite.config.ts",
     "cloudflare.config.ts",
     ".cloudflare/types/**/*.d.ts"

@@ -8,6 +8,7 @@
       "!**/.output",
       "!**/.wrangler",
       "!**/.cloudflare",
+      "!**/test-results",
       "!**/routeTree.gen.ts",
       "!**/worker-configuration.d.ts",
       "!**/openapi.json",
