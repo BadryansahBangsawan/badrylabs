@@ -1,7 +1,7 @@
 import type { ApiError, ErrorCode } from '@badrylabs/contract'
 import type { Context } from 'hono'
 
-type Status = 400 | 403 | 404 | 409 | 429 | 500
+type Status = 400 | 403 | 404 | 409 | 429 | 500 | 503
 
 /** Answers in the one error shape of the API. */
 export const fail = (

@@ -11,7 +11,8 @@ CATATSALDO_OPS_SECRET=
 TELEGRAM_BOT_TOKEN=
 # Chat that receives the alerts.
 TELEGRAM_CHAT_ID=
-# Checks the bot challenge of the site's contact form.
+# Checks the bot challenge of the site's contact form. Without it no story is taken; locally use
+# Cloudflare's published test secret.
 TURNSTILE_SECRET_KEY=
 # Reads releases, stars, downloads and changes from GitHub.
 GITHUB_TOKEN=
