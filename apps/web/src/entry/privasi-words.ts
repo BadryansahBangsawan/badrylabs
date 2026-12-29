@@ -52,7 +52,7 @@ export const privacyWords: Record<Locale, PrivacyWords> = {
         heading: 'Siapa lagi yang dapat datanya',
         text: [
           'Yang baca ceritamu cuma saya. Situs, database, dan cadangan hariannya ada di Cloudflare.',
-          'Waktu kamu kirim cerita, Cloudflare Turnstile ngecek kamu bukan robot. Turnstile dapat alamat IP dan data browsermu, tapi nggak dapat isi formulirnya.',
+          'Waktu kamu isi dan kirim formulir, Cloudflare Turnstile ngecek kamu bukan robot. Turnstile dapat alamat IP dan data browsermu, tapi nggak dapat apa yang kamu tulis.',
           'Kalau ada cerita baru, saya dikabarin lewat Telegram. Pesannya cuma berisi tautan yang hanya bisa saya buka, tanpa nama, kontak, atau ceritamu.',
           'Kalau kamu pilih Instagram atau WhatsApp, obrolannya ada di sana dan ikut aturan mereka.',
         ],
@@ -102,7 +102,7 @@ export const privacyWords: Record<Locale, PrivacyWords> = {
         heading: 'Who else gets the data',
         text: [
           'I’m the only one who reads your message. The site, the database and its daily backups are stored at Cloudflare.',
-          'When you send a message, Cloudflare Turnstile checks that you’re not a robot. It gets your IP address and browser data, but not what you wrote in the form.',
+          'When you fill in and send the form, Cloudflare Turnstile checks that you’re not a robot. It gets your IP address and browser data, but not what you wrote.',
           'Telegram tells me when a new message arrives. The alert only has a link that I alone can open, without your name, contact or message.',
           'If you choose Instagram or WhatsApp instead, that chat lives there, under their rules.',
         ],
