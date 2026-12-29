@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "cf deploy --prebuilt --no-provision",
-    "cf-typegen": "cf workers types"
+    "cf-typegen": "cf workers types",
+    "e2e": "vite build --mode sample && playwright test"
   },
   "dependencies": {
     "@badrylabs/contract": "workspace:*",
@@ -22,6 +23,8 @@
     "@badrylabs/db": "workspace:*",
     "@cloudflare/vite-plugin": "2.2.3",
     "@cloudflare/vitest-plugin": "1.13.2",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.1.1",
     "@types/react": "19.3.4",

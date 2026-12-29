@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as DasborRouteImport } from './routes/_dasbor'
+import { Route as KodeMasukRouteImport } from './routes/kode-masuk'
+import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as DasborIndexRouteImport } from './routes/_dasbor/index'
 import { Route as DasborPengaturanRouteImport } from './routes/_dasbor/pengaturan'
 import { Route as DasborPenggunaRouteImport } from './routes/_dasbor/pengguna'
@@ -21,6 +23,16 @@ import { Route as ApiSplatRouteImport } from './routes/api/$'
 
 const DasborRoute = DasborRouteImport.update({
   id: '/_dasbor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KodeMasukRoute = KodeMasukRouteImport.update({
+  id: '/kode-masuk',
+  path: '/kode-masuk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MasukRoute = MasukRouteImport.update({
+  id: '/masuk',
+  path: '/masuk',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DasborIndexRoute = DasborIndexRouteImport.update({
@@ -66,6 +78,8 @@ const ApiSplatRoute = ApiSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof DasborIndexRoute
+  '/kode-masuk': typeof KodeMasukRoute
+  '/masuk': typeof MasukRoute
   '/pengaturan': typeof DasborPengaturanRoute
   '/pengguna': typeof DasborPenggunaRoute
   '/pengumuman': typeof DasborPengumumanRoute
@@ -75,6 +89,8 @@ export interface FileRoutesByFullPath {
   '/api/$': typeof ApiSplatRoute
 }
 export interface FileRoutesByTo {
+  '/kode-masuk': typeof KodeMasukRoute
+  '/masuk': typeof MasukRoute
   '/pengaturan': typeof DasborPengaturanRoute
   '/pengguna': typeof DasborPenggunaRoute
   '/pengumuman': typeof DasborPengumumanRoute
@@ -87,6 +103,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_dasbor': typeof DasborRouteWithChildren
+  '/kode-masuk': typeof KodeMasukRoute
+  '/masuk': typeof MasukRoute
   '/_dasbor/pengaturan': typeof DasborPengaturanRoute
   '/_dasbor/pengguna': typeof DasborPenggunaRoute
   '/_dasbor/pengumuman': typeof DasborPengumumanRoute
@@ -100,6 +118,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/kode-masuk'
+    | '/masuk'
     | '/pengaturan'
     | '/pengguna'
     | '/pengumuman'
@@ -109,6 +129,8 @@ export interface FileRouteTypes {
     | '/api/$'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/kode-masuk'
+    | '/masuk'
     | '/pengaturan'
     | '/pengguna'
     | '/pengumuman'
@@ -120,6 +142,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_dasbor'
+    | '/kode-masuk'
+    | '/masuk'
     | '/_dasbor/pengaturan'
     | '/_dasbor/pengguna'
     | '/_dasbor/pengumuman'
@@ -132,6 +156,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   DasborRoute: typeof DasborRouteWithChildren
+  KodeMasukRoute: typeof KodeMasukRoute
+  MasukRoute: typeof MasukRoute
   ApiSplatRoute: typeof ApiSplatRoute
 }
 
@@ -142,6 +168,20 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof DasborRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kode-masuk': {
+      id: '/kode-masuk'
+      path: '/kode-masuk'
+      fullPath: '/kode-masuk'
+      preLoaderRoute: typeof KodeMasukRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/masuk': {
+      id: '/masuk'
+      path: '/masuk'
+      fullPath: '/masuk'
+      preLoaderRoute: typeof MasukRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_dasbor/': {
@@ -228,6 +268,8 @@ const DasborRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   DasborRoute: DasborRouteWithChildren,
+  KodeMasukRoute: KodeMasukRoute,
+  MasukRoute: MasukRoute,
   ApiSplatRoute: ApiSplatRoute,
 }
 export const routeTree = rootRouteImport
