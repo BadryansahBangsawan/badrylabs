@@ -1,4 +1,4 @@
-import type { DayValue, Overview, OverviewEvent } from '@badrylabs/contract'
+import type { AppSlug, DayValue, Overview, OverviewEvent } from '@badrylabs/contract'
 import { formatDay, wibDay } from './format'
 
 /** Position of a day on the line: both 0 to 1, `y` counted from the top. */
@@ -29,8 +29,14 @@ export function curve(points: Point[]): string {
 export const nearestDay = (x: number, count: number) =>
   Math.min(count - 1, Math.max(0, Math.round(x * (count - 1))))
 
+/** A mark on the line: something that happened to an app, or on the site what brought people in. */
+export type LineEvent = Pick<OverviewEvent, 'id' | 'at' | 'date' | 'label'> & {
+  kind: OverviewEvent['kind'] | 'app' | 'instagram'
+  app: AppSlug | null
+}
+
 export interface Pin {
-  event: OverviewEvent
+  event: LineEvent
   /** Index of the day the event belongs to. */
   day: number
   /** Index of the day it hangs from; differs from `day` when neighbours share a place. */
@@ -44,9 +50,9 @@ export interface Pin {
  * cover each other, so they line up to the left of the newest one. Today belongs to the ball.
  */
 export function placePins(
-  events: OverviewEvent[],
+  events: LineEvent[],
   line: DayValue[],
-  kinds: OverviewEvent['kind'][],
+  kinds: LineEvent['kind'][],
   minGap: number,
 ): Pin[] {
   const index = new Map(line.map((day, i) => [day.date, i]))
@@ -96,7 +102,12 @@ export function downSince(overview: Overview, app: string): string {
 }
 
 /** The days to draw. Before the first measurement all apps together lie flat at zero. */
-export function lineOf({ app, line, days, generatedAt }: Overview): DayValue[] {
+export function lineOf({
+  app,
+  line,
+  days,
+  generatedAt,
+}: Pick<Overview, 'app' | 'line' | 'days' | 'generatedAt'>): DayValue[] {
   if (line.length > 0 || app) return line
   const now = Date.parse(generatedAt)
   return Array.from({ length: days }, (_, i) => ({

@@ -1,4 +1,4 @@
-import { Overview } from '@badrylabs/contract'
+import { Overview, Site, StoriesPage } from '@badrylabs/contract'
 import { describe, expect, it } from 'vitest'
 import { ApiFailure, readAnswer } from '../src/data/answer'
 import { SAMPLE_NAMES, sampleAnswer, sampleOverview } from '../src/data/samples'
@@ -25,6 +25,16 @@ describe('sample answers', () => {
   })
 
   it('names every special day once', () => expect(new Set(SAMPLE_NAMES).size).toBe(5))
+})
+
+describe('the sample site', () => {
+  it.each([undefined, 'pertama', 'panjang'])('%s follows the contract', async (name) => {
+    const read = async (path: string) => (await sampleAnswer(path, name, now)).json()
+    const site = await read('/api/v1/site')
+    expect(Site.parse(site)).toEqual(site)
+    const stories = await read('/api/v1/stories?pageSize=5&state=new')
+    expect(StoriesPage.parse(stories)).toEqual(stories)
+  })
 })
 
 describe('reading an answer', () => {

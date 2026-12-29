@@ -2,10 +2,11 @@
 @import "@badrylabs/ui/tokens.css";
 @import "@badrylabs/ui/fonts.css";
 
-/* Three values of design/dasbor.fig that the shared tokens do not have yet. */
+/* Four values of design/dasbor.fig that the shared tokens do not have yet. */
 :root {
   --review: #ffd54a;
   --neutral: #d5d8dc;
+  --fresh: #c23a08;
   --spring: linear(
     0,
     0.05 5%,
@@ -39,6 +40,7 @@
 @theme inline {
   --color-review: var(--review);
   --color-neutral: var(--neutral);
+  --color-fresh: var(--fresh);
 }
 
 @layer base {
@@ -55,6 +57,10 @@
   body {
     min-height: 100dvh;
     overflow-x: clip;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   :focus-visible {

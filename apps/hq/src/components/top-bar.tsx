@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import { Bell, ChevronDown } from 'lucide-react'
+import { ArrowUpRight, Bell, ChevronDown } from 'lucide-react'
 import { useCallback, useEffect, useRef } from 'react'
 import { overviewQuery } from '../data/overview'
 import { APP_SLUGS, APPS, isAppSlug } from '../lib/apps'
@@ -9,12 +9,32 @@ import { DEFAULT_PERIOD, PERIODS, readSearch } from '../lib/search'
 import { AppLogo, BrandMark } from './app-logo'
 import { Marker, useMarkerMemory } from './marker'
 
-export function TopBar({ showsNumbers }: { showsNumbers: boolean }) {
+export const SITE_URL = 'https://badrylabs.com'
+
+export function TopBar({
+  showsNumbers,
+  opensSite,
+}: {
+  showsNumbers: boolean
+  /** The way to the public site; the drawing has it on a laptop only. */
+  opensSite: boolean
+}) {
   return (
     <header className="flex items-center justify-between gap-2.5 px-4 pt-[max(1rem,env(safe-area-inset-top))] md:px-0 md:pt-7">
       <Switcher />
       <div className="flex shrink-0 items-center gap-2 md:gap-2.5">
         {showsNumbers && <PeriodPicker />}
+        {opensSite && (
+          <a
+            href={SITE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="press hidden h-11 items-center gap-2.5 rounded-full bg-soft px-[18px] font-semibold text-sm md:flex"
+          >
+            <ArrowUpRight aria-hidden="true" className="size-4" />
+            Buka situs
+          </a>
+        )}
         <AlertsLink showsNumbers={showsNumbers} />
         <Link
           to="/pengaturan"

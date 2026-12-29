@@ -10,11 +10,11 @@ export const Route = createFileRoute('/_dasbor')({
 })
 
 function Frame() {
-  const isHome = useLocation({ select: (location) => location.pathname === '/' })
+  const path = useLocation({ select: (location) => location.pathname })
   return (
     <>
       <div className="wide">
-        <TopBar showsNumbers={isHome} />
+        <TopBar showsNumbers={path === '/'} opensSite={path === '/situs'} />
       </div>
       <main className="pb-32">
         <Outlet />

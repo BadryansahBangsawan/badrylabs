@@ -12,14 +12,14 @@ import { Headline } from './headline'
 import { LoadFailed, Loading, NotReleased } from './states'
 import { Timeline } from './timeline'
 
-const useOnline = () =>
+export const useOnline = () =>
   useSyncExternalStore(
     (listener) => onlineManager.subscribe(listener),
     () => onlineManager.isOnline(),
     () => true,
   )
 
-function whyNothingCame(online: boolean, error: Error | null): string {
+export function whyNothingCame(online: boolean, error: Error | null): string {
   if (!online) return 'Kamu lagi offline.'
   // Below 500 the API knows what is wrong and says it in plain words.
   if (error instanceof ApiFailure && error.code && error.status < 500) return error.message

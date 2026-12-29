@@ -3,9 +3,11 @@ import { getCookie, getRequest } from '@tanstack/react-start/server'
 import { readCookie } from '../lib/cookie'
 import { readAnswer } from './answer'
 
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
 /** In the Worker the API is a function call away; the browser goes over the network. */
 const send = createIsomorphicFn()
-  .server(async (path: string, _signal?: AbortSignal): Promise<Response> => {
+  .server(async (path: string, _init?: RequestInit): Promise<Response> => {
     const [{ api }, { env }] = await Promise.all([
       import('../server/api'),
       import('cloudflare:workers'),
@@ -14,17 +16,32 @@ const send = createIsomorphicFn()
     const cookie = headers.get('cookie') ?? ''
     return api.fetch(new Request(new URL(path, url), { headers: { cookie } }), env)
   })
-  .client((path: string, signal?: AbortSignal) => fetch(path, { signal }))
+  .client((path: string, init?: RequestInit) => fetch(path, init))
 
 const sampleName = createIsomorphicFn()
   .server(() => getCookie('contoh'))
   .client(() => readCookie(document.cookie, 'contoh'))
 
-/** Every read of the dashboard goes through here. */
-export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
+async function ask<T>(method: Method, path: string, body?: unknown, signal?: AbortSignal) {
   if (__HQ_SAMPLES__) {
     const { sampleAnswer } = await import('./samples')
-    return readAnswer<T>(await sampleAnswer(path, sampleName(), Date.now()))
+    return readAnswer<T>(await sampleAnswer(path, sampleName(), Date.now(), method, body))
   }
-  return readAnswer<T>(await send(path, signal))
+  return readAnswer<T>(
+    await send(path, {
+      method,
+      signal: signal ?? null,
+      ...(body !== undefined && {
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    }),
+  )
 }
+
+/** Every read of the dashboard goes through here. */
+export const get = <T>(path: string, signal?: AbortSignal) => ask<T>('GET', path, undefined, signal)
+
+/** Every write, from the browser only. */
+export const write = <T>(method: Exclude<Method, 'GET'>, path: string, body?: unknown) =>
+  ask<T>(method, path, body)

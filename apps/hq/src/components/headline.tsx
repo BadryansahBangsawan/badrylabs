@@ -83,7 +83,7 @@ function storeFacts(app: OverviewApp): { value: string; label: string }[] {
   ]
 }
 
-function Change({ delta }: { delta: number | null }) {
+export function Change({ delta }: { delta: number | null }) {
   // Nothing to compare with: the first days.
   if (delta === null) return 'Cek pertama jalan tiap 5 menit'
   if (delta === 0) {
@@ -104,7 +104,7 @@ function Change({ delta }: { delta: number | null }) {
   )
 }
 
-function Staleness({ reason, at }: { reason: 'offline' | 'failed'; at: string }) {
+export function Staleness({ reason, at }: { reason: 'offline' | 'failed'; at: string }) {
   return (
     <span role="status" className="flex items-center gap-1.5 font-semibold text-danger">
       <WifiOff aria-hidden="true" className="size-[17px]" />
