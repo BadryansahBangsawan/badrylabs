@@ -9,22 +9,20 @@ beforeAll(() => applyD1Migrations(env.HQ_DB, env.TEST_MIGRATIONS))
 
 // env.HQ is web's real service binding; behind it runs hq's entrypoint on hq's database.
 it('posts a story over the service binding into the database of hq', async () => {
-  const request = new Request('https://badrylabs.com/api/stories', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'idempotency-key': 'web-1' },
-    body: JSON.stringify({
+  const receipt = await sendStory(
+    env.HQ,
+    new Request('https://badrylabs.com/ngobrol'),
+    {
       text: 'Halo, saya mau tanya soal CatatKerja.',
       name: 'Budi',
       contact: '+62 812 0000 0000',
       locale: 'id',
       turnstileToken: 'token',
-    }),
-  })
+    },
+    'web-key-1',
+  )
 
-  const response = await sendStory(env.HQ, request)
-
-  expect(response.status).toBe(201)
-  const { id } = PublicStoryReceipt.parse(await response.json())
+  const { id } = PublicStoryReceipt.parse(receipt)
   expect(await createDb(env.HQ_DB).select().from(schema.stories)).toMatchObject([
     { id, name: 'Budi', contact: '+62 812 0000 0000' },
   ])
