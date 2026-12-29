@@ -10,15 +10,17 @@ import { withVisits } from './server/visits'
 const app = createStartHandler(renderDocument)
 const render = withSeo((request) => app(request), env.SNAPSHOT)
 
-// `vite dev` renders every time, or an edited component would not show.
-const pages = import.meta.env.DEV
-  ? render
-  : withEdgeCache(render, {
-      kv: env.SNAPSHOT,
-      cache: (caches as unknown as { default: Cache }).default,
-      commit: __APP_COMMIT__,
-      keep: waitUntil,
-    })
+// `vite dev` and the build of the browser tests render every time: the cache only notices a new
+// commit, so an edited component would not show.
+const pages =
+  import.meta.env.DEV || import.meta.env.MODE === 'sample'
+    ? render
+    : withEdgeCache(render, {
+        kv: env.SNAPSHOT,
+        cache: (caches as unknown as { default: Cache }).default,
+        commit: __APP_COMMIT__,
+        keep: waitUntil,
+      })
 
 const counted = withVisits(pages, { hq: env.HQ, keep: waitUntil })
 
