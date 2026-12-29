@@ -1,6 +1,15 @@
 import type { OverviewEvent } from '@badrylabs/contract'
+import { samples } from '@badrylabs/contract/samples'
 import { describe, expect, it } from 'vitest'
-import { curve, nearestDay, placePins, pointsOf, ticksOf } from '../src/lib/timeline'
+import {
+  curve,
+  downSince,
+  lineOf,
+  nearestDay,
+  placePins,
+  pointsOf,
+  ticksOf,
+} from '../src/lib/timeline'
 
 const days = (values: number[]) =>
   values.map((value, i) => ({
@@ -85,5 +94,27 @@ describe('the dates', () => {
       '15 Des',
       '20 Des',
     ])
+  })
+})
+
+describe('the first day', () => {
+  it('draws a flat line that ends today when nothing was measured yet', () => {
+    const { empty } = samples.getOverview
+    const line = lineOf(empty)
+    expect(line).toHaveLength(empty.days)
+    expect(line.at(-1)).toEqual({ date: '2026-12-29', value: 0 })
+    expect(line.every((day) => day.value === 0)).toBe(true)
+  })
+
+  it('invents no line for an app without users', () => {
+    expect(lineOf({ ...samples.getOverview.app, app: 'pairdraw', line: [] })).toEqual([])
+  })
+})
+
+describe('an outage', () => {
+  it('counts from its newest event, or from the last check', () => {
+    const overview = samples.getOverview.normal
+    expect(downSince(overview, 'catatkerja')).toBe('2026-12-08T20:12:00Z')
+    expect(downSince({ ...overview, events: [] }, 'catatkerja')).toBe('2026-12-29T12:40:00Z')
   })
 })

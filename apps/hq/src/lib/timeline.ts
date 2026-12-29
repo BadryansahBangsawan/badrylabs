@@ -1,5 +1,5 @@
-import type { DayValue, OverviewEvent } from '@badrylabs/contract'
-import { formatDay } from './format'
+import type { DayValue, Overview, OverviewEvent } from '@badrylabs/contract'
+import { formatDay, wibDay } from './format'
 
 /** Position of a day on the line: both 0 to 1, `y` counted from the top. */
 export interface Point {
@@ -83,3 +83,24 @@ export function ticksOf(line: DayValue[]): { day: number; label: string }[] {
 /** Days with a server outage, for the red bars. */
 export const outageDays = (events: OverviewEvent[], app: string) =>
   new Set(events.filter((e) => e.kind === 'down' && e.app === app).map((e) => e.date))
+
+/** When the running outage of an app began; the last check when its event has not arrived yet. */
+export function downSince(overview: Overview, app: string): string {
+  const start = overview.events
+    .filter((event) => event.kind === 'down' && event.app === app)
+    .map((event) => event.at)
+    .sort()
+    .at(-1)
+  const checked = overview.apps.find((row) => row.slug === app)?.checkedAt
+  return start ?? checked ?? overview.generatedAt
+}
+
+/** The days to draw. Before the first measurement all apps together lie flat at zero. */
+export function lineOf({ app, line, days, generatedAt }: Overview): DayValue[] {
+  if (line.length > 0 || app) return line
+  const now = Date.parse(generatedAt)
+  return Array.from({ length: days }, (_, i) => ({
+    date: wibDay(now - (days - 1 - i) * 86_400_000),
+    value: 0,
+  }))
+}
