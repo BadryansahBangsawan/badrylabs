@@ -76,10 +76,12 @@ open class HqApp : Application(), RefreshHost, PushHost {
             RefreshSchedule.start(this)
         }
     }
-    override val refreshJob by lazy { RefreshJob(session, repository, push::register) {
+    override val refreshJob by lazy {
+        RefreshJob(session, repository, push::register) {
             Widgets.redraw(this)
             notifications.fillStories()
-        } }
+        }
+    }
 
     override val notifications by lazy {
         Notifications(this, session, Mutes(getSharedPreferences("mutes", MODE_PRIVATE)), repository::storedStory)
