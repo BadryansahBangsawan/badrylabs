@@ -1,4 +1,5 @@
-import { expect, type Page, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { AT_CHECK, away, ball, card, comesToRest, LAPTOP, open, PHONE, scrollTo } from './page'
 
 type Step = { x: number; y: number }

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 for (const [path, heading, back, home] of [
   ['/tidak-ada', 'Halamannya nggak ada', 'Ke beranda', '/'],
