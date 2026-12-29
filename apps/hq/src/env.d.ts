@@ -9,6 +9,9 @@ declare namespace Cloudflare {
     /** Without it every story is answered with 503: none is taken unchecked. */
     TURNSTILE_SECRET_KEY?: string
     GITHUB_TOKEN?: string
+    /** Reads Cloudflare use; without both, that source is off. */
+    CLOUDFLARE_ANALYTICS_TOKEN?: string
+    CLOUDFLARE_ACCOUNT_ID?: string
     TELEGRAM_BOT_TOKEN?: string
     TELEGRAM_CHAT_ID?: string
   }

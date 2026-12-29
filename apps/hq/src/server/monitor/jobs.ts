@@ -2,6 +2,7 @@ import { syncGithub } from '../github'
 import { forgetVisitors } from '../record-visit'
 import { copyToKv } from '../site'
 import { backUpIfDue } from './backup'
+import { syncCloudflare } from './cloudflare'
 import { queuePending } from './deliver'
 import { checkHealth } from './health'
 import { beat } from './heartbeat'
@@ -27,6 +28,7 @@ export async function runTick(env: Env, now: Date) {
     // The first of these runs in a WIB day is at midnight.
     await run('visitors', () => forgetVisitors(env, now.getTime()))
     await run('github', () => syncGithub(env, now.getTime()))
+    await run('cloudflare', () => syncCloudflare(env, now))
     // Puts the new changes line on the site, and repairs a publication whose copy failed.
     await run('site', () => copyToKv(env))
   }
