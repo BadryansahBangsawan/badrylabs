@@ -1,0 +1,13 @@
+import { cloudflareTest } from '@cloudflare/vitest-plugin'
+import { defineConfig } from 'vitest/config'
+import { buildDefines } from '../../scripts/build-info'
+
+export default defineConfig({
+  define: buildDefines(import.meta.dirname),
+  plugins: [
+    cloudflareTest({
+      miniflare: { compatibilityDate: '2026-08-15', compatibilityFlags: ['nodejs_compat'] },
+    }),
+  ],
+  test: { name: 'hq', include: ['test/**/*.test.ts'] },
+})
