@@ -28,16 +28,9 @@ async function password(page: Page, value: string) {
   await page.getByRole('button', { name: 'Masuk', exact: true }).click()
 }
 
-const SCREENS = [
-  '/',
-  '/?app=catatkerja',
-  '/pengguna',
-  '/pengumuman',
-  '/situs',
-  '/riwayat',
-  '/peringatan',
-  '/pengaturan',
-]
+/** They show what another app has, and none is connected here. */
+const BEHIND = ['/pengguna', '/pengumuman']
+const SCREENS = ['/', '/?app=catatkerja', '/situs', '/riwayat', '/peringatan', '/pengaturan']
 
 test('is a build without invented data', () => {
   const files = readdirSync(BUILD, { recursive: true, withFileTypes: true }).filter(
@@ -53,7 +46,7 @@ test('is a build without invented data', () => {
 })
 
 test('opens no screen without a session, and sends none of it', async ({ request }) => {
-  for (const path of SCREENS) {
+  for (const path of [...SCREENS, ...BEHIND]) {
     const answer = await request.get(path, { maxRedirects: 0 })
     expect(answer.status(), path).toBe(307)
     const { pathname, searchParams } = new URL(answer.headers().location ?? '', 'http://hq')
@@ -68,6 +61,8 @@ test('walks from the sign-in to the way out', async ({ page, browser }) => {
   test.setTimeout(120_000)
   const failed: string[] = []
   page.on('response', (answer) => {
+    // An app that is not connected is no failure of hq.
+    if (answer.status() === 503 && answer.url().includes('/api/v1/apps/')) return
     if (answer.status() >= 500) failed.push(`${answer.status()} ${answer.url()}`)
   })
   page.on('pageerror', (error) => failed.push(String(error)))
@@ -101,6 +96,12 @@ test('walks from the sign-in to the way out', async ({ page, browser }) => {
     await expect(page.getByRole('link', { name: 'Peringatan, 1 terbuka' })).toBeVisible()
   }
   expect(reads).toEqual([])
+  for (const path of BEHIND) {
+    await open(page, path)
+    await expect(page.getByText('CatatKerja belum disambungkan')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Peringatan, 1 terbuka' })).toBeVisible()
+  }
+  expect(reads.filter((url) => !url.includes('/api/v1/apps/'))).toEqual([])
   await open(page, '/')
   await expect(page.getByText(/Telegram terkirim \d\d\.\d\d · dicek lagi/)).toBeVisible()
   await expect(page.getByText('Kunci Cloudflare dan GitHub belum dipasang')).toBeVisible()

@@ -110,18 +110,20 @@ export function ControlScreen({
   )
 
   if (loaded.length === 0 && !narrowed) {
-    const error = first.error ?? second.error
+    const silences = online ? lists.map(({ result }) => appSilence(result.error)) : []
+    // In the words of the apps, unless something else is wrong with one of them.
+    const [silence, ...others] = silences.every(Boolean) ? silences : []
     return (
       <>
         {online && loading ? (
           <LoadingList />
         ) : (
           <LoadFailed
-            title={(online && lists.length === 1 && appSilence(error)) || undefined}
+            title={silence ?? undefined}
             text={
-              online && appSilence(error)
-                ? 'Daftarnya muncul di sini begitu tersambung.'
-                : whyNothingCame(online, error)
+              silence
+                ? [...others, 'Daftarnya muncul di sini begitu tersambung.'].join('. ')
+                : whyNothingCame(online, first.error ?? second.error)
             }
             onRetry={retry}
           />

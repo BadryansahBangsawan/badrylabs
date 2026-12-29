@@ -165,6 +165,15 @@ test('tells first use, no answer and not connected apart', async ({ page }) => {
   }
   await openAt(page, 390, LIST)
   await expect(page.getByRole('heading', { name: 'CatatKerja belum disambungkan' })).toBeVisible()
+  // Both silent: each one is named.
+  const serve = control.app.answer.bind(control.app)
+  control.app.answer = (method, path, body) =>
+    path.includes('/catatsaldo/')
+      ? refusal(503, 'app_unavailable', 'CatatSaldo belum bisa dihubungi.')
+      : serve(method, path, body)
+  await openAt(page, 390, '/pengguna')
+  await expect(page.getByRole('heading', { name: 'CatatKerja belum disambungkan' })).toBeVisible()
+  await expect(page.getByText(/CatatSaldo belum bisa dihubungi\. Daftarnya/)).toBeVisible()
   control.silent.answer = refusal(500, 'internal')
   await openAt(page, 390, LIST)
   await expect(page.getByText('Data nggak bisa dimuat')).toBeVisible()
