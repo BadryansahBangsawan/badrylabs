@@ -1,7 +1,7 @@
 import type { Overview, OverviewApp } from '@badrylabs/contract'
 import { Link } from '@tanstack/react-router'
 import { Bug, CircleCheck, Clock, type LucideIcon, Star, Zap, ZapOff } from 'lucide-react'
-import { APPS } from '../lib/apps'
+import { APPS, SOURCES } from '../lib/apps'
 import { useServerNow } from '../lib/clock'
 import {
   formatCount,
@@ -18,33 +18,41 @@ import { AppLogo } from './app-logo'
 export function AppRows({ overview, receivedAt }: { overview: Overview; receivedAt: number }) {
   const now = useServerNow(overview.generatedAt, receivedAt, 30_000)
   return (
-    <ul className="wide grid grid-cols-[46px_minmax(72px,1fr)_109px_minmax(35px,auto)] gap-x-3.5 px-5 pt-[22px] md:grid-cols-[52px_minmax(0,1fr)_386px_minmax(56px,auto)] md:gap-x-5 md:px-0 lg:grid-cols-[52px_190px_386px_minmax(0,1fr)]">
-      {overview.apps.map((app) => (
-        <li key={app.slug} className="contents">
-          <Link
-            to="/"
-            search={(prev) => ({ ...prev, app: app.slug })}
-            className="col-span-full grid h-[74px] grid-cols-subgrid items-center rounded-logo outline-offset-[-2px] md:h-[84px]"
-          >
-            <AppLogo
-              app={app.slug}
-              className="size-[46px] rounded-[13px] md:size-13 md:rounded-[15px]"
-            />
-            <span className="min-w-0">
-              <span className="block truncate font-semibold text-base leading-[21px] md:text-[19px] md:leading-[25px]">
-                {app.name}
+    <>
+      <ul className="wide grid grid-cols-[46px_minmax(72px,1fr)_109px_minmax(35px,auto)] gap-x-3.5 px-5 pt-[22px] md:grid-cols-[52px_minmax(0,1fr)_386px_minmax(56px,auto)] md:gap-x-5 md:px-0 lg:grid-cols-[52px_190px_386px_minmax(0,1fr)]">
+        {overview.apps.map((app) => (
+          <li key={app.slug} className="contents">
+            <Link
+              to="/"
+              search={(prev) => ({ ...prev, app: app.slug })}
+              className="col-span-full grid h-[74px] grid-cols-subgrid items-center rounded-logo outline-offset-[-2px] md:h-[84px]"
+            >
+              <AppLogo
+                app={app.slug}
+                className="size-[46px] rounded-[13px] md:size-13 md:rounded-[15px]"
+              />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold text-base leading-[21px] md:text-[19px] md:leading-[25px]">
+                  {app.name}
+                </span>
+                <Status app={app} overview={overview} now={now} />
               </span>
-              <Status app={app} overview={overview} now={now} />
-            </span>
-            <Bars app={app} overview={overview} />
-            <span className="flex min-w-0 items-center justify-end gap-[26px]">
-              <Facts app={app} />
-              <ActivePeople count={app.activeThisWeek} />
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+              <Bars app={app} overview={overview} />
+              <span className="flex min-w-0 items-center justify-end gap-[26px]">
+                <Facts app={app} />
+                <ActivePeople count={app.activeThisWeek} />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {overview.sourcesOff.length > 0 && (
+        <p className="wide px-5 pt-5 text-ink-second text-sm md:px-0">
+          Kunci {overview.sourcesOff.map((source) => SOURCES[source]).join(' dan ')} belum dipasang,
+          jadi angkanya masih kosong.
+        </p>
+      )}
+    </>
   )
 }
 

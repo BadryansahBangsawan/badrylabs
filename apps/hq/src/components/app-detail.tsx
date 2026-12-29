@@ -14,6 +14,7 @@ import {
   Zap,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { SOURCES } from '../lib/apps'
 import { useServerNow } from '../lib/clock'
 import {
   formatAgo,
@@ -26,6 +27,9 @@ import {
   formatShort,
 } from '../lib/format'
 import { RowChevron, RowIcon, type RowLook, RowText } from './row'
+
+const noKey = ({ sourcesOff }: Overview, source: keyof typeof SOURCES) =>
+  sourcesOff.includes(source) ? `Kunci ${SOURCES[source]} belum dipasang.` : undefined
 
 /** Everything `satu-app` has below the line. A part without data says so in one sentence. */
 export function AppDetail({
@@ -45,7 +49,10 @@ export function AppDetail({
     <>
       <Measures app={app} detail={detail} />
       <div className="wide grid gap-x-16 gap-y-[22px] px-5 pt-[22px] md:grid-cols-2 md:gap-y-7 md:px-0 md:pt-9">
-        <Section title="Build" empty={builds.length === 0 && 'Belum ada build.'}>
+        <Section
+          title="Build"
+          empty={builds.length === 0 && (noKey(overview, 'github') ?? 'Belum ada build.')}
+        >
           {builds.map((build) => (
             <Row
               key={`${build.name} ${build.at}`}
@@ -73,7 +80,10 @@ export function AppDetail({
             />
           ))}
         </Section>
-        <Section title="Kuota Cloudflare" empty={quotas.length === 0 && 'Belum ada data kuota.'}>
+        <Section
+          title="Kuota Cloudflare"
+          empty={quotas.length === 0 && (noKey(overview, 'cloudflare') ?? 'Belum ada data kuota.')}
+        >
           {quotas.map(({ key, used, limit }) => (
             <Quota key={key} kind={key} used={used} limit={limit} />
           ))}

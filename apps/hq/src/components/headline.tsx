@@ -143,7 +143,16 @@ function Outage({
         {app.name}, sejak <LocalTime at={since} />
       </span>
       <span className="hidden md:inline">
-        Sejak <LocalTime at={since} /> · {next > 0 ? `dicek lagi ${wait} lagi` : 'lagi dicek'}
+        {app.alertedAt ? (
+          <>
+            Telegram terkirim <LocalTime at={app.alertedAt} />
+          </>
+        ) : (
+          <>
+            Sejak <LocalTime at={since} />
+          </>
+        )}{' '}
+        · {next > 0 ? `dicek lagi ${wait} lagi` : 'lagi dicek'}
       </span>
     </Hero>
   )
