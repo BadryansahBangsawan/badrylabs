@@ -5,14 +5,9 @@
   --tahan: 0.6;
   background: var(--color-berkas);
 
-  .folder {
-    display: grid;
-    place-items: center;
-    width: calc(48 * var(--u));
-    height: calc(48 * var(--u));
-    border-radius: calc(12 * var(--u));
-    background: #d9dadd;
-    font-size: calc(23 * var(--u));
+  /* The tile is part of the drawing here, so its corners are cut off with it. */
+  .merek .logo-produk {
+    overflow: hidden;
   }
 
   .kertas {
@@ -180,12 +175,6 @@
       left: 55%;
       right: calc(40 * var(--u));
       padding: 0;
-    }
-    .folder {
-      width: calc(72 * var(--u));
-      height: calc(72 * var(--u));
-      border-radius: calc(17 * var(--u));
-      font-size: calc(35 * var(--u));
     }
     .kertas {
       top: calc(50% - 306 * var(--u));

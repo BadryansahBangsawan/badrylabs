@@ -37,3 +37,13 @@ for (const viewport of [PHONE, LAPTOP]) {
     expect(outside).toBe(0)
   })
 }
+
+test('CatatBerkas shows its own logo in the bar and in its scene', async ({ page }) => {
+  await open(page)
+  for (const place of ['.bar a[href="#catatberkas"]', '.berkas [data-merek]']) {
+    const logo = page.locator(`${place} svg.logo-produk`)
+    await expect(logo.locator('path[fill="#0071E3"]'), place).toHaveCount(1)
+    await expect(logo.locator('path[fill="#F5F5F7"]'), place).toHaveCount(1)
+  }
+  await expect(page.locator('.berkas .folder')).toHaveCount(0)
+})
