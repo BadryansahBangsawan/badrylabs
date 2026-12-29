@@ -2,71 +2,80 @@ package com.badrylabs.hq
 
 import android.Manifest
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.unit.dp
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.badrylabs.hq.api.HqException
-import com.badrylabs.hq.auth.SignIn
-import com.badrylabs.hq.data.Screens
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.badrylabs.hq.nav.DeepLink
+import com.badrylabs.hq.ui.Entry
+import com.badrylabs.hq.ui.EntryScreen
+import com.badrylabs.hq.ui.Frame
+import com.badrylabs.hq.ui.HqTheme
+import com.badrylabs.hq.ui.LocalHq
+import com.badrylabs.hq.ui.LocalSay
+import com.badrylabs.hq.ui.LockScreen
+import com.badrylabs.hq.ui.MustUpdate
+import com.badrylabs.hq.ui.ThemeMode
+import com.badrylabs.hq.ui.Work
+import com.badrylabs.hq.ui.rememberNav
+import com.badrylabs.hq.ui.rememberSay
 import com.badrylabs.hq.update.storePage
-import java.text.DateFormat
-import java.util.Date
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** Unstyled on purpose: it shows that the layers work. The screens replace it. */
 class MainActivity : ComponentActivity() {
-    private var link by mutableStateOf<Uri?>(null)
+    /** A link that has not been followed yet. */
+    private var link by mutableStateOf<Intent?>(null)
     private val askToNotify = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    private val app get() = application as HqApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        var ready = false
+        installSplashScreen().setKeepOnScreenCondition { !ready }
         super.onCreate(savedInstanceState)
-        link = intent.data
-        val app = application as HqApp
+        // After a turn or a restart the place is in the saved state, and the link is old.
+        if (savedInstanceState == null) link = intent
+        lifecycleScope.launch {
+            // The splash stays until it is known which screen comes first.
+            app.session.signedIn.first()
+            ready = true
+            repeatOnLifecycle(Lifecycle.State.CREATED) { app.lock.enabled.collect(::hideFromRecents) }
+        }
         setContent {
-            MaterialTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    Column(
-                        Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Version(app)
-                        val signedIn by app.session.signedIn.collectAsStateWithLifecycle(initialValue = null)
-                        when (signedIn) {
-                            true -> Apps(app)
-                            false -> SignInForm(app)
-                            null -> Unit
-                        }
-                    }
+            val mode by app.theme.mode.collectAsStateWithLifecycle()
+            val dark = when (mode) {
+                ThemeMode.Auto -> isSystemInDarkTheme()
+                ThemeMode.Light -> false
+                ThemeMode.Dark -> true
+            }
+            LaunchedEffect(dark) {
+                val bars = if (dark) SystemBarStyle.dark(TRANSPARENT) else SystemBarStyle.light(TRANSPARENT, TRANSPARENT)
+                enableEdgeToEdge(bars, bars)
+                window.isNavigationBarContrastEnforced = false
+            }
+            HqTheme(dark) {
+                CompositionLocalProvider(LocalHq provides app, LocalSay provides rememberSay()) {
+                    Root()
                 }
             }
         }
@@ -74,108 +83,76 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        link = intent.data
+        setIntent(intent)
+        link = intent
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) app.lock.leave()
     }
 
     @Composable
-    private fun Version(app: HqApp) {
+    private fun Root() {
+        val signedIn by app.session.signedIn.collectAsStateWithLifecycle(initialValue = null)
         val version by app.versions.state.collectAsStateWithLifecycle()
+        val locked by app.lock.locked.collectAsStateWithLifecycle()
+        val work = viewModel { Work(app.api, app.repository, app.signIn) { app.resources } }
+        val entry = viewModel { Entry(app.signIn) }
+        val farewell by work.farewell.collectAsStateWithLifecycle()
+        val nav = rememberNav()
+        val kept = rememberSaveableStateHolder()
+        /** The lock is opened with the password and the code instead. */
+        var byCode by rememberSaveable { mutableStateOf(false) }
+
         LaunchedEffect(Unit) { app.versions.check() }
-        Text(stringResource(R.string.version, BuildConfig.VERSION_NAME, version.installed, version.newest ?: "?"))
-        if (version.mustUpdate) {
-            Text(stringResource(R.string.must_update))
-            Button({ runCatching { startActivity(storePage(packageName)) } }) { Text(stringResource(R.string.update)) }
+        LaunchedEffect(link) {
+            val uri = link?.data
+            link = null
+            if (uri != null) nav.follow(DeepLink.backStack(uri))
+        }
+        var was by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(signedIn) {
+            val now = signedIn ?: return@LaunchedEffect
+            if (was && !now) {
+                // The next session starts at the beginning, with nothing of this one.
+                kept.removeState(HOME)
+                nav.follow(emptyList())
+                work.renewal.value = null
+                byCode = false
+                if (!work.left() && !entry.attempt.busy) work.farewell.value = R.string.session_ended
+            }
+            was = now
+        }
+        val opened = {
+            byCode = false
+            work.farewell.value = null
+            if (Build.VERSION.SDK_INT >= 33) askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        when {
+            // Later versions in the store come by themselves; only a refusal of the server stops the owner.
+            version.refused -> MustUpdate { runCatching { startActivity(storePage(packageName)) } }
+            signedIn == null -> Unit
+            signedIn == false -> EntryScreen(entry, farewell, onDone = opened)
+            locked && byCode -> EntryScreen(entry, null, onCancel = { byCode = false }, onDone = opened)
+            locked -> LockScreen { byCode = true }
+            else -> kept.SaveableStateProvider(HOME) { Frame(nav, work) }
         }
     }
 
-    @Composable
-    private fun SignInForm(app: HqApp) {
-        var email by remember { mutableStateOf("") }
-        var password by remember { mutableStateOf("") }
-        var code by remember { mutableStateOf("") }
-        var step by remember { mutableStateOf<SignIn.CodeStep?>(null) }
-        var failure by remember { mutableStateOf<HqException?>(null) }
-        var busy by remember { mutableStateOf(false) }
-        val scope = rememberCoroutineScope()
-
-        fun attempt(block: suspend () -> Unit) {
-            busy = true
-            scope.launch {
-                failure = try {
-                    block()
-                    null
-                } catch (e: HqException) {
-                    // The code step ran out: start again at the password.
-                    if (e is HqException.Refused && e.status == 401 && e.field == null) step = null
-                    e
-                }
-                busy = false
-            }
-        }
-
-        val current = step
-        if (current == null) {
-            TextField(email, { email = it }, label = { Text(stringResource(R.string.email)) }, singleLine = true)
-            TextField(
-                password,
-                { password = it },
-                label = { Text(stringResource(R.string.password)) },
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                singleLine = true,
-            )
-            Button({ attempt { step = app.signIn.password(email.trim(), password) } }, enabled = !busy) {
-                Text(stringResource(R.string.sign_in))
-            }
+    /** With the lock on, the list of recent apps shows an empty page. */
+    private fun hideFromRecents(hide: Boolean) {
+        if (Build.VERSION.SDK_INT >= 33) {
+            setRecentsScreenshotEnabled(!hide)
+        } else if (hide) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         } else {
-            TextField(code, { code = it }, label = { Text(stringResource(R.string.code)) }, singleLine = true)
-            Button(
-                {
-                    attempt {
-                        // Six digits come from the authenticator; anything else is a recovery code.
-                        val typed = code.trim()
-                        if (typed.length == 6 && typed.all(Char::isDigit)) {
-                            app.signIn.code(current, typed)
-                        } else {
-                            app.signIn.recoveryCode(current, typed)
-                        }
-                        askPermission()
-                    }
-                },
-                enabled = !busy,
-            ) { Text(stringResource(R.string.sign_in)) }
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
-        failure?.let { Text(describe(it)) }
     }
 
-    @Composable
-    private fun Apps(app: HqApp) {
-        val screen = remember { Screens.overview() }
-        val data by remember { app.repository.observe(screen) }.collectAsStateWithLifecycle(initialValue = null)
-        var leftOnServer by remember { mutableStateOf(false) }
-        val scope = rememberCoroutineScope()
-
-        Text(DeepLink.backStack(link).joinToString(" > "))
-        data?.stored?.let { stored ->
-            stored.value.apps.forEach { Text("${it.name}: ${it.status} ${it.version.orEmpty()}") }
-            Text(stringResource(R.string.as_of, DateFormat.getDateTimeInstance().format(Date(stored.at))))
-        }
-        if (data?.refreshing != false) Text(stringResource(R.string.loading))
-        data?.error?.let { Text(describe(it)) }
-        Button({
-            scope.launch { leftOnServer = !app.signIn.signOut() }
-        }) { Text(stringResource(R.string.sign_out)) }
-        if (leftOnServer) Text(stringResource(R.string.still_on_server))
-    }
-
-    @Composable
-    private fun describe(failure: HqException) = when (failure) {
-        is HqException.Refused -> failure.message.orEmpty()
-        is HqException.Unreachable -> stringResource(R.string.offline)
-        is HqException.Unreadable -> stringResource(R.string.unreadable)
-    }
-
-    private fun askPermission() {
-        if (Build.VERSION.SDK_INT >= 33) askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+    private companion object {
+        const val HOME = "home"
+        const val TRANSPARENT = android.graphics.Color.TRANSPARENT
     }
 }

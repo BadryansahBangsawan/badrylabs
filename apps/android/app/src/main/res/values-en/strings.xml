@@ -418,8 +418,4 @@
         <item quantity="one">day</item>
         <item quantity="other">days</item>
     </plurals>
-    <string name="code">6-digit or recovery code</string>
-    <string name="as_of">As of %1$s</string>
-    <string name="offline">No network. Try again once you are connected.</string>
-    <string name="unreadable">The server\'s answer could not be read.</string>
 </resources>

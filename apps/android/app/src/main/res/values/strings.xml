@@ -415,8 +415,4 @@
     <plurals name="days">
         <item quantity="other">hari</item>
     </plurals>
-    <string name="code">Kode 6 angka atau kode pemulihan</string>
-    <string name="as_of">Data per %1$s</string>
-    <string name="offline">Nggak ada jaringan. Coba lagi kalau sudah tersambung.</string>
-    <string name="unreadable">Jawaban server nggak terbaca.</string>
 </resources>
