@@ -71,7 +71,8 @@ interface Detail {
 
 type Row = typeof audit.$inferSelect
 
-const conflict = (message: string) => fail(409, 'conflict', message)
+/** hq's own refusal, about the key. One of the app names no field. */
+const conflict = (message: string) => fail(409, 'conflict', message, 'Idempotency-Key')
 
 function refusalAnswer({ status, code, field }: Refusal, app: string) {
   const messages: Partial<Record<ErrorCode, string>> = {

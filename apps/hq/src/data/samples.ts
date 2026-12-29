@@ -9,6 +9,7 @@ import {
   sampleHistory,
   sampleSettings,
 } from './care-samples'
+import { SampleControl } from './samples-control'
 import { SampleSite } from './samples-site'
 
 const DAY_MS = 86_400_000
@@ -174,6 +175,7 @@ function detailOf(
 
 /** One site per kind of day, so a change stays until the page is loaded again. */
 const sites = new Map<string | undefined, SampleSite>()
+const controls = new Map<string | undefined, SampleControl>()
 
 /** Answers like the API would. The cookie `contoh` picks another day than the normal one. */
 export async function sampleAnswer(
@@ -192,6 +194,10 @@ export async function sampleAnswer(
     const { status, json } = site.answer(method, path, body, now)
     return Response.json(json, { status })
   }
+  const control = controls.get(name) ?? new SampleControl(name, now)
+  controls.set(name, control)
+  const answered = control.answer(method, path, body)
+  if (answered) return Response.json(answered.json, { status: answered.status })
   if (method !== 'GET') return sampleChange(pathname, body as object | undefined)
   if (pathname === '/api/v1/alerts') return Response.json(sampleAlerts(name, now))
   if (pathname === '/api/v1/history') return Response.json(sampleHistory(query, name, now))
