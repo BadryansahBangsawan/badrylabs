@@ -5,6 +5,8 @@ import { Ok, OpsAppSlug } from './common'
 import {
   OpsAccountsPage,
   OpsAccountsQuery,
+  OpsAudience,
+  OpsAudienceQuery,
   OpsHealth,
   OpsOrganizationsPage,
   OpsOrganizationsQuery,
@@ -267,6 +269,15 @@ export const endpoints = {
     query: OpsOrganizationsQuery,
     response: OpsOrganizationsPage,
   },
+  getAudience: {
+    method: 'get',
+    path: '/api/v1/apps/{slug}/audience',
+    auth: 'owner',
+    status: 200,
+    params: slug,
+    query: OpsAudienceQuery,
+    response: OpsAudience,
+  },
   runAction: {
     method: 'post',
     path: '/api/v1/apps/{slug}/actions',
@@ -313,6 +324,14 @@ export const endpoints = {
     status: 200,
     query: OpsOrganizationsQuery,
     response: OpsOrganizationsPage,
+  },
+  opsAudience: {
+    method: 'get',
+    path: '/api/ops/v1/audience',
+    auth: 'hq',
+    status: 200,
+    query: OpsAudienceQuery,
+    response: OpsAudience,
   },
   opsAction: {
     method: 'post',
