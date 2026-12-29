@@ -36,6 +36,12 @@ const DESTRUCTIVE: ReadonlySet<OpsAction['action']> = new Set([
 /** Answers of an app that say it did not do it. Anything else without a result is unknown. */
 const REFUSALS = [400, 401, 403, 404, 409, 422, 429]
 
+/** Whether the app looked at this very request, so that its answer also speaks for earlier sends. */
+function judged({ status, body }: Answer): boolean {
+  if (status === 404) return ApiError.safeParse(body).data?.error.code === 'not_found'
+  return status === 400 || status === 409 || status === 422
+}
+
 /** A check of name and code that takes longer than this died on the way. */
 const CHECK_MS = 30_000
 const POLL_MS = 100
@@ -56,6 +62,8 @@ interface Detail {
   since: number
   /** When a code last allowed it. */
   allowedAt?: number
+  /** It left for the app at least once, so it may have been done. */
+  sent?: boolean
   title?: string
   recipients?: number | null
   refusal?: Refusal
@@ -147,7 +155,8 @@ async function carryOut(
     detail.allowedAt = Date.now()
   }
 
-  Object.assign(detail, { phase: 'sent', since: Date.now() })
+  const sentBefore = detail.sent
+  Object.assign(detail, { phase: 'sent', since: Date.now(), sent: true })
   if (!(await save(db, key, detail, 'pending'))) return conflict('Permintaan ini masih diproses.')
 
   const headers = { 'content-type': 'application/json', 'idempotency-key': key }
@@ -159,7 +168,9 @@ async function carryOut(
     await save(db, key, { ...detail, phase: 'done', recipients: done.recipients }, 'ok')
     return c.json(done)
   }
-  if (answer.status !== null && REFUSALS.includes(answer.status)) {
+  // A repeat turned away at the door says nothing about what the first send did.
+  const refuses = answer.status !== null && REFUSALS.includes(answer.status)
+  if (refuses && (!sentBefore || judged(answer))) {
     const refusal = refusalOf(answer)
     await save(db, key, { ...detail, phase: 'done', refusal }, 'failed')
     return refusalAnswer(refusal, target.name)

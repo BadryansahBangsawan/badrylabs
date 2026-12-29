@@ -187,6 +187,22 @@ describe('an action', () => {
     expect(app.effects).toHaveLength(1)
   })
 
+  it.each<Mode>(['limited', 'down'])(
+    'stays unknown when a repeat meets %s before the app looks at the key',
+    async (mode) => {
+      app.mode = 'dieAfterEffect'
+      await act(signOut)
+      app.mode = mode
+      const again = await act(signOut)
+      expect(again.status).toBe(503)
+      expect(error(again.body).code).toBe('app_unavailable')
+      expect(await rows()).toMatchObject([{ result: 'pending' }])
+      app.mode = 'ok'
+      expect((await act(signOut)).status).toBe(200)
+      expect(app.effects).toHaveLength(1)
+    },
+  )
+
   it('keeps a refusal and gives it again, without the words of the app', async () => {
     app.mode = 'missing'
     const first = await act(signOut)

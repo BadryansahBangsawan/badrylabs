@@ -2,7 +2,7 @@
 import { OpsAction } from '@badrylabs/contract'
 import { samples } from '@badrylabs/contract/samples'
 
-export type Mode = 'ok' | 'hang' | 'dieAfterEffect' | 'garbage' | 'missing' | 'down'
+export type Mode = 'ok' | 'hang' | 'dieAfterEffect' | 'garbage' | 'missing' | 'down' | 'limited'
 
 export function opsApp() {
   const done = new Map<string, unknown>()
@@ -26,6 +26,7 @@ export function opsApp() {
         const error = { code: 'not_found', message: 'Rina Lestari tidak ada.' }
         return Response.json({ error }, { status: 404 })
       }
+      if (app.mode === 'limited') return new Response('', { status: 429 })
       if (app.mode === 'hang') return new Promise(() => {})
       // A little slow, so two requests of the owner overlap.
       await new Promise((resolve) => setTimeout(resolve, 20))
