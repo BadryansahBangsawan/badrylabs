@@ -131,7 +131,7 @@ test('takes the contact links from the data', async ({ page }) => {
   )
   await expect(page.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
     'href',
-    'https://wa.me/6281200000000',
+    'https://wa.me/6285244304050',
   )
 })
 

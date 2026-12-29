@@ -1,0 +1,59 @@
+@import "tailwindcss" source("..");
+@import "@badrylabs/ui/tokens.css";
+@import "@badrylabs/ui/fonts.css";
+@import "./shell.css" layer(components);
+@import "./beranda.css" layer(components);
+@import "./kerja.css" layer(components);
+
+/*
+ * Classes the scripts put on <html>:
+ *   gerak   motion is allowed: scenes hold while the ball works
+ *   siaga   the engine is still loading: scenes stand before their result
+ *   buka    the opening plays: the B is whole, in the middle of the page
+ *   hidup   the engine runs: the ball is one element, stations are empty
+ * Without any of them (no script, reduced motion) each scene shows its result and its own ball.
+ */
+
+/* One unit of the drawing: 1440 by 900 on a laptop, 390 by 791 (without status bar) on a phone. */
+:root {
+  --u: min(100vw / 390, 100svh / 791);
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+  :root {
+    --u: min(100vw / 1440, 100svh / 900);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-opening);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    color: var(--color-wordmark);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+}

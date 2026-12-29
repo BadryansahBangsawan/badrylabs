@@ -17,7 +17,7 @@ export default defineConfig({
       // hq's local state, so what `bun dev` publishes there is what web reads here.
       persistState: { path: '../hq/.cloudflare/state' },
     }),
-    tanstackStart(),
+    tanstackStart({ client: { entry: 'client/main.ts' } }),
     viteReact(),
     tailwindcss(),
     bundleGraph(import.meta.dirname),

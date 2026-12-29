@@ -1,4 +1,4 @@
-import type { SettingsInput } from '@badrylabs/contract'
+import { firstSite, type SettingsInput } from '@badrylabs/contract'
 import { type Db, schema } from '@badrylabs/db'
 import { inArray } from 'drizzle-orm'
 
@@ -12,7 +12,7 @@ const defaults: SettingsInput = {
     newStory: true,
     quietHours: null,
   },
-  contacts: { instagram: 'badry.labs', whatsapp: '6285244304050' },
+  contacts: firstSite.contacts,
 }
 
 export async function readSettings(db: Db): Promise<SettingsInput> {

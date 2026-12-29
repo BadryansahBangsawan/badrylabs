@@ -1,6 +1,7 @@
 import {
   Contacts,
   DayValue,
+  firstSite,
   SiteApp,
   type SiteDraft,
   SiteSnapshot,
@@ -35,6 +36,7 @@ export async function writeSetting(env: Env, key: string, value: unknown) {
 
 export async function readDraft(env: Env): Promise<SiteDraft> {
   const rows = await createDb(env.DB).select().from(apps).orderBy(asc(apps.sortOrder))
+  if (rows.length === 0) return { apps: firstSite.apps }
   return {
     apps: rows.map((row) =>
       SiteApp.parse({
@@ -140,7 +142,7 @@ export async function revert(env: Env) {
 
 export async function hasChanges(env: Env, draft: SiteDraft) {
   const [current] = await latestVersions(env)
-  if (!current) return draft.apps.length > 0
+  if (!current) return true
   const contacts = await readContacts(env)
   const now = Content.safeParse({ apps: draft.apps, contacts })
   return JSON.stringify(now.data) !== JSON.stringify(Content.parse(current.snapshot))

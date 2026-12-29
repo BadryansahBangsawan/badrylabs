@@ -1,6 +1,13 @@
 import { applyD1Migrations } from 'cloudflare:test'
 import { env } from 'cloudflare:workers'
-import { ApiError, Site, type SiteApp, SiteSnapshot, SNAPSHOT_KEY } from '@badrylabs/contract'
+import {
+  ApiError,
+  firstSite,
+  Site,
+  type SiteApp,
+  SiteSnapshot,
+  SNAPSHOT_KEY,
+} from '@badrylabs/contract'
 import { createDb, schema } from '@badrylabs/db'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { writeSetting } from '../src/server/site'
@@ -41,12 +48,12 @@ beforeEach(async () => {
 })
 
 describe('site', () => {
-  it('starts empty, saves a draft and reports it as not yet published', async () => {
+  it('starts with the first content, saves a draft and reports it as not yet published', async () => {
     expect(Site.parse(await (await call('')).json())).toMatchObject({
-      draft: { apps: [] },
+      draft: { apps: firstSite.apps },
       published: null,
       previousVersion: null,
-      hasChanges: false,
+      hasChanges: true,
     })
     const saved = Site.parse(await (await call('', 'PUT', { apps: [app('Satu')] })).json())
     expect(saved).toMatchObject({ draft: { apps: [app('Satu')] }, hasChanges: true })

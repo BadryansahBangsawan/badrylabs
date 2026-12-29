@@ -1,12 +1,14 @@
 import { env, waitUntil } from 'cloudflare:workers'
-import handler from '@tanstack/react-start/server-entry'
+import { createStartHandler } from '@tanstack/react-start/server'
 import { withEdgeCache } from './server/edge'
 import { withHealth } from './server/health'
 import { withErrorShape } from './server/not-found'
+import { renderDocument } from './server/render'
 import { withSeo } from './server/seo'
 import { withVisits } from './server/visits'
 
-const render = withSeo((request) => handler.fetch(request), env.SNAPSHOT)
+const app = createStartHandler(renderDocument)
+const render = withSeo((request) => app(request), env.SNAPSHOT)
 
 // `vite dev` renders every time, or an edited component would not show.
 const pages = import.meta.env.DEV
