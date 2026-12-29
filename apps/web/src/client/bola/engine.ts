@@ -589,7 +589,9 @@ export class Engine {
     this.clock += dt
     const t = Math.min(this.clock / (leap.time ?? JUMP_TIME), 1)
     const place = placeAt(this.path, goal)
-    const dy = this.onFloor(goal, place.y - shift, place.r) - leap.from.y
+    // A landing place that has scrolled out at the top is met at that edge.
+    const end = Math.max(this.onFloor(goal, place.y - shift, place.r), place.r)
+    const dy = end - leap.from.y
     const up = Math.max(leap.up ?? 0, -dy)
     const x = leap.from.x + (place.x - leap.from.x) * t
     // A high arc turns at the upper edge instead of leaving the window.
