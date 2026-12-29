@@ -92,7 +92,7 @@ class HistoryModel(private val hq: HqApp, private val app: AppSlug?, private val
         current.update { it.copy(loadingMore = true, moreFailed = false) }
         viewModelScope.launch {
             try {
-                val next = hq.api.history(app, actor, now.pages.last().page + 1)
+                val next = hq.api.history(app, actor, page = now.pages.last().page + 1)
                 // After a refresh in between this page belongs to an older list.
                 current.update { if (it.pages.firstOrNull() === now.pages.first()) it.copy(pages = it.pages + next, loadingMore = false) else it.copy(loadingMore = false) }
             } catch (_: HqException) {
@@ -230,10 +230,11 @@ private fun HistoryRow(item: HistoryItem, first: Boolean) = Column {
     val facts = listOfNotNull(
         stringResource(if (item.actor == HistoryActor.owner) R.string.by_you else R.string.by_system),
         item.app?.title,
-        if (item.result == HistoryItem.Result.pending) stringResource(R.string.unfinished) else null,
     )
     ListRow(first, height = if (Hq.wide) 72.dp else 66.dp) {
-        RowIcon(actionOf(item.action)?.icon ?: Icons.History, if (isTrouble(item)) Look.Danger else Look.Plain)
+        val unsure = item.result == HistoryItem.Result.pending
+        val look = if (unsure) Look.Unsure else if (isTrouble(item)) Look.Danger else Look.Plain
+        RowIcon(if (unsure) Icons.CircleQuestionMark else actionOf(item.action)?.icon ?: Icons.History, look)
         RowText(sentenceOf(item), facts.joinToString(" · "))
         if (item.app != null && Hq.wide) AppLogo(item.app, 28.dp, 8.dp)
         Quiet(LocalSay.current.clock(millis(item.at)))

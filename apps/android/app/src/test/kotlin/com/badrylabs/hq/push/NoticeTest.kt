@@ -10,6 +10,7 @@ import com.badrylabs.hq.nav.Destination
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -36,6 +37,15 @@ class NoticeTest {
             stack("kind" to "new_story", "storyId" to "s/1 ?"),
         )
         assertEquals(listOf(Destination.Alerts), stack("kind" to "quota"))
+        assertEquals(listOf(Destination.Alerts), stack("kind" to "job_failed"))
+    }
+
+    @Test
+    fun `a change to the owner's own security opens the settings, loudly`() {
+        val notice = Notice.from(data + ("kind" to "security"))!!
+        assertEquals(Channel.Security, notice.channel)
+        assertTrue(notice.channel.urgent)
+        assertEquals(listOf(Destination.Settings), stack("kind" to "security"))
     }
 
     @Test

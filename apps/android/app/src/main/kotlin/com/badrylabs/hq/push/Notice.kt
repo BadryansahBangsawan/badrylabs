@@ -12,6 +12,7 @@ enum class Channel(val id: String, val label: Int, val urgent: Boolean) {
     Builds("builds", R.string.channel_builds, false),
     Organizations("organizations", R.string.channel_organizations, false),
     Reviews("reviews", R.string.channel_reviews, false),
+    Security("security", R.string.channel_security, true),
     Stories("stories", R.string.channel_stories, false),
 }
 
@@ -25,7 +26,7 @@ data class Notice(
 ) {
     companion object {
         /**
-         * The data of a push: `kind` (an alert kind of the contract, or `new_story`), `title`,
+         * The data of a push: `kind` (an alert kind of the contract, `security` or `new_story`), `title`,
          * `body`, `app`, `alertId` or `storyId`, and `closed` = `true` when it is over.
          */
         fun from(data: Map<String, String>): Notice? {
@@ -43,6 +44,7 @@ data class Notice(
                 }
                 "errors_up" -> Channel.Errors to page
                 "job_failed" -> Channel.Errors to Destination.Alerts
+                "security" -> Channel.Security to Destination.Settings
                 "quota" -> Channel.Quota to Destination.Alerts
                 "build_failed" -> Channel.Builds to page
                 "quiet_organizations" -> Channel.Organizations to page

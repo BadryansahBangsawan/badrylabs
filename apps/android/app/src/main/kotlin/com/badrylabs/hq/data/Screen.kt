@@ -55,5 +55,5 @@ object Screens {
     val devices = Screen("devices", SignedInDevices.serializer(), { it.sessions() })
 
     private fun withoutTarget(item: HistoryItem) =
-        if (item.source == HistoryItem.Source.audit) item.copy(target = null, label = null) else item
+        if (item.source == HistoryItem.Source.audit) item.copy(target = null, label = null, announcement = null) else item
 }

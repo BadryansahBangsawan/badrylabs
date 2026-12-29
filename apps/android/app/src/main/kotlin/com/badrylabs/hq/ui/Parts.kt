@@ -38,6 +38,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onPlaced
@@ -68,7 +70,15 @@ fun Modifier.column(phone: Dp = 20.dp): Modifier =
 /** The phone's text is so large that one line no longer holds a name. */
 val largeText: Boolean @Composable get() = LocalDensity.current.fontScale > 1.3f
 
-enum class Look { Plain, Ok, Danger, Fresh }
+enum class Look {
+    Plain,
+    Ok,
+    Danger,
+    Fresh,
+
+    /** Nobody knows how it ended. */
+    Unsure,
+}
 
 @Composable
 fun RowIcon(icon: ImageVector, look: Look = Look.Plain, name: String? = null) {
@@ -78,8 +88,19 @@ fun RowIcon(icon: ImageVector, look: Look = Look.Plain, name: String? = null) {
         Look.Ok -> c.soft to c.ok
         Look.Danger -> c.dangerSoft to c.danger
         Look.Fresh -> c.fresh to Color.White
+        Look.Unsure -> Color.Transparent to c.ink
     }
-    Box(Modifier.size(44.dp).background(back, RoundedCornerShape(14.dp)), Alignment.Center) {
+    val dashes = if (look != Look.Unsure) Modifier else Modifier.drawBehind {
+        val width = 2.dp.toPx()
+        drawRoundRect(
+            c.inkSecond,
+            Offset(width / 2, width / 2),
+            Size(size.width - width, size.height - width),
+            CornerRadius(13.dp.toPx()),
+            Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))),
+        )
+    }
+    Box(Modifier.size(44.dp).background(back, RoundedCornerShape(14.dp)).then(dashes), Alignment.Center) {
         Icon(icon, name, Modifier.size(19.dp), front)
     }
 }
@@ -347,8 +368,8 @@ fun Tile(icon: ImageVector, color: Color = Hq.colors.ink) = Box(
 ) { Icon(icon, null, Modifier.size(32.dp), color) }
 
 @Composable
-fun LoadFailed(text: String, onRetry: () -> Unit) = Message(
-    stringResource(R.string.load_failed),
+fun LoadFailed(text: String, onRetry: () -> Unit, title: String = stringResource(R.string.load_failed)) = Message(
+    title,
     text,
     { Tile(Icons.CloudOff) },
 ) { Pill(stringResource(R.string.retry), icon = Icons.RefreshCw, onClick = onRetry) }
