@@ -40,10 +40,9 @@ import {
   type Point,
   placeAt,
   type Stage,
-  type Stasiun,
 } from './path'
 import { type Body, fly, hold, type World } from './physics'
-import type { Adegan, Ukuran } from './scene'
+import { type Adegan, leapIn, type Ukuran } from './scene'
 import { FOLLOW, isStill, type Moving, pull, SETTLE, type Spring, STEP } from './spring'
 import { matrix, press, relax, round } from './squash'
 import { type Event, next, type State } from './state'
@@ -84,6 +83,8 @@ export class Engine {
 
   private readonly body: HTMLElement
   private readonly label: HTMLElement
+  /** What the ball is called where a scene gives it no name, in the language of the page. */
+  private readonly nama: string
   private scenes: Scene[] = []
   private stages: Stage[] = []
   private path: Path = join([])
@@ -122,6 +123,7 @@ export class Engine {
     private readonly element: HTMLElement,
     private readonly adegan: Adegan[],
   ) {
+    this.nama = element.getAttribute('aria-label') ?? ''
     this.body = element.querySelector<HTMLElement>('.bola-badan') as HTMLElement
     this.label = element.querySelector<HTMLElement>('.bola-label') as HTMLElement
   }
@@ -248,7 +250,8 @@ export class Engine {
     this.current = undefined
   }
 
-  private readonly resize = () => {
+  /** Measures again; also for a scene whose own controls move its station. */
+  readonly resize = () => {
     this.measure()
     this.scroll = window.scrollY
     this.trail = []
@@ -505,7 +508,8 @@ export class Engine {
     this.current?.adegan.keluar?.()
     this.current = scene
     const { adegan } = scene
-    const { style } = this.element
+    const { style, dataset } = this.element
+    dataset.di = adegan.id
     style.setProperty('--bola-warna', adegan.warna ?? '')
     style.setProperty('--cincin', adegan.cincin ?? '')
     this.value = 0
@@ -516,7 +520,7 @@ export class Engine {
   private name() {
     const { element, current } = this
     const kendali = current?.adegan.kendali
-    element.setAttribute('aria-label', kendali?.nama ?? 'Dorong bola')
+    element.setAttribute('aria-label', kendali?.nama ?? this.nama)
     if (kendali?.peran === 'slider') {
       element.setAttribute('role', 'slider')
       element.setAttribute('aria-valuemin', '0')
@@ -711,12 +715,4 @@ export class Engine {
   private readonly blur = () => {
     if (this.state === 'terpasang') this.send('lepas')
   }
-}
-
-/** A scene without a behaviour of its own: the ball leaps to its resting place and stays. */
-function leapIn({ istirahat, tahan }: Ukuran): Stasiun[] {
-  return [
-    { ...istirahat, pada: -0.1, lewat: 'lompat', benturan: UP, istirahat: true },
-    { ...istirahat, pada: Math.max(tahan, 0) },
-  ]
 }

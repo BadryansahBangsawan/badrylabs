@@ -22,6 +22,7 @@ const onArm = ({ istirahat: { x, y } }: Ukuran, distance: number) => ({
 })
 
 export function kerja(): Adegan {
+  const english = document.documentElement.lang === 'en'
   const card = find('[data-kartu]')
   const check = find('[data-centang]')
   const long = find('[data-lengan="panjang"]')
@@ -60,9 +61,18 @@ export function kerja(): Adegan {
     cincin: '#ffffff',
     kendali: {
       peran: 'slider',
-      nama: 'Tarik bola ke atas centang, lepas untuk absen',
+      nama: english
+        ? 'Pull the ball up the check, let go to clock in'
+        : 'Tarik bola ke atas centang, lepas untuk absen',
       titik: (value, ukuran) => onArm(ukuran, landing(ukuran) * value),
-      arti: () => (present ? 'Hadir, 07:54' : 'Belum absen'),
+      arti: () =>
+        present
+          ? english
+            ? 'Clocked in, 07:54'
+            : 'Hadir, 07:54'
+          : english
+            ? 'Not clocked in'
+            : 'Belum absen',
     },
 
     stasiun(ukuran) {
