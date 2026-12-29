@@ -122,6 +122,28 @@ test('says what is missing or too long, and sends nothing', async ({ page }) => 
   expect(control.posts).toHaveLength(0)
 })
 
+test('previews the entry of the inbox, not a notification', async ({ page }) => {
+  await serveControl(page)
+  await openAt(page, 1440, '/pengumuman?app=catatkerja')
+  const preview = page.getByRole('region', { name: 'Pratinjau' })
+  await expect(preview).toHaveText('JudulIsi pengumumanBaru saja')
+  const empty = await preview.boundingBox()
+  await title(page).fill('Server dirawat '.repeat(6).slice(0, 80))
+  await body(page).fill('Absen tetap tersimpan di HP. '.repeat(18).slice(0, 500))
+  // Like there: one line of the title, two of the text, and no clock.
+  await expect(preview).not.toContainText(/\d\d[.:]\d\d/)
+  const lines = await preview.locator('p').evaluateAll((all) =>
+    all.map((line) => {
+      const { lineHeight } = getComputedStyle(line)
+      return Math.round(line.getBoundingClientRect().height / Number.parseFloat(lineHeight))
+    }),
+  )
+  expect(lines).toEqual([1, 2, 1])
+  expect(await preview.boundingBox()).toEqual(empty)
+  await openAt(page, 390, '/pengumuman?app=catatkerja')
+  await expect(preview).toBeHidden()
+})
+
 test('counts the audience that is chosen', async ({ page }) => {
   const control = await serveControl(page)
   await openAt(page, 390, '/pengumuman?app=catatkerja')

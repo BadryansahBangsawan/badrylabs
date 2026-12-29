@@ -31,6 +31,8 @@ function Frame() {
   const path = useLocation({ select: (location) => location.pathname })
   // Not in the dock: on a phone these two have a way back instead of the whole frame.
   const aside = path === '/peringatan' || path === '/pengaturan'
+  // The dock moves up with the line at the bottom of a phone, and the end of the screen with it.
+  const end = 'pb-[calc(max(1.25rem,env(safe-area-inset-bottom))+6.75rem)] md:pb-32'
   return (
     <>
       {path === '/peringatan' && (
@@ -50,7 +52,7 @@ function Frame() {
       <div className={`wide ${aside ? 'max-md:hidden' : ''}`}>
         <TopBar showsNumbers={path === '/'} opensSite={path === '/situs'} />
       </div>
-      <main className={aside ? 'pb-10 md:pb-32' : 'pb-32'}>
+      <main className={aside ? 'pb-10 md:pb-32' : end}>
         <Outlet />
       </main>
       <Dock onPhone={!aside} />

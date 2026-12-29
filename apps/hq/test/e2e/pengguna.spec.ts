@@ -74,6 +74,59 @@ for (const width of SIZES) {
       await expectNobodyStored(page, 'andi', 'rina', 'Andi', 'contoh.id')
     })
 
+    test('turns a page back to its first row, and nothing jumps', async ({ page }) => {
+      const control = await serveControl(page)
+      // 41 people: the last page has one row.
+      const answer = control.app.answer.bind(control.app)
+      control.app.answer = (method, path, body) => {
+        const said = answer(method, path, body)
+        if (!said || !('items' in said.json) || !path.includes('/accounts')) return said
+        const { items, page, ...rest } = said.json as { items: object[]; page: number }
+        const kept = page < 3 ? items : items.slice(0, 1)
+        return { ...said, json: { ...rest, page, items: kept, total: 41 } }
+      }
+      await openAt(page, width, LIST)
+      const rows = page.locator('main [data-row]')
+      const next = page.getByRole('link', { name: 'Halaman berikutnya' })
+      const place = () =>
+        page.evaluate(() => ({
+          list: Math.round(
+            document.querySelector('main ul:has([data-row])')?.getBoundingClientRect().top ?? -1,
+          ),
+          height: document.documentElement.scrollHeight,
+        }))
+      await expect(rows).toHaveCount(20)
+      for (const [range, count] of [
+        ['21–40 dari 41', 20],
+        ['41–41 dari 41', 1],
+      ] as const) {
+        const { height } = await place()
+        let letGo = () => {}
+        const until = new Promise<void>((resolve) => {
+          letGo = resolve
+        })
+        control.hold = { match: /page=[23]/, until }
+        await next.click()
+        // The old rows stay, dimmed, until the new ones are here.
+        await expect(page.locator('main .opacity-60')).toBeVisible()
+        await expect(rows).toHaveCount(20)
+        const waiting = await place()
+        expect(waiting.height).toBeGreaterThanOrEqual(height)
+        expect(waiting.list).toBe(16)
+        letGo()
+        await expect(page.getByText(range)).toBeVisible()
+        await expect(rows).toHaveCount(count)
+        expect((await place()).list).toBe(16)
+      }
+      await expect(next).toHaveCount(0)
+      // The keyboard goes on from the first row, too.
+      await page.keyboard.press('Tab')
+      await expect(rows.first()).toBeFocused()
+      await page.getByRole('link', { name: 'Halaman sebelumnya' }).click()
+      await expect(page.getByText('21–40 dari 41')).toBeVisible()
+      expect((await place()).list).toBe(16)
+    })
+
     for (const [app, id, known, label, action, typed] of ACTIONS) {
       test(`${action} on ${app} runs once for two presses`, async ({ page }) => {
         const control = await serveControl(page)
@@ -125,6 +178,8 @@ for (const width of SIZES) {
       await saver.getByRole('button', { name: 'Coba lagi' }).click()
       await expect(row(page, 'Maya Contoh')).toBeVisible()
       await expect(hero(page)).toHaveText('60 pengguna')
+      // Five of each app; the rest is behind "Lihat semua".
+      await expect(page.locator('main [data-row]')).toHaveCount(6)
     })
   })
 }
@@ -194,9 +249,9 @@ test('keeps the rows while offline and says so', async ({ page, context }) => {
 
 test('walks through 1.200 people a page at a time', async ({ page }) => {
   const control = await serveControl(page, 'panjang')
-  await openAt(page, 390, `${LIST}&hal=200`)
-  await expect(page.getByText('1.195–1.200 dari 1.200')).toBeVisible()
-  await expect(page.locator('main [data-row]')).toHaveCount(6)
+  await openAt(page, 390, `${LIST}&hal=60`)
+  await expect(page.getByText('1.181–1.200 dari 1.200')).toBeVisible()
+  await expect(page.locator('main [data-row]')).toHaveCount(20)
   await expect(page.getByRole('link', { name: 'Halaman berikutnya' })).toHaveCount(0)
   expect(control.reads).toHaveLength(1)
 })

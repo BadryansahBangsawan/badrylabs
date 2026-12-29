@@ -1,4 +1,5 @@
 import { open, serveApi } from './api'
+import { serveControl } from './control'
 import { expect, test } from './fixtures'
 
 const dock = { name: 'Menu utama' }
@@ -97,3 +98,39 @@ test('has the chosen theme in the first HTML, before any script', async ({ page,
   await expect(still.locator('html')).toHaveCSS('background-color', 'rgb(12, 13, 14)')
   await context.close()
 })
+
+/** The screens with a dock on a phone, each at its longest. */
+const DOCKED = [
+  '/',
+  '/pengguna',
+  '/pengguna?app=catatkerja',
+  '/pengguna?app=catatkerja&hal=60',
+  '/pengguna?app=catatkerja&lihat=usaha',
+  '/pengumuman?app=catatkerja',
+  '/riwayat',
+  '/situs',
+]
+
+// A phone with a home button, and one with a line at the bottom of the screen.
+for (const inset of [0, 34]) {
+  test(`ends every screen above the dock, ${inset} px kept free by the phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const devtools = await page.context().newCDPSession(page)
+    await devtools.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: inset } })
+    await serveControl(page, 'panjang')
+    for (const path of DOCKED) {
+      await open(page, path)
+      const room = await page.evaluate(() => {
+        window.scrollTo(0, document.documentElement.scrollHeight)
+        const dock = document.querySelector('nav[aria-label="Menu utama"] ul')
+        const lowest = [
+          ...document.querySelectorAll('main :is(a, button, input, textarea, p, span)'),
+        ]
+          .filter((el) => el.checkVisibility() && !el.closest('.fixed'))
+          .map((el) => el.getBoundingClientRect().bottom)
+        return (dock?.getBoundingClientRect().top ?? 0) - Math.max(...lowest)
+      })
+      expect.soft(room, path).toBeGreaterThanOrEqual(40)
+    }
+  })
+}

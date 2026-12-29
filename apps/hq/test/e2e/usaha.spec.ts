@@ -22,7 +22,7 @@ for (const width of SIZES) {
       const control = await serveControl(page)
       await openAt(page, width, LIST)
       await expect(hero(page)).toHaveText('35 usaha')
-      await expect(page.locator('main [data-row]')).toHaveCount(6)
+      await expect(page.locator('main [data-row]')).toHaveCount(20)
       expect(control.reads).toHaveLength(1)
 
       const filters = page.getByRole('navigation', { name: 'Saring usaha' })
@@ -34,9 +34,9 @@ for (const width of SIZES) {
 
       await page.getByRole('link', { name: 'Halaman berikutnya' }).click()
       await expect(page).toHaveURL(/hal=2/)
-      await expect(page.getByText('7–12 dari 35')).toBeVisible()
+      await expect(page.getByText('21–35 dari 35')).toBeVisible()
       await page.reload()
-      await expect(page.getByText('7–12 dari 35')).toBeVisible()
+      await expect(page.getByText('21–35 dari 35')).toBeVisible()
     })
 
     test('opens a business by address, and Back and Escape give the list back', async ({

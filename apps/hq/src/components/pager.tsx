@@ -8,11 +8,14 @@ export function Pager({
   size,
   total,
   param,
+  onTurn,
 }: {
   page: number
   size: number
   total: number
   param: 'page' | 'hal'
+  /** Another page is asked for. */
+  onTurn?: () => void
 }) {
   const last = Math.max(1, Math.ceil(total / size))
   const from = (page - 1) * size + 1
@@ -40,6 +43,7 @@ export function Pager({
               to="."
               search={(prev) => ({ ...prev, [param]: next > 1 ? next : undefined })}
               resetScroll={false}
+              onClick={onTurn}
               replace
               aria-label={label}
               title={label}
