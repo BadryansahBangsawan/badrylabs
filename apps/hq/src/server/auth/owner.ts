@@ -8,6 +8,7 @@ import { memoryAdapter } from 'better-auth/adapters/memory'
 import { twoFactor } from 'better-auth/plugins'
 import { getTableColumns, getTableName, type Table } from 'drizzle-orm'
 import { PASSWORD_MIN } from './auth'
+import { recordStatements } from './record'
 
 export interface Statement {
   sql: string
@@ -33,10 +34,14 @@ function insert(table: Table, row: Row, condition: string, ...params: string[]):
   }
 }
 
-export async function ownerStatements(
-  input: { email: string; name: string; password: string },
-  secret: string,
-) {
+interface OwnerInput {
+  email: string
+  name: string
+  password: string
+}
+
+/** A new owner as the library would write one. */
+async function newOwner(input: OwnerInput, secret: string) {
   const store: Record<string, Row[]> = {
     user: [],
     account: [],
@@ -67,12 +72,60 @@ export async function ownerStatements(
   const [account] = store.account ?? []
   const [second] = store.twoFactor ?? []
   if (!user || !account || !second) throw new Error('The owner was not created')
+  return {
+    user,
+    account,
+    second: { id: crypto.randomUUID(), ...second },
+    totpUri: enabled.totpURI,
+    recoveryCodes: enabled.backupCodes,
+  }
+}
+
+export async function ownerStatements(input: OwnerInput, secret: string) {
+  const { user, account, second, totpUri, recoveryCodes } = await newOwner(input, secret)
   const id = String(user.id)
   const isNew = 'exists (select 1 from "user" where "id" = ?)'
   const statements = [
     insert(schema.user, user, 'not exists (select 1 from "user")'),
     insert(schema.account, account, isNew, id),
-    insert(schema.twoFactor, { id: crypto.randomUUID(), ...second }, isNew, id),
+    insert(schema.twoFactor, second, isNew, id),
   ]
-  return { userId: id, statements, totpUri: enabled.totpURI, recoveryCodes: enabled.backupCodes }
+  return { userId: id, statements, totpUri, recoveryCodes }
+}
+
+/**
+ * The way back in for the existing owner: a new password, authenticator and recovery codes,
+ * every session ended and every counter of tries forgotten. Nothing else is touched.
+ */
+export async function resetStatements(
+  { userId, ...input }: OwnerInput & { userId: string },
+  secret: string,
+) {
+  const { account, second, totpUri, recoveryCodes } = await newOwner(input, secret)
+  const hash = String(account.password)
+  const statements: Statement[] = [
+    {
+      sql: `update "account" set "password" = ?, "updated_at" = ? where "user_id" = ? and "provider_id" = 'credential'`,
+      params: [hash, String(Date.now()), userId],
+    },
+    { sql: 'delete from "two_factor" where "user_id" = ?', params: [userId] },
+    insert(schema.twoFactor, { ...second, userId }, '1'),
+    { sql: 'update "user" set "two_factor_enabled" = 1 where "id" = ?', params: [userId] },
+    // Push tokens go with their session.
+    { sql: 'delete from "session" where "user_id" = ?', params: [userId] },
+    {
+      sql: `delete from "verification" where ("identifier" like '2fa-%' and "value" = ?) or "id" in (?, ?, ?, ?)`,
+      params: [
+        userId,
+        ...['totp-pending', 'password-tries', 'totp-tries', 'setup-tries'].map(
+          (kind) => `${kind}:${userId}`,
+        ),
+      ],
+    },
+    ...recordStatements('security.reset', { sql: '1', params: [] }).map((statement) => ({
+      sql: statement.sql,
+      params: statement.params.map(String),
+    })),
+  ]
+  return { passwordHash: hash, statements, totpUri, recoveryCodes }
 }
