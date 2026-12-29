@@ -14,9 +14,17 @@ trouble first, and manages accounts and businesses from there.
 - The app registry is data: CatatBerkas shows "Belum rilis" and connects when its server has the operations API.
 - Totals are stored; names, emails and business names are fetched on demand and never stored. Salaries, amounts,
   selfies and wallet contents are never requested.
-- One chart hue. Three app hues failed the colour-blind check (deutan delta E 1.3), so apps are told apart by logo.
+- One series per chart. Three app hues failed the colour-blind check (deutan delta E 1.3), so the total is drawn in ink,
+  an app's own chart in its brand colour, and apps are always told apart by logo and name.
 - Days are counted in WIB, as the CatatKerja console does; times are shown in the viewer's zone with its name.
-- Look: Tinta (records, roles and reports; not one level to watch).
+- Look: the owner picked direction B, "one timeline", on 2026-12-29 after rejecting a card-and-sidebar design. White or
+  near-black page, Geist, one huge number per screen, a chart from edge to edge with events pinned on the line, no
+  sidebar and no cards. Screens: `design/catatpusat.fig`, pages "Layar terang" and "Layar gelap"; pictures in
+  `design/layar/`.
+- The app switcher at the top (Semua, then one logo per app) filters every screen; there is no separate app menu. On
+  Pengumuman it also chooses who receives the message.
+- Navigation is a floating dock: Aktivitas, Pengguna, Pengumuman, Riwayat. Peringatan opens from the bell, Pengaturan
+  from the avatar.
 
 ## Milestone 1: monitoring that can be trusted
 - [ ] Sign-in with TOTP, recovery codes, rate limit, log out everywhere; a second account cannot be created
@@ -26,14 +34,18 @@ trouble first, and manages accounts and businesses from there.
 - [ ] Server errors and requests per app from Cloudflare analytics
 - [ ] Telegram alert when an app is down twice in a row, when errors rise, and once when it recovers; sent once
 - [ ] A check on bbserver, outside Cloudflare, sends Telegram when CatatPusat itself has not run for 15 minutes
-- [ ] Ringkasan and app detail, phone and desktop, light and dark, with loading, empty, error, stale and offline states
+- [ ] Aktivitas for all apps and for one app, phone and desktop, light and dark, with server down, loading, first day,
+      error, stale and offline states
+- [ ] Events on the chart (outage, release, review, failed build) open their detail by tap, hover and keyboard
+- [ ] Peringatan and Pengaturan: Telegram switches per alert, devices signed in, recovery codes, theme, version
 - [ ] Nightly export of D1 to R2, restored once into an empty database
 - [ ] `/health`, version in Pengaturan, CI (types, lint, tests, build), rollback command tried
 
 ## Milestone 2: control
 - [ ] Businesses and users of CatatKerja: search, filter, detail, freeze, activate, disable, sign out, reset password
 - [ ] Users of CatatSaldo: search, sign out, disable, delete account; the server parts this needs
-- [ ] Announcements: write once, choose apps, preview the number of recipients, send once
+- [ ] Announcements: write once, choose apps, preview the message and the number of recipients,
+      confirm, send once
 - [ ] Deleting or freezing asks for the name and a fresh TOTP code; the same request sent twice has one effect
 - [ ] Change history: who, what, which app, when; the app's own audit log records it as well
 
