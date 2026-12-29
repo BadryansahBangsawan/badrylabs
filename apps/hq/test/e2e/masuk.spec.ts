@@ -32,6 +32,12 @@ async function fill(page: Page) {
 
 const submit = (page: Page) => page.getByRole('button', { name: 'Masuk', exact: true })
 
+test('says why it came by itself', async ({ page }) => {
+  await page.goto('/masuk?alasan=habis&ke=%2Friwayat')
+  await expect(page.getByText('Sesi kamu habis. Masuk lagi, ya.')).toBeVisible()
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+})
+
 test('goes on to the code after the right password', async ({ page }) => {
   const sent = await answer(page, 200, { twoFactorRedirect: true })
   await open(page)

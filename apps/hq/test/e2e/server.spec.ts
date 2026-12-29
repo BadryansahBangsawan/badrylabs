@@ -104,6 +104,16 @@ test('walks from the sign-in to the way out', async ({ page, browser }) => {
   await expect(page.getByText(/Telegram terkirim \d\d\.\d\d · dicek lagi/)).toBeVisible()
   await expect(page.getByText('Kunci Cloudflare dan GitHub belum dipasang')).toBeVisible()
 
+  // An app nobody measured yet says so in words, not with a dash as large as a number.
+  await open(page, '/?app=pairdraw')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Belum ada angka')
+  await expect(page.getByText('Bintang', { exact: true })).toHaveCount(0)
+
+  // A period that does not exist is the usual one, not an error.
+  await open(page, '/?days=999')
+  await expect(page.getByText(/bisa dimuat|belum menjawab/)).toHaveCount(0)
+  await expect(page.getByLabel('Rentang waktu')).toHaveValue('30')
+
   // A setting is there after a reload.
   await open(page, '/pengaturan')
   const mail = page.getByRole('switch').first()

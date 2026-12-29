@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 import { SAMPLE_CODES } from '../../src/data/care-samples'
 import { open, serveApi } from './api'
@@ -17,6 +18,8 @@ const button = (page: Page, name: string) =>
 
 /** The alerts of fields without a problem are there too, empty. */
 const problem = (page: Page) => page.getByRole('dialog').getByRole('alert').filter({ hasText: /./ })
+
+const axe = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations
 
 test('changes the password after checking both fields', async ({ page }) => {
   const api = await start(page, /^Ganti kata sandi/)
@@ -65,6 +68,7 @@ test('sets up the authenticator again and shows the recovery codes once', async 
   await page.getByLabel('Kode autentikator').fill(CODE)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('img', { name: 'Kode QR autentikator' })).toBeVisible()
+  expect(await axe(page)).toEqual([])
   await button(page, 'Salin kunci').click()
   await expect(button(page, 'Tersalin')).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
@@ -79,6 +83,7 @@ test('sets up the authenticator again and shows the recovery codes once', async 
   await button(page, 'Pakai yang baru').click()
 
   await expect(page.getByRole('heading', { name: 'Simpan kode pemulihan' })).toBeVisible()
+  expect(await axe(page)).toEqual([])
   await button(page, 'Salin semua kode').click()
   await expect(button(page, 'Tersalin')).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(SAMPLE_CODES.join('\n'))
