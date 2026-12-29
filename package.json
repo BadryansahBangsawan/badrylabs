@@ -10,15 +10,21 @@
   ],
   "scripts": {
     "lint": "biome check .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "dev": "bun run --filter './apps/*' dev",
+    "build": "bun run --filter './apps/*' build"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@cloudflare/vitest-plugin": "1.13.2",
-    "@cloudflare/vitest-pool-workers": "0.23.0",
     "@types/bun": "1.5.0",
+    "cf": "1.4.0",
+    "esbuild": "0.28.2",
     "typescript": "5.9.3",
     "vitest": "5.1.2",
     "wrangler": "4.177.0"
+  },
+  "patchedDependencies": {
+    "@tanstack/router-plugin@1.170.3": "patches/@tanstack%2Frouter-plugin@1.170.3.patch"
   }
 }

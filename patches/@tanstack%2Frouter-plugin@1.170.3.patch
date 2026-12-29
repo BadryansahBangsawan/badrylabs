@@ -1,0 +1,22 @@
+diff --git a/dist/esm/core/code-splitter/compilers.js b/dist/esm/core/code-splitter/compilers.js
+index f6788bdf6891d2577d008af72c97b7e435906757..9ff7a25557e02c8e87197054945a8512936c50da 100644
+--- a/dist/esm/core/code-splitter/compilers.js	
++++ b/dist/esm/core/code-splitter/compilers.js
+@@ -296,7 +296,7 @@ function compileCodeSplitReferenceRoute(opts) {
+ 									if (!shouldSplit) return;
+ 									modified = true;
+ 									if (!hasImportedOrDefinedIdentifier(LAZY_ROUTE_COMPONENT_IDENT)) programPath.unshiftContainer("body", [template.statement(`import { ${LAZY_ROUTE_COMPONENT_IDENT} } from '${PACKAGE}'`)()]);
+-									if (!hasImportedOrDefinedIdentifier(splitNodeMeta.localImporterIdent)) programPath.unshiftContainer("body", [template.statement(`const ${splitNodeMeta.localImporterIdent} = () => import('${splitUrl}')`)()]);
++									if (!hasImportedOrDefinedIdentifier(splitNodeMeta.localImporterIdent)) programPath.unshiftContainer("body", [template.statement(`const ${splitNodeMeta.localImporterIdent} = () => import(${JSON.stringify(splitUrl)})`)()]);
+ 									const insertionPath = path.getStatementParent() ?? path;
+ 									let splitPropValue;
+ 									for (const plugin of opts.compilerPlugins ?? []) {
+@@ -332,7 +332,7 @@ function compileCodeSplitReferenceRoute(opts) {
+ 									if (!shouldSplit) return;
+ 									modified = true;
+ 									if (!hasImportedOrDefinedIdentifier(LAZY_FN_IDENT)) programPath.unshiftContainer("body", template.smart(`import { ${LAZY_FN_IDENT} } from '${PACKAGE}'`)());
+-									if (!hasImportedOrDefinedIdentifier(splitNodeMeta.localImporterIdent)) programPath.unshiftContainer("body", [template.statement(`const ${splitNodeMeta.localImporterIdent} = () => import('${splitUrl}')`)()]);
++									if (!hasImportedOrDefinedIdentifier(splitNodeMeta.localImporterIdent)) programPath.unshiftContainer("body", [template.statement(`const ${splitNodeMeta.localImporterIdent} = () => import(${JSON.stringify(splitUrl)})`)()]);
+ 									prop.value = template.expression(`${LAZY_FN_IDENT}(${splitNodeMeta.localImporterIdent}, '${splitNodeMeta.exporterIdent}')`)();
+ 								}
+ 							}
