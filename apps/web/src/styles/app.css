@@ -68,6 +68,18 @@ html.susut::view-transition-old(root) {
   }
 }
 
+/* Without motion a new result only fades in. */
+html:not(.gerak)
+  :is(.lain li:has(:checked) :is(.bukti, .isi-proyek), .jalur:has(.ke-3 :checked) .banjir) {
+  animation: muncul 120ms;
+}
+
+@keyframes muncul {
+  from {
+    opacity: 0;
+  }
+}
+
 @layer base {
   html {
     background: var(--color-opening);
