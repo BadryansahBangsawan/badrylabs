@@ -31,6 +31,15 @@ jobs:
           node-version: 24
       - run: bun install --frozen-lockfile
       - run: bun run build
+      # The schema goes first, so the new code never meets an old database.
+      - name: apply D1 migrations
+        working-directory: packages/db
+        run: |
+          id=$(bun -e "import { DATABASE } from './src/database.ts'; console.log(DATABASE.id)")
+          bunx --no-install cf d1 migrations apply "$id" --dir migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       # hq first: web binds to it.
       - name: deploy hq
         run: bun run --cwd apps/hq deploy
