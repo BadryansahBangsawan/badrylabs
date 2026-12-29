@@ -10,7 +10,7 @@
   ],
   "compilerOptions": {
     "jsx": "react-jsx",
-    "types": ["vite/client", "node"],
+    "types": ["vite/client", "node", "@cloudflare/vitest-plugin/types"],
     "paths": {
       "~/*": ["./src/*"]
     }
