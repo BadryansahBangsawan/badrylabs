@@ -23,13 +23,13 @@ Three laws:
 | 3 | CatatSaldo | Falls into the jar, splashes the balls aside, comes to rest among them. The spending number counts up by its amount | Real physics: stir with the pointer, tilt the phone (asked for only after a tap on "Miringin HP"), tap the jar to drop a new transaction with its own icon and amount | The mascot follows the ember ball with its eyes and lifts its arms when it is hit |
 | 4 | CatatBerkas | The ball rises out of the jar, flattens into the shutter button | Press it: 80 ms flash, the four corners snap onto the paper, the paper straightens in perspective, shadows vanish, the PDF slides out of its lower edge | Hold it to see the corners search for the paper |
 | 5 | Pairdraw | The shutter pops off, turns white on contact with the page, and is pulled by the "Agen AI" cursor to the end of the curve | Drag it: the curve bends live, handles and coordinates follow. Let go: it springs back | A second cursor, "Kamu", copies the visitor's pointer with a small delay |
-| 6 | Awet | White turns to ember as a cord pulls it up. Water rises behind it | Pull the cord between 50 and 100: water level, number and the inverted digits follow; the surface sloshes with the speed of the pull; detents each 5 with a tick | Let go too high and it bobs like a float |
+| 6 | Awet | White turns to ember as a cord pulls it up. Water rises behind it, counted from 50 | Pull the cord between 50 and 100: water level, number and the inverted digits follow; the surface sloshes with the speed of the pull; detents each 5 with a tick | Let go too high and it bobs like a float |
 | 7 | Yang lain | Cord snaps, ball drops onto the first row and hops row by row as you scroll | Hover, focus or tap a row: the ball jumps there in an arc and the picture swings in from the side it came from | The rows dip under each landing |
 | 8 | Garis | It rolls along the line and draws it, over every peak and valley, slower uphill. The number counts with it. Pins pop up as it passes | Drag it along the line to read a day: date and changes in a label above it | On the highest day it jumps off the peak |
 | 9 | Sakelar | It drops into the giant switch and becomes the knob | Drag or tap through three stops with resistance and a click. At "Jalan" the track floods with ember from the knob | Pull past the end and the whole track stretches like rubber |
 | 10 | Penutup | Kicked out of the switch, it flies over the wordmark, hits the y, and falls between "badry" and "labs" as the dot. Letters rock like bowling pins, then stand. The small B in the bar is whole again, with one soft click | Flick it out: the letters fall into each other, then it returns | The clock of Serui ticks next to the place name |
 
-**Top bar:** the product logos follow along; the marker slides to the current one. Tap a logo and the ball travels there by
+**Top bar:** the brand fades aside while words of a scene pass under it, and comes back after them. The product logos follow along; the marker slides to the current one. Tap a logo and the ball travels there by
 itself in under 900 ms, through the sections it crosses.
 
 **Ngobrol:** the ball grows from where it is until it is the page (circle `clip-path`, 520 ms). Closing brings it back to
@@ -53,16 +53,21 @@ ball down on its line. Nothing else there is playful; see the table in the `hous
 - One signature per scene. While the ball works, the rest is still.
 
 ## How it is built
-- `Bola`: one fixed element, `transform` only. A small state machine owns it: `mengikuti` (follows the scroll), `dipegang`
-  (held), `dilempar` (thrown, simple physics), `pulang` (returns), `terpasang` (part of an object).
-- Each section exports its **stations**: points or an SVG path in the section's own coordinates, plus `masuk`, `keluar`
-  and `sentuh` handlers. The engine joins them into one path. A section can be built and tested alone.
+- `Bola`: one fixed element, `transform` only. A small state machine owns it: `membuka` (the opening plays), `mengikuti`
+  (follows the scroll), `dipegang` (held), `dilempar` (thrown, simple physics), `pulang` (returns), `melompat` (one arc over a
+  long jump of the page), `terpasang` (moved by the keyboard).
+- It stays in the window while the page is faster, sliding along the edge, and leaves only on the side where its goal has left.
+- It changes colour from the point of contact. Over the ember button of the closing scene it is white where it covers it.
+- Each section exports its **stations**: points or an SVG path in the section's own coordinates, plus handlers; the list is
+  `Adegan` in `apps/web/src/client/bola/scene.ts`. The engine joins them into one path, whatever the order of the products. A
+  section can be built and tested alone. The places it needs in the drawing are marked with `data-*` names in `src/scenes/`.
 - GSAP timelines per section, scrubbed; sections pinned with CSS `position: sticky`, not with ScrollTrigger pins.
 - The jar: Planck, at most 70 bodies on a laptop and 38 on a phone, fixed step, asleep when nothing moves, stopped when
   out of view. Rendered as transformed elements with real icons, so text and icons stay sharp.
 - Page changes: the router's view transitions. Browsers without them get a plain cut, never a broken state.
-- Vibration only on the owner's action and only where supported. Sound: six short samples under 60 KB together, Web Audio,
-  loaded after the switch is turned on, loudness follows the speed of the impact.
+- Vibration only on the visitor's action and only where supported. Sound: six short samples, 42 KB together, Web Audio,
+  loaded after the switch in the footer is turned on, loudness follows the speed of the impact, four voices at most, silent
+  in a hidden tab: landing, throw, coins in the jar, shutter, notch of the cord, switch.
 
 ## Reduced motion, keyboard, slow phones
 - `prefers-reduced-motion`: the ball stands at its end position in each section, results are shown, changes are a 120 ms
