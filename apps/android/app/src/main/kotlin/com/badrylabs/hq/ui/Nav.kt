@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.badrylabs.hq.api.AppSlug
 import com.badrylabs.hq.api.HqJson
+import com.badrylabs.hq.control.Shelf
 import com.badrylabs.hq.nav.Destination
 import kotlinx.serialization.Serializable
 
@@ -30,11 +31,14 @@ val PERIODS = listOf(7, 30, 90)
  * Back closes what is on top, then goes to Aktivitas, then to all apps, then leaves.
  */
 @Stable
-class Nav(place: Destination = Destination.Overview, app: AppSlug? = null, days: Int = 30, asides: List<Destination> = emptyList()) {
+class Nav(place: Destination = Destination.Overview, app: AppSlug? = null, days: Int = 30, shelf: Shelf = Shelf.People, asides: List<Destination> = emptyList()) {
     var place by mutableStateOf(place)
         private set
     var app by mutableStateOf(app)
     var days by mutableIntStateOf(days)
+
+    /** What `Pengguna` lists. */
+    var shelf by mutableStateOf(shelf)
     val asides = mutableStateListOf<Destination>().apply { addAll(asides) }
 
     /** What lies under the dock, the lowest first. */
@@ -68,18 +72,22 @@ class Nav(place: Destination = Destination.Overview, app: AppSlug? = null, days:
             when (step) {
                 in PLACES -> place = step
                 is Destination.App -> app = step.slug
-                else -> asides += step
+                else -> {
+                    if (step is Destination.Business) shelf = Shelf.Businesses
+                    if (step is Destination.Person) shelf = Shelf.People
+                    asides += step
+                }
             }
         }
     }
 
     @Serializable
-    private data class Saved(val place: Destination, val app: AppSlug?, val days: Int, val asides: List<Destination>)
+    private data class Saved(val place: Destination, val app: AppSlug?, val days: Int, val shelf: Shelf, val asides: List<Destination>)
 
     companion object {
         val Saver = Saver<Nav, String>(
-            { HqJson.encodeToString(Saved.serializer(), Saved(it.place, it.app, it.days, it.asides.toList())) },
-            { text -> HqJson.decodeFromString(Saved.serializer(), text).let { Nav(it.place, it.app, it.days, it.asides) } },
+            { HqJson.encodeToString(Saved.serializer(), Saved(it.place, it.app, it.days, it.shelf, it.asides.toList())) },
+            { text -> HqJson.decodeFromString(Saved.serializer(), text).let { Nav(it.place, it.app, it.days, it.shelf, it.asides) } },
         )
     }
 }

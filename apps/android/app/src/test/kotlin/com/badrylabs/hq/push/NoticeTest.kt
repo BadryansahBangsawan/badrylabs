@@ -2,9 +2,11 @@ package com.badrylabs.hq.push
 
 import android.app.NotificationManager
 import android.content.Context
+import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import com.badrylabs.hq.api.Alert
 import com.badrylabs.hq.api.AppSlug
+import com.badrylabs.hq.api.OpsAppSlug
 import com.badrylabs.hq.nav.DeepLink
 import com.badrylabs.hq.nav.Destination
 import org.junit.Assert.assertEquals
@@ -46,6 +48,18 @@ class NoticeTest {
         assertEquals(Channel.Security, notice.channel)
         assertTrue(notice.channel.urgent)
         assertEquals(listOf(Destination.Settings), stack("kind" to "security"))
+    }
+
+    @Test
+    fun `a link to a person or a business leads back over the list`() {
+        fun stackOf(to: Destination) = DeepLink.backStack(DeepLink.of(to)).drop(1)
+        val business = Destination.Business("o/1 ?")
+        val person = Destination.Person(OpsAppSlug.catatsaldo, "u/1 ?")
+        assertEquals(listOf(Destination.Users, person), stackOf(person))
+        assertEquals(listOf(Destination.Users, business), stackOf(business))
+        assertEquals(listOf(Destination.Users, business, Destination.BusinessPeople(business.id)), stackOf(Destination.BusinessPeople(business.id)))
+        assertEquals(listOf(Destination.Users, business, Destination.Announce(business.id)), stackOf(Destination.Announce(business.id)))
+        assertEquals(listOf(Destination.Users), DeepLink.backStack("badrylabs-hq://open/person/other/u1".toUri()).drop(1))
     }
 
     @Test

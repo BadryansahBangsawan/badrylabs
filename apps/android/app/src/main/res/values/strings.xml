@@ -581,9 +581,4 @@
     <plurals name="days">
         <item quantity="other">hari</item>
     </plurals>
-    <string name="unfinished">belum selesai</string>
-    <string name="users_later">Pengguna belum ada di sini</string>
-    <string name="users_later_text">Daftar pengguna dan usaha nyusul di versi berikutnya.</string>
-    <string name="announcements_later">Pengumuman belum ada di sini</string>
-    <string name="announcements_later_text">Kirim pengumuman nyusul di versi berikutnya.</string>
 </resources>

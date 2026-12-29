@@ -585,9 +585,4 @@
         <item quantity="one">day</item>
         <item quantity="other">days</item>
     </plurals>
-    <string name="unfinished">not finished</string>
-    <string name="users_later">Users are not here yet</string>
-    <string name="users_later_text">The list of users and businesses comes in a next version.</string>
-    <string name="announcements_later">Messages are not here yet</string>
-    <string name="announcements_later_text">Sending messages comes in a next version.</string>
 </resources>

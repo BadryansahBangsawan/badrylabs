@@ -111,7 +111,7 @@ fun Frame(nav: Nav, work: Work) {
                 entryProvider = { key ->
                     when (key) {
                         Home -> NavEntry(key) { Places(nav, work) }
-                        is Destination.Story, is Destination.EditApp ->
+                        is Destination.Story, is Destination.EditApp, is Destination.Person, is Destination.Business ->
                             NavEntry(key, metadata = if (wide) DialogSceneStrategy.dialog(PanelProperties) else emptyMap()) { Panel(it as Destination, work) }
                         else -> NavEntry(key) { Aside(it as Destination, work) }
                     }
@@ -150,8 +150,8 @@ private fun Places(nav: Nav, work: Work) {
                     NavEntry(step) {
                         when (it) {
                             is Destination.App -> OverviewPage(it.slug)
-                            Destination.Users -> NotYet(Icons.Users, R.string.users_later, R.string.users_later_text)
-                            Destination.Announcements -> NotYet(Icons.Megaphone, R.string.announcements_later, R.string.announcements_later_text)
+                            Destination.Users -> PeoplePage(nav.app)
+                            Destination.Announcements -> AnnouncePage(nav.app, null, work)
                             Destination.History -> HistoryPage(nav.app)
                             Destination.Stories -> SitePage(nav.app, work)
                             else -> OverviewPage(null)
@@ -174,6 +174,8 @@ private fun Aside(to: Destination, work: Work) {
         Destination.Settings -> stringResource(R.string.settings)
         is Destination.ServerDown -> to.slug.title
         is Destination.App -> to.slug.title
+        is Destination.BusinessPeople -> stringResource(R.string.place_users)
+        is Destination.Announce -> stringResource(R.string.place_announcements)
         else -> ""
     }
     val content = @Composable {
@@ -182,6 +184,8 @@ private fun Aside(to: Destination, work: Work) {
             Destination.Settings -> SettingsPage(work)
             is Destination.ServerDown -> OverviewPage(to.slug)
             is Destination.App -> OverviewPage(to.slug)
+            is Destination.BusinessPeople -> PeoplePage(null, to.id)
+            is Destination.Announce -> AnnouncePage(null, to.business, work)
             else -> Unit
         }
     }
@@ -221,6 +225,7 @@ private fun Panel(to: Destination, work: Work) {
             when (to) {
                 is Destination.Story -> StoryPanel(to, work)
                 is Destination.EditApp -> AppEditor(to, work)
+                is Destination.Person, is Destination.Business -> PeoplePanel(to, work)
                 else -> Unit
             }
         }
@@ -423,16 +428,4 @@ private fun Dock(nav: Nav, here: Destination?, modifier: Modifier) {
             }
         }
     }
-}
-
-/** A place of the dock that this version has no screen for. */
-@Composable
-private fun NotYet(icon: ImageVector, title: Int, text: Int) = Column(
-    Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-    horizontalAlignment = Alignment.CenterHorizontally,
-) {
-    FollowScroll(remember { { 0 } })
-    BarRoom()
-    Message(stringResource(title), stringResource(text), { Tile(icon) })
-    DockRoom()
 }

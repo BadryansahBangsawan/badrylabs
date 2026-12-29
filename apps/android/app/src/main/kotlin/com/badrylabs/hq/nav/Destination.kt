@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.core.net.toUri
 import androidx.navigation3.runtime.NavKey
 import com.badrylabs.hq.api.AppSlug
+import com.badrylabs.hq.api.OpsAppSlug
 import kotlinx.serialization.Serializable
 
 /** Every place of the app that has a back step of its own. The screens are Navigation 3 entries for these. */
@@ -32,7 +33,19 @@ sealed interface Destination : NavKey {
 
     @Serializable data object Users : Destination
 
+    /** `detail-pengguna` */
+    @Serializable data class Person(val app: OpsAppSlug, val id: String) : Destination
+
+    /** `detail-usaha`. Only CatatKerja has businesses. */
+    @Serializable data class Business(val id: String) : Destination
+
+    /** The people of one business. */
+    @Serializable data class BusinessPeople(val id: String) : Destination
+
     @Serializable data object Announcements : Destination
+
+    /** An announcement to one business. */
+    @Serializable data class Announce(val business: String) : Destination
 
     @Serializable data object Settings : Destination
 }
@@ -52,7 +65,11 @@ object DeepLink {
             is Destination.EditApp -> listOf("edit", destination.slug.name)
             Destination.History -> listOf("history")
             Destination.Users -> listOf("users")
+            is Destination.Person -> listOf("person", destination.app.name, destination.id)
+            is Destination.Business -> listOf("business", destination.id)
+            is Destination.BusinessPeople -> listOf("business", destination.id, "people")
             Destination.Announcements -> listOf("announcements")
+            is Destination.Announce -> listOf("business", destination.business, "announce")
             Destination.Settings -> listOf("settings")
         }
         return BASE.toUri().buildUpon().apply { path.forEach(::appendPath) }.build()
@@ -74,9 +91,21 @@ object DeepLink {
             "edit" -> listOfNotNull(Destination.Stories, slug?.let(Destination::EditApp))
             "history" -> listOf(Destination.History)
             "users" -> listOf(Destination.Users)
+            "person" -> listOfNotNull(Destination.Users, person(value, segments.getOrNull(2)))
+            "business" -> listOf(Destination.Users) + when {
+                value == null -> emptyList()
+                segments.getOrNull(2) == "people" -> listOf(Destination.Business(value), Destination.BusinessPeople(value))
+                segments.getOrNull(2) == "announce" -> listOf(Destination.Business(value), Destination.Announce(value))
+                else -> listOf(Destination.Business(value))
+            }
             "announcements" -> listOf(Destination.Announcements)
             "settings" -> listOf(Destination.Settings)
             else -> emptyList()
         }
+    }
+
+    private fun person(app: String?, id: String?): Destination? {
+        val slug = OpsAppSlug.entries.find { it.name == app } ?: return null
+        return Destination.Person(slug, id ?: return null)
     }
 }
