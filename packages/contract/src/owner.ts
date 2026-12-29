@@ -63,3 +63,25 @@ export type DeviceRegistration = z.infer<typeof DeviceRegistration>
 
 export const DeviceRemoval = named('DeviceRemoval', DeviceRegistration.pick({ fcmToken: true }))
 export type DeviceRemoval = z.infer<typeof DeviceRemoval>
+
+/** A browser or phone that is signed in. Its `id` names it; the session token is never sent. */
+export const SignedInDevice = named(
+  'SignedInDevice',
+  z.object({
+    id: z.string().min(1),
+    /** True for the device that is asking. */
+    current: z.boolean(),
+    userAgent: z.string().nullable(),
+    signedInAt: instant,
+    /** Refreshed at most once a day while the device is used. */
+    lastSeenAt: instant,
+    expiresAt: instant,
+  }),
+)
+export type SignedInDevice = z.infer<typeof SignedInDevice>
+
+export const SignedInDevices = named(
+  'SignedInDevices',
+  z.object({ items: z.array(SignedInDevice) }),
+)
+export type SignedInDevices = z.infer<typeof SignedInDevices>

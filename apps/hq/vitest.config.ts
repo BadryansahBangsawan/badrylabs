@@ -14,7 +14,12 @@ export default defineConfig(async () => {
         config: join(import.meta.dirname, 'cloudflare.config.ts'),
         // The real entry needs TanStack Start's build; the tests call the server modules.
         main: join(import.meta.dirname, './src/server/site-entrypoint.ts'),
-        miniflare: { bindings: { TEST_MIGRATIONS: migrations } },
+        miniflare: {
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            BETTER_AUTH_SECRET: 'test-only-secret-not-used-anywhere-else',
+          },
+        },
       }),
     ],
     test: { name: 'hq', include: ['test/**/*.test.ts'] },

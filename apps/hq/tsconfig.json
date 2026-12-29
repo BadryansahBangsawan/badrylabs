@@ -4,6 +4,7 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "test/**/*.ts",
+    "scripts/**/*.ts",
     "vite.config.ts",
     "cloudflare.config.ts",
     ".cloudflare/types/**/*.d.ts"

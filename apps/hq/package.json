@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "deploy": "cf deploy --prebuilt --no-provision",
     "cf-typegen": "cf workers types",
-    "e2e": "vite build && playwright test"
+    "e2e": "vite build && playwright test",
+    "owner:create": "bun scripts/create-owner.ts"
   },
   "dependencies": {
     "@badrylabs/contract": "workspace:*",
@@ -20,6 +21,7 @@
     "@tanstack/react-router": "1.172.1",
     "@tanstack/react-router-ssr-query": "1.167.4",
     "@tanstack/react-start": "1.170.3",
+    "better-auth": "1.7.32",
     "drizzle-orm": "0.45.4",
     "hono": "5.0.6",
     "lucide-react": "1.96.0",
