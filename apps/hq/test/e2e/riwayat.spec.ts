@@ -51,7 +51,7 @@ test('brings more on scrolling, every row once, and stops at the end', async ({ 
     await page.mouse.wheel(0, 5000)
     await page.waitForTimeout(100)
   }
-  await expect(rows(page)).toHaveCount(46)
+  await expect(rows(page)).toHaveCount(47)
   await expect(page.getByRole('status', { name: 'Memuat lanjutannya' })).toHaveCount(0)
   expect(api.reads).toHaveLength(3)
 })

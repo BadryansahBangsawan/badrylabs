@@ -5,6 +5,8 @@ const LOOKS = {
   plain: 'bg-soft',
   ok: 'bg-soft text-ok',
   danger: 'bg-danger-soft text-danger',
+  /** Nobody knows how it ended. */
+  unsure: 'border-2 border-ink-second border-dashed',
 }
 export type RowLook = keyof typeof LOOKS
 

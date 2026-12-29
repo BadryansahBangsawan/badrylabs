@@ -101,6 +101,9 @@ function historyItems(now: number): HistoryItem[] {
       target: 'Yohanes Rumbiak',
     }),
     row(wibTime(now, 1, '21:47'), 'owner', 'account.signOut', 'catatsaldo'),
+    row(wibTime(now, 1, '10:32'), 'owner', 'account.sendPasswordReset', 'catatkerja', {
+      result: 'pending',
+    }),
     row(wibTime(now, 1, '09:00'), 'owner', 'announcement.send', 'catatkerja', {
       label: 'Pengumuman terkirim ke 58 orang',
     }),
