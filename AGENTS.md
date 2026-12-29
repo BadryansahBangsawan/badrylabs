@@ -7,12 +7,13 @@ pictures in `design/`. How it moves: `docs/motion.md`. How it is put together: `
 ## Who builds what
 | Work | Who |
 |---|---|
-| Everything people see or that moves: site scenes, motion, styling, dashboard screens, Compose UI, widgets | Claude Opus, effort medium, two sessions at most |
-| Contract, API, database, jobs, sign-in, integrations, CI, tests of those, Android data layer | omp preset SUPER-2, as many as the plan names |
+| Everything people see or that moves: site scenes, motion, styling, dashboard screens, Compose UI, widgets | Claude Opus, effort medium, three sessions at most |
+| Contract, API, database, jobs, sign-in, integrations, CI, tests of those, Android data layer | Claude Sonnet, effort medium, five sessions at most |
+| Mechanical pieces that a script can check, when all five are busy | omp preset SUPER-2 |
 | Splitting, briefs, checking, merging, docs, shipping | the lead |
 
-SUPER-2 runs a DeepSeek model and is not consistent in design: it never edits styling, motion, markup of screens or Compose UI.
-When its work needs a screen, it leaves plain unstyled output and names it in its result.
+Only Opus edits styling, motion, markup of screens or Compose UI. When other work needs a screen, that session leaves plain
+unstyled output and names it in its result.
 
 ## Commits
 - Every feature, fix series, document set and chore is built in **at least five commits**, each one real step that passes the
