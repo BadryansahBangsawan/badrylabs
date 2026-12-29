@@ -121,6 +121,7 @@ async function overview(db: Db, days: number, app: AppSlug | undefined, now: Dat
         stars: latest(slug, 'stars'),
         downloads: latest(slug, 'downloads'),
         checkedAt: last?.checkedAt.toISOString() ?? null,
+        alertedAt: null,
       }
     }),
     detail: app
@@ -137,6 +138,7 @@ async function overview(db: Db, days: number, app: AppSlug | undefined, now: Dat
         }
       : null,
     openAlerts: openAlerts.length,
+    sourcesOff: [],
   } satisfies Overview
 }
 

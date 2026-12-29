@@ -57,6 +57,7 @@ const row = (slug: AppSlug, name: string, patch: Partial<OverviewApp> = {}): Ove
   stars: null,
   downloads: null,
   checkedAt: null,
+  alertedAt: null,
   ...patch,
 })
 
@@ -126,6 +127,7 @@ const overview: Overview = {
   apps,
   detail: null,
   openAlerts: 3,
+  sourcesOff: [],
 }
 
 const detail: OverviewDetail = {
