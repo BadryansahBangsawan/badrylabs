@@ -22,7 +22,7 @@ export function start() {
   const scenes = {
     beranda: () => beranda(() => engine.hemat),
     kerja,
-    saldo,
+    saldo: () => saldo(() => engine),
     berkas,
     pairdraw,
     awet,

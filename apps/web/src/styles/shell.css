@@ -256,6 +256,11 @@
   display: block;
 }
 
+/* A finger that moves along the page scrolls it, also when it starts on the ball. */
+#bola:is([data-di="saldo"], [data-di="berkas"], [data-di="pairdraw"]) {
+  touch-action: pan-y;
+}
+
 #bola:active {
   cursor: grabbing;
 }
