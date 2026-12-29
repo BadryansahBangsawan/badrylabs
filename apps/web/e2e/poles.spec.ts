@@ -37,6 +37,48 @@ for (const viewport of [PHONE, LAPTOP]) {
     })
     expect(outside).toBe(0)
   })
+
+  test(`a line that leaves at the top does not take the ball along at ${viewport.width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await open(page)
+    await page.evaluate(() => {
+      const scene = document.querySelector('[data-adegan="garis"]') as HTMLElement
+      window.scrollTo(0, scene.offsetTop + innerHeight * 0.6)
+    })
+    // It lies on the line, half way, once it has stood still for a while.
+    let before = { x: 0, y: 0 }
+    let still = 0
+    await expect
+      .poll(
+        async () => {
+          const now = await ball(page)
+          still = Math.hypot(now.x - before.x, now.y - before.y) < 0.1 ? still + 1 : 0
+          before = now
+          return still
+        },
+        { intervals: [150] },
+      )
+      .toBeGreaterThan(3)
+    // The page is suddenly further: the end of the line lies above the window, the ball is still on
+    // its way there and the next scene has not come up.
+    const hidden = await page.evaluate(async () => {
+      const element = document.querySelector('#bola') as Element
+      const scene = document.querySelector('[data-adegan="garis"]') as HTMLElement
+      window.scrollTo(0, scene.offsetTop + innerHeight * 1.8)
+      let part = 0
+      const start = performance.now()
+      for (let now = start; now - start < 1200; ) {
+        now = await new Promise(requestAnimationFrame)
+        const { top, height } = element.getBoundingClientRect()
+        part = Math.max(part, -top / height)
+      }
+      return part
+    })
+    // Pressed flat or stretched it may cross the edge a little.
+    expect(hidden).toBeLessThan(0.33)
+  })
 }
 
 test('one loop moves the ball, however often its state changes', async ({ page }) => {

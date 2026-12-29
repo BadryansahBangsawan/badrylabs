@@ -660,7 +660,7 @@ export class Engine {
 
   /**
    * Height of the ball in the window. A hard flick leaves it far behind; then it slides along the
-   * edge until it has caught up, so that it is never out of sight while its goal is in sight.
+   * edge until it has caught up. It leaves the window only on the side where its goal has left it.
    */
   private inside(place: Place, target: number, shift: number): number {
     const y = this.onFloor(this.along.value, place.y - shift, place.r)
@@ -668,8 +668,8 @@ export class Engine {
     if (y >= place.r && y <= low) return y
     const goal = placeAt(this.path, target)
     const seen = goal.y - shift
-    if (seen < goal.r || seen > window.innerHeight - goal.r) return y
-    return Math.min(Math.max(y, place.r), low)
+    if (y < place.r) return seen < goal.r ? y : place.r
+    return seen > window.innerHeight - goal.r ? y : low
   }
 
   /** Turn left until the ball stands as if it had rolled here, the short way round. */
