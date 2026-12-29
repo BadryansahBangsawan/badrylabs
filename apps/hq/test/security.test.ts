@@ -313,7 +313,7 @@ describe('new recovery codes', () => {
 
   it.each([
     ['a wrong password', { password: WRONG_PASSWORD }, 403, 'password'],
-    ['a wrong code', { totp: '12345x' }, 400, 'totp'],
+    ['a code that is not six digits', { totp: '12345x' }, 400, 'totp'],
   ])('refuses %s and keeps the old ones', async (_, body, expected, field) => {
     const mine = await signedIn(owner.totpUri)
     const response = await create(mine, body)
