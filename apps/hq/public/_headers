@@ -1,0 +1,3 @@
+# Static files; the Worker sets the headers of everything else.
+/*
+  X-Content-Type-Options: nosniff
