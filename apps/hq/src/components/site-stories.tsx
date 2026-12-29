@@ -1,11 +1,12 @@
 import type { Story } from '@badrylabs/contract'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Archive, ChevronLeft, ChevronRight, MessageCircle, Reply } from 'lucide-react'
+import { Archive, MessageCircle, Reply } from 'lucide-react'
 import { STORIES_PER_PAGE, storiesQuery } from '../data/site'
 import { formatAgo, formatCount, wibDay } from '../lib/format'
 import type { StoryFilter } from '../lib/site-search'
 import { LocalTime } from './local-time'
+import { Pager } from './pager'
 
 const EMPTY: Record<StoryFilter | 'all', string> = {
   all: 'Belum ada cerita. Yang dikirim lewat situs muncul di sini.',
@@ -74,7 +75,9 @@ export function SiteStories({ show, page = 1 }: { show?: StoryFilter; page?: num
               {page > 1 ? 'Halaman ini kosong.' : EMPTY[show ?? 'all']}
             </p>
           )}
-          {(last > 1 || page > 1) && <Pager page={page} last={last} total={data.total} />}
+          {(last > 1 || page > 1) && (
+            <Pager page={page} size={STORIES_PER_PAGE} total={data.total} param="page" />
+          )}
         </div>
       ) : isError ? (
         <div role="alert" className="flex items-center justify-between gap-3 py-2 text-body">
@@ -140,46 +143,5 @@ function Row({ story, now }: { story: Story; now: number }) {
         </span>
       </Link>
     </li>
-  )
-}
-
-function Pager({ page, last, total }: { page: number; last: number; total: number }) {
-  const from = (page - 1) * STORIES_PER_PAGE + 1
-  const to = Math.min(total, page * STORIES_PER_PAGE)
-  const steps = [
-    { to: page - 1, label: 'Halaman sebelumnya', Icon: ChevronLeft },
-    { to: page + 1, label: 'Halaman berikutnya', Icon: ChevronRight },
-  ]
-  return (
-    <div className="flex items-center justify-between pt-3 text-ink-second text-sm">
-      <span>
-        {from <= to && `${formatCount(from)}–${formatCount(to)} dari `}
-        {from <= to ? formatCount(total) : ''}
-      </span>
-      <span className="flex gap-2">
-        {steps.map(({ to: next, label, Icon }) => {
-          const off = next < 1 || next > Math.max(last, page - 1)
-          const look = 'press grid size-11 place-items-center rounded-full bg-soft'
-          return off ? (
-            <span key={label} aria-hidden="true" className={`${look} opacity-50`}>
-              <Icon className="size-[18px]" />
-            </span>
-          ) : (
-            <Link
-              key={label}
-              to="/situs"
-              search={(prev) => ({ ...prev, page: next > 1 ? next : undefined })}
-              resetScroll={false}
-              replace
-              aria-label={label}
-              title={label}
-              className={`${look} text-ink`}
-            >
-              <Icon aria-hidden="true" className="size-[18px]" />
-            </Link>
-          )
-        })}
-      </span>
-    </div>
   )
 }
