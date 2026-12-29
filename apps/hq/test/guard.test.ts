@@ -14,8 +14,11 @@ const call = (method: string, path: string, headers: Record<string, string> = {}
 
 const code = async (response: Response) => ApiError.parse(await response.json()).error.code
 
-/** Open on purpose. The check on bbserver has no session, and it reads only a time. */
-const OPEN = new Set(['/api/heartbeat'])
+/**
+ * Open on purpose. The check on bbserver has no session, and it reads only a time. A browser
+ * reports its errors before anybody signed in; that door is limited, see errors.test.ts.
+ */
+const OPEN = new Set(['/api/heartbeat', '/api/errors'])
 
 /** What this app serves and what the contract promises the owner, so neither can be forgotten. */
 const ownerRoutes = [

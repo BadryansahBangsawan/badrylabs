@@ -3,6 +3,7 @@ import { requireOwner } from './auth/guard'
 import { authRoutes } from './auth/routes'
 import { securityRoutes } from './auth/security'
 import { sessionRoutes } from './auth/sessions'
+import { errorRoutes } from './errors/routes'
 import { onError } from './log'
 import { notFound } from './not-found'
 import { alertRoutes } from './routes/alerts'
@@ -19,6 +20,8 @@ export const api = new OpenAPIHono<{ Bindings: Env }>().basePath('/api')
 api.notFound(notFound)
 api.onError(onError)
 api.route('/auth', authRoutes)
+// Public: a browser reports before anybody signed in.
+api.route('/errors', errorRoutes)
 // Keep this above every /v1 route: routes added before it would be open.
 api.use('/v1/*', requireOwner)
 api.route('/v1/sessions', sessionRoutes)

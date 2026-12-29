@@ -3,6 +3,7 @@ import { createDb, schema } from '@badrylabs/db'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
+import { siteErrorRoutes } from './errors/routes'
 import { fail, sha256 } from './http'
 import { queuePending } from './monitor/deliver'
 import { storyNotice } from './monitor/story-notice'
@@ -23,6 +24,8 @@ siteApi.use(
     onError: (c) => fail(c, 400, 'invalid_request', 'Ceritanya kepanjangan.', 'text'),
   }),
 )
+
+siteApi.route('/errors', siteErrorRoutes)
 
 async function storedStory(env: Env, key: string) {
   const [stored] = await createDb(env.DB)
