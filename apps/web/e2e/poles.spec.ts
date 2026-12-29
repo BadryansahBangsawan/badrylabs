@@ -1,7 +1,8 @@
 /** Defects of the finished site that must not come back. */
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { comesToRest, LAPTOP, open, PHONE } from './page'
+import { finger, mouse } from './hands'
+import { ball, comesToRest, LAPTOP, open, PHONE } from './page'
 
 /** Brings a scene into the window at the moment its ball rests, and waits for the ball. */
 async function visit(page: Page, scene: string) {
@@ -181,3 +182,42 @@ test.describe('on a phone', () => {
     await expect(color).toHaveCSS('background-color', 'rgb(255, 90, 31)')
   })
 })
+
+for (const [name, viewport, hand] of [
+  ['mouse, 1440', LAPTOP, mouse],
+  ['finger, 390', PHONE, finger],
+] as const) {
+  test.describe(name, () => {
+    test.use({ viewport, hasTouch: hand === finger })
+
+    test('garis: the slider says the day under the hand, and today after it', async ({ page }) => {
+      await open(page)
+      await visit(page, 'garis')
+      const slider = page.locator('#bola[role="slider"]')
+      const label = page.locator('.garis [data-baca]')
+      const today = (await slider.getAttribute('aria-valuetext')) ?? ''
+      const last = (await slider.getAttribute('aria-valuenow')) ?? ''
+      const from = await ball(page)
+      const by = await hand(page)
+      await by.down(from)
+      for (const part of [0.7, 0.4]) {
+        for (let i = 0; i < 10; i++) {
+          await by.move({
+            x: from.x + (viewport.width * part - from.x) * ((i + 1) / 10),
+            y: from.y,
+          })
+          await page.waitForTimeout(12)
+        }
+        await expect.poll(async () => (await ball(page)).x).toBeLessThan(viewport.width * part + 3)
+        const day = (await label.textContent()) ?? ''
+        expect(day).not.toBe(today)
+        await expect(slider).toHaveAttribute('aria-valuetext', day)
+        expect(Number(await slider.getAttribute('aria-valuenow'))).toBeLessThan(Number(last))
+      }
+      await by.up()
+      await comesToRest(page, 'garis')
+      await expect(slider).toHaveAttribute('aria-valuetext', today)
+      await expect(slider).toHaveAttribute('aria-valuenow', last)
+    })
+  })
+}
