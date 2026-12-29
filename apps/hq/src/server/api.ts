@@ -1,4 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi'
+import { requireCurrentApp } from './app-version'
 import { requireOwner } from './auth/guard'
 import { authRoutes } from './auth/routes'
 import { securityRoutes } from './auth/security'
@@ -20,6 +21,9 @@ export const api = new OpenAPIHono<{ Bindings: Env }>().basePath('/api')
 
 api.notFound(notFound)
 api.onError(onError)
+// Before the sign-in, so an old app hears that it is old and not that it is signed out.
+api.use('/auth/*', requireCurrentApp)
+api.use('/v1/*', requireCurrentApp)
 api.route('/auth', authRoutes)
 // Public: a browser reports before anybody signed in.
 api.route('/errors', errorRoutes)
