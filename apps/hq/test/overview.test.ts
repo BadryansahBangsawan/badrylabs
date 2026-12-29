@@ -192,6 +192,83 @@ describe('GET /api/v1/overview', () => {
   })
 
   it('names the sources that have no key', async () => {
-    expect((await read()).sourcesOff).toEqual(['cloudflare', 'github'])
+    expect((await read()).sourcesOff).toEqual(['cloudflare', 'github', 'play'])
+  })
+
+  it('shows what Play knows with the day it runs to, however old', async () => {
+    const db = createDb(env.DB)
+    const row = (day: string, metric: string, value: number) => ({
+      app: 'catatkerja',
+      day,
+      metric,
+      value,
+    })
+    await db.insert(schema.dailyMetrics).values([
+      row('2026-12-20', 'crash_rate', 0.02),
+      row('2026-12-27', 'crash_rate', 0.004),
+      row('2026-12-27', 'anr_rate', 0.001),
+      // Older than the line of seven days.
+      row('2026-12-02', 'installs', 142),
+      row('2026-12-24', 'rating', 4.6),
+    ])
+    const crash = { title: 'Gagal', androidVersion: '9', appVersion: 'build 1016', people: 5 }
+    await db.insert(schema.settings).values({
+      key: 'play',
+      value: { crashes: { catatkerja: [crash] } },
+      updatedAt: NOW,
+    })
+    const review = (reviewId: string, stars: number, day: string) => ({
+      app: 'catatkerja',
+      reviewId,
+      stars,
+      text: `ulasan ${reviewId}`,
+      version: '0.3.0',
+      at: new Date(`${day}T20:00:00Z`),
+    })
+    await db
+      .insert(schema.playReviews)
+      .values(
+        ['01', '02', '03', '04', '05', '06']
+          .map((n) => review(n, 4, `2026-12-${n}`))
+          .concat(review('07', 1, '2026-12-28')),
+      )
+
+    const body = await read('?app=catatkerja&days=7')
+    expect(body.apps.find((app) => app.slug === 'catatkerja')).toMatchObject({
+      crashRate: 0.004,
+      crashDate: '2026-12-27',
+      rating: 4.6,
+      ratingDate: '2026-12-24',
+    })
+    expect(body.detail).toMatchObject({
+      inPlay: true,
+      installs: 142,
+      installsDate: '2026-12-02',
+      anrRate: 0.001,
+      anrDate: '2026-12-27',
+      topCrashes: [crash],
+      reviews: { average: 25 / 7, count: 7 },
+    })
+    expect(body.detail?.reviews?.items).toHaveLength(5)
+    expect(body.detail?.reviews?.items[0]).toEqual({
+      stars: 1,
+      text: 'ulasan 07',
+      // Written at 03:00 the next day in WIB.
+      date: '2026-12-29',
+      version: '0.3.0',
+    })
+  })
+
+  it('leaves the store empty without data and tells an app outside Play apart', async () => {
+    const body = await read('?app=pairdraw')
+    expect(body.sourcesOff).toContain('play')
+    expect(body.detail).toMatchObject({
+      inPlay: false,
+      installs: null,
+      topCrashes: [],
+      reviews: null,
+    })
+    expect(body.detail).not.toHaveProperty('installsDate')
+    expect((await read('?app=catatsaldo')).detail).toMatchObject({ inPlay: true, installs: null })
   })
 })

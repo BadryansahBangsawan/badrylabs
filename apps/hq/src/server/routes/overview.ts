@@ -1,16 +1,21 @@
 import { type AppSlug, type Overview, OverviewEvent, OverviewQuery } from '@badrylabs/contract'
 import { createDb, type Db, schema } from '@badrylabs/db'
-import { and, desc, eq, gte, inArray } from 'drizzle-orm'
+import { and, avg, count, desc, eq, gte, inArray, max } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { APPS, CHECKED, checkOf, eventLabel, latestCheck, openAlerts, releaseOf } from '../apps'
 import type { GithubStats } from '../github'
 import { appUse, type CloudflareUse } from '../monitor/cloudflare'
+import { PLAY_APPS, type PlayStore } from '../monitor/play'
 import { addDays, wibDay } from '../wib'
 import { invalid } from './reply'
 
+const PLAY_METRICS = ['crash_rate', 'anr_rate', 'installs', 'rating']
+const REVIEWS_SHOWN = 5
+
 /** Everything the screen needs, sent to D1 as one batch. */
 export function overviewQueries(db: Db, from: string, app?: AppSlug) {
-  const { dailyMetrics: metrics, events, settings } = schema
+  const { dailyMetrics: metrics, events, settings, playReviews: reviews } = schema
+  const ofApp = eq(reviews.app, app ?? '')
   const since = new Date(`${from}T00:00:00+07:00`)
   return [
     db
@@ -29,7 +34,32 @@ export function overviewQueries(db: Db, from: string, app?: AppSlug) {
     db
       .select()
       .from(settings)
-      .where(inArray(settings.key, ['cloudflare', 'github'])),
+      .where(inArray(settings.key, ['cloudflare', 'github', 'play'])),
+    // Play is days behind, so its numbers can be older than the line. With `max`, SQLite takes
+    // the other columns from that row.
+    db
+      .select({
+        app: metrics.app,
+        metric: metrics.metric,
+        day: max(metrics.day),
+        value: metrics.value,
+      })
+      .from(metrics)
+      .where(
+        and(
+          inArray(
+            metrics.app,
+            PLAY_APPS.map((each) => each.slug),
+          ),
+          inArray(metrics.metric, PLAY_METRICS),
+        ),
+      )
+      .groupBy(metrics.app, metrics.metric),
+    db.select().from(reviews).where(ofApp).orderBy(desc(reviews.at)).limit(REVIEWS_SHOWN),
+    db
+      .select({ average: avg(reviews.stars), count: count() })
+      .from(reviews)
+      .where(ofApp),
     latestCheck(db, CHECKED[0]),
     latestCheck(db, CHECKED[0], true),
     latestCheck(db, CHECKED[1]),
@@ -58,6 +88,7 @@ function outside(stored: Stored, app: AppSlug) {
 const sourcesOff = (env: Env): Overview['sourcesOff'] => [
   ...(env.CLOUDFLARE_ANALYTICS_TOKEN && env.CLOUDFLARE_ACCOUNT_ID ? [] : ['cloudflare' as const]),
   ...(env.GITHUB_TOKEN ? [] : ['github' as const]),
+  ...(env.PLAY_SERVICE_ACCOUNT ? [] : ['play' as const]),
 ]
 
 async function overview(db: Db, days: number, app: AppSlug | undefined, now: Date) {
@@ -65,7 +96,25 @@ async function overview(db: Db, days: number, app: AppSlug | undefined, now: Dat
   const first = addDays(today, 1 - days)
   // The change since last week needs eight days, also on a shorter line.
   const from = addDays(today, 1 - Math.max(days, 8))
-  const [rows, events, open, stored, ...checks] = await db.batch(overviewQueries(db, from, app))
+  const [rows, events, open, stored, store, reviews, [rated], ...checks] = await db.batch(
+    overviewQueries(db, from, app),
+  )
+  const play = settingOf(stored, 'play') as PlayStore | undefined
+  const inStore = (slug: string, metric: string) =>
+    store.find((row) => row.app === slug && row.metric === metric)
+  /** A number of Play under its name, and the day it runs to when there is one. */
+  const fromPlay = <K extends string, D extends string>(
+    slug: string,
+    metric: string,
+    name: K,
+    dateName: D,
+  ) => {
+    const row = inStore(slug, metric)
+    return {
+      [name]: row?.value ?? null,
+      ...(row?.day && { [dateName]: row.day }),
+    } as Record<K, number | null> & Partial<Record<D, string>>
+  }
 
   const github = settingOf(stored, 'github') as GithubStats | undefined
   const values = new Map(rows.map((row) => [`${row.app} ${row.metric} ${row.day}`, row.value]))
@@ -125,9 +174,9 @@ async function overview(db: Db, days: number, app: AppSlug | undefined, now: Dat
         version: lastOk?.version ?? releaseOf(github, slug)?.version ?? null,
         activeThisWeek: latest(slug, 'active_7d'),
         bars: bars.some((value) => value !== null) ? bars : [],
-        crashRate: null,
+        ...fromPlay(slug, 'crash_rate', 'crashRate', 'crashDate'),
         responseMs: last?.responseMs ?? null,
-        rating: null,
+        ...fromPlay(slug, 'rating', 'rating', 'ratingDate'),
         stars: latest(slug, 'stars'),
         downloads: latest(slug, 'downloads'),
         alertedAt: down?.alertedAt?.toISOString() ?? null,
@@ -139,10 +188,26 @@ async function overview(db: Db, days: number, app: AppSlug | undefined, now: Dat
           newAccounts: latest(app, 'new_7d'),
           organizationsTotal: latest(app, 'organizations_total'),
           ...outside(stored, app),
-          inPlay: false,
-          installs: null,
-          topCrashes: [],
-          reviews: null,
+          inPlay: PLAY_APPS.some((each) => each.slug === app),
+          ...fromPlay(app, 'installs', 'installs', 'installsDate'),
+          // Left out without data, like the date: an older app does not know the field.
+          ...(inStore(app, 'anr_rate') && {
+            anrRate: inStore(app, 'anr_rate')?.value,
+            anrDate: inStore(app, 'anr_rate')?.day ?? undefined,
+          }),
+          topCrashes: play?.crashes?.[app as keyof NonNullable<PlayStore['crashes']>] ?? [],
+          reviews: rated?.count
+            ? {
+                average: Number(rated.average),
+                count: rated.count,
+                items: reviews.map((review) => ({
+                  stars: review.stars,
+                  text: review.text,
+                  date: wibDay(review.at),
+                  version: review.version,
+                })),
+              }
+            : null,
         }
       : null,
     openAlerts: open.length,
