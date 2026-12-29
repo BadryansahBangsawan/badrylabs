@@ -4,6 +4,8 @@ import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { fail, sha256 } from './http'
+import { queuePending } from './monitor/deliver'
+import { storyNotice } from './monitor/story-notice'
 import { notFound } from './not-found'
 import { recordVisit } from './record-visit'
 import { passesTurnstile } from './turnstile'
@@ -75,11 +77,13 @@ siteApi.post('/stories', async (c) => {
     return fail(c, 503, 'app_unavailable', 'Cerita belum bisa dikirim. Coba lagi sebentar.')
   }
 
-  // The unique index on the key makes two requests at once end as one row.
-  await createDb(c.env.DB)
+  // The unique index on the key makes two requests at once end as one row. The story and its
+  // message are one batch, so neither exists without the other.
+  const id = crypto.randomUUID()
+  const insert = createDb(c.env.DB)
     .insert(schema.stories)
     .values({
-      id: crypto.randomUUID(),
+      id,
       text,
       name,
       contact,
@@ -89,6 +93,15 @@ siteApi.post('/stories', async (c) => {
       createdAt: new Date(),
     })
     .onConflictDoNothing({ target: schema.stories.idempotencyKey })
+    .toSQL()
+  await c.env.DB.batch([
+    c.env.DB.prepare(insert.sql).bind(...insert.params),
+    storyNotice(c.env, id, Date.now()),
+  ])
+  // Only speeds it up: the next cron run queues whatever is still due.
+  await queuePending(c.env).catch(() =>
+    console.warn(JSON.stringify({ job: 'alerts', story: id, error: 'queue' })),
+  )
   const stored = await storedStory(c.env, key)
   return stored ? answer(stored) : fail(c, 500, 'internal', 'Ada yang rusak di server.')
 })
