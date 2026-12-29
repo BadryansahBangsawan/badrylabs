@@ -8,7 +8,7 @@ import {
   type RecoveryCodes,
   type SecurityStatus,
 } from '@badrylabs/contract'
-import { createDb, schema } from '@badrylabs/db'
+import { createDb, type Db, schema } from '@badrylabs/db'
 import { and, eq, gt } from 'drizzle-orm'
 import { type Context, Hono } from 'hono'
 import type { z } from 'zod'
@@ -100,6 +100,24 @@ function write(c: Context<OwnerEnv>, statements: { sql: string; params: unknown[
   return c.env.DB.batch(statements.map((s) => c.env.DB.prepare(s.sql).bind(...s.params)))
 }
 
+export const secondStepRow = (db: Db, userId: string) =>
+  db
+    .select({ enabled: user.twoFactorEnabled, sealed: twoFactor.backupCodes })
+    .from(user)
+    .innerJoin(twoFactor, eq(twoFactor.userId, user.id))
+    .where(eq(user.id, userId))
+
+/** Only counts the recovery codes; none of them leaves the server. */
+export async function securityStatus(
+  c: Context<OwnerEnv>,
+  row: { enabled: boolean | null; sealed: string } | undefined,
+): Promise<SecurityStatus> {
+  return {
+    totpEnabled: Boolean(row?.enabled),
+    recoveryCodesLeft: row ? (await openCodes(await secretKey(c), row.sealed)).length : 0,
+  }
+}
+
 /** Keeps the owner's account safe: password, authenticator and recovery codes. */
 export const securityRoutes = new Hono<OwnerEnv>()
 
@@ -109,15 +127,8 @@ securityRoutes.use(async (c, next) => {
 })
 
 securityRoutes.get('/', async (c) => {
-  const [row] = await createDb(c.env.DB)
-    .select({ enabled: user.twoFactorEnabled, sealed: twoFactor.backupCodes })
-    .from(user)
-    .innerJoin(twoFactor, eq(twoFactor.userId, user.id))
-    .where(eq(user.id, c.get('owner').userId))
-  return c.json({
-    totpEnabled: Boolean(row?.enabled),
-    recoveryCodesLeft: row ? (await openCodes(await secretKey(c), row.sealed)).length : 0,
-  } satisfies SecurityStatus)
+  const [row] = await secondStepRow(createDb(c.env.DB), c.get('owner').userId)
+  return c.json(await securityStatus(c, row))
 })
 
 securityRoutes.post('/password', async (c) => {

@@ -46,6 +46,13 @@ export const OverviewApp = named(
 )
 export type OverviewApp = z.infer<typeof OverviewApp>
 
+/** Whether an app runs, and when that was last looked at. */
+export const AppCheck = named(
+  'AppCheck',
+  OverviewApp.pick({ slug: true, status: true, checkedAt: true }),
+)
+export type AppCheck = z.infer<typeof AppCheck>
+
 /** The extra parts of `satu-app`. */
 export const OverviewDetail = named(
   'OverviewDetail',

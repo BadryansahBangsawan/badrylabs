@@ -1,4 +1,4 @@
-import type { HistoryActor, HistoryItem } from '../data/care-contract'
+import type { HistoryActor, HistoryItem } from '@badrylabs/contract'
 import { MONTH_NAMES } from './format'
 
 /** The filter as the address says it. */

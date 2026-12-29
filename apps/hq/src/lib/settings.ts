@@ -1,5 +1,4 @@
-import type { SettingsInput } from '@badrylabs/contract'
-import type { SettingsAnswer } from '../data/care-contract'
+import type { Settings, SettingsInput } from '@badrylabs/contract'
 
 /** Some of the settings; a save changes only what it names. */
 export interface SettingsPatch {
@@ -7,7 +6,7 @@ export interface SettingsPatch {
   contacts?: Partial<SettingsInput['contacts']>
 }
 
-export const applyPatch = (settings: SettingsAnswer, patch: SettingsPatch): SettingsAnswer => ({
+export const applyPatch = (settings: Settings, patch: SettingsPatch): Settings => ({
   ...settings,
   notifications: { ...settings.notifications, ...patch.notifications },
   contacts: { ...settings.contacts, ...patch.contacts },
@@ -19,11 +18,7 @@ type Part = Record<string, unknown>
  * Takes a failed save back, value by value: something else that was changed meanwhile stays, and
  * so does a newer choice for the same value.
  */
-export function undoPatch(
-  now: SettingsAnswer,
-  patch: SettingsPatch,
-  before: SettingsAnswer,
-): SettingsAnswer {
+export function undoPatch(now: Settings, patch: SettingsPatch, before: Settings): Settings {
   const undo = (current: Part, sent: Part = {}, old: Part) => {
     const back = Object.keys(sent).filter((key) => current[key] === sent[key])
     return Object.fromEntries(back.map((key) => [key, old[key]]))
@@ -35,7 +30,7 @@ export function undoPatch(
 }
 
 /** Only what the API takes. */
-export const inputOf = ({ notifications, contacts }: SettingsAnswer): SettingsInput => ({
+export const inputOf = ({ notifications, contacts }: Settings): SettingsInput => ({
   notifications,
   contacts,
 })

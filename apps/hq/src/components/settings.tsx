@@ -1,3 +1,4 @@
+import type { AppCheck, Settings } from '@badrylabs/contract'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AtSign,
@@ -15,7 +16,6 @@ import {
 } from 'lucide-react'
 import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { saveSettings, settingsQuery, signOut } from '../data/care'
-import type { AppCheck, SettingsAnswer } from '../data/care-contract'
 import { APPS } from '../lib/apps'
 import { useServerNow } from '../lib/clock'
 import { useOnline, whyNotDone, whyNothingCame } from '../lib/connection'
@@ -108,7 +108,7 @@ export function SettingsScreen() {
       >
         <div className="flex min-w-0 flex-col gap-6 md:gap-7">
           <Telegram settings={data} />
-          {data.apps && <Apps apps={data.apps} at={at} receivedAt={dataUpdatedAt} />}
+          <Apps apps={data.apps} at={at} receivedAt={dataUpdatedAt} />
         </div>
         <div className="flex min-w-0 flex-col gap-6 md:gap-7">
           <Security status={data.security} />
@@ -134,7 +134,7 @@ const SWITCHES: [
   ['newStory', 'Cerita baru', MessageCircle],
 ]
 
-function Telegram({ settings }: { settings: SettingsAnswer }) {
+function Telegram({ settings }: { settings: Settings }) {
   return (
     <SettingsSection
       title="Telegram"
@@ -207,7 +207,7 @@ function SwitchRow({
   )
 }
 
-type Hours = NonNullable<SettingsAnswer['notifications']['quietHours']>
+type Hours = NonNullable<Settings['notifications']['quietHours']>
 const USUAL: Hours = { from: '22:00', to: '06:00' }
 
 const spoken = (clock: string) => clock.replace(':', '.')
@@ -328,7 +328,7 @@ const CONTACTS = {
 
 type Contact = keyof typeof CONTACTS
 
-function ContactLinks({ settings }: { settings: SettingsAnswer }) {
+function ContactLinks({ settings }: { settings: Settings }) {
   const [editing, setEditing] = useState<Contact | null>(null)
   return (
     <SettingsSection title="Kontak di situs">

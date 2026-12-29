@@ -1,3 +1,4 @@
+import type { Settings, SignedInDevice } from '@badrylabs/contract'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Check,
@@ -21,7 +22,7 @@ import {
   signOutEverywhere,
   startAuthenticator,
 } from '../data/care'
-import type { SettingsAnswer, SignedInDevice } from '../data/care-contract'
+
 import { useServerNow } from '../lib/clock'
 import { useOnline, whyNotDone, whyNothingCame } from '../lib/connection'
 import { formatAgo, lowerFirst } from '../lib/format'
@@ -35,7 +36,7 @@ import { BoneRows } from './states'
 const PASSWORD_MIN = 12
 
 type Part = 'password' | 'authenticator' | 'codes' | 'devices'
-type Status = NonNullable<SettingsAnswer['security']>
+type Status = Settings['security']
 
 export function Security({ status }: { status?: Status }) {
   const cache = useQueryClient()

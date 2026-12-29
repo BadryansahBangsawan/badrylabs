@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { AppSlug, count, instant, named, page, pageSize } from './common'
+import { AppCheck } from './overview'
 import { Contacts } from './site'
 
 export const Alert = named(
@@ -50,7 +51,23 @@ export const SettingsInput = named(
 )
 export type SettingsInput = z.infer<typeof SettingsInput>
 
-export const Settings = named('Settings', SettingsInput.extend({ telegramConnected: z.boolean() }))
+export const SecurityStatus = named(
+  'SecurityStatus',
+  z.object({ totpEnabled: z.boolean(), recoveryCodesLeft: count }),
+)
+export type SecurityStatus = z.infer<typeof SecurityStatus>
+
+/** Everything `pengaturan` shows, in one answer. */
+export const Settings = named(
+  'Settings',
+  SettingsInput.extend({
+    telegramConnected: z.boolean(),
+    apps: z.array(AppCheck),
+    /** `devices` counts the sessions that are still valid. */
+    security: SecurityStatus.extend({ devices: count }),
+    openAlerts: count,
+  }),
+)
 export type Settings = z.infer<typeof Settings>
 
 export const DeviceRegistration = named(
@@ -131,18 +148,15 @@ export const HistoryPage = named(
     page: z.int().min(1),
     pageSize: z.int().min(1),
     total: count,
+    /** Rows of the running month in WIB, under the same filters. */
+    thisMonth: count,
+    openAlerts: count,
   }),
 )
 export type HistoryPage = z.infer<typeof HistoryPage>
 
 const password = z.string().min(1).max(128)
 const totp = z.string().regex(/^\d{6}$/)
-
-export const SecurityStatus = named(
-  'SecurityStatus',
-  z.object({ totpEnabled: z.boolean(), recoveryCodesLeft: count }),
-)
-export type SecurityStatus = z.infer<typeof SecurityStatus>
 
 /** Ends every other session. */
 export const PasswordChange = named(

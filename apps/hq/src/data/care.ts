@@ -1,15 +1,19 @@
-import type { Alerts, AppSlug, SettingsInput } from '@badrylabs/contract'
+import type {
+  Alerts,
+  AppSlug,
+  HistoryActor,
+  HistoryPage,
+  Settings,
+  SettingsInput,
+  SignedInDevices,
+} from '@badrylabs/contract'
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 import type {
   AuthenticatorCheck,
   AuthenticatorSetup,
-  HistoryActor,
-  HistoryPage,
   PasswordChange,
   PasswordCheck,
   RecoveryCodes,
-  SettingsAnswer,
-  SignedInDevices,
 } from './care-contract'
 import { get, write } from './client'
 import { CHECK_INTERVAL_MS } from './overview'
@@ -45,7 +49,7 @@ export function historyQuery({ app, actor }: { app?: AppSlug; actor?: HistoryAct
 
 export const settingsQuery = queryOptions({
   queryKey: ['settings'],
-  queryFn: ({ signal }) => get<SettingsAnswer>('/api/v1/settings', signal),
+  queryFn: ({ signal }) => get<Settings>('/api/v1/settings', signal),
   staleTime: 60_000,
 })
 
@@ -58,7 +62,7 @@ export const devicesQuery = queryOptions({
 })
 
 export const saveSettings = (input: SettingsInput) =>
-  write<SettingsAnswer>('PUT', '/api/v1/settings', input)
+  write<Settings>('PUT', '/api/v1/settings', input)
 
 export const changePassword = (input: PasswordChange) =>
   write('POST', '/api/v1/security/password', input)

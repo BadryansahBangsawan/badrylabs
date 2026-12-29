@@ -162,6 +162,7 @@ export class SampleSite {
       published,
       previousVersion: this.versions.at(-2)?.version ?? null,
       hasChanges: JSON.stringify(published?.apps) !== JSON.stringify(this.draft.apps),
+      openAlerts: this.first ? 0 : 3,
       visits: {
         thisWeek: this.first ? 0 : 318 * size,
         deltaFromLastWeek: this.first ? 0 : this.long ? -12_300 : 41,

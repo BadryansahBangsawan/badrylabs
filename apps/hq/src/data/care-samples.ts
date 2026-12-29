@@ -1,14 +1,17 @@
 /** Invented answers for Peringatan, Riwayat and Pengaturan. Never part of a normal build. */
-import type { Alert, Alerts, ApiError, AppSlug } from '@badrylabs/contract'
-import { samples } from '@badrylabs/contract/samples'
-import { wibDay } from '../lib/format'
 import type {
+  Alert,
+  Alerts,
+  ApiError,
+  AppSlug,
   HistoryItem,
   HistoryPage,
-  SettingsAnswer,
+  Settings,
   SignedInDevice,
   SignedInDevices,
-} from './care-contract'
+} from '@badrylabs/contract'
+import { samples } from '@badrylabs/contract/samples'
+import { wibDay } from '../lib/format'
 
 const DAY_MS = 86_400_000
 const MINUTE_MS = 60_000
@@ -143,15 +146,16 @@ export function sampleHistory(
           : filtered
             ? Math.min(items.length, 18)
             : 24,
+    openAlerts: sampleAlerts(name, now).open.length,
   }
 }
 
-export function sampleSettings(name: string | undefined, now: number): SettingsAnswer {
-  const { telegramConnected: _, ...input } = samples.saveSettings.normal
+export function sampleSettings(name: string | undefined, now: number): Settings {
+  const { notifications, contacts } = samples.saveSettings.normal
   const first = name === 'pertama'
   return {
-    ...input,
-    notifications: { ...input.notifications, ...(first && { quietHours: null }) },
+    contacts,
+    notifications: { ...notifications, ...(first && { quietHours: null }) },
     ...(name === 'panjang' && {
       contacts: { instagram: 'badry.labs.kepulauan.yapen.ind', whatsapp: '628524430405012' },
     }),
@@ -168,6 +172,7 @@ export function sampleSettings(name: string | undefined, now: number): SettingsA
       { slug: 'catatberkas', status: 'unreleased', checkedAt: null },
     ],
     security: { totpEnabled: true, recoveryCodesLeft: 8, devices: name === 'panjang' ? 12 : 2 },
+    openAlerts: sampleAlerts(name, now).open.length,
   }
 }
 

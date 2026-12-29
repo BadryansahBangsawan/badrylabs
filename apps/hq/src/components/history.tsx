@@ -1,4 +1,4 @@
-import type { AppSlug } from '@badrylabs/contract'
+import type { AppSlug, HistoryItem } from '@badrylabs/contract'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {
@@ -22,7 +22,6 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
 import { historyQuery } from '../data/care'
-import type { HistoryItem } from '../data/care-contract'
 import { APPS } from '../lib/apps'
 import { useHydrated } from '../lib/clock'
 import { useOnline, whyNothingCame } from '../lib/connection'
@@ -128,12 +127,12 @@ export function HistoryScreen({ app, actor }: { app?: AppSlug; actor?: ActorName
     )
   }
 
-  const { thisMonth, total = 0 } = first ?? {}
+  const { thisMonth = 0 } = first ?? {}
   return (
     <>
       <ListHero
-        value={formatCount(thisMonth ?? total)}
-        label={thisMonth === undefined ? 'perubahan' : 'perubahan bulan ini'}
+        value={formatCount(thisMonth)}
+        label="perubahan bulan ini"
         note={
           staleness ||
           (last && (
