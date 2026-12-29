@@ -132,6 +132,15 @@
     background: #1c1c1f;
     color: #fff;
     font-size: 18px;
+
+    &[aria-pressed="false"] .ikon + .ikon,
+    &[aria-pressed="true"] .ikon:first-child {
+      display: none;
+    }
+    /* Without script there is no sound to turn on. */
+    @media (scripting: none) {
+      display: none;
+    }
   }
 
   @media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {

@@ -46,6 +46,8 @@ test('one loop moves the ball, however often its state changes', async ({ page }
     const seen = { most: 0 }
     Object.assign(window, { seen })
     window.requestAnimationFrame = (run) => {
+      // GSAP restarts its own ticker this way; its callback is a plain function, ours are arrows.
+      if (String(run).startsWith('function')) return ask(run)
       asked.set(run, (asked.get(run) ?? 0) + 1)
       seen.most = Math.max(seen.most, asked.get(run) ?? 0)
       return ask((now) => {
@@ -221,3 +223,126 @@ for (const [name, viewport, hand] of [
     })
   })
 }
+
+test.describe('sound', () => {
+  /** Writes down every sample that starts, how many play at once, and the state of the audio. */
+  const listen = (page: Page) =>
+    page.addInitScript(() => {
+      const heard = { started: 0, now: 0, most: 0, contexts: [] as AudioContext[] }
+      Object.assign(window, { heard })
+      const { start } = AudioBufferSourceNode.prototype
+      AudioBufferSourceNode.prototype.start = function (...when) {
+        heard.started++
+        heard.now++
+        heard.most = Math.max(heard.most, heard.now)
+        this.addEventListener('ended', () => heard.now--)
+        start.apply(this, when)
+      }
+      window.AudioContext = class extends AudioContext {
+        constructor() {
+          super()
+          heard.contexts.push(this)
+        }
+      }
+    })
+  const heard = (page: Page) =>
+    page.evaluate(() => {
+      const { started, most, contexts } = (
+        window as unknown as {
+          heard: { started: number; most: number; contexts: AudioContext[] }
+        }
+      ).heard
+      return { started, most, states: contexts.map(({ state }) => state) }
+    })
+  const samples = (page: Page) => {
+    const names = new Set<string>()
+    page.on('request', (request) => {
+      const { pathname } = new URL(request.url())
+      if (/\.wav$|\/suara-?[^/]*\.js$/.test(pathname)) names.add(pathname)
+    })
+    return names
+  }
+
+  test('is off at first: nothing is loaded and nothing plays, also after a tap', async ({
+    page,
+  }) => {
+    await listen(page)
+    const loaded = samples(page)
+    await open(page)
+    await visit(page, 'lain')
+    await page.locator('#bola').click()
+    await page.waitForTimeout(600)
+    await visit(page, 'tutup')
+    await expect(page.locator('[data-suara]')).toHaveAttribute('aria-pressed', 'false')
+    expect([...loaded]).toEqual([])
+    expect(await heard(page)).toEqual({ started: 0, most: 0, states: [] })
+  })
+
+  const viewportMiddle = { x: 700, y: 330 }
+
+  test('turned on it plays, is remembered in both languages and waits for a tap', async ({
+    page,
+  }) => {
+    await listen(page)
+    const loaded = samples(page)
+    await open(page)
+    await visit(page, 'tutup')
+    const button = page.locator('[data-suara]')
+    await button.click()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect.poll(async () => (await heard(page)).started).toBeGreaterThan(0)
+    const wavs = [...loaded].filter((name) => name.endsWith('.wav'))
+    expect(wavs).toHaveLength(6)
+    const bodies = await Promise.all(
+      wavs.map(async (name) => (await page.request.get(name)).body()),
+    )
+    expect(bodies.reduce((sum, { length }) => sum + length, 0)).toBeLessThan(60 * 1024)
+
+    await page.goto('/en')
+    await page.waitForFunction(() => document.documentElement.classList.contains('hidup'))
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    for (const scene of ['lain', 'sakelar', 'tutup']) await visit(page, scene)
+    expect(await heard(page)).toEqual({ started: 0, most: 0, states: [] })
+
+    // The first tap wakes the sound; what the ball does after it is heard.
+    await page.mouse.click(viewportMiddle.x, viewportMiddle.y)
+    await expect
+      .poll(async () => {
+        await page.locator('#bola').dispatchEvent('click')
+        return (await heard(page)).started
+      })
+      .toBeGreaterThan(0)
+
+    await button.click()
+    await page.goto('/')
+    await expect(button).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  test('never has more than four voices, and none in a hidden tab', async ({ page }) => {
+    await listen(page)
+    await open(page)
+    await visit(page, 'tutup')
+    await page.locator('[data-suara]').click()
+    await expect.poll(async () => (await heard(page)).started).toBeGreaterThan(0)
+    await page.evaluate(async () => {
+      const element = document.querySelector('#bola') as HTMLElement
+      for (let i = 0; i < 40; i++) {
+        element.click()
+        await new Promise((resolve) => setTimeout(resolve, 25))
+      }
+    })
+    const busy = await heard(page)
+    expect(busy.started).toBeGreaterThan(5)
+    expect(busy.most).toBeLessThanOrEqual(4)
+
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await expect.poll(async () => (await heard(page)).states).toEqual(['suspended'])
+    const before = (await heard(page)).started
+    await page.evaluate(() => (document.querySelector('#bola') as HTMLElement).click())
+    await page.waitForTimeout(500)
+    expect((await heard(page)).started).toBe(before)
+  })
+})

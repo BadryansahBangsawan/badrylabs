@@ -1,3 +1,4 @@
+import type { Bunyi } from '../bunyi'
 import type { Point, Stasiun } from './path'
 import type { Body, Hit, Solid } from './physics'
 import type { State } from './state'
@@ -66,6 +67,8 @@ export interface Adegan {
   rintangan?(ukuran: Ukuran): Solid[]
   /** What the ball is here for a keyboard and a screen reader; a button to push if left out. */
   kendali?: Kendali
+  /** What the ball sounds like when it lands here; a ball on wood if left out. */
+  bunyi?: Bunyi
   /** Colour of the ball here, ember if left out. */
   warna?: string
   /** Colour of the focus ring: the ink of the scene. */

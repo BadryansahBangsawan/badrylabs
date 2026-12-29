@@ -7,6 +7,7 @@ import './clicks'
 import './hari'
 import './jam'
 import './ngobrol'
+import './suara-sakelar'
 import { followWorlds, makeRoom } from './top-bar'
 
 followWorlds()

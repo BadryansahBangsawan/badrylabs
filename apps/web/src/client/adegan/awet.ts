@@ -6,6 +6,7 @@ import { putar } from '../bola/putar'
 import type { Adegan, Bola, Point, Ukuran } from '../bola/scene'
 import { isStill, LAND, type Moving, pull, type Spring } from '../bola/spring'
 import { celup, tuang, warnaBola } from '../bola/warna'
+import { bunyi } from '../bunyi'
 import { Permukaan } from './awet-air'
 
 const LOW = 50
@@ -77,7 +78,8 @@ export function awet(): Adegan {
   const percentAt = (y: number) => LOW + (low - y) / per
 
   /** Every notch comes through here, with the speed of the ball in pixels a second. */
-  function tick(_speed: number) {
+  function tick(speed: number) {
+    bunyi('takik', Math.max(speed, 300))
     if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(4)
   }
 

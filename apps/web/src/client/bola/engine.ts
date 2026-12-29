@@ -33,6 +33,7 @@
  * The page is measured once and again after a resize, never while it scrolls. When nothing moves
  * the engine asks for no frames.
  */
+import { bunyi } from '../bunyi'
 import {
   camera,
   distanceAt,
@@ -485,7 +486,7 @@ export class Engine {
       const at = distanceOf(path, knot)
       if (was < at - 0.01 && along.value >= at) {
         const speed = along.speed
-        if (knot.benturan) press(this.shape, speed, knot.benturan)
+        if (knot.benturan) this.hit(speed, knot.benturan)
         if (knot.dinding && target <= at + 0.5 && speed > 0) {
           along.value = at - (along.value - at) * 0.3
           along.speed = -speed * 0.28
@@ -604,7 +605,7 @@ export class Engine {
     this.turn += (ball.vx / ball.r) * dt
     if (t < 1) return
     const speed = Math.hypot(ball.vx, ball.vy)
-    press(this.shape, speed, UP)
+    this.hit(speed, UP)
     if (!leap.again) {
       this.stationAt(goal)?.tiba?.(speed)
       if (speed > 500 && !on) {
@@ -624,6 +625,12 @@ export class Engine {
     this.along.value = goal
     this.along.speed = 0
     this.send('sampai')
+  }
+
+  /** Every landing and bounce of the ball: it flattens and it sounds. */
+  private hit(speed: number, normal: Point) {
+    press(this.shape, speed, normal)
+    bunyi(this.current?.adegan.bunyi ?? 'mendarat', speed)
   }
 
   /** Keeps a ball that is off the path on the line of its scene, if that has one. */
@@ -680,7 +687,7 @@ export class Engine {
     ball.vy = (at.y - ball.y) / dt
     Object.assign(ball, { x: at.x, y: at.y, r: at.r })
     this.turn = at.turn
-    if (at.benturan) press(this.shape, at.benturan, UP)
+    if (at.benturan) this.hit(at.benturan, UP)
     if (this.clock >= script.lama) this.arrive(distanceAt(this.path, this.scroll))
   }
 
@@ -732,14 +739,14 @@ export class Engine {
       ball.y -= top
       const { benturan, selesai, menetap } = current.adegan.terbang(ball, dt, current.ukuran)
       ball.y += top
-      if (benturan) press(this.shape, benturan.speed, benturan.normal)
+      if (benturan) this.hit(benturan.speed, benturan.normal)
       this.turn += (ball.vx / ball.r) * dt
       if (menetap) this.remeasure()
       if (selesai) this.send('lelah')
       return
     }
     const hit = fly(ball, world, dt)
-    if (hit) press(this.shape, hit.speed, hit.normal)
+    if (hit) this.hit(hit.speed, hit.normal)
     this.turn += (ball.vx / ball.r) * dt
     this.slow = Math.hypot(ball.vx, ball.vy) < 90 ? this.slow + dt : 0
     if (this.slow > 0.2 || this.clock > 2.6) this.send('lelah')
@@ -762,7 +769,7 @@ export class Engine {
     ball.y = y
     this.turn = leap.turn + (place.turn - leap.turn) * even
     if (t < 1) return
-    press(this.shape, 1200, UP)
+    this.hit(1200, UP)
     this.arrive(target, 1200)
   }
 
@@ -1031,6 +1038,7 @@ export class Engine {
     }
     this.settle()
     this.send('lepas')
+    this.whoosh()
   }
 
   /** Enter, Space and screen readers click without a pointer. */
@@ -1050,6 +1058,13 @@ export class Engine {
     }
     Object.assign(ball, speed)
     this.send('lepas')
+    this.whoosh()
+  }
+
+  /** A throw is heard, putting the ball down is not. */
+  private whoosh() {
+    const speed = Math.hypot(this.ball.vx, this.ball.vy)
+    if (speed > 600) bunyi('lempar', speed)
   }
 
   private readonly key = (event: KeyboardEvent) => {

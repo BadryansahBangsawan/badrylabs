@@ -5,6 +5,7 @@
 import { arti, denganTombol, Gambar } from './adegan/pairdraw-gambar'
 import { UJUNG } from './adegan/pairdraw-kurva'
 import { bolaBaru, cari, isiToples, KELUAR, kabari, penulis } from './adegan/saldo-isi'
+import { bunyi } from './bunyi'
 
 /** docs/motion.md: a change is a fade of 120 ms. */
 const fade = (...elements: (Element | null)[]) => {
@@ -31,6 +32,7 @@ function saldo(section: HTMLElement) {
       if (Math.abs(off) < reach) y = Math.min(y, ball.y - Math.sqrt(reach * reach - off * off))
     }
     added.push({ x, y, r })
+    bunyi('koin')
     element.style.transform = `translate(${x - lebar / 2}px, ${y - tinggi}px)`
     sum += jumlah
     write(sum)
@@ -43,6 +45,7 @@ function berkas(section: HTMLElement) {
   const pdf = section.querySelector('[data-pdf]')
   section.querySelector('[data-rana]')?.addEventListener('click', () => {
     section.classList.add('jadi')
+    bunyi('rana')
     fade(pdf, section.querySelector('[data-kertas]'))
     const news = section.querySelector('[data-kabar]')
     if (news) news.textContent = pdf?.textContent ?? ''
@@ -114,6 +117,7 @@ function awet(section: HTMLElement) {
   const range = section.querySelector<HTMLInputElement>('[data-batas]')
   range?.addEventListener('input', () => {
     const { value } = range
+    bunyi('takik')
     section.style.setProperty('--batas', value)
     section.toggleAttribute('data-penuh', value === range.max)
     range.setAttribute('aria-valuetext', `${value}%`)

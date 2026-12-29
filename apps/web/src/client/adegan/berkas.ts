@@ -2,6 +2,7 @@
 import gsap from 'gsap'
 import type { Adegan, Ukuran } from '../bola/scene'
 import { pull, SETTLE } from '../bola/spring'
+import { bunyi } from '../bunyi'
 
 const cari = <T extends Element>(selector: string) =>
   document.querySelector<T>(`.berkas ${selector}`) as T
@@ -137,6 +138,7 @@ export function berkas(): Adegan {
     // Behind the flash the letter lies as before the picture.
     lay(true)
     if (at) gsap.set(frame, at)
+    bunyi('rana')
     if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(12)
 
     const { x, y, h } = out

@@ -1,8 +1,8 @@
 /** Scene 10: the ball hits the y and becomes the dot of badry.labs. */
-
 import gsap from 'gsap'
 import type { Adegan, Bola, Point, Ukuran } from '../bola/scene'
 import { celup } from '../bola/warna'
+import { bunyi } from '../bunyi'
 
 export function tutup(): Adegan {
   const english = document.documentElement.lang === 'en'
@@ -149,6 +149,7 @@ export function tutup(): Adegan {
       if (!bar) return
       bar.dataset.pulih = ''
       if (speed > 0 && spot) {
+        bunyi('sakelar', 300)
         gsap.fromTo(
           spot,
           { scale: 0, transformOrigin: '50% 50%' },
