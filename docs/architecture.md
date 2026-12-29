@@ -36,7 +36,9 @@ Firebase BOM 35.3.0. Take the newest stable release when a package is added, and
 ## How the site stays fast
 1. HTML comes from the edge: rendered from the KV snapshot, kept in the Workers cache, refreshed in the background.
    Publishing writes a new snapshot version, and the version is part of the cache key.
-2. The first paint needs no JavaScript. The B, the ball and the headline are HTML and inline SVG; the heading is the LCP.
+2. The site sends no React to the browser: an empty hydrated page weighs 110 KB. Components render on the server only, and
+   behaviour is plain TypeScript in `apps/web/src/client/`. Pages are real documents, joined by cross-document view
+   transitions and the back/forward cache. The first paint needs no JavaScript. The B, the ball and the headline are HTML and inline SVG; the heading is the LCP.
 3. Motion code loads after the first paint. The jar physics loads when CatatSaldo is one screen away.
 4. Animations change only `transform`, `opacity` and `clip-path`. No layout reads while scrolling: stations are measured
    once and again on resize.
