@@ -88,7 +88,7 @@ fun Page(
 @Composable
 fun BarRoom() {
     if (LocalBar.current == null) return
-    Spacer(Modifier.statusBarsPadding().height(if (Hq.wide) 80.dp else 64.dp))
+    Spacer(Modifier.statusBarsPadding().height(if (Hq.wide) 80.dp else 56.dp))
 }
 
 @Composable

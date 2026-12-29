@@ -309,7 +309,7 @@ fun LockScreen(onCode: () -> Unit) {
             Spacer(Modifier.height((height * 0.24f).coerceIn(24.dp, 220.dp)))
             BrandMark(120.dp, tile = true)
             Text(stringResource(R.string.hello), Modifier.padding(top = 26.dp, start = 20.dp, end = 20.dp).semantics { heading() }, style = Type.heading, textAlign = TextAlign.Center)
-            Spacer(Modifier.height((height * 0.2f).coerceIn(24.dp, 200.dp)))
+            Spacer(Modifier.height((height - 683.dp).coerceIn(24.dp, 260.dp)))
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
                 Problem(
                     when {

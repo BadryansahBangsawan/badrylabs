@@ -28,7 +28,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -115,6 +117,8 @@ fun Frame(nav: Nav, work: Work) {
                     }
                 },
             )
+            // What scrolls away passes under the clock of the phone.
+            Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(Hq.colors.page))
             notice?.let {
                 val above = if (wide || nav.asides.isEmpty()) 74.dp else 0.dp
                 Toast(it, work::closeNotice, Modifier.align(Alignment.BottomCenter).dockPadding().padding(bottom = above))
@@ -228,7 +232,7 @@ private fun TopBar(nav: Nav, modifier: Modifier) {
     val wide = Hq.wide
     Box(modifier.fillMaxWidth().statusBarsPadding().sides(), Alignment.Center) {
         Row(
-            (if (wide) Modifier.column().padding(top = 28.dp) else Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp)).padding(bottom = 4.dp),
+            (if (wide) Modifier.column().padding(top = 28.dp) else Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp)).padding(bottom = 4.dp),
             Arrangement.spacedBy(10.dp),
             Alignment.CenterVertically,
         ) {
@@ -260,6 +264,8 @@ private fun Switcher(nav: Nav, modifier: Modifier) {
             .horizontalScroll(rememberScrollState())
             .then(marker.row(Hq.colors.selected, inset))
             .padding(inset)
+            // A narrow marker at the end keeps clear of the round corner.
+            .padding(end = if (wide) 0.dp else 5.dp)
             .selectableGroup()
             .semantics { contentDescription = name },
         Arrangement.spacedBy(2.dp),

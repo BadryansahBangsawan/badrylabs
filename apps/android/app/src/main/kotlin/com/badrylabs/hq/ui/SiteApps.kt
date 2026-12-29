@@ -105,8 +105,7 @@ fun SiteApps(site: Site, only: AppSlug?, work: Work, action: @Composable () -> U
 
     Section(stringResource(R.string.apps_on_site), side = action) {
         Box(Modifier.semantics { liveRegion = LiveRegionMode.Assertive; contentDescription = said })
-        apps.forEachIndexed { place, app ->
-            if (only != null && app.slug != only) return@forEachIndexed
+        for ((place, app) in apps.withIndex().filter { only == null || it.value.slug == only }) {
             // The others make room while one is on its way.
             val by = when {
                 held < 0 || place == held -> 0
@@ -134,51 +133,52 @@ fun SiteApps(site: Site, only: AppSlug?, work: Work, action: @Composable () -> U
                         RoundButton(Icons.ArrowUp, up, back = Hq.colors.page) { move(place, place - 1) }
                         RoundButton(Icons.ArrowDown, down, back = Hq.colors.page) { move(place, place + 1) }
                     }
-                    if (only != null) return@Row
-                    Box(
-                        Modifier
-                            .offset(x = 13.dp)
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .pointerInput(place, apps.size) {
-                                awaitEachGesture {
-                                    val first = awaitFirstDown()
-                                    var far = 0f
-                                    var moving = false
-                                    val done = verticalDrag(first.id) {
-                                        far += it.positionChange().y
-                                        if (!moving && abs(far) < viewConfiguration.touchSlop) return@verticalDrag
-                                        if (!moving) {
-                                            moving = true
-                                            held = place
-                                            target = place
-                                            haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                    if (only == null) {
+                        Box(
+                            Modifier
+                                .offset(x = 13.dp)
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .pointerInput(place, apps.size) {
+                                    awaitEachGesture {
+                                        val first = awaitFirstDown()
+                                        var far = 0f
+                                        var moving = false
+                                        val done = verticalDrag(first.id) {
+                                            far += it.positionChange().y
+                                            if (!moving && abs(far) < viewConfiguration.touchSlop) return@verticalDrag
+                                            if (!moving) {
+                                                moving = true
+                                                held = place
+                                                target = place
+                                                haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+                                            }
+                                            it.consume()
+                                            dragged = far
+                                            val to = (place + far / rowHeight).roundToInt().coerceIn(0, apps.size - 1)
+                                            if (to != target) {
+                                                target = to
+                                                haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                            }
                                         }
-                                        it.consume()
-                                        dragged = far
-                                        val to = (place + far / rowHeight).roundToInt().coerceIn(0, apps.size - 1)
-                                        if (to != target) {
-                                            target = to
-                                            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                                        }
+                                        val to = target
+                                        held = -1
+                                        target = -1
+                                        dragged = 0f
+                                        if (moving && done) drop(place, to)
                                     }
-                                    val to = target
-                                    held = -1
-                                    target = -1
-                                    dragged = 0f
-                                    if (moving && done) drop(place, to)
                                 }
-                            }
-                            .clickable(role = Role.Button) { picked = if (open) null else app.slug }
-                            .semantics {
-                                contentDescription = moveName
-                                customActions = listOf(
-                                    CustomAccessibilityAction(up) { move(place, place - 1); true },
-                                    CustomAccessibilityAction(down) { move(place, place + 1); true },
-                                )
-                            },
-                        Alignment.Center,
-                    ) { Icon(Icons.GripVertical, null, Modifier.size(18.dp), Hq.colors.inkSecond) }
+                                .clickable(role = Role.Button) { picked = if (open) null else app.slug }
+                                .semantics {
+                                    contentDescription = moveName
+                                    customActions = listOf(
+                                        CustomAccessibilityAction(up) { move(place, place - 1); true },
+                                        CustomAccessibilityAction(down) { move(place, place + 1); true },
+                                    )
+                                },
+                            Alignment.Center,
+                        ) { Icon(Icons.GripVertical, null, Modifier.size(18.dp), Hq.colors.inkSecond) }
+                    }
                 }
             }
         }
