@@ -26,8 +26,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-/** Builds the layers once. The screens take what they need from here. */
-class HqApp : Application(), RefreshHost, PushHost {
+/** Builds the layers once. The screens take what they need from here. Open for the start test. */
+open class HqApp : Application(), RefreshHost, PushHost {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val cache by lazy { Cache.open(this) }
 
