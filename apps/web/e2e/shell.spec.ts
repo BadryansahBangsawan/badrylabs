@@ -96,7 +96,8 @@ test('nothing shifts, from the opening to the last scene', async ({ page }) => {
   })
   await open(page, { opening: true })
   await comesToRest(page, 'beranda')
-  await scrollTo(page, 12)
+  await scrollTo(page, Number.POSITIVE_INFINITY)
+  await expect(page.locator('footer, [data-adegan]').last()).toBeInViewport()
   expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBe(0)
 })
 

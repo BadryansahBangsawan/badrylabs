@@ -36,10 +36,11 @@ export async function open(page: Page, { opening = false, path = '/' } = {}) {
   await page.waitForFunction(() => document.documentElement.classList.contains('hidup'))
 }
 
-/** Scrolls as a wheel does, so that the ball rolls instead of jumping. */
+/** Scrolls as a wheel does, so that the ball rolls instead of jumping; stops where the page ends. */
 export async function scrollTo(page: Page, screens: number) {
   await page.evaluate(async (goal) => {
-    const end = goal * innerHeight
+    const last = document.documentElement.scrollHeight - innerHeight
+    const end = Math.min(goal * innerHeight, last)
     while (Math.abs(end - scrollY) > 1) {
       window.scrollTo(0, scrollY + Math.sign(end - scrollY) * Math.min(90, Math.abs(end - scrollY)))
       await new Promise(requestAnimationFrame)
