@@ -89,10 +89,15 @@ function prepareApp(dir: string, repos: Repos, slug: AppSlug) {
   run(dir, wrangler, ['d1', 'migrations', 'apply', database, '--local', '--persist-to', state], cwd)
 }
 
-/** Builds hq, fills its local database with the migrations and one owner; returns the TOTP address. */
+/** Both apps and hq, ready to start; returns the address for the owner's authenticator app. */
 export function prepare(dir: string, repos: Repos, secrets: Secrets) {
   prepareApp(dir, repos, 'catatkerja')
   prepareApp(dir, repos, 'catatsaldo')
+  return prepareHq(dir, secrets)
+}
+
+/** Builds hq and fills its local database with the migrations and one owner. */
+export function prepareHq(dir: string, secrets: Secrets) {
   const hq = join(ROOT, 'apps/hq')
   run(dir, 'bun', ['run', 'build'], hq)
   const state = join(dir, 'hq/state')
