@@ -373,10 +373,16 @@ data class HistoryPage(
     val openAlerts: Long? = null,
 )
 
+/** A person or a business of an app. */
+sealed interface OpsRow {
+    val id: String
+    val name: String
+}
+
 @Serializable
 data class OpsAccount(
-    val id: String,
-    val name: String,
+    override val id: String,
+    override val name: String,
     val email: String?,
     val role: Role,
     val organizationId: String?,
@@ -385,7 +391,7 @@ data class OpsAccount(
     val createdAt: String,
     val lastSignInAt: String?,
     val devices: Long,
-) {
+) : OpsRow {
     @Serializable
     enum class Role { owner, admin, employee, user }
 
@@ -407,8 +413,8 @@ data class OpsAccountsPage(
 
 @Serializable
 data class OpsOrganization(
-    val id: String,
-    val name: String,
+    override val id: String,
+    override val name: String,
     val ownerName: String,
     val employees: Long,
     val branches: Long,
@@ -416,7 +422,7 @@ data class OpsOrganization(
     val createdAt: String,
     val lastActiveAt: String?,
     val activity: List<Long>,
-) {
+) : OpsRow {
     @Serializable
     enum class Status { active, frozen }
 }

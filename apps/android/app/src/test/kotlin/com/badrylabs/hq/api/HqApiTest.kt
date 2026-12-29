@@ -93,6 +93,18 @@ class HqApiTest {
     }
 
     @Test
+    fun `an action is never repeated by itself, and waits longer than hq does`() = runTest {
+        val request = ActionRequest(OpsAction.DeleteAccount("u1"), "123456", "Rina")
+        val lost = FakeServer { throw IOException("gone") }
+        thrownBy<HqException.Unreachable> { api(lost).runAction(OpsAppSlug.catatsaldo, request, "k1") }
+        val broken = FakeServer { json(error("app_unavailable"), 503) }
+        thrownBy<HqException.Refused> { api(broken).runAction(OpsAppSlug.catatsaldo, request, "k1") }
+        assertEquals(1, lost.requests.size)
+        assertEquals(1, broken.requests.size)
+        assertEquals(45_000L, broken.requests.single().getCapabilityOrNull(HttpTimeoutCapability)!!.requestTimeoutMillis)
+    }
+
+    @Test
     fun `a 401 ends the session of the token that was sent`() = runTest {
         val tokens = FakeTokens("old")
         val server = FakeServer { json(error("unauthorized"), 401) }

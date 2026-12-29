@@ -9,6 +9,8 @@ import com.badrylabs.hq.auth.SessionStore
 import com.badrylabs.hq.auth.SignIn
 import com.badrylabs.hq.auth.TokenCipher
 import com.badrylabs.hq.auth.keystoreKey
+import com.badrylabs.hq.control.Control
+import com.badrylabs.hq.control.Drafts
 import com.badrylabs.hq.data.Cache
 import com.badrylabs.hq.data.Repository
 import com.badrylabs.hq.lock.Biometrics
@@ -53,6 +55,9 @@ open class HqApp : Application(), RefreshHost, PushHost {
         )
     }
     val repository by lazy { Repository(api, cache.answers(), session) }
+    /** The people and businesses of the apps, in memory only. */
+    val control by lazy { Control(api) }
+    val drafts by lazy { Drafts(getSharedPreferences("drafts", MODE_PRIVATE)) }
     override val push by lazy {
         val store = getSharedPreferences("push", MODE_PRIVATE)
         PushRegistration(api, FirebasePushTokens(this), store, Build.MODEL, BuildConfig.VERSION_NAME)
@@ -87,5 +92,7 @@ open class HqApp : Application(), RefreshHost, PushHost {
         RefreshSchedule.stop(this)
         Notifications.clear(this)
         push.forget()
+        control.forget()
+        drafts.clear()
     }
 }

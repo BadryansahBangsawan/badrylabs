@@ -3,6 +3,7 @@ package com.badrylabs.hq.api
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.request
@@ -90,11 +91,12 @@ class HqApi(
     suspend fun history(
         app: AppSlug? = null,
         actor: HistoryActor? = null,
+        action: String? = null,
         page: Int = 1,
         pageSize: Int = 20,
     ) = call(
         Endpoints.getHistory,
-        query = mapOf("app" to app?.name, "actor" to actor?.name, "page" to page, "pageSize" to pageSize),
+        query = mapOf("app" to app?.name, "actor" to actor?.name, "action" to action, "page" to page, "pageSize" to pageSize),
     )
 
     suspend fun settings() = call(Endpoints.getSettings)
@@ -151,12 +153,20 @@ class HqApi(
         mapOf("q" to q, "filter" to filter, "page" to page, "pageSize" to pageSize),
     )
 
+    /** How many people an announcement would reach now. */
+    suspend fun audience(app: OpsAppSlug, audience: OpsAction.Audience, organizationId: String? = null) = call(
+        Endpoints.getAudience,
+        mapOf("slug" to app.name),
+        mapOf("audience" to audience.name, "organizationId" to organizationId),
+    )
+
     /** [idempotencyKey] stays the same while the owner repeats one intent, so it happens once. */
     suspend fun runAction(app: OpsAppSlug, request: ActionRequest, idempotencyKey: String) = call(
         Endpoints.runAction,
         mapOf("slug" to app.name),
         body = json(request),
         idempotencyKey = idempotencyKey,
+        timeoutMs = ACTION_TIMEOUT_MS,
     )
 
     private suspend fun <R> call(
@@ -165,11 +175,12 @@ class HqApi(
         query: Map<String, Any?> = emptyMap(),
         body: String? = null,
         idempotencyKey: String? = null,
+        timeoutMs: Long? = null,
     ): R {
         val path = values.entries.fold(endpoint.path) { path, (name, value) ->
             path.replace("{$name}", value.encodeURLPathPart())
         }
-        val answer = send(HttpMethod.parse(endpoint.method), path, query, body, idempotencyKey)
+        val answer = send(HttpMethod.parse(endpoint.method), path, query, body, idempotencyKey, timeoutMs = timeoutMs)
         return try {
             HqJson.decodeFromString(endpoint.response, answer.body)
         } catch (e: SerializationException) {
@@ -195,6 +206,7 @@ class HqApi(
         idempotencyKey: String? = null,
         headers: Map<String, String> = emptyMap(),
         withToken: Boolean = true,
+        timeoutMs: Long? = null,
     ): Answer {
         val read = method == HttpMethod.Get
         val token = if (withToken) tokens.token() else null
@@ -204,6 +216,12 @@ class HqApi(
             val (status, answer) = try {
                 val response = http.request(base + path) {
                     this.method = method
+                    timeoutMs?.let {
+                        timeout {
+                            requestTimeoutMillis = it
+                            socketTimeoutMillis = it
+                        }
+                    }
                     header(HttpHeaders.UserAgent, client.userAgent)
                     header("X-App-Version", client.versionCode)
                     token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
@@ -252,6 +270,11 @@ class HqApi(
     }
 
     private inline fun <reified B> json(body: B): String = HqJson.encodeToString(serializer<B>(), body)
+
+    private companion object {
+        /** Longer than hq itself waits for the app: checking the name, then the action. */
+        const val ACTION_TIMEOUT_MS = 45_000L
+    }
 
     private fun wire(state: StoryState) = HqJson.encodeToString(StoryState.serializer(), state).trim('"')
 }
