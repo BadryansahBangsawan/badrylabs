@@ -3,6 +3,7 @@ import { awet } from './adegan/awet'
 import { beranda, buka } from './adegan/beranda'
 import { berkas } from './adegan/berkas'
 import { garis } from './adegan/garis'
+import { hilang } from './adegan/hilang'
 import { kerja } from './adegan/kerja'
 import { lain } from './adegan/lain'
 import { pairdraw } from './adegan/pairdraw'
@@ -30,6 +31,7 @@ export function start() {
     garis: () => garis((nilai) => engine.pasang(nilai)),
     sakelar,
     tutup,
+    hilang,
   }
   // The owner can hide a product, and then its scene is not on the page.
   const here = Object.entries(scenes)

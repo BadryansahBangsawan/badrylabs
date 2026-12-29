@@ -336,13 +336,29 @@
     padding: max(calc(var(--bar-top) + 82px), 25.6svh) 20px 40px;
   }
 
+  .lost-scene {
+    flex: none;
+    margin: 0 -20px;
+  }
+
   .lost-digits {
     position: relative;
-    flex: none;
-    align-self: center;
     width: calc(var(--u) * 390);
     height: calc(var(--u) * 197);
-    margin: 0 -20px;
+    margin: 0 auto;
+  }
+
+  .lost #bola {
+    width: calc(var(--u) * 132);
+    height: calc(var(--u) * 132);
+  }
+
+  .hidup .lost .side-ball {
+    background: none;
+  }
+
+  .lost #bola .bola-label {
+    visibility: hidden;
   }
 
   .lost-digits span {
@@ -484,10 +500,18 @@
       padding: calc(var(--u) * 150) 72px calc(var(--u) * 61);
     }
 
+    .lost-scene {
+      margin: 0 -72px;
+    }
+
     .lost-digits {
       width: calc(var(--u) * 1440);
       height: calc(var(--u) * 583);
-      margin: 0 -72px;
+    }
+
+    .lost #bola {
+      width: calc(var(--u) * 412);
+      height: calc(var(--u) * 412);
     }
 
     .lost-digits span {
