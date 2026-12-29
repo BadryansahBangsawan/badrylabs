@@ -34,6 +34,8 @@ export function saldo(mesin: () => Mesin): Adegan {
 
   let ukuran: Ukuran | undefined
   let jar: Toples | undefined
+  /** The scene is in the window. */
+  let seen = false
   let face = { x: 0, y: 0, r: 0 }
   /** The ball counts while it is in the jar, wherever it lies. */
   let inside = false
@@ -105,6 +107,8 @@ export function saldo(mesin: () => Mesin): Adegan {
       mulut: mouth,
       terbanyak: (phone ? 38 : 70) - (mesin().hemat ? 8 : 0),
     })
+    // It may have been passed by while the physics was on its way.
+    jar.tampak(seen)
     const own = jar
     adegan.terbang = (bola, dt) => {
       const { benturan, selesai } = own.terbang(bola, dt)
@@ -138,7 +142,8 @@ export function saldo(mesin: () => Mesin): Adegan {
     { rootMargin: '150% 0px' },
   ).observe(section)
   new IntersectionObserver((entries) => {
-    jar?.tampak(entries.at(-1)?.isIntersecting ?? false)
+    seen = entries.at(-1)?.isIntersecting ?? false
+    jar?.tampak(seen)
   }).observe(section)
 
   add.addEventListener('click', (event) => {

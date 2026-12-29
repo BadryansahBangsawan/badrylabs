@@ -61,7 +61,7 @@ export class Toples {
   private clock = 0
   private late = 0
   private hit: Terbang['benturan']
-  private shown = true
+  private shown = false
   readonly bangun: () => void
 
   constructor(private readonly jar: Bejana) {
