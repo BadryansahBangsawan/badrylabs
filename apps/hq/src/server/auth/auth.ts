@@ -8,7 +8,7 @@ import { log, redact } from '../log'
 export const PASSWORD_MIN = 12
 const DAY = 24 * 60 * 60
 
-export function createAuth(env: Env, origin: string) {
+export function createAuth(env: Env, origin: string, requestId?: string) {
   // Without this the library would sign sessions with a public default.
   if (!env.BETTER_AUTH_SECRET || env.BETTER_AUTH_SECRET.length < 32) {
     throw new Error('BETTER_AUTH_SECRET is missing or shorter than 32 characters')
@@ -34,10 +34,13 @@ export function createAuth(env: Env, origin: string) {
         return { context: { body: { ...ctx.body, trustDevice: false } } }
       }),
     },
+    // Left to itself the library prints a failed query with its values. Thrown, it reaches the
+    // `onError` of the API, which logs the name and the place only.
+    onAPIError: { throw: true },
     // The library passes addresses and tokens as extra arguments; only the message is kept.
     logger: {
       level: 'warn',
-      log: (level, message) => log(level, 'auth', { detail: redact(message) }),
+      log: (level, message) => log(level, 'auth', { requestId, detail: redact(message) }),
     },
   })
 }

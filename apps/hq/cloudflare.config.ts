@@ -6,7 +6,8 @@ export default defineConfig({
     name: 'badrylabs-hq',
     compatibilityDate: '2026-08-15',
     compatibilityFlags: ['nodejs_compat'],
-    observability: { enabled: true },
+    // The invocation log holds the whole address, query included; src/server/log.ts replaces it.
+    observability: { enabled: true, logs: { enabled: true, invocationLogs: false } },
     entrypoint,
     env: {
       // Same values as packages/db/src/database.ts. Importing that module here stops `vite dev`

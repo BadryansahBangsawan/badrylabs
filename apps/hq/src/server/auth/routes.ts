@@ -48,7 +48,7 @@ export const authRoutes = new Hono<{ Bindings: Env }>()
 authRoutes.all('*', async (c) => {
   const url = new URL(c.req.url)
   if (c.req.method !== 'POST' || !PATHS.has(url.pathname)) return notFound()
-  const auth = createAuth(c.env, url.origin)
+  const auth = createAuth(c.env, url.origin, c.req.header('x-request-id'))
   // For a signed-in caller the library skips its attempt limits, which would let a stolen
   // session try codes until one fits.
   if (url.pathname.includes('/two-factor/')) {

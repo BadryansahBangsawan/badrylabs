@@ -1,5 +1,8 @@
 import { WorkerEntrypoint } from 'cloudflare:workers'
+import { onError, withRequestLog } from './log'
 import { siteApi } from './site-api'
+
+siteApi.onError(onError)
 
 /**
  * The door of the public site. A named entrypoint is reachable through a service binding only,
@@ -7,6 +10,6 @@ import { siteApi } from './site-api'
  */
 export class SiteEntrypoint extends WorkerEntrypoint<Env> {
   fetch(request: Request) {
-    return siteApi.fetch(request, this.env)
+    return withRequestLog((logged) => siteApi.fetch(logged, this.env))(request)
   }
 }
