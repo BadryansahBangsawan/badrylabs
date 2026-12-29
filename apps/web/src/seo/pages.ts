@@ -16,7 +16,7 @@ const none = { id: false, en: false }
 export const PAGES: SitePage[] = [
   {
     path: '/',
-    live: { id: true, en: false },
+    live: { id: true, en: true },
     text: {
       id: {
         title: 'badry.labs: Satu orang, lima aplikasi',
