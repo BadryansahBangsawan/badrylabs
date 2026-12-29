@@ -242,12 +242,12 @@ class ActionModelTest {
         }
         assertTrue(final(404, "not_found"))
         assertTrue(final(409, "conflict"))
-        assertTrue(final(422, "validation_failed"))
+        assertTrue(final(422, "invalid_request"))
         assertTrue(final(429, "rate_limited"))
         assertTrue(final(403, "forbidden"))
         assertFalse(final(429, "rate_limited", "totp", "Retry-After" to "60"))
         assertFalse(final(403, "totp_required", "totp"))
-        assertFalse(final(400, "validation_failed", "confirmName"))
+        assertFalse(final(400, "invalid_request", "confirmName"))
         assertFalse(final(503, "app_unavailable"))
     }
 }

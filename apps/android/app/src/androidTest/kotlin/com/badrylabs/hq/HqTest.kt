@@ -1,5 +1,6 @@
 package com.badrylabs.hq
 
+import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.ParcelFileDescriptor
@@ -134,6 +135,12 @@ abstract class HqTest {
     protected fun SemanticsNodeInteraction.shown() {
         runCatching { performScrollTo() }
         assertIsDisplayed()
+    }
+
+    /** Back as the phone does it, for a sheet or dialog: those have a window of their own. */
+    protected fun backOnSheet() {
+        compose.waitForIdle()
+        InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
     }
 
     /** Waits first: what back does can depend on what was just typed. */

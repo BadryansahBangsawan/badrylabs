@@ -4,11 +4,13 @@ import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.badrylabs.hq.api.AppSlug
 import com.badrylabs.hq.api.HistoryItem
+import com.badrylabs.hq.api.OpsAppSlug
 import com.badrylabs.hq.lock.Biometrics
 import com.badrylabs.hq.nav.Destination
 import com.badrylabs.hq.ui.ThemeMode
@@ -91,8 +93,99 @@ class Gallery : HqTest() {
     @Test fun site() = page("situs", Destination.Stories, "Cerita masuk", below = 1)
     @Test fun editor() = page("ubah-aplikasi-di-situs", Destination.EditApp(AppSlug.catatsaldo), "Status", below = 1)
     @Test fun story() = page("cerita", Destination.Story("s1"), "Jawab lewat WhatsApp")
-    @Test fun users() = page("pengguna", Destination.Users, "Pengguna belum ada di sini")
-    @Test fun announcements() = page("pengumuman", Destination.Announcements, "Pengumuman belum ada di sini")
+    @Test fun businesses() {
+        open(Destination.Users)
+        named("CatatKerja").performClick()
+        tap("Usaha")
+        see("Toko Sinar Pagi")
+        shot("usaha")
+    }
+
+    @Test fun person() = page("detail-pengguna", Destination.Person(OpsAppSlug.catatkerja, "u1"), "rina@contoh.id")
+    @Test fun business() = page("detail-usaha", Destination.Business("o1"), "Bekukan usaha")
+    @Test fun employees() = page("karyawan-usaha", Destination.BusinessPeople("o1"), "Andi Wijaya")
+
+    @Test fun users() {
+        open(Destination.Users)
+        see("Maya Kusuma")
+        shot("pengguna-semua")
+        named("CatatKerja").performClick()
+        seeNot("Maya Kusuma")
+        see("Rina Lestari")
+        shot("pengguna")
+        type("Cari nama atau email", "Zzz")
+        see("Nggak ada “Zzz”")
+        shot("cari-kosong")
+    }
+
+    @Test fun announcements() {
+        open(Destination.Announcements)
+        see("Versi 0.3.0 sudah bisa diunduh")
+        type("Judul", "Server dirawat Minggu dini hari")
+        type("Isi", "Minggu, 3 Januari jam 01.00–02.00 WIB server kami rawat sebentar. Absen tetap tersimpan di HP dan terkirim setelahnya.")
+        back()
+        shot("pengumuman")
+        tap("Kirim ke 59 orang")
+        see("Kode autentikator")
+        shot("pengumuman-konfirmasi")
+    }
+
+    @Test fun freeze() {
+        open(Destination.Business("o1"))
+        tap("Bekukan usaha")
+        see("Kode autentikator")
+        shot("bekukan")
+        type("Ketik nama usahanya", "Toko Sinar Pagi")
+        type("Kode 6 angka", "407")
+        shot("bekukan-diisi")
+        server.lost = 1
+        type("Kode 6 angka", "407123")
+        tap("Bekukan usaha", front = true)
+        see("Hasilnya belum diketahui")
+        shot("bekukan-hasil-belum-diketahui")
+        tap("Coba lagi", front = true)
+        see("Usahanya dibekukan")
+        shot("bekukan-selesai")
+    }
+
+    @Test fun refusedAction() {
+        server.refuse("POST /apps/catatkerja/actions", 422, "invalid_request")
+        open(Destination.Person(OpsAppSlug.catatkerja, "u1"))
+        tap("Keluarkan dari semua perangkat")
+        type("Kode 6 angka", "407123")
+        tap("Keluarkan dari semua perangkat", front = true)
+        see("Nggak bisa dijalankan")
+        shot("ditolak")
+    }
+
+    @Test fun notConnected() {
+        for (app in listOf("catatkerja", "catatsaldo")) for (list in listOf("accounts", "organizations", "audience")) {
+            server.refuse("GET /apps/$app/$list", 503, "app_unavailable", message = "Belum disambungkan.")
+        }
+        page("belum-tersambung", Destination.Users, "CatatKerja belum disambungkan")
+    }
+
+    @Test fun oneAppSilent() {
+        server.refuse("GET /apps/catatsaldo/accounts", 503, "app_unavailable", message = "CatatSaldo belum bisa dihubungi.")
+        open(Destination.Users)
+        see("CatatSaldo belum bisa dihubungi")
+        shot("satu-app-gagal")
+    }
+
+    @Test fun longNames() {
+        val long = "Perkumpulan Pedagang Pasar Induk Kramat Jati dan Sekitarnya Cabang Kedua Belas"
+        server.businesses = server.businesses.map { it.copy(name = "$long ${it.id}", employees = 1_234_567) }
+        open(Destination.Users)
+        tap("Usaha")
+        see("$long o1")
+        shot("nama-panjang")
+        tap("$long o1")
+        see("Bekukan usaha")
+        shot("nama-panjang-detail")
+        tap("Bekukan usaha")
+        see("Kode autentikator")
+        shot("nama-panjang-lembar")
+    }
 
     @Test fun serverDown() {
         server.overview = Sample.down(server.overview)

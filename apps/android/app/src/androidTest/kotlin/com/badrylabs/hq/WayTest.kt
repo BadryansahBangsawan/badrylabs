@@ -7,6 +7,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.performClick
 import com.badrylabs.hq.api.AppSlug
+import com.badrylabs.hq.api.OpsAppSlug
 import com.badrylabs.hq.nav.Destination
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -21,9 +22,9 @@ class WayTest : HqTest() {
     fun theDockOpensEveryPlaceAndBackGoesHome() {
         open()
         named("Pengguna").performClick()
-        see("Pengguna belum ada di sini").shown()
+        see("Rina Lestari").shown()
         named("Pengumuman").performClick()
-        see("Pengumuman belum ada di sini").shown()
+        see("orang akan menerima").shown()
         named("Riwayat").performClick()
         see("perubahan bulan ini").shown()
         named("Situs").performClick()
@@ -85,7 +86,7 @@ class WayTest : HqTest() {
     @Test
     fun everythingToTapHasANameAndRoom() {
         val faults = mutableListOf<String>()
-        for (to in listOf(null, Destination.App(AppSlug.catatkerja), Destination.Alerts, Destination.History, Destination.Stories, Destination.Settings, Destination.Story("s1"), Destination.EditApp(AppSlug.catatsaldo))) {
+        for (to in listOf(null, Destination.App(AppSlug.catatkerja), Destination.Alerts, Destination.History, Destination.Stories, Destination.Settings, Destination.Story("s1"), Destination.EditApp(AppSlug.catatsaldo), Destination.Users, Destination.Person(OpsAppSlug.catatkerja, "u1"), Destination.Business("o1"), Destination.BusinessPeople("o1"), Destination.Announcements, Destination.Announce("o1"))) {
             open(to)
             compose.waitUntil("$to loaded", 10_000) { compose.onAllNodes(hasContentDescription("Memuat")).fetchSemanticsNodes().isEmpty() && compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).fetchSemanticsNodes().size > 1 }
             val density = app.resources.displayMetrics.density

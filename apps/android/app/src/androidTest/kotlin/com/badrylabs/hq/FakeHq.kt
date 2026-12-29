@@ -1,5 +1,6 @@
 package com.badrylabs.hq
 
+import com.badrylabs.hq.api.ActionRequest
 import com.badrylabs.hq.api.Alert
 import com.badrylabs.hq.api.Alerts
 import com.badrylabs.hq.api.AppCheck
@@ -11,6 +12,14 @@ import com.badrylabs.hq.api.HistoryItem
 import com.badrylabs.hq.api.HistoryPage
 import com.badrylabs.hq.api.HqJson
 import com.badrylabs.hq.api.Notifications
+import com.badrylabs.hq.api.OpsAccount
+import com.badrylabs.hq.api.OpsAccountsPage
+import com.badrylabs.hq.api.OpsAction
+import com.badrylabs.hq.api.OpsActionResult
+import com.badrylabs.hq.api.OpsAppSlug
+import com.badrylabs.hq.api.OpsAudience
+import com.badrylabs.hq.api.OpsOrganization
+import com.badrylabs.hq.api.OpsOrganizationsPage
 import com.badrylabs.hq.api.Overview
 import com.badrylabs.hq.api.OverviewApp
 import com.badrylabs.hq.api.OverviewDetail
@@ -60,6 +69,20 @@ class FakeHq {
     lateinit var history: List<HistoryItem>
     lateinit var stories: List<Story>
     lateinit var devices: List<SignedInDevice>
+    lateinit var people: Map<OpsAppSlug, List<OpsAccount>>
+    lateinit var businesses: List<OpsOrganization>
+
+    /** The key and the body of every action that arrived. */
+    val actions = mutableListOf<Pair<String, String>>()
+
+    /** What was carried out, by its key: once each, as the apps promise. */
+    val carriedOut = mutableMapOf<String, OpsActionResult>()
+
+    /** So many answers to actions get lost after the work was done. */
+    var lost = 0
+
+    /** While set, actions wait for it. */
+    var actionGate: CompletableDeferred<Unit>? = null
 
     init {
         reset()
@@ -70,6 +93,10 @@ class FakeHq {
         refusals.clear()
         offline = false
         gate = null
+        actions.clear()
+        carriedOut.clear()
+        lost = 0
+        actionGate = null
         overview = Sample.overview()
         site = Sample.site()
         settings = Sample.settings()
@@ -77,6 +104,8 @@ class FakeHq {
         history = Sample.history()
         stories = Sample.stories()
         devices = Sample.devices()
+        people = Sample.people()
+        businesses = Sample.businesses()
     }
 
     fun refuse(path: String, status: Int, code: String = "internal", field: String? = null, message: String = "Ditolak.") {
@@ -91,6 +120,10 @@ class FakeHq {
         synchronized(requests) { requests += "$method $path $body".trim() }
         if (offline) throw IOException("offline")
         if (method == "GET") gate?.await()
+        if (path.endsWith("/actions")) {
+            synchronized(actions) { actions += request.headers["Idempotency-Key"]!! to body }
+            actionGate?.await()
+        }
         refusals["$method $path"]?.let { (status, text) -> return@MockEngine json(text, status) }
         val query = request.url.parameters
         when {
@@ -118,9 +151,10 @@ class FakeHq {
             path == "/settings" -> answer(settings)
             path == "/alerts" -> answer(alerts)
             path == "/history" -> {
-                val rows = history.filter { (query["actor"] ?: it.actor.name) == it.actor.name && (query["app"] ?: it.app?.name) == it.app?.name }
+                val rows = history.filter { (query["actor"] ?: it.actor.name) == it.actor.name && (query["app"] ?: it.app?.name) == it.app?.name && (query["action"] ?: it.action) == it.action }
                 val page = query["page"]?.toInt() ?: 1
-                answer(HistoryPage(rows.drop((page - 1) * 20).take(20), page, 20, rows.size.toLong(), rows.size.toLong(), alerts.open.size.toLong()))
+                val size = query["pageSize"]!!.toInt()
+                answer(HistoryPage(rows.drop((page - 1) * size).take(size), page, size, rows.size.toLong(), rows.size.toLong(), alerts.open.size.toLong()))
             }
             path == "/stories" -> {
                 val state = query["state"]
@@ -151,6 +185,48 @@ class FakeHq {
                     else -> answer(story)
                 }
             }
+            path.startsWith("/apps/") -> {
+                val app = OpsAppSlug.valueOf(path.split('/')[2])
+                val page = query["page"]?.toInt() ?: 1
+                val size = query["pageSize"]?.toInt() ?: 20
+                val q = query["q"].orEmpty()
+                when (path.substringAfterLast('/')) {
+                    "accounts" -> {
+                        val all = people.getValue(app).filter { query["organizationId"] == null || it.organizationId == query["organizationId"] }
+                            .filter { q in it.name || q in it.email.orEmpty() }
+                        val by = mapOf(
+                            "all" to all,
+                            "active" to all.filter { it.lastSignInAt != null && it.status == OpsAccount.Status.active },
+                            "never" to all.filter { it.lastSignInAt == null },
+                            "disabled" to all.filter { it.status == OpsAccount.Status.disabled },
+                        )
+                        val rows = by.getValue(query["filter"] ?: "all")
+                        fun n(key: String) = by.getValue(key).size.toLong()
+                        answer(OpsAccountsPage(rows.drop((page - 1) * size).take(size), page, size, rows.size.toLong(), OpsAccountsPage.Counts(n("all"), n("active"), n("never"), n("disabled"))))
+                    }
+                    "organizations" -> {
+                        val all = businesses.filter { q in it.name }
+                        val by = mapOf(
+                            "all" to all,
+                            "active" to all.filter { it.activity.takeLast(7).sum() > 0 },
+                            "quiet" to all.filter { it.activity.takeLast(14).sum() == 0L },
+                            "frozen" to all.filter { it.status == OpsOrganization.Status.frozen },
+                        )
+                        val rows = by.getValue(query["filter"] ?: "all")
+                        fun n(key: String) = by.getValue(key).size.toLong()
+                        answer(OpsOrganizationsPage(rows.drop((page - 1) * size).take(size), page, size, rows.size.toLong(), OpsOrganizationsPage.Counts(n("all"), n("active"), n("quiet"), n("frozen"))))
+                    }
+                    "audience" -> answer(OpsAudience(reached(query["audience"]!!, query["organizationId"])))
+                    else -> {
+                        val done = carriedOut.getOrPut(request.headers["Idempotency-Key"]!!) { carryOut(app, read<ActionRequest>(body).action) }
+                        if (lost > 0) {
+                            lost--
+                            throw IOException("lost")
+                        }
+                        answer(done)
+                    }
+                }
+            }
             path == "/sessions" && method == "GET" -> answer(SignedInDevices(devices))
             path.startsWith("/sessions/") -> {
                 devices = devices.filter { it.id != path.substringAfterLast('/') }
@@ -161,6 +237,34 @@ class FakeHq {
                 json("""{"recoveryCodes":["aaaaa-11111","bbbbb-22222","ccccc-33333","ddddd-44444"]}""")
             else -> json("""{"ok":true}""")
         }
+    }
+
+    private fun reached(audience: String, business: String?) = people.getValue(OpsAppSlug.catatkerja)
+        .count { (business == null || it.organizationId == business) && (audience == "all" || it.role.name == audience) }.toLong()
+
+    private fun carryOut(app: OpsAppSlug, action: OpsAction): OpsActionResult {
+        fun person(id: String, change: (OpsAccount) -> OpsAccount?) {
+            people = people + (app to people.getValue(app).mapNotNull { if (it.id == id) change(it) else it })
+        }
+        fun business(id: String, change: (OpsOrganization) -> OpsOrganization?) {
+            businesses = businesses.mapNotNull { if (it.id == id) change(it) else it }
+        }
+        var recipients: Long? = null
+        when (action) {
+            is OpsAction.FreezeOrganization -> business(action.organizationId) { it.copy(status = OpsOrganization.Status.frozen) }
+            is OpsAction.ActivateOrganization -> business(action.organizationId) { it.copy(status = OpsOrganization.Status.active) }
+            is OpsAction.DeleteOrganization -> business(action.organizationId) { null }
+            is OpsAction.SignOutAccount -> person(action.accountId) { it.copy(devices = 0) }
+            is OpsAction.SendPasswordReset -> Unit
+            is OpsAction.DisableAccount -> person(action.accountId) { it.copy(status = OpsAccount.Status.disabled, devices = 0) }
+            is OpsAction.EnableAccount -> person(action.accountId) { it.copy(status = OpsAccount.Status.active) }
+            is OpsAction.DeleteAccount -> person(action.accountId) { null }
+            is OpsAction.SendAnnouncement -> {
+                recipients = reached(action.audience.name, action.organizationId)
+                history = listOf(Sample.sent("new", 0, action.title, recipients)) + history
+            }
+        }
+        return OpsActionResult(ok = true, recipients = recipients)
     }
 
     private inline fun <reified T> read(body: String): T = HqJson.decodeFromString(body)
@@ -285,9 +389,46 @@ object Sample {
     fun history() = listOf(
         history(1, 30, HistoryActor.owner, "settings.save"),
         history(2, 90, HistoryActor.owner, "organization.freeze", AppSlug.catatkerja, "Toko Contoh"),
+        history(5, 95, HistoryActor.owner, "account.disable", AppSlug.catatkerja, "Akun Contoh").copy(result = HistoryItem.Result.pending),
+        sent("1", 14 * 1440L, "Versi 0.3.0 sudah bisa diunduh", 57),
+        sent("2", 20 * 1440L, "Libur Natal: absen tetap jalan", 58),
         history(3, 1500, HistoryActor.system, "release", AppSlug.catatkerja, label = "Rilis 0.3.0"),
         history(4, 1700, HistoryActor.system, "build_failed", AppSlug.catatsaldo, label = "Build API gagal"),
     ) + List(24) { history(10 + it, 4000L + it * 700, HistoryActor.system, "up", AppSlug.catatkerja, label = "Server hidup lagi") }
+
+    fun sent(id: String, minutes: Long, title: String, recipients: Long?, result: HistoryItem.Result = HistoryItem.Result.ok) =
+        history(0, minutes, HistoryActor.owner, "announcement.send", AppSlug.catatkerja).copy(id = "s$id", result = result, announcement = HistoryItem.Announcement(title, recipients))
+
+    private val BUSINESSES = listOf(
+        Triple("Toko Sinar Pagi", 6L, 0), Triple("Bengkel Maju Terus", 12L, 0), Triple("CV Karya Bersama Nusantara Timur", 24L, 1),
+        Triple("Kedai Senja", 5L, 2), Triple("Warung Bu Ina", 2L, 18), Triple("Studio Foto Lensa", 3L, 3),
+    )
+
+    fun businesses() = List(35) { i ->
+        val (name, employees, days) = BUSINESSES.getOrNull(i) ?: Triple("Usaha Contoh ${i + 1}", 1L + i % 4, if (i < 18) 1 else 9)
+        val activity = List(30) { day -> if (29 - day < days || (day * 7 + i) % 5 == 0) 0L else ((day * 13 + i * 5) % 9).toLong() }
+        OpsOrganization("o${i + 1}", name, "Rina Lestari", employees, 1L + i % 2, if (i == 34) OpsOrganization.Status.frozen else OpsOrganization.Status.active, "2026-08-12T03:00:00Z", ago(days * 1440L + 5), activity)
+    }
+
+    private fun person(id: String, name: String, role: OpsAccount.Role, business: Int?, email: String? = null) = OpsAccount(
+        id, name, email ?: "${name.substringBefore(' ').lowercase()}@contoh.id", role,
+        business?.let { "o${it + 1}" }, business?.let { BUSINESSES[it].first }, OpsAccount.Status.active, "2026-08-12T03:00:00Z", ago(30), 2,
+    )
+
+    fun people(): Map<OpsAppSlug, List<OpsAccount>> {
+        val named = listOf(
+            person("u1", "Rina Lestari", OpsAccount.Role.owner, 0),
+            person("u2", "Andi Wijaya", OpsAccount.Role.employee, 0),
+            person("u3", "Yohanes Rumbiak", OpsAccount.Role.admin, 1),
+            person("u4", "Siti Nurhaliza Rahmawati Putri", OpsAccount.Role.employee, 2),
+            person("u5", "Dewi Anggraini", OpsAccount.Role.owner, 3),
+            person("u6", "Bagas Tanpa Usaha", OpsAccount.Role.employee, null),
+            person("u7", "Lama Pergi", OpsAccount.Role.employee, 1).copy(status = OpsAccount.Status.disabled, devices = 0),
+        )
+        val others = List(52) { person("u${it + 8}", "Orang Contoh ${it + 8}", OpsAccount.Role.employee, 2 + it % 4).copy(lastSignInAt = if (it % 3 == 0) null else ago(it * 700L)) }
+        val alone = listOf("Maya Kusuma", "Tono Saputra").mapIndexed { i, name -> person("s${i + 1}", name, OpsAccount.Role.user, null) }
+        return mapOf(OpsAppSlug.catatkerja to named + others, OpsAppSlug.catatsaldo to alone)
+    }
 
     fun stories() = listOf(
         Story("s1", "Butuh stok yang nyambung antar cabang.", "Toko bangunan, 3 cabang", "6281200000001", StoryState.NEW, ago(200)),

@@ -50,7 +50,7 @@ fun whyNotDone(error: HqException): String =
 /** The refusal of one field of a form, or null when something else is wrong. */
 @Composable
 fun refusalOf(error: HqException?, field: String): String? =
-    if (error is HqException.Refused && error.field == field) said(error) else null
+    if (error is HqException.Refused && error.field == field) whyNotDone(error) else null
 
 /** What is wrong with the attempt as a whole. */
 @Composable
