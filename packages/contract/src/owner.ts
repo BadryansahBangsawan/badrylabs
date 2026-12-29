@@ -118,6 +118,8 @@ export type HistoryActor = z.infer<typeof HistoryActor>
 export const HistoryQuery = z.object({
   app: AppSlug.optional(),
   actor: HistoryActor.optional(),
+  /** Only the announcements that were sent or tried. */
+  action: z.literal('announcement.send').optional(),
   page,
   pageSize,
 })
@@ -137,6 +139,8 @@ export const HistoryItem = named(
     target: z.string().nullable(),
     result: z.enum(['pending', 'ok', 'failed']).nullable(),
     label: z.string().nullable(),
+    /** Only on `announcement.send`. `recipients` is `null` until the app has said how many. */
+    announcement: z.object({ title: z.string(), recipients: count.nullable() }).optional(),
   }),
 )
 export type HistoryItem = z.infer<typeof HistoryItem>

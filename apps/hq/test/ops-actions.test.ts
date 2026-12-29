@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers'
-import { ApiError, OpsActionResult } from '@badrylabs/contract'
+import { ApiError, HistoryPage, OpsActionResult } from '@badrylabs/contract'
 import { createDb, schema } from '@badrylabs/db'
 import { like } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -76,6 +76,7 @@ describe('an action', () => {
     expect(audit).toMatchObject([
       { actor: 'owner', action: freeze.action, app: 'catatkerja', target: 'org_1', result: 'ok' },
     ])
+    expect(Date.now() - (audit[0]?.at.getTime() ?? 0)).toBeLessThan(10_000)
     expect(JSON.stringify(audit)).not.toMatch(/Sinar|Rina|contoh\.id/)
   })
 
@@ -212,6 +213,39 @@ describe('an action', () => {
     const audit = await rows()
     expect(audit).toMatchObject([{ detail: { title: 'Server dirawat', recipients: 59 } }])
     expect(JSON.stringify(audit)).not.toContain('dini hari')
+  })
+
+  it('shows in the history without ids, unanswered ones as pending', async () => {
+    const history = async (query = '') => {
+      const url = `${ORIGIN}/api/v1/history${query}`
+      return HistoryPage.parse(await (await api.request(url, { headers: bearer }, env)).json())
+    }
+    app.mode = 'hang'
+    const pending = act(signOut)
+    await vi.waitFor(() => expect(app.sent()).toHaveLength(1))
+    await pending
+    expect((await history()).items).toMatchObject([{ result: 'pending', target: null }])
+
+    app.mode = 'ok'
+    await forgetCodes()
+    const send = { action: 'announcement.send', title: 'Libur', body: 'Besok.', audience: 'all' }
+    await act(send, { key: 'key-00000002' })
+    const sent = await history('?action=announcement.send')
+    expect(sent.total).toBe(1)
+    expect(sent.items).toMatchObject([
+      { result: 'ok', announcement: { title: 'Libur', recipients: 59 } },
+    ])
+  })
+
+  it('leaves a request that is still being checked out of the history', async () => {
+    await db()
+      .insert(schema.auditLog)
+      .values({
+        ...{ id: 'a', at: new Date(0), actor: 'owner', action: freeze.action, result: 'pending' },
+        detail: { phase: 'checking' },
+      })
+    const response = await api.request(`${ORIGIN}/api/v1/history`, { headers: bearer }, env)
+    expect(HistoryPage.parse(await response.json()).total).toBe(0)
   })
 
   it('checks the request before anything happens', async () => {

@@ -575,6 +575,20 @@ export const samples = {
       total: 12_480,
       thisMonth: 1_204,
     } satisfies HistoryPage,
+    /** `?action=announcement.send`: what `pengumuman` lists under the form. */
+    announcements: {
+      ...history,
+      items: [
+        {
+          ...change,
+          action: 'announcement.send',
+          app: 'catatkerja',
+          announcement: { title: 'Versi 0.3.0 sudah bisa diunduh', recipients: 57 },
+        },
+      ],
+      total: 1,
+      thisMonth: 1,
+    } satisfies HistoryPage,
     error: errors.signedOut,
   },
   getSettings: { normal: settings, error: errors.signedOut },

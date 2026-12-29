@@ -96,9 +96,14 @@ const held = (key: string, attempt: string) =>
   )
 
 async function save(db: Db, key: string, detail: Detail, result: Row['result']) {
+  // The row gets its moment when it is first sent; until then the history leaves it out.
+  const at =
+    detail.phase === 'checking'
+      ? undefined
+      : sql`case when ${audit.at} = 0 then ${Date.now()} else ${audit.at} end`
   const rows = await db
     .update(audit)
-    .set({ detail, result })
+    .set({ detail, result, ...(at && { at }) })
     .where(held(key, detail.attempt))
     .returning({ id: audit.id })
   return rows.length > 0
@@ -195,7 +200,7 @@ async function once(
         .insert(audit)
         .values({
           id: crypto.randomUUID(),
-          at: new Date(),
+          at: new Date(0),
           actor: 'owner',
           action: action.action,
           app: target.slug,
