@@ -1,6 +1,12 @@
 import { applyD1Migrations } from 'cloudflare:test'
 import { env } from 'cloudflare:workers'
-import { ApiError, AuthenticatorSetup, Ok, RecoveryCodes } from '@badrylabs/contract'
+import {
+  ApiError,
+  AuthenticatorSetup,
+  Ok,
+  RecoveryCodes,
+  SecurityStatus,
+} from '@badrylabs/contract'
 import { createDb, schema } from '@badrylabs/db'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { deliverAlert, pendingAlerts } from '../src/server/monitor/deliver'
@@ -275,5 +281,61 @@ describe('a new authenticator', () => {
     expect(both.map((response) => response.status).sort()).toEqual([200, 409])
     const lines = await db().select().from(schema.auditLog)
     expect(lines.filter((line) => line.action === 'security.authenticator')).toHaveLength(1)
+  })
+})
+
+describe('new recovery codes', () => {
+  const create = async (
+    device: Awaited<ReturnType<typeof signedIn>>,
+    body: Record<string, unknown> = {},
+  ) =>
+    device.request('POST', '/api/v1/security/recovery-codes', {
+      password: OWNER.password,
+      totp: await totp(owner.totpUri),
+      ...body,
+    })
+  const status = async (device: Awaited<ReturnType<typeof signedIn>>) =>
+    SecurityStatus.strict().parse(await (await device.request('GET', '/api/v1/security')).json())
+
+  it('answers them once and ends the old ones', async () => {
+    const mine = await signedIn(owner.totpUri)
+    const response = await create(mine)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    const { recoveryCodes } = RecoveryCodes.parse(await response.json())
+    expect(new Set(recoveryCodes).size).toBe(10)
+    const browser = client()
+    await browser.password()
+    expect((await browser.recover(owner.recoveryCodes[0] as string)).status).toBe(401)
+    expect((await browser.recover(recoveryCodes[0] as string)).status).toBe(200)
+    await recorded('security.recoveryCodes', ...recoveryCodes)
+  })
+
+  it.each([
+    ['a wrong password', { password: WRONG_PASSWORD }, 403, 'password'],
+    ['a wrong code', { totp: '12345x' }, 400, 'totp'],
+  ])('refuses %s and keeps the old ones', async (_, body, expected, field) => {
+    const mine = await signedIn(owner.totpUri)
+    const response = await create(mine, body)
+    expect(response.status).toBe(expected)
+    expect((await error(response)).field).toBe(field)
+    await nothingRecorded()
+    expect((await status(mine)).recoveryCodesLeft).toBe(10)
+  })
+
+  it('refuses a code of another moment', async () => {
+    const mine = await signedIn(owner.totpUri)
+    const response = await create(mine, { totp: await wrong() })
+    expect((await error(response)).code).toBe('totp_required')
+    await nothingRecorded()
+  })
+
+  it('are counted, never shown, by the account status', async () => {
+    const mine = await signedIn(owner.totpUri)
+    expect(await status(mine)).toEqual({ totpEnabled: true, recoveryCodesLeft: 10 })
+    const browser = client()
+    await browser.password()
+    await browser.recover(owner.recoveryCodes[0] as string)
+    expect(await status(mine)).toEqual({ totpEnabled: true, recoveryCodesLeft: 9 })
   })
 })

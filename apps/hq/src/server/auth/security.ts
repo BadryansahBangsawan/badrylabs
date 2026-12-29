@@ -4,7 +4,9 @@ import {
   AuthenticatorStart,
   type Ok,
   PasswordChange,
+  PasswordCheck,
   type RecoveryCodes,
+  type SecurityStatus,
 } from '@badrylabs/contract'
 import { createDb, schema } from '@badrylabs/db'
 import { and, eq, gt } from 'drizzle-orm'
@@ -104,6 +106,18 @@ export const securityRoutes = new Hono<OwnerEnv>()
 securityRoutes.use(async (c, next) => {
   await next()
   c.header('cache-control', 'no-store')
+})
+
+securityRoutes.get('/', async (c) => {
+  const [row] = await createDb(c.env.DB)
+    .select({ enabled: user.twoFactorEnabled, sealed: twoFactor.backupCodes })
+    .from(user)
+    .innerJoin(twoFactor, eq(twoFactor.userId, user.id))
+    .where(eq(user.id, c.get('owner').userId))
+  return c.json({
+    totpEnabled: Boolean(row?.enabled),
+    recoveryCodesLeft: row ? (await openCodes(await secretKey(c), row.sealed)).length : 0,
+  } satisfies SecurityStatus)
 })
 
 securityRoutes.post('/password', async (c) => {
@@ -214,5 +228,29 @@ securityRoutes.post('/authenticator/verify', async (c) => {
   ])
   if (!updated?.meta.changes) return expired()
   await forgetTries(db, tries)
+  return c.json({ recoveryCodes } satisfies RecoveryCodes)
+})
+
+securityRoutes.post('/recovery-codes', async (c) => {
+  const body = await read(c, PasswordCheck)
+  if (body.refused) return body.refused
+  const current = await checkPassword(c, body.input.password, 'password')
+  if (current.refused) return current.refused
+  const refused = await freshTotp(c, body.input.totp)
+  if (refused) return refused
+
+  const recoveryCodes = newRecoveryCodes()
+  const sealed = await sealCodes(await secretKey(c), recoveryCodes)
+  const changed: Condition = {
+    sql: 'exists (select 1 from two_factor where backup_codes = ?)',
+    params: [sealed],
+  }
+  await write(c, [
+    {
+      sql: 'update two_factor set backup_codes = ? where user_id = ?',
+      params: [sealed, c.get('owner').userId],
+    },
+    ...recordStatements('security.recoveryCodes', changed),
+  ])
   return c.json({ recoveryCodes } satisfies RecoveryCodes)
 })
