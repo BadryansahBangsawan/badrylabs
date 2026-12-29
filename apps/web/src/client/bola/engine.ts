@@ -525,6 +525,7 @@ export class Engine {
       ...leapOf(y - ball.y, ball.r, falls),
     }
     this.stationAt(goal)?.tuju?.()
+    this.name()
   }
 
   private stationAt(distance: number): Knot | undefined {
@@ -539,6 +540,7 @@ export class Engine {
     const knot = this.stationAt(distance)
     knot?.tuju?.()
     knot?.tiba?.(speed)
+    if (knot) this.name()
   }
 
   /** A leap in its own time, with real gravity. */
