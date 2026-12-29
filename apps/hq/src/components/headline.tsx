@@ -43,12 +43,21 @@ export function Headline({ overview, receivedAt, stale }: Props) {
   const row = overview.apps.find((app) => app.slug === overview.app)
   if (row && activeThisWeek === null) {
     const [first, ...rest] = storeFacts(row)
+    if (!first) {
+      return (
+        <div className="wide flex items-end justify-between gap-6 px-5 pt-8 md:px-0">
+          <div>
+            <h1 className="font-semibold text-title tracking-[-0.03em]">Belum ada angka</h1>
+            <div className="flex items-center gap-1.5 pt-2 text-body text-ink-second">
+              {freshness || 'Cek pertama jalan tiap 5 menit'}
+            </div>
+          </div>
+          {side && <div className="hidden shrink-0 items-center gap-5 lg:flex">{side}</div>}
+        </div>
+      )
+    }
     return (
-      <Hero
-        value={first?.value ?? '–'}
-        label={first?.label ?? 'Belum ada angka pengguna'}
-        side={side}
-      >
+      <Hero value={first.value} label={first.label} side={side}>
         {freshness || rest.map(({ value, label }) => `${value} ${label}`).join(' · ')}
       </Hero>
     )

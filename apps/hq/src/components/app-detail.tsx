@@ -119,6 +119,8 @@ function Measures({ app, detail }: { app: OverviewApp; detail: OverviewDetail })
           ['Crash', Bug, show(app.crashRate, formatPercent)],
           ['Install', Download, show(detail.installs, formatShort)],
         ]
+  // The first day: a row of dashes says nothing the headline does not say.
+  if (measures.every(([, , value]) => value === '–')) return null
   return (
     <dl className="wide grid grid-cols-3 gap-1.5 px-4 pt-[18px] md:gap-2 md:px-0 md:pt-[22px] lg:grid-cols-6">
       {measures.map(([name, Icon, value], i) => (
