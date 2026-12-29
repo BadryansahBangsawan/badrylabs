@@ -1,0 +1,127 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { Bell, ChevronDown } from 'lucide-react'
+import { overviewQuery } from '../data/overview'
+import { APP_SLUGS, APPS, isAppSlug } from '../lib/apps'
+import { formatCount } from '../lib/format'
+import { DEFAULT_PERIOD, PERIODS, readSearch } from '../lib/search'
+import { AppLogo, BrandMark } from './app-logo'
+import { Marker, useMarkerMemory } from './marker'
+
+export function TopBar({ showsNumbers }: { showsNumbers: boolean }) {
+  return (
+    <header className="flex items-center justify-between gap-2.5 px-4 pt-[max(1rem,env(safe-area-inset-top))] md:px-0 md:pt-7">
+      <Switcher />
+      <div className="flex shrink-0 items-center gap-2 md:gap-2.5">
+        {showsNumbers && <PeriodPicker />}
+        <AlertsLink showsNumbers={showsNumbers} />
+        <Link
+          to="/pengaturan"
+          search={(prev) => prev}
+          aria-label="Pengaturan"
+          title="Pengaturan"
+          className="press rounded-full"
+        >
+          <BrandMark className="size-11" />
+        </Link>
+      </div>
+    </header>
+  )
+}
+
+/** Filters every screen by app; the choice lives in the address. */
+function Switcher() {
+  const { app } = useSearch({ from: '/_dasbor' })
+  const last = useMarkerMemory()
+  const item =
+    'relative flex h-11 shrink-0 items-center justify-center rounded-full outline-offset-[-2px]'
+  const marker = <Marker last={last} className="rounded-full bg-selected" />
+  return (
+    <nav
+      aria-label="Pilih aplikasi"
+      className="no-scrollbar isolate relative flex min-w-0 gap-0.5 overflow-x-auto rounded-full bg-soft p-0.5 md:p-1"
+    >
+      <Link
+        to="."
+        search={(prev) => ({ ...prev, app: undefined })}
+        aria-current={app === undefined ? 'true' : undefined}
+        className={`${item} px-3 text-[13px] md:px-[18px] md:text-sm ${app === undefined ? 'font-semibold' : ''}`}
+      >
+        {app === undefined && marker}
+        Semua
+      </Link>
+      {APP_SLUGS.map((slug) => (
+        <Link
+          key={slug}
+          to="."
+          search={(prev) => ({ ...prev, app: slug })}
+          aria-current={app === slug ? 'true' : undefined}
+          aria-label={APPS[slug].name}
+          title={APPS[slug].name}
+          className={`${item} w-[34px] md:w-[52px]`}
+        >
+          {app === slug && marker}
+          <AppLogo app={slug} className="size-6 rounded-[7px] md:size-[30px] md:rounded-lg" />
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
+function PeriodPicker() {
+  const { days = DEFAULT_PERIOD } = useSearch({ from: '/_dasbor' })
+  const navigate = useNavigate()
+  return (
+    <div className="relative hidden md:block">
+      <select
+        aria-label="Rentang waktu"
+        value={days}
+        onChange={(event) =>
+          navigate({
+            to: '.',
+            search: (prev) => readSearch({ ...prev, days: event.target.value }),
+            replace: true,
+          })
+        }
+        className="h-11 cursor-pointer appearance-none rounded-full bg-soft pr-10 pl-4 font-semibold text-sm"
+      >
+        {PERIODS.map((period) => (
+          <option key={period} value={period}>
+            {period} hari
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        aria-hidden="true"
+        className="pointer-events-none absolute top-3.5 right-4 size-4"
+      />
+    </div>
+  )
+}
+
+/** The count comes with the numbers of the screen: a second request only for a badge is not worth it. */
+function AlertsLink({ showsNumbers }: { showsNumbers: boolean }) {
+  const { app, days } = useSearch({ from: '/_dasbor' })
+  const { data: count = 0 } = useQuery({
+    ...overviewQuery({ app: app && isAppSlug(app) ? app : undefined, days }),
+    enabled: showsNumbers && (app === undefined || isAppSlug(app)),
+    select: (overview) => overview.openAlerts,
+  })
+  const name = count > 0 ? `Peringatan, ${formatCount(count)} terbuka` : 'Peringatan'
+  return (
+    <Link
+      to="/peringatan"
+      search={(prev) => prev}
+      aria-label={name}
+      title="Peringatan"
+      className="press relative grid size-11 place-items-center rounded-full bg-soft"
+    >
+      <Bell aria-hidden="true" className="size-[19px]" />
+      {count > 0 && (
+        <span className="absolute -top-[3px] left-[27px] grid h-5 min-w-5 place-items-center rounded-full bg-danger-fill px-1 font-semibold text-white text-xs">
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+    </Link>
+  )
+}
