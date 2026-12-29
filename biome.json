@@ -13,6 +13,7 @@
       "!**/routeTree.gen.ts",
       "!**/worker-configuration.d.ts",
       "!**/openapi.json",
+      "!**/contract-samples.json",
       "!**/migrations",
       "!**/fonts",
       "!**/*.md",
