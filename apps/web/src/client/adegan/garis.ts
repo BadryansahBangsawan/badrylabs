@@ -139,6 +139,8 @@ export function garis(pasang: (nilai: number) => void): Adegan {
     if (now !== day) {
       day = now
       label.textContent = read(now)
+      // The slider says the day too; it goes back to today with the ball.
+      if (ball.keadaan === 'dipegang') pasang(1 - now / last)
     }
     const x = Math.min(Math.max(ball.x, half + 8), ukuran.lebar - half - 8) - origin.x
     const y = ball.y - origin.y - ball.r * 1.35

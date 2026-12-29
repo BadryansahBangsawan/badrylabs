@@ -23,6 +23,18 @@
     font-size: max(16px, 18 * var(--u));
   }
 
+  /* A copy for the words of the buttons only, above the ball; the script shows it when they meet. */
+  .tulisan-tombol {
+    visibility: hidden;
+
+    .judul {
+      visibility: hidden;
+    }
+    .tombol {
+      background: none;
+    }
+  }
+
   /* One word is one outline drawing, 300 high for letters of 296. */
   .wordmark {
     --f: calc(144 / 296 * var(--w));

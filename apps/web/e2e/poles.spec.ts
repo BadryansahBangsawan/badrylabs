@@ -129,3 +129,55 @@ for (const path of ['/', '/en']) {
     })
   }
 }
+
+test.describe('on a phone', () => {
+  test.use({ viewport: PHONE, hasTouch: true })
+
+  test('the ball is white where it crosses the ember button, under its words', async ({ page }) => {
+    await open(page)
+    await visit(page, 'sakelar')
+    const crossing = await page.evaluate(async () => {
+      const ball = document.querySelector('#bola') as HTMLElement
+      const body = ball.querySelector('.bola-badan') as HTMLElement
+      const button = document.querySelector('.kontak .tombol-ember') as HTMLElement
+      const words = button.querySelector('span') as HTMLElement
+      const ember = getComputedStyle(button).backgroundColor
+      const from = scrollY
+      const to = document.documentElement.scrollHeight - innerHeight
+      const start = performance.now()
+      const seen = { inside: 0, ember: 0, overWords: 0, hidden: 0 }
+      for (let part = 0; part < 1; ) {
+        const now = await new Promise(requestAnimationFrame)
+        part = Math.min(Math.max((now - start) / 1600, 0), 1)
+        const [b, k, w] = [ball, button, words].map((one) => one.getBoundingClientRect()) as [
+          DOMRect,
+          DOMRect,
+          DOMRect,
+        ]
+        const middle = b.top + b.height / 2
+        if (middle > k.top && middle < k.bottom) {
+          seen.inside++
+          const poured = Number(ball.style.getPropertyValue('--isi'))
+          if (getComputedStyle(body).backgroundColor === ember && poured < 0.4) seen.ember++
+        }
+        if (b.right > w.left && b.left < w.right && b.bottom > w.top && b.top < w.bottom) {
+          seen.overWords++
+          const copy = document.querySelector('.tulisan-tombol .tombol-ember span')
+          const same = copy?.getBoundingClientRect()
+          const above =
+            copy && getComputedStyle(copy).visibility === 'visible' && same?.left === w.left
+          if (!above || same?.top !== w.top) seen.hidden++
+        }
+        // Last: the ball follows the page in the next frame.
+        window.scrollTo(0, from + (to - from) * part)
+      }
+      return seen
+    })
+    expect(crossing.inside).toBeGreaterThan(0)
+    expect(crossing.ember).toBe(0)
+    expect(crossing.hidden).toBe(0)
+    await comesToRest(page, 'tutup')
+    const color = page.locator('#bola .bola-badan')
+    await expect(color).toHaveCSS('background-color', 'rgb(255, 90, 31)')
+  })
+})
