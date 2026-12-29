@@ -2,7 +2,14 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 
+// Who is signed in already is sent home.
+test.use({ storageState: { cookies: [], origins: [] } })
+
 const SIGN_IN = '**/api/auth/sign-in/email'
+
+const refusal = (field?: string) => ({
+  error: { code: 'unauthorized', message: 'Refused.', ...(field && { field }) },
+})
 
 /** Answers the sign-in call and keeps what was sent. */
 async function answer(page: Page, status: number, body: object, headers = {}, wait = 0) {
@@ -25,6 +32,12 @@ async function fill(page: Page) {
 }
 
 const submit = (page: Page) => page.getByRole('button', { name: 'Masuk', exact: true })
+
+test('says why it came by itself', async ({ page }) => {
+  await page.goto('/masuk?alasan=habis&ke=%2Friwayat')
+  await expect(page.getByText('Sesi kamu habis. Masuk lagi, ya.')).toBeVisible()
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+})
 
 test('goes on to the code after the right password', async ({ page }) => {
   const sent = await answer(page, 200, { twoFactorRedirect: true })
@@ -49,7 +62,7 @@ test('says at the field what is missing, without a request', async ({ page }) =>
 })
 
 test('keeps everything typed after a wrong password', async ({ page }) => {
-  await answer(page, 401, { code: 'INVALID_EMAIL_OR_PASSWORD' })
+  await answer(page, 401, refusal('password'))
   await open(page)
   await fill(page)
   await submit(page).click()
@@ -89,7 +102,7 @@ test('says so when offline', async ({ page, context }) => {
 })
 
 test('sends once on a double tap and is locked meanwhile', async ({ page }) => {
-  const sent = await answer(page, 401, {}, {}, 400)
+  const sent = await answer(page, 401, refusal('password'), {}, 400)
   await open(page)
   await fill(page)
   await submit(page).dblclick()

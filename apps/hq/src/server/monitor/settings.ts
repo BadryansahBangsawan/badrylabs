@@ -15,14 +15,18 @@ const defaults: SettingsInput = {
   contacts: firstSite.contacts,
 }
 
-export async function readSettings(db: Db): Promise<SettingsInput> {
-  const rows = await db
+export const settingRows = (db: Db, keys: string[] = []) =>
+  db
     .select()
     .from(schema.settings)
-    .where(inArray(schema.settings.key, ['notifications', 'contacts']))
+    .where(inArray(schema.settings.key, ['notifications', 'contacts', ...keys]))
+
+export function settingsOf(rows: { key: string; value: unknown }[]): SettingsInput {
   const stored = Object.fromEntries(rows.map((row) => [row.key, row.value as object]))
   return {
     notifications: { ...defaults.notifications, ...stored.notifications },
     contacts: { ...defaults.contacts, ...stored.contacts },
   }
 }
+
+export const readSettings = async (db: Db) => settingsOf(await settingRows(db))

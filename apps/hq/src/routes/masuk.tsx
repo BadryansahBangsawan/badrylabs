@@ -1,10 +1,14 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { type FormEvent, useRef, useState } from 'react'
+import { skipWhenSignedIn } from '../data/gate'
 import { signIn } from '../entry/auth-client'
 import entryCss from '../entry/entry.css?url'
 import { EntryFrame, Field, FormError, failureText, Submit } from '../entry/parts'
+import { readEntrySearch } from '../lib/way-back'
 
 export const Route = createFileRoute('/masuk')({
+  validateSearch: readEntrySearch,
+  beforeLoad: skipWhenSignedIn,
   head: () => ({
     meta: [{ title: 'Masuk · badry.labs hq' }],
     links: [{ rel: 'stylesheet', href: entryCss }],
@@ -28,6 +32,7 @@ function check(email: string, password: string): Errors {
 
 function Masuk() {
   const navigate = useNavigate()
+  const { ke, alasan } = Route.useSearch()
   const emailInput = useRef<HTMLInputElement>(null)
   const passwordInput = useRef<HTMLInputElement>(null)
   /** Set in the same tick as the tap; state alone would let a double tap through. */
@@ -56,8 +61,8 @@ function Masuk() {
     setErrors({})
     const result = await signIn(email, password)
     if (result.ok) {
-      if (result.next === 'code') await navigate({ to: '/kode-masuk' })
-      else window.location.assign('/')
+      if (result.next === 'code') await navigate({ to: '/kode-masuk', search: { ke } })
+      else window.location.assign(ke ?? '/')
       return
     }
     locked.current = false
@@ -72,7 +77,7 @@ function Masuk() {
   const clear = (field: keyof Errors) => () => setErrors(({ [field]: _, ...rest }) => rest)
 
   return (
-    <EntryFrame title="badry.labs">
+    <EntryFrame title="badry.labs" note={alasan && 'Sesi kamu habis. Masuk lagi, ya.'}>
       {/* `post` keeps the password out of the address bar when the page is not ready yet. */}
       <form method="post" onSubmit={submit} noValidate>
         <Field

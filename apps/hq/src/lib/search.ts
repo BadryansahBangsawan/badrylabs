@@ -12,7 +12,8 @@ export interface DashboardSearch {
 export function readSearch(raw: Record<string, unknown>): DashboardSearch {
   const days = PERIODS.find((period) => period === Number(raw.days))
   return {
-    ...(typeof raw.app === 'string' && raw.app !== '' && { app: raw.app }),
-    ...(days !== undefined && days !== DEFAULT_PERIOD && { days }),
+    // Every key by name: the router fills a missing one from the raw address.
+    app: typeof raw.app === 'string' && raw.app !== '' ? raw.app : undefined,
+    days: days === DEFAULT_PERIOD ? undefined : days,
   }
 }

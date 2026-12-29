@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import { skipWhenSignedIn } from '../data/gate'
 import { verifyCode, verifyRecoveryCode } from '../entry/auth-client'
 import entryCss from '../entry/entry.css?url'
 import {
@@ -11,13 +12,17 @@ import {
   failureText,
   Submit,
 } from '../entry/parts'
+import { readWayBack } from '../lib/way-back'
 
 const LENGTH = 6
 const BOXES = Array.from({ length: LENGTH }, (_, index) => index)
 
 export const Route = createFileRoute('/kode-masuk')({
-  validateSearch: (search): { cara?: 'pemulihan' } =>
-    search.cara === 'pemulihan' ? { cara: 'pemulihan' } : {},
+  validateSearch: (search): { cara?: 'pemulihan'; ke?: string } => ({
+    cara: search.cara === 'pemulihan' ? 'pemulihan' : undefined,
+    ke: readWayBack(search.ke),
+  }),
+  beforeLoad: skipWhenSignedIn,
   head: () => ({
     meta: [{ title: 'Kode masuk · badry.labs hq' }],
     links: [{ rel: 'stylesheet', href: entryCss }],
@@ -32,6 +37,7 @@ function KodeMasuk() {
 }
 
 function CodeForm({ recovery }: { recovery: boolean }) {
+  const { ke } = Route.useSearch()
   const input = useRef<HTMLInputElement>(null)
   /** Set in the same tick as the tap; state alone would let a double tap through. */
   const locked = useRef(false)
@@ -65,7 +71,7 @@ function CodeForm({ recovery }: { recovery: boolean }) {
     setCodeError(undefined)
     setFormError(undefined)
     const result = await (recovery ? verifyRecoveryCode(value) : verifyCode(value))
-    if (result.ok) return window.location.assign('/')
+    if (result.ok) return window.location.assign(ke ?? '/')
 
     locked.current = false
     setBusy(false)
@@ -74,7 +80,10 @@ function CodeForm({ recovery }: { recovery: boolean }) {
     } else if (result.reason === 'expired') {
       setFormError(
         <>
-          Kelamaan. <Link to="/masuk">Masuk lagi</Link>
+          Kelamaan.{' '}
+          <Link to="/masuk" search={{ ke }}>
+            Masuk lagi
+          </Link>
         </>,
       )
     } else {
@@ -139,7 +148,11 @@ function CodeForm({ recovery }: { recovery: boolean }) {
         <FormError>{formError}</FormError>
         <Submit busy={busy && 'Lagi dicek…'}>Lanjut</Submit>
       </form>
-      <Link to="/kode-masuk" search={recovery ? {} : { cara: 'pemulihan' }} className="entry-other">
+      <Link
+        to="/kode-masuk"
+        search={recovery ? { ke } : { ke, cara: 'pemulihan' }}
+        className="entry-other"
+      >
         {recovery ? 'Pakai kode autentikator' : 'Pakai kode pemulihan'}
       </Link>
     </EntryFrame>

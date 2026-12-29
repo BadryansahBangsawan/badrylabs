@@ -15,9 +15,9 @@ const localSecrets = {
 export default defineConfig(({ command, isPreview }) => ({
   define: {
     ...buildDefines(import.meta.dirname),
-    // `vite dev` shows sample data until the API answers; a build only when asked for by name.
+    // `HQ_SAMPLES=1 bun dev` shows invented data and asks for no sign-in. A build never can.
     __HQ_SAMPLES__: JSON.stringify(
-      (command === 'serve' && !isPreview) || process.env.HQ_SAMPLES === '1',
+      command === 'serve' && !isPreview && process.env.HQ_SAMPLES === '1',
     ),
   },
   resolve: { tsconfigPaths: true },
@@ -31,6 +31,8 @@ export default defineConfig(({ command, isPreview }) => ({
         if (command !== 'serve' || isPreview || !worker) return loaded
         return { ...loaded, worker: { ...worker, env: { ...worker.env, ...localSecrets } } }
       },
+      // The browser tests keep a database of their own.
+      ...(process.env.HQ_STATE && { persistState: { path: process.env.HQ_STATE } }),
     }),
     tanstackStart(),
     viteReact(),

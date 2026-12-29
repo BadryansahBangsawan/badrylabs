@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('sends an error of its own script once, also before anybody signed in', async ({ page }) => {
   const sent: unknown[] = []

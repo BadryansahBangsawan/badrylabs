@@ -111,3 +111,15 @@
     line-height: 128px;
   }
 }
+
+/* The same for a list: 80 px on a phone, 96 px on a laptop. */
+@utility list-number {
+  font-size: min(5rem, (100vw - 40px) / (var(--digits) * 0.8));
+  line-height: 75px;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  @media (width >= 48rem) {
+    font-size: 6rem;
+    line-height: 90px;
+  }
+}

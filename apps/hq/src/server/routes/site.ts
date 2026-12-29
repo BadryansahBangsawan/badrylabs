@@ -1,5 +1,7 @@
 import { type Site, SiteDraft } from '@badrylabs/contract'
+import { createDb } from '@badrylabs/db'
 import { type Context, Hono } from 'hono'
+import { openAlerts } from '../apps'
 import { fail } from '../http'
 import { hasChanges, publish, published, readDraft, revert, saveDraft } from '../site'
 import { visitSummary } from '../visits'
@@ -7,16 +9,18 @@ import { visitSummary } from '../visits'
 type AppContext = Context<{ Bindings: Env }>
 
 async function siteState(env: Env): Promise<Site> {
-  const [draft, { snapshot, previous }, visits] = await Promise.all([
+  const [draft, { snapshot, previous }, visits, open] = await Promise.all([
     readDraft(env),
     published(env),
     visitSummary(env),
+    openAlerts(createDb(env.DB)),
   ])
   return {
     draft,
     published: snapshot,
     previousVersion: previous?.version ?? null,
     hasChanges: await hasChanges(env, draft),
+    openAlerts: open.length,
     visits,
   }
 }

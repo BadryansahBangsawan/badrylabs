@@ -1,33 +1,17 @@
 import { type AppSlug, type Overview, OverviewEvent, OverviewQuery } from '@badrylabs/contract'
 import { createDb, type Db, schema } from '@badrylabs/db'
-import { and, desc, eq, gte, inArray, isNull } from 'drizzle-orm'
+import { and, desc, eq, gte, inArray } from 'drizzle-orm'
 import { Hono } from 'hono'
+import { APPS, CHECKED, checkOf, eventLabel, latestCheck, openAlerts, releaseOf } from '../apps'
 import type { GithubStats } from '../github'
 import { appUse, type CloudflareUse } from '../monitor/cloudflare'
 import { addDays, wibDay } from '../wib'
 import { invalid } from './reply'
 
-/** Every app of badry.labs, in the order of the screen. Only those with an ops API are checked. */
-const APPS = [
-  { slug: 'catatkerja', name: 'CatatKerja', unchecked: 'unknown' },
-  { slug: 'catatsaldo', name: 'CatatSaldo', unchecked: 'unknown' },
-  { slug: 'pairdraw', name: 'Pairdraw', unchecked: 'unknown' },
-  { slug: 'awet', name: 'Awet', unchecked: 'unreleased' },
-  { slug: 'catatberkas', name: 'CatatBerkas', unchecked: 'unreleased' },
-] as const
-const CHECKED = ['catatkerja', 'catatsaldo'] as const
-
 /** Everything the screen needs, sent to D1 as one batch. */
 export function overviewQueries(db: Db, from: string, app?: AppSlug) {
-  const { dailyMetrics: metrics, events, alerts, healthChecks: checks, settings } = schema
+  const { dailyMetrics: metrics, events, settings } = schema
   const since = new Date(`${from}T00:00:00+07:00`)
-  const latest = (slug: string, onlyOk: boolean) =>
-    db
-      .select()
-      .from(checks)
-      .where(and(eq(checks.app, slug), onlyOk ? eq(checks.ok, true) : undefined))
-      .orderBy(desc(checks.checkedAt))
-      .limit(1)
   return [
     db
       .select()
@@ -40,19 +24,16 @@ export function overviewQueries(db: Db, from: string, app?: AppSlug) {
       .where(and(app ? eq(events.app, app) : undefined, gte(events.at, since)))
       .orderBy(desc(events.at))
       .limit(200),
-    db
-      .select({ key: alerts.key, alertedAt: alerts.alertedAt })
-      .from(alerts)
-      .where(isNull(alerts.closedAt)),
+    openAlerts(db),
     // What the hourly jobs last read from outside.
     db
       .select()
       .from(settings)
       .where(inArray(settings.key, ['cloudflare', 'github'])),
-    latest(CHECKED[0], false),
-    latest(CHECKED[0], true),
-    latest(CHECKED[1], false),
-    latest(CHECKED[1], true),
+    latestCheck(db, CHECKED[0]),
+    latestCheck(db, CHECKED[0], true),
+    latestCheck(db, CHECKED[1]),
+    latestCheck(db, CHECKED[1], true),
   ] as const
 }
 
@@ -61,13 +42,15 @@ const sum = (values: (number | null)[]) =>
     ? values.reduce<number>((total, value) => total + (value ?? 0), 0)
     : null
 
+type Stored = { key: string; value: unknown }[]
+const settingOf = (stored: Stored, key: string) => stored.find((row) => row.key === key)?.value
+
 /** The extra parts of `satu-app` that come from Cloudflare and GitHub. */
-function outside(stored: { key: string; value: unknown }[], app: AppSlug) {
-  const value = (key: string) => stored.find((row) => row.key === key)?.value
-  const github = value('github') as GithubStats | undefined
+function outside(stored: Stored, app: AppSlug) {
+  const github = settingOf(stored, 'github') as GithubStats | undefined
   const build = github?.builds?.[app as keyof NonNullable<GithubStats['builds']>]
   return {
-    ...appUse(value('cloudflare') as CloudflareUse | undefined, app),
+    ...appUse(settingOf(stored, 'cloudflare') as CloudflareUse | undefined, app),
     builds: build ? [{ name: build.name, ok: build.ok, at: build.at, url: build.url }] : [],
   }
 }
@@ -82,10 +65,9 @@ async function overview(db: Db, days: number, app: AppSlug | undefined, now: Dat
   const first = addDays(today, 1 - days)
   // The change since last week needs eight days, also on a shorter line.
   const from = addDays(today, 1 - Math.max(days, 8))
-  const [rows, events, openAlerts, stored, ...checks] = await db.batch(
-    overviewQueries(db, from, app),
-  )
+  const [rows, events, open, stored, ...checks] = await db.batch(overviewQueries(db, from, app))
 
+  const github = settingOf(stored, 'github') as GithubStats | undefined
   const values = new Map(rows.map((row) => [`${row.app} ${row.metric} ${row.day}`, row.value]))
   const lastDay = new Map<string, string>()
   for (const row of rows) {
@@ -126,21 +108,21 @@ async function overview(db: Db, days: number, app: AppSlug | undefined, now: Dat
         kind: event.kind,
         at: event.at.toISOString(),
         date,
-        label: (event.detail as { label?: string } | null)?.label ?? event.kind,
+        label: eventLabel(event.detail) ?? event.kind,
       })
       return parsed.success && date >= first ? [parsed.data] : []
     }),
-    apps: APPS.map(({ slug, name, unchecked }) => {
+    apps: APPS.map((entry) => {
+      const { slug, name } = entry
       const index = (CHECKED as readonly string[]).indexOf(slug)
       const last = index < 0 ? undefined : checks[index * 2]?.[0]
       const lastOk = index < 0 ? undefined : checks[index * 2 + 1]?.[0]
       const bars = calendar.map((date) => values.get(`${slug} active_today ${date}`) ?? null)
-      const down = openAlerts.find((alert) => alert.key === `down:${slug}`)
+      const down = open.find((alert) => alert.key === `down:${slug}`)
       return {
-        slug,
+        ...checkOf(entry, open, last, github),
         name,
-        status: down ? 'down' : last ? 'up' : unchecked,
-        version: lastOk?.version ?? null,
+        version: lastOk?.version ?? releaseOf(github, slug)?.version ?? null,
         activeThisWeek: latest(slug, 'active_7d'),
         bars: bars.some((value) => value !== null) ? bars : [],
         crashRate: null,
@@ -148,7 +130,6 @@ async function overview(db: Db, days: number, app: AppSlug | undefined, now: Dat
         rating: null,
         stars: latest(slug, 'stars'),
         downloads: latest(slug, 'downloads'),
-        checkedAt: last?.checkedAt.toISOString() ?? null,
         alertedAt: down?.alertedAt?.toISOString() ?? null,
       }
     }),
@@ -163,7 +144,7 @@ async function overview(db: Db, days: number, app: AppSlug | undefined, now: Dat
           reviews: null,
         }
       : null,
-    openAlerts: openAlerts.length,
+    openAlerts: open.length,
   } satisfies Omit<Overview, 'sourcesOff'>
 }
 

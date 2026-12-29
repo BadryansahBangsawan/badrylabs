@@ -224,6 +224,7 @@ const site: Site = {
   published: snapshot,
   previousVersion: 3,
   hasChanges: false,
+  openAlerts: 3,
   visits: {
     thisWeek: 318,
     deltaFromLastWeek: 41,
@@ -276,6 +277,15 @@ const settings: Settings = {
   },
   contacts: snapshot.contacts,
   telegramConnected: true,
+  apps: [
+    { slug: 'catatkerja', status: 'up', checkedAt: '2026-12-29T02:55:00Z' },
+    { slug: 'catatsaldo', status: 'up', checkedAt: '2026-12-29T02:55:00Z' },
+    { slug: 'pairdraw', status: 'up', checkedAt: '2026-12-29T02:00:00Z' },
+    { slug: 'awet', status: 'unreleased', checkedAt: null },
+    { slug: 'catatberkas', status: 'unreleased', checkedAt: null },
+  ],
+  security: { totpEnabled: true, recoveryCodesLeft: 8, devices: 2 },
+  openAlerts: 3,
 }
 
 const signedIn: SignedInDevice = {
@@ -323,6 +333,8 @@ const history: HistoryPage = {
   page: 1,
   pageSize: 20,
   total: 2,
+  thisMonth: 2,
+  openAlerts: 3,
 }
 
 const account: OpsAccount = {
@@ -513,6 +525,7 @@ export const samples = {
       published: null,
       previousVersion: null,
       hasChanges: false,
+      openAlerts: 0,
       visits: { thisWeek: 0, deltaFromLastWeek: 0, line: [], markers: [], clicks: [] },
     } satisfies Site,
     long: {
@@ -545,11 +558,19 @@ export const samples = {
   },
   getHistory: {
     normal: history,
-    empty: { items: [], page: 1, pageSize: 20, total: 0 } satisfies HistoryPage,
+    empty: {
+      items: [],
+      page: 1,
+      pageSize: 20,
+      total: 0,
+      thisMonth: 0,
+      openAlerts: 0,
+    } satisfies HistoryPage,
     long: {
       ...history,
       items: [{ ...change, action: 'organization.freeze', target: longBusiness }],
       total: 12_480,
+      thisMonth: 1_204,
     } satisfies HistoryPage,
     error: errors.signedOut,
   },

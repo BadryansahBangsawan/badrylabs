@@ -3,7 +3,6 @@ import {
   Bug,
   Camera,
   Check,
-  ChevronRight,
   Download,
   FileX,
   type LucideIcon,
@@ -15,6 +14,7 @@ import {
   Zap,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { SOURCES } from '../lib/apps'
 import { useServerNow } from '../lib/clock'
 import {
   formatAgo,
@@ -26,6 +26,10 @@ import {
   formatRequests,
   formatShort,
 } from '../lib/format'
+import { RowChevron, RowIcon, type RowLook, RowText } from './row'
+
+const noKey = ({ sourcesOff }: Overview, source: keyof typeof SOURCES) =>
+  sourcesOff.includes(source) ? `Kunci ${SOURCES[source]} belum dipasang.` : undefined
 
 /** Everything `satu-app` has below the line. A part without data says so in one sentence. */
 export function AppDetail({
@@ -45,12 +49,15 @@ export function AppDetail({
     <>
       <Measures app={app} detail={detail} />
       <div className="wide grid gap-x-16 gap-y-[22px] px-5 pt-[22px] md:grid-cols-2 md:gap-y-7 md:px-0 md:pt-9">
-        <Section title="Build" empty={builds.length === 0 && 'Belum ada build.'}>
+        <Section
+          title="Build"
+          empty={builds.length === 0 && (noKey(overview, 'github') ?? 'Belum ada build.')}
+        >
           {builds.map((build) => (
             <Row
               key={`${build.name} ${build.at}`}
               Icon={build.ok ? Check : X}
-              look={build.ok ? 'bg-soft text-ok' : 'bg-danger-soft text-danger'}
+              look={build.ok ? 'ok' : 'danger'}
               title={build.name}
               note={
                 <>
@@ -73,7 +80,10 @@ export function AppDetail({
             />
           ))}
         </Section>
-        <Section title="Kuota Cloudflare" empty={quotas.length === 0 && 'Belum ada data kuota.'}>
+        <Section
+          title="Kuota Cloudflare"
+          empty={quotas.length === 0 && (noKey(overview, 'cloudflare') ?? 'Belum ada data kuota.')}
+        >
           {quotas.map(({ key, used, limit }) => (
             <Quota key={key} kind={key} used={used} limit={limit} />
           ))}
@@ -109,6 +119,8 @@ function Measures({ app, detail }: { app: OverviewApp; detail: OverviewDetail })
           ['Crash', Bug, show(app.crashRate, formatPercent)],
           ['Install', Download, show(detail.installs, formatShort)],
         ]
+  // The first day: a row of dashes says nothing the headline does not say.
+  if (measures.every(([, , value]) => value === '–')) return null
   return (
     <dl className="wide grid grid-cols-3 gap-1.5 px-4 pt-[18px] md:gap-2 md:px-0 md:pt-[22px] lg:grid-cols-6">
       {measures.map(([name, Icon, value], i) => (
@@ -157,14 +169,14 @@ function Section({
 
 function Row({
   Icon,
-  look = 'bg-soft',
+  look,
   title,
   note,
   side,
   url,
 }: {
   Icon: LucideIcon
-  look?: string
+  look?: RowLook
   title: string
   note: ReactNode
   side?: string
@@ -173,20 +185,10 @@ function Row({
   const box = 'flex h-[72px] items-center gap-3.5'
   const content = (
     <>
-      <span
-        aria-hidden="true"
-        className={`grid size-11 shrink-0 place-items-center rounded-logo ${look}`}
-      >
-        <Icon className="size-[19px]" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold text-body leading-[19px]" title={title}>
-          {title}
-        </span>
-        <span className="block pt-[3px] text-[13px] text-ink-second leading-[17px]">{note}</span>
-      </span>
+      <RowIcon Icon={Icon} look={look} />
+      <RowText title={title} note={note} />
       {side && <span className="shrink-0 font-semibold text-sm">{side}</span>}
-      {url && <ChevronRight aria-hidden="true" className="size-[18px] shrink-0 text-ink-second" />}
+      {url && <RowChevron />}
     </>
   )
   return (

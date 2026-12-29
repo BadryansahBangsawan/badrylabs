@@ -2,6 +2,13 @@
 import type { ApiError, AppSlug, DayValue, Overview, OverviewApp } from '@badrylabs/contract'
 import { samples } from '@badrylabs/contract/samples'
 import { wibDay } from '../lib/format'
+import {
+  sampleAlerts,
+  sampleChange,
+  sampleDevices,
+  sampleHistory,
+  sampleSettings,
+} from './care-samples'
 import { SampleSite } from './samples-site'
 
 const DAY_MS = 86_400_000
@@ -14,7 +21,7 @@ const MONTH = [
 ]
 const month = (day: number) => MONTH[(((day % 30) + 30) % 30) as number] as number
 
-export const SAMPLE_NAMES = ['mati', 'pertama', 'panjang', 'gagal', 'lambat'] as const
+export const SAMPLE_NAMES = ['mati', 'pertama', 'panjang', 'gagal', 'lambat', 'tenang'] as const
 
 const { normal, app: single, long, error } = samples.getOverview
 
@@ -114,7 +121,7 @@ export function sampleOverview(
     events,
     apps,
     detail: app && detailOf(app, first, at, date),
-    openAlerts: first ? 0 : name === 'panjang' ? 120 : 3,
+    openAlerts: sampleAlerts(name, now).open.length,
     sourcesOff: [],
   }
 }
@@ -185,6 +192,11 @@ export async function sampleAnswer(
     const { status, json } = site.answer(method, path, body, now)
     return Response.json(json, { status })
   }
+  if (method !== 'GET') return sampleChange(pathname, body as object | undefined)
+  if (pathname === '/api/v1/alerts') return Response.json(sampleAlerts(name, now))
+  if (pathname === '/api/v1/history') return Response.json(sampleHistory(query, name, now))
+  if (pathname === '/api/v1/settings') return Response.json(sampleSettings(name, now))
+  if (pathname === '/api/v1/sessions') return Response.json(sampleDevices(name, now))
   const app = query.get('app') as AppSlug | null
   return Response.json(sampleOverview({ app, days: Number(query.get('days')) }, name, now))
 }

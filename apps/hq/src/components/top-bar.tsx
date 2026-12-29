@@ -1,11 +1,17 @@
-import { useQuery } from '@tanstack/react-query'
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
+import { Link, useLocation, useNavigate, useSearch } from '@tanstack/react-router'
 import { ArrowUpRight, Bell, ChevronDown } from 'lucide-react'
-import { useCallback, useEffect, useRef } from 'react'
-import { overviewQuery } from '../data/overview'
-import { APP_SLUGS, APPS, isAppSlug } from '../lib/apps'
-import { formatCount } from '../lib/format'
+import {
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import { APP_SLUGS, APPS } from '../lib/apps'
 import { DEFAULT_PERIOD, PERIODS, readSearch } from '../lib/search'
+import { AlertsPopover } from './alerts'
 import { AppLogo, BrandMark } from './app-logo'
 import { Marker, useMarkerMemory } from './marker'
 
@@ -35,10 +41,10 @@ export function TopBar({
             Buka situs
           </a>
         )}
-        <AlertsLink showsNumbers={showsNumbers} />
+        <AlertsLink />
         <Link
           to="/pengaturan"
-          search={(prev) => prev}
+          search={readSearch}
           aria-label="Pengaturan"
           title="Pengaturan"
           className="press rounded-full"
@@ -49,6 +55,9 @@ export function TopBar({
     </header>
   )
 }
+
+/** Without this Semua counts as the current choice under every app. */
+const ONLY_THIS = { exact: true }
 
 /** Filters every screen by app; the choice lives in the address. */
 function Switcher() {
@@ -65,7 +74,7 @@ function Switcher() {
       <Link
         to="."
         search={(prev) => ({ ...prev, app: undefined })}
-        aria-current={app === undefined ? 'true' : undefined}
+        activeOptions={ONLY_THIS}
         className={`${item} px-3 text-[13px] md:px-[18px] md:text-sm ${app === undefined ? 'font-semibold' : ''}`}
       >
         {app === undefined && marker}
@@ -76,7 +85,7 @@ function Switcher() {
           key={slug}
           to="."
           search={(prev) => ({ ...prev, app: slug })}
-          aria-current={app === slug ? 'true' : undefined}
+          activeOptions={ONLY_THIS}
           aria-label={APPS[slug].name}
           title={APPS[slug].name}
           className={`${item} w-[34px] md:w-[52px]`}
@@ -135,29 +144,71 @@ function PeriodPicker() {
   )
 }
 
-/** The count comes with the numbers of the screen: a second request only for a badge is not worth it. */
-function AlertsLink({ showsNumbers }: { showsNumbers: boolean }) {
-  const { app, days } = useSearch({ from: '/_dasbor' })
-  const { data: count = 0 } = useQuery({
-    ...overviewQuery({ app: app && isAppSlug(app) ? app : undefined, days }),
-    enabled: showsNumbers && (app === undefined || isAppSlug(app)),
-    select: (overview) => overview.openAlerts,
-  })
-  const name = count > 0 ? `Peringatan, ${formatCount(count)} terbuka` : 'Peringatan'
+/** The answers that carry the number, each under the key of its query. */
+const COUNTED = ['overview', 'site', 'history', 'settings', 'alerts']
+
+function countIn(data: unknown): number | undefined {
+  if (typeof data !== 'object' || data === null) return undefined
+  const { openAlerts, open, pages } = data as {
+    openAlerts?: number
+    open?: unknown[]
+    pages?: { openAlerts: number }[]
+  }
+  return openAlerts ?? open?.length ?? pages?.at(-1)?.openAlerts
+}
+
+/** What is open, by whichever answer is newest, so no screen asks a second time for a badge. */
+function useOpenAlerts(): number {
+  const cache = useQueryClient().getQueryCache()
+  const count = () => {
+    const [newest] = cache
+      .getAll()
+      .filter(({ queryKey, state }) => COUNTED.includes(String(queryKey[0])) && state.data)
+      .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)
+    return countIn(newest?.state.data) ?? 0
+  }
+  return useSyncExternalStore((changed) => cache.subscribe(changed), count, count)
+}
+
+/** Opens the screen on a phone and the open alerts right here on a laptop. */
+function AlertsLink() {
+  const count = useOpenAlerts()
+  const { pathname, href } = useLocation()
+  const link = useRef<HTMLAnchorElement>(null)
+  // Belongs to the address it was opened on, so going somewhere closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null)
+  const open = openOn === href
+  const close = useCallback(() => setOpenOn(null), [])
+
+  const click = (event: MouseEvent) => {
+    const newTab = event.metaKey || event.ctrlKey || event.shiftKey
+    if (newTab || pathname === '/peringatan' || !matchMedia('(min-width: 48rem)').matches) return
+    event.preventDefault()
+    setOpenOn(open ? null : href)
+  }
+
+  const shown = count > 99 ? '99+' : String(count)
+  const name = count > 0 ? `Peringatan, ${shown} terbuka` : 'Peringatan'
   return (
-    <Link
-      to="/peringatan"
-      search={(prev) => prev}
-      aria-label={name}
-      title="Peringatan"
-      className="press relative grid size-11 place-items-center rounded-full bg-soft"
-    >
-      <Bell aria-hidden="true" className="size-[19px]" />
-      {count > 0 && (
-        <span className="absolute -top-[3px] -right-[3px] grid h-5 min-w-5 place-items-center rounded-full bg-danger-fill px-1 font-semibold text-white text-xs">
-          {count > 99 ? '99+' : count}
-        </span>
-      )}
-    </Link>
+    <div className="relative">
+      <Link
+        ref={link}
+        to="/peringatan"
+        search={readSearch}
+        onClick={click}
+        aria-label={name}
+        aria-expanded={open}
+        title="Peringatan"
+        className="press relative grid size-11 place-items-center rounded-full bg-soft"
+      >
+        <Bell aria-hidden="true" className="size-[19px]" />
+        {count > 0 && (
+          <span className="absolute -top-[3px] -right-[3px] grid h-5 min-w-5 place-items-center rounded-full bg-danger-fill px-1 font-semibold text-white text-xs">
+            {shown}
+          </span>
+        )}
+      </Link>
+      {open && <AlertsPopover bell={link} onClose={close} />}
+    </div>
   )
 }

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('colours the browser like the page in every theme', async ({ page, context, baseURL }) => {
   const colors = () =>

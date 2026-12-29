@@ -1,4 +1,4 @@
-import type { AppSlug } from '@badrylabs/contract'
+import type { AppSlug, Overview } from '@badrylabs/contract'
 
 /** Name, line colour and place in the switcher of every app. */
 export const APPS: Record<AppSlug, { name: string; color: string }> = {
@@ -7,6 +7,12 @@ export const APPS: Record<AppSlug, { name: string; color: string }> = {
   catatberkas: { name: 'CatatBerkas', color: 'var(--ink)' },
   pairdraw: { name: 'Pairdraw', color: 'var(--ink)' },
   awet: { name: 'Awet', color: 'var(--ink)' },
+}
+
+/** Where numbers come from that need a key. */
+export const SOURCES: Record<Overview['sourcesOff'][number], string> = {
+  cloudflare: 'Cloudflare',
+  github: 'GitHub',
 }
 
 export const APP_SLUGS = Object.keys(APPS) as AppSlug[]

@@ -56,6 +56,7 @@ export const Site = named(
     /** The version a revert goes back to. */
     previousVersion: z.int().min(1).nullable(),
     hasChanges: z.boolean(),
+    openAlerts: count,
     visits: z.object({
       thisWeek: count,
       deltaFromLastWeek: z.int(),

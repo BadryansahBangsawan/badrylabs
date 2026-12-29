@@ -3,11 +3,11 @@ import { ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
 import { usePublish, useRevert } from '../data/site'
 import { APPS } from '../lib/apps'
+import { useOnline, whyNothingCame } from '../lib/connection'
 import { formatDay, wibDay } from '../lib/format'
 import { pendingChanges, type SiteChange } from '../lib/site-changes'
-import { useOnline, whyNothingCame } from './activity'
 import { LocalTime } from './local-time'
-import { Modal, pillClass, Question } from './modal'
+import { Dialog, DialogButton, DialogButtons, pillClass, Question } from './modal'
 import { SITE_URL } from './top-bar'
 
 /** The last look before visitors see it, the way back, and the word that it is live. */
@@ -43,27 +43,30 @@ export function PublishDialog({
 
   if (live) {
     return (
-      <Modal shape="dialog" label={`Versi ${live.version} sudah tayang`} onClose={onClose}>
-        <Body title={`Versi ${live.version} sudah tayang`}>
+      <Dialog
+        title={`Versi ${live.version} sudah tayang`}
+        text={
           <p role="status">
             Terbit <LocalTime at={live.publishedAt} />. Pengunjung melihatnya dalam satu menit.
           </p>
-          <div className="flex gap-2.5 pt-6">
-            <button type="button" data-first onClick={onClose} className={pillClass.quiet}>
-              Tutup
-            </button>
-            <a
-              href={SITE_URL}
-              target="_blank"
-              rel="noreferrer"
-              className={`${pillClass.main} flex-1`}
-            >
-              <ArrowUpRight aria-hidden="true" className="size-[18px]" />
-              Buka situs
-            </a>
-          </div>
-        </Body>
-      </Modal>
+        }
+        onClose={onClose}
+      >
+        <DialogButtons>
+          <DialogButton kind="quiet" data-first onClick={onClose}>
+            Tutup
+          </DialogButton>
+          <a
+            href={SITE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className={`${pillClass.main} flex-1`}
+          >
+            <ArrowUpRight aria-hidden="true" className="size-[18px]" />
+            Buka situs
+          </a>
+        </DialogButtons>
+      </Dialog>
     )
   }
 
@@ -96,9 +99,10 @@ export function PublishDialog({
 
   if (changes.length === 0) {
     return (
-      <Modal shape="dialog" label="Versi di situs" onClose={onClose}>
-        <Body title={published ? `Versi ${published.version} lagi tayang` : 'Belum pernah terbit'}>
-          <p>
+      <Dialog
+        title={published ? `Versi ${published.version} lagi tayang` : 'Belum pernah terbit'}
+        text={
+          <>
             {published && (
               <>
                 Terbit {formatDay(wibDay(Date.parse(published.publishedAt)))},{' '}
@@ -106,15 +110,17 @@ export function PublishDialog({
               </>
             )}
             Belum ada perubahan.
-          </p>
-          <div className="flex gap-2.5 pt-6">
-            <button type="button" data-first onClick={onClose} className={pillClass.quiet}>
-              Tutup
-            </button>
-            {back}
-          </div>
-        </Body>
-      </Modal>
+          </>
+        }
+        onClose={onClose}
+      >
+        <DialogButtons>
+          <DialogButton kind="quiet" data-first onClick={onClose}>
+            Tutup
+          </DialogButton>
+          {back}
+        </DialogButtons>
+      </Dialog>
     )
   }
 
@@ -148,14 +154,5 @@ function Change({ app, what, to }: SiteChange) {
       </span>
       <span className="wrap-anywhere block pt-[3px]">{to}</span>
     </li>
-  )
-}
-
-function Body({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="p-5 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:p-8">
-      <h2 className="font-semibold text-2xl leading-[31px] tracking-[-0.02em]">{title}</h2>
-      <div className="pt-2 text-body text-ink-second leading-[19px]">{children}</div>
-    </div>
   )
 }

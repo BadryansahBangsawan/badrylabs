@@ -29,7 +29,9 @@ export function ThemePicker() {
 
   return (
     <fieldset ref={field} className="max-w-[488px]">
-      <legend className="pb-3 font-semibold text-section">Tampilan</legend>
+      <legend className="flex h-11 items-center font-semibold text-section tracking-[-0.3px]">
+        Tampilan
+      </legend>
       <div className="relative isolate flex h-12 rounded-full bg-soft p-0.5">
         {THEMES.map((theme) => (
           <label

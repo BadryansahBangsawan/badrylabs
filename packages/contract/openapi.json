@@ -2857,6 +2857,11 @@
           "hasChanges": {
             "type": "boolean"
           },
+          "openAlerts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "visits": {
             "type": "object",
             "properties": {
@@ -2939,6 +2944,7 @@
           "published",
           "previousVersion",
           "hasChanges",
+          "openAlerts",
           "visits"
         ]
       },
@@ -3142,6 +3148,40 @@
           "downloads",
           "checkedAt",
           "alertedAt"
+        ]
+      },
+      "AppCheck": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "$ref": "#/components/schemas/AppSlug"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "unknown",
+              "unreleased"
+            ]
+          },
+          "checkedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "status",
+          "checkedAt"
         ]
       },
       "OverviewDetail": {
@@ -3659,6 +3699,23 @@
           "contacts"
         ]
       },
+      "SecurityStatus": {
+        "type": "object",
+        "properties": {
+          "totpEnabled": {
+            "type": "boolean"
+          },
+          "recoveryCodesLeft": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "totpEnabled",
+          "recoveryCodesLeft"
+        ]
+      },
       "Settings": {
         "type": "object",
         "properties": {
@@ -3719,12 +3776,49 @@
           },
           "telegramConnected": {
             "type": "boolean"
+          },
+          "apps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppCheck"
+            }
+          },
+          "security": {
+            "type": "object",
+            "properties": {
+              "totpEnabled": {
+                "type": "boolean"
+              },
+              "recoveryCodesLeft": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "devices": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "totpEnabled",
+              "recoveryCodesLeft",
+              "devices"
+            ]
+          },
+          "openAlerts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
           "notifications",
           "contacts",
-          "telegramConnected"
+          "telegramConnected",
+          "apps",
+          "security",
+          "openAlerts"
         ]
       },
       "DeviceRegistration": {
@@ -3955,30 +4049,25 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "total"
-        ]
-      },
-      "SecurityStatus": {
-        "type": "object",
-        "properties": {
-          "totpEnabled": {
-            "type": "boolean"
           },
-          "recoveryCodesLeft": {
+          "thisMonth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "openAlerts": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
           }
         },
         "required": [
-          "totpEnabled",
-          "recoveryCodesLeft"
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "thisMonth",
+          "openAlerts"
         ]
       },
       "PasswordChange": {

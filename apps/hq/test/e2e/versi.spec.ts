@@ -1,5 +1,6 @@
-import { expect, type Page, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { SampleSite } from '../../src/data/samples-site'
+import { expect, test } from './fixtures'
 
 /** The situs screen on invented data, answered by a server that names `build`. */
 async function open(page: Page, build: () => string | undefined) {

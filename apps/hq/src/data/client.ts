@@ -43,6 +43,8 @@ async function ask<T>(method: Method, path: string, body?: unknown, signal?: Abo
 /** Every read of the dashboard goes through here. */
 export const get = <T>(path: string, signal?: AbortSignal) => ask<T>('GET', path, undefined, signal)
 
+const WRITE_TIMEOUT_MS = 15_000
+
 /** Every write, from the browser only. */
-export const write = <T>(method: Exclude<Method, 'GET'>, path: string, body?: unknown) =>
-  ask<T>(method, path, body)
+export const write = <T>(method: Exclude<Method, 'GET'>, path: string, body?: object) =>
+  ask<T>(method, path, body, AbortSignal.timeout(WRITE_TIMEOUT_MS))

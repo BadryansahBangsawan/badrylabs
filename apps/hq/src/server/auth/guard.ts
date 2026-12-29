@@ -9,6 +9,18 @@ export interface OwnerEnv {
 
 const signedOut = () => fail(401, 'unauthorized', 'Sesi kamu habis. Masuk lagi.')
 
+/** The owner's session and the cookies that renew it; `null` for anybody else. */
+export async function readSession(env: Env, origin: string, headers: Headers) {
+  const { headers: answer, response } = await createAuth(env, origin).api.getSession({
+    headers,
+    returnHeaders: true,
+  })
+  return {
+    session: response?.user.twoFactorEnabled ? response : null,
+    cookies: answer.getSetCookie(),
+  }
+}
+
 /** Lets the owner in, by the web's cookie or the phone's bearer token. */
 export const requireOwner = createMiddleware<OwnerEnv>(async (c, next) => {
   const { origin } = new URL(c.req.url)
@@ -17,13 +29,10 @@ export const requireOwner = createMiddleware<OwnerEnv>(async (c, next) => {
   if (changes && !c.req.header('authorization') && c.req.header('origin') !== origin) {
     return fail(403, 'forbidden', 'Permintaan ini ditolak.')
   }
-  const { headers, response } = await createAuth(c.env, origin).api.getSession({
-    headers: c.req.raw.headers,
-    returnHeaders: true,
-  })
-  if (!response?.user.twoFactorEnabled) return signedOut()
-  c.set('owner', { userId: response.user.id, sessionId: response.session.id })
+  const { session, cookies } = await readSession(c.env, origin, c.req.raw.headers)
+  if (!session) return signedOut()
+  c.set('owner', { userId: session.user.id, sessionId: session.session.id })
   await next()
   // The session is renewed once a day.
-  for (const cookie of headers.getSetCookie()) c.header('set-cookie', cookie, { append: true })
+  for (const cookie of cookies) c.header('set-cookie', cookie, { append: true })
 })

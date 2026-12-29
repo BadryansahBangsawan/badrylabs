@@ -1,16 +1,18 @@
 import { type HistoryItem, type HistoryPage, HistoryQuery } from '@badrylabs/contract'
 import { createDb, type Db, schema } from '@badrylabs/db'
-import { and, count, desc, eq, sql } from 'drizzle-orm'
+import { and, count, desc, eq, gte, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
+import { eventLabel, openAlerts } from '../apps'
+import { wibDay } from '../wib'
 import { invalid } from './reply'
 
 type Filter = Partial<Pick<HistoryQuery, 'app' | 'actor'>>
 
 /**
- * The newest `limit` rows of each log, and how many each holds. Events are the system's, so a
+ * The newest `limit` rows of each log, and how many each holds, in all and since `month` began. Events are the system's, so a
  * filter on the owner matches none of them.
  */
-export function historyQueries(db: Db, { app, actor }: Filter, limit: number) {
+export function historyQueries(db: Db, { app, actor }: Filter, limit: number, month: Date) {
   const { auditLog: audit, events } = schema
   const audited = and(
     app ? eq(audit.app, app) : undefined,
@@ -22,6 +24,15 @@ export function historyQueries(db: Db, { app, actor }: Filter, limit: number) {
     db.select().from(events).where(noticed).orderBy(desc(events.at)).limit(limit),
     db.select({ total: count() }).from(audit).where(audited),
     db.select({ total: count() }).from(events).where(noticed),
+    db
+      .select({ total: count() })
+      .from(audit)
+      .where(and(audited, gte(audit.at, month))),
+    db
+      .select({ total: count() })
+      .from(events)
+      .where(and(noticed, gte(events.at, month))),
+    openAlerts(db),
   ] as const
 }
 
@@ -30,8 +41,9 @@ export const historyRoutes = new Hono<{ Bindings: Env }>().get('/history', async
   if (!query.success) return invalid(c, query.error)
   const { page, pageSize } = query.data
   const db = createDb(c.env.DB.withSession('first-unconstrained'))
-  const [audit, events, [audited], [noticed]] = await db.batch(
-    historyQueries(db, query.data, page * pageSize),
+  const month = new Date(`${wibDay().slice(0, 7)}-01T00:00:00+07:00`)
+  const [audit, events, [audited], [noticed], [auditedNow], [noticedNow], open] = await db.batch(
+    historyQueries(db, query.data, page * pageSize, month),
   )
 
   const items: HistoryItem[] = [
@@ -55,7 +67,7 @@ export const historyRoutes = new Hono<{ Bindings: Env }>().get('/history', async
       app: row.app as HistoryItem['app'],
       target: null,
       result: null,
-      label: (row.detail as { label?: string } | null)?.label ?? null,
+      label: eventLabel(row.detail),
     })),
   ].sort((a, b) => b.at.localeCompare(a.at))
 
@@ -64,5 +76,7 @@ export const historyRoutes = new Hono<{ Bindings: Env }>().get('/history', async
     page,
     pageSize,
     total: (audited?.total ?? 0) + (noticed?.total ?? 0),
+    thisMonth: (auditedNow?.total ?? 0) + (noticedNow?.total ?? 0),
+    openAlerts: open.length,
   } satisfies HistoryPage)
 })
