@@ -1,10 +1,11 @@
-import { PublicStory } from '@badrylabs/contract'
+import { PublicStory, PublicVisit } from '@badrylabs/contract'
 import { createDb, schema } from '@badrylabs/db'
 import { eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { fail, sha256 } from './http'
 import { notFound } from './not-found'
+import { recordVisit } from './record-visit'
 import { passesTurnstile } from './turnstile'
 import { visitorHash, withinLimit } from './visitor'
 
@@ -90,4 +91,12 @@ siteApi.post('/stories', async (c) => {
     .onConflictDoNothing({ target: schema.stories.idempotencyKey })
   const stored = await storedStory(c.env, key)
   return stored ? answer(stored) : fail(c, 500, 'internal', 'Ada yang rusak di server.')
+})
+
+siteApi.post('/visits', async (c) => {
+  const visit = PublicVisit.safeParse(await c.req.json().catch(() => null))
+  if (!visit.success) return fail(c, 400, 'invalid_request', 'Isiannya tidak dikenal.')
+  const ip = c.req.header('x-client-ip') ?? ''
+  await recordVisit(c.env, visit.data, ip, c.req.header('x-client-agent') ?? '')
+  return c.body(null, 204)
 })

@@ -3,6 +3,7 @@ import handler from '@tanstack/react-start/server-entry'
 import { withEdgeCache } from './server/edge'
 import { withHealth } from './server/health'
 import { withErrorShape } from './server/not-found'
+import { withVisits } from './server/visits'
 
 const render = (request: Request) => handler.fetch(request)
 
@@ -16,4 +17,6 @@ const pages = import.meta.env.DEV
       keep: waitUntil,
     })
 
-export default { fetch: withHealth(withErrorShape(pages)) }
+const counted = withVisits(pages, { hq: env.HQ, keep: waitUntil })
+
+export default { fetch: withHealth(withErrorShape(counted)) }

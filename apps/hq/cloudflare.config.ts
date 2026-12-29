@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from 'cf/config'
+import { bindings, defineConfig, triggers } from 'cf/config'
 import * as entrypoint from './src/server.ts' with { type: 'cf-worker' }
 
 export default defineConfig({
@@ -8,6 +8,11 @@ export default defineConfig({
     compatibilityFlags: ['nodejs_compat'],
     observability: { enabled: true },
     entrypoint,
+    // The schedules of src/server/jobs.ts.
+    triggers: [
+      triggers.scheduled({ schedule: '0 17 * * *' }),
+      triggers.scheduled({ schedule: '0 * * * *' }),
+    ],
     env: {
       // Same values as packages/db/src/database.ts. Importing that module here stops `vite dev`
       // from loading it in the Worker; scripts/database.test.ts keeps the two equal.

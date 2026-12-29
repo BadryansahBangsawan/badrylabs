@@ -69,3 +69,15 @@ export type Site = z.infer<typeof Site>
 
 /** KV key under which hq publishes the `SiteSnapshot` and web reads it. */
 export const SNAPSHOT_KEY = 'site:snapshot'
+
+/** The public pages; English is the same under `/en`. Visits to any other path are not counted. */
+export const SITE_PATHS = [
+  '/',
+  '/catatkerja',
+  '/catatsaldo',
+  '/catatberkas',
+  '/pairdraw',
+  '/awet',
+  '/ngobrol',
+  '/privasi',
+] as const
