@@ -78,6 +78,18 @@ for (const { path, lang, heading, other, to } of pages) {
   })
 }
 
+test('the form links to the page in its own language and keeps the draft', async ({ page }) => {
+  await page.goto('/ngobrol', { waitUntil: 'networkidle' })
+  await page.getByLabel('Nama').fill('Rina')
+  await page.getByRole('link', { name: 'Privasi' }).click()
+  await expect(page).toHaveURL('/privasi')
+  await page.goBack({ waitUntil: 'networkidle' })
+  await expect(page.getByLabel('Nama')).toHaveValue('Rina')
+  await page.goto('/en/ngobrol')
+  await page.getByRole('link', { name: 'Privacy' }).click()
+  await expect(page).toHaveURL('/en/privacy')
+})
+
 test('the bar scrolls away with the page and leaves the text free', async ({ page }) => {
   await page.goto('/privasi')
   await page.evaluate(() => window.scrollTo(0, 600))

@@ -1,5 +1,6 @@
 import type { Contacts, Locale } from '@badrylabs/contract'
 import type { ReactNode } from 'react'
+import { localePath } from '../seo/pages'
 import type { StoryField } from './check'
 import { ContactLinks } from './contact-links'
 import { AlertIcon, ArrowIcon, CloseIcon } from './icons'
@@ -78,7 +79,9 @@ export function Ngobrol({ locale, contacts, attempt }: Props) {
           <span data-label>{t.send}</span>
           <ArrowIcon />
         </button>
-        <p className="talk-privacy">{t.privacy}</p>
+        <p className="talk-privacy">
+          {t.privacy} · <a href={localePath('/privasi', locale)}>{t.privacyLink}</a>
+        </p>
       </form>
       {contacts && <ContactLinks contacts={contacts} />}
       <a className="talk-close" href={words[locale].home} aria-label={t.close} title={t.close}>

@@ -259,6 +259,12 @@
     text-align: center;
   }
 
+  .talk-privacy a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   .talk-links {
     display: grid;
     grid-template-columns: 1fr 1fr;

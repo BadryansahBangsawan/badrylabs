@@ -144,7 +144,7 @@ test('has a trap that people and screen readers never meet', async ({ page }) =>
     await page.keyboard.press('Tab')
     await expect(stop).toBeFocused()
   }
-  for (const link of ['DM @badry.labs', 'WhatsApp', 'Tutup']) {
+  for (const link of ['Privasi', 'DM @badry.labs', 'WhatsApp', 'Tutup']) {
     await page.keyboard.press('Tab')
     await expect(page.getByRole('link', { name: link })).toBeFocused()
   }
