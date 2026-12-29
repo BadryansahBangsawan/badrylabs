@@ -11,24 +11,25 @@ import { PASSWORD_MIN } from './auth'
 
 export interface Statement {
   sql: string
-  params: (string | number | null)[]
+  /** Text only, which is all `cf d1 query` takes; SQLite turns digits into integers again. */
+  params: string[]
 }
 
 type Row = Record<string, unknown>
 
-const value = (v: unknown) => {
-  if (v instanceof Date) return v.getTime()
-  if (typeof v === 'boolean') return Number(v)
-  return (v ?? null) as string | number | null
+const text = (value: unknown) => {
+  if (value instanceof Date) return String(value.getTime())
+  if (typeof value === 'boolean') return String(Number(value))
+  return String(value)
 }
 
 function insert(table: Table, row: Row, condition: string, ...params: string[]): Statement {
-  const columns = Object.entries(getTableColumns(table)).filter(([key]) => row[key] !== undefined)
+  const columns = Object.entries(getTableColumns(table)).filter(([key]) => row[key] != null)
   const names = columns.map(([, column]) => `"${column.name}"`).join(', ')
   const marks = columns.map(() => '?').join(', ')
   return {
     sql: `insert into "${getTableName(table)}" (${names}) select ${marks} where ${condition}`,
-    params: [...columns.map(([key]) => value(row[key])), ...params],
+    params: [...columns.map(([key]) => text(row[key])), ...params],
   }
 }
 

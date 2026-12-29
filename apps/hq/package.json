@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "cf deploy --prebuilt --no-provision",
-    "cf-typegen": "cf workers types"
+    "cf-typegen": "cf workers types",
+    "owner:create": "bun scripts/create-owner.ts"
   },
   "dependencies": {
     "@badrylabs/contract": "workspace:*",
