@@ -5,7 +5,7 @@ const port = Number(process.env.E2E_PORT ?? 4174)
 /** Runs against the built app: `bun run build` first. */
 export default defineConfig({
   testDir: 'test/e2e',
-  outputDir: 'test-results',
+  outputDir: '.cloudflare/e2e',
   forbidOnly: Boolean(process.env.CI),
   // One browser at a time.
   workers: 1,

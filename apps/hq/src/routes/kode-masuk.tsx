@@ -105,6 +105,7 @@ function CodeForm({ recovery }: { recovery: boolean }) {
             <div className="entry-code">
               <input
                 ref={input}
+                className="entry-code-input"
                 id="code"
                 name="code"
                 aria-label="Kode 6 angka"

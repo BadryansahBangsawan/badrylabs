@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "deploy": "cf deploy --prebuilt --no-provision",
     "cf-typegen": "cf workers types",
-    "e2e": "playwright test"
+    "e2e": "vite build && playwright test"
   },
   "dependencies": {
     "@badrylabs/contract": "workspace:*",

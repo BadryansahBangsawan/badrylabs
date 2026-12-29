@@ -221,7 +221,7 @@
   }
 
   /* One real field over the six boxes. Its own text and caret are drawn by the boxes. */
-  .entry-code input {
+  .entry-code-input {
     position: absolute;
     inset: 0;
     z-index: 1;
@@ -236,24 +236,24 @@
     cursor: text;
   }
 
-  .entry-code input:autofill {
+  .entry-code-input:autofill {
     -webkit-text-fill-color: transparent;
     transition: background-color 0s 99999s;
   }
 
-  .entry-code input::selection {
+  .entry-code-input::selection {
     background: none;
   }
 
-  .entry-code input:focus ~ .entry-digit[data-next] {
+  .entry-code-input:focus ~ .entry-digit[data-next] {
     border-color: var(--ink);
   }
 
-  .entry-code input[aria-invalid] ~ .entry-digit {
+  .entry-code-input[aria-invalid] ~ .entry-digit {
     border-color: var(--danger);
   }
 
-  .entry-code input[aria-invalid]:focus ~ .entry-digit[data-next] {
+  .entry-code-input[aria-invalid]:focus ~ .entry-digit[data-next] {
     outline: 2px solid var(--ink);
     outline-offset: 1px;
   }
