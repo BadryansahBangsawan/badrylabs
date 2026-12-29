@@ -2,7 +2,7 @@
 import type { Page } from '@playwright/test'
 import { kurva, titik } from '../src/scenes/garis-kurva'
 import { expect, test } from './fixtures'
-import { finger, type Hand, mouse } from './hands'
+import { finger, type Hand, mouse, swipe } from './hands'
 import { away, ball, comesToRest, LAPTOP, open, PHONE } from './page'
 import { stubTurnstile } from './turnstile-stub'
 
@@ -265,11 +265,8 @@ test.describe('a finger that moves along the page', () => {
       await visit(page, scene)
       const start = await page.evaluate(() => scrollY)
       const from = await ball(page)
-      const by = await finger(page)
-      await by.down(from)
       // Down the page brings the scene before it back, also at the end of the page.
-      await pull(page, by, from, { x: from.x, y: from.y + 160 }, 8)
-      await by.up()
+      await swipe(page, from, { x: from.x, y: from.y + 160 })
       await expect.poll(() => page.evaluate(() => scrollY), scene).toBeLessThan(start - 60)
     }
   })
@@ -323,6 +320,33 @@ for (const [name, values] of [
     await page.locator('#bola').focus()
     await page.keyboard.press('ArrowLeft')
     await expect(page.locator('.garis [data-baca]')).toContainText(`· ${values[28]} perubahan`)
+  })
+}
+
+for (const viewport of [PHONE, LAPTOP]) {
+  test(`scrolling up the ball stays in the window at ${viewport.width}`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await open(page)
+    for (const scene of ['tutup', 'garis']) {
+      await visit(page, scene)
+      const out = await page.evaluate(async (id) => {
+        const element = document.querySelector('#bola') as Element
+        const from = scrollY
+        const top = (document.querySelector(`[data-adegan="${id}"]`) as HTMLElement).offsetTop
+        const to = top - innerHeight
+        const start = performance.now()
+        let worst = Number.NEGATIVE_INFINITY
+        for (let part = 0; part < 1; ) {
+          const now = await new Promise(requestAnimationFrame)
+          part = Math.min(Math.max((now - start) / 1300, 0), 1)
+          window.scrollTo(0, from + (to - from) * part)
+          const box = element.getBoundingClientRect()
+          worst = Math.max(worst, box.top - innerHeight)
+        }
+        return worst
+      }, scene)
+      expect(out, scene).toBeLessThan(0)
+    }
   })
 }
 
