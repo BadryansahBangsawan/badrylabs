@@ -2,7 +2,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { finger, mouse } from './hands'
-import { ball, comesToRest, LAPTOP, open, PHONE } from './page'
+import { ball, comesToRest, LAPTOP, open, PHONE, scrollTo } from './page'
 
 /** Brings a scene into the window at the moment its ball rests, and waits for the ball. */
 async function visit(page: Page, scene: string) {
@@ -345,4 +345,27 @@ test.describe('sound', () => {
     await page.waitForTimeout(500)
     expect((await heard(page)).started).toBe(before)
   })
+})
+
+test('rows of the other projects do not snap when the ball lands right after a jump', async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE)
+  await page.addInitScript(() => {
+    const shift = { sum: 0 }
+    Object.assign(window, { shift })
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        shift.sum += (entry as PerformanceEntry & { value: number }).value
+      }
+    }).observe({ type: 'layout-shift', buffered: true })
+  })
+  await open(page)
+  await scrollTo(page, 40)
+  await comesToRest(page, 'tutup')
+  await visit(page, 'saldo')
+  await visit(page, 'lain')
+  await page.waitForTimeout(900)
+  const sum = await page.evaluate(() => (window as unknown as { shift: { sum: number } }).shift.sum)
+  expect(sum).toBeLessThan(0.02)
 })

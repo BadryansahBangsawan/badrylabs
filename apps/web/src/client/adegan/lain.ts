@@ -133,9 +133,15 @@ export function lain(pindah: () => void): Adegan {
       overwrite: 'auto',
       clearProps: 'transform',
     }
-    gsap.fromTo((rows[row] as Row).li, { y: 9 * weight }, spring)
-    for (const next of [row - 1, row + 1]) {
-      if (rows[next]) gsap.fromTo(rows[next].li, { y: 3 * weight }, spring)
+    for (const [at, depth] of [
+      [row, 9],
+      [row - 1, 3],
+      [row + 1, 3],
+    ] as const) {
+      const li = rows[at]?.li
+      // After a jump of the page the ball is there at once: a row still on its way finishes first.
+      if (!li || Math.abs(Number(gsap.getProperty(li, 'y'))) > 12) continue
+      gsap.fromTo(li, { y: depth * weight }, spring)
     }
     if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(8)
   }
