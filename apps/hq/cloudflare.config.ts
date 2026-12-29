@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from 'cf/config'
+import { bindings, defineConfig, triggers } from 'cf/config'
 import * as entrypoint from './src/server.ts' with { type: 'cf-worker' }
 
 export default defineConfig({
@@ -8,10 +8,21 @@ export default defineConfig({
     compatibilityFlags: ['nodejs_compat'],
     observability: { enabled: true },
     entrypoint,
+    // One schedule for every job, see src/server/monitor/jobs.ts.
+    triggers: [
+      triggers.scheduled({ schedule: '*/5 * * * *' }),
+      // One consumer at a time, so a message cannot be sent by two of them.
+      triggers.queue({ name: 'badrylabs-alerts', maxConcurrency: 1, maxBatchTimeout: 1 }),
+    ],
     env: {
       // Same values as packages/db/src/database.ts. Importing that module here stops `vite dev`
       // from loading it in the Worker; scripts/database.test.ts keeps the two equal.
       DB: bindings.d1({ id: '7b3f2c1a-9d84-4e6b-a5f0-2c8e1b94d637', name: 'badrylabs' }),
+      ALERTS: bindings.queue({ name: 'badrylabs-alerts' }),
+      BACKUPS: bindings.r2({ name: 'badrylabs-backup' }),
+      // The operations APIs of the two live apps, reached without the public internet.
+      CATATKERJA: bindings.worker({ worker: 'catatkerja-api' }),
+      CATATSALDO: bindings.worker({ worker: 'catatsaldo-api' }),
     },
   },
 })
