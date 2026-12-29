@@ -54,9 +54,22 @@ class Nav(place: Destination = Destination.Overview, app: AppSlug? = null, days:
         place = to
     }
 
-    /** On top of what is there; a second tap does not open it twice. */
+    /**
+     * On top of what is there; a second tap does not open it twice. A detail that is opened from a
+     * list beside another detail takes its place, so back closes it at once.
+     */
     fun open(aside: Destination) {
-        if (asides.lastOrNull() != aside) asides += aside
+        val last = asides.lastOrNull()
+        if (last == aside) return
+        if (last != null && last.isDetail && aside.isDetail) asides[asides.lastIndex] = aside else asides += aside
+    }
+
+    /** The place or list that [detail] is a row of, when that is what [below] shows. */
+    fun isListOf(below: Destination?, detail: Destination): Boolean = when (detail) {
+        is Destination.Story -> below == null && place == Destination.Stories
+        is Destination.Business -> below == null && place == Destination.Users
+        is Destination.Person -> if (below == null) place == Destination.Users else below is Destination.BusinessPeople
+        else -> false
     }
 
     fun close(aside: Destination) {
@@ -91,6 +104,8 @@ class Nav(place: Destination = Destination.Overview, app: AppSlug? = null, days:
         )
     }
 }
+
+private val Destination.isDetail get() = this is Destination.Story || this is Destination.Person || this is Destination.Business
 
 @Composable
 fun rememberNav(): Nav = rememberSaveable(saver = Nav.Saver) { Nav() }

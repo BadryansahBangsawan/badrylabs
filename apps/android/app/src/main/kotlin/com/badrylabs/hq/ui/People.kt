@@ -124,6 +124,7 @@ private fun People(app: OpsAppSlug?, shelf: Shelf, business: String?) {
     if (model.alone) {
         LaunchedEffect(end, first.asked, first.moreFailed, first.loading) { if (end && !first.moreFailed) model.more(first.app) }
     }
+    val beside = LocalPane.current != null
     val top = Top(shelf, business, filter, words, parts)
     Refreshable(rememberPull(), parts.any { it.loading }, model::refresh, ballFromTop = true) {
         LazyColumn(Modifier.fillMaxSize().imePadding(), list, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -170,10 +171,9 @@ private fun People(app: OpsAppSlug?, shelf: Shelf, business: String?) {
                     }
                     items(part.items.size, { "${part.app}.${part.items[it].id}" }, { "row" }) { i ->
                         val row = part.items[i]
+                        val to = if (row is OpsAccount) Destination.Person(part.app, row.id) else Destination.Business(row.id)
                         Box(Modifier.column().graphicsLayer { alpha = if (part.older) 0.6f else 1f }) {
-                            OpsRowLine(row, i == 0, part.at) {
-                                nav.open(if (row is OpsAccount) Destination.Person(part.app, row.id) else Destination.Business(row.id))
-                            }
+                            OpsRowLine(row, i == 0, part.at, chosen = beside && nav.asides.lastOrNull() == to) { nav.open(to) }
                         }
                     }
                 }

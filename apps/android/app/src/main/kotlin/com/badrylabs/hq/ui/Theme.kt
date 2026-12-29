@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -152,6 +154,9 @@ object Type {
 
 private val LocalColors = staticCompositionLocalOf { Light }
 
+/** The width of the pane a screen stands in, where a detail shares the window with it. */
+val LocalPane = compositionLocalOf<Dp?> { null }
+
 object Hq {
     val colors: Colors @Composable @ReadOnlyComposable get() = LocalColors.current
 
@@ -159,12 +164,13 @@ object Hq {
     val dark: Boolean @Composable @ReadOnlyComposable get() = LocalColors.current === Dark
 
     /** Tablets and landscape: the laptop half of the drawings. */
-    val wide: Boolean @Composable @ReadOnlyComposable get() =
-        LocalWindowInfo.current.containerDpSize.width >= 768.dp
+    val wide: Boolean @Composable @ReadOnlyComposable get() = room >= 768.dp
 
     /** Room for the third column and the numbers beside the hero. */
-    val widest: Boolean @Composable @ReadOnlyComposable get() =
-        LocalWindowInfo.current.containerDpSize.width >= 1024.dp
+    val widest: Boolean @Composable @ReadOnlyComposable get() = room >= 1024.dp
+
+    private val room: Dp @Composable @ReadOnlyComposable get() =
+        LocalPane.current ?: LocalWindowInfo.current.containerDpSize.width
 }
 
 @Composable

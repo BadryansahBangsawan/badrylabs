@@ -104,10 +104,10 @@ private fun marked(row: OpsRow, before: String, last: String, after: String): An
 
 /** One person or business of a list. */
 @Composable
-fun OpsRowLine(row: OpsRow, first: Boolean, now: Long, onOpen: () -> Unit) {
+fun OpsRowLine(row: OpsRow, first: Boolean, now: Long, chosen: Boolean, onOpen: () -> Unit) {
     val wide = Hq.wide
     val last = lastOf(row, now)
-    ListRow(first, height = if (wide) 72.dp else 67.dp, onClick = onOpen) {
+    ListRow(first, height = if (wide) 72.dp else 67.dp, onClick = onOpen, chosen = chosen) {
         OpsTile(row)
         when (row) {
             is OpsAccount -> {
