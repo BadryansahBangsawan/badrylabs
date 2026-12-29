@@ -116,14 +116,18 @@ export function withSeo(app: Fetch, kv: KVNamespace) {
 
     const { page, locale } = found
     const snapshot = (await readSnapshot(kv))?.snapshot ?? null
-    return new HTMLRewriter()
-      .on('head > title', {
-        element: (title) => void title.setInnerContent(page.text[locale].title),
-      })
-      .on('head', {
-        element: (head) =>
-          void head.append(headTags(origin, page, locale, snapshot), { html: true }),
-      })
-      .transform(response)
+    return (
+      new HTMLRewriter()
+        .on('head > title', {
+          element: (title) => void title.setInnerContent(page.text[locale].title),
+        })
+        // The general one of the root route; the page's own comes with the tags below.
+        .on('head > meta[name="description"]', { element: (meta) => void meta.remove() })
+        .on('head', {
+          element: (head) =>
+            void head.append(headTags(origin, page, locale, snapshot), { html: true }),
+        })
+        .transform(response)
+    )
   }
 }
