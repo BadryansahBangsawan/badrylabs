@@ -12,6 +12,7 @@ import com.badrylabs.hq.auth.TokenCipher
 import com.badrylabs.hq.auth.keystoreKey
 import com.badrylabs.hq.control.Control
 import com.badrylabs.hq.control.Drafts
+import com.badrylabs.hq.crash.CrashReports
 import com.badrylabs.hq.data.Cache
 import com.badrylabs.hq.data.Repository
 import com.badrylabs.hq.data.Screens
@@ -95,6 +96,7 @@ open class HqApp : Application(), RefreshHost, PushHost {
 
     override fun onCreate() {
         super.onCreate()
+        CrashReports.start(this)
         Notifications.createChannels(this)
         scope.launch {
             if (session.token() != null) RefreshSchedule.start(this@HqApp) else session.wipeIfSignedOut()

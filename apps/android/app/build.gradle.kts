@@ -1,3 +1,5 @@
+import com.android.build.api.dsl.ApplicationExtension
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import java.util.Properties
 
 plugins {
@@ -27,9 +29,17 @@ val uploadKey: Map<String, String>? = run {
     found.ifEmpty { null }
 }
 
-// Push needs the Firebase file. Without it the app builds and runs, and registers no device.
+// Push and crash reports need the Firebase file. Without it the app builds and runs, registers no
+// device and reports nothing.
 if (file("google-services.json").exists()) {
     apply(plugin = libs.plugins.google.services.get().pluginId)
+    apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
+    configure<ApplicationExtension> {
+        // Only what goes to the store has crashes to read, so only its mapping leaves this computer.
+        buildTypes.configureEach {
+            configure<CrashlyticsExtension> { mappingFileUploadEnabled = name == "release" && uploadKey != null }
+        }
+    }
 }
 
 android {
@@ -44,6 +54,7 @@ android {
         targetSdk = 37
         versionCode = providers.gradleProperty("hq.versionCode").get().toInt()
         versionName = providers.gradleProperty("hq.versionName").get()
+        manifestPlaceholders["crashReports"] = "false"
         testInstrumentationRunner = "com.badrylabs.hq.HqRunner"
     }
 
@@ -66,7 +77,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = upload
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("String", "HQ_URL", "\"${providers.gradleProperty("hq.url").get()}\"")
         }
     }
@@ -98,6 +109,7 @@ android {
 // The builds that are measured are release builds that may also talk to a local server.
 androidComponents {
     onVariants { variant ->
+        if (variant.buildType == "release") variant.manifestPlaceholders.put("crashReports", "true")
         if (variant.buildType == "nonMinifiedRelease" || variant.buildType == "benchmarkRelease") {
             variant.sources.manifests.addStaticManifestFile("src/debug/AndroidManifest.xml")
             variant.sources.res?.addStaticSourceDirectory("src/debug/res")
@@ -127,6 +139,7 @@ dependencies {
     implementation(libs.coroutines.play.services)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    implementation(libs.firebase.crashlytics)
     // Google's libraries still ask for a fragment version that breaks activity results.
     constraints { implementation(libs.fragment) }
     implementation(libs.play.app.update)

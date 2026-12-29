@@ -23,6 +23,11 @@
             android:name="firebase_messaging_auto_init_enabled"
             android:value="false" />
 
+        <!-- Only the build for the store reports a crash. -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="${crashReports}" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
