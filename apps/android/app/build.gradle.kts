@@ -1,9 +1,30 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.baselineprofile)
+}
+
+// The upload key of Play, named by `keystore.properties` beside this project or by the environment.
+// Without one the release stays unsigned; with half of one the build stops.
+val uploadKey: Map<String, String>? = run {
+    val file = rootDir.resolve("keystore.properties")
+    val written = Properties().apply { if (file.exists()) file.inputStream().use(::load) }
+    val names = mapOf(
+        "storeFile" to "HQ_KEYSTORE",
+        "storePassword" to "HQ_KEYSTORE_PASSWORD",
+        "keyAlias" to "HQ_KEY_ALIAS",
+        "keyPassword" to "HQ_KEY_PASSWORD",
+    )
+    val found = names.mapNotNull { (name, variable) ->
+        (written.getProperty(name) ?: providers.environmentVariable(variable).orNull)?.ifBlank { null }?.let { name to it }
+    }.toMap()
+    val missing = names.filterKeys { it !in found }
+    require(found.isEmpty() || missing.isEmpty()) { "The upload key is incomplete: ${missing.map { "${it.key} (${it.value})" }} is missing." }
+    found.ifEmpty { null }
 }
 
 // Push needs the Firebase file. Without it the app builds and runs, and registers no device.
@@ -26,6 +47,15 @@ android {
         testInstrumentationRunner = "com.badrylabs.hq.HqRunner"
     }
 
+    val upload = uploadKey?.let { key ->
+        signingConfigs.create("upload") {
+            storeFile = rootDir.resolve(key.getValue("storeFile"))
+            storePassword = key.getValue("storePassword")
+            keyAlias = key.getValue("keyAlias")
+            keyPassword = key.getValue("keyPassword")
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".dev"
@@ -35,6 +65,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = upload
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             buildConfigField("String", "HQ_URL", "\"${providers.gradleProperty("hq.url").get()}\"")
         }
