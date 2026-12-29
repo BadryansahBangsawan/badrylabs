@@ -38,14 +38,15 @@ type Draw = () => (t: number) => number
 
 /** Seconds, loudest point, and the drawing itself. */
 const samples: Record<string, [number, number, Draw]> = {
-  // A rubber ball on wood: a low thump that sinks, and the short touch before it.
+  // A rubber ball on wood: a thump that sinks, and the short touch before it. Not lower than this:
+  // the speaker of a phone hardly plays anything below 200 Hz.
   mendarat: [
     0.17,
     0.8,
     () => {
       const [hiss, through] = [noise(7), band(0.9)]
       return (t) =>
-        Math.sin(TAU * (78 * t + 2.6 * (1 - Math.exp(-t / 0.028)))) * ring(t, 0, 0.042) +
+        Math.sin(TAU * (205 * t + 4.2 * (1 - Math.exp(-t / 0.028)))) * ring(t, 0, 0.042) +
         through(hiss(), 900) * ring(t, 0, 0.006)
     },
   ],
@@ -84,7 +85,7 @@ const samples: Record<string, [number, number, Draw]> = {
       const [hiss, through] = [noise(3), band(0.5)]
       return (t) =>
         through(hiss(), 2600) * (ring(t, 0, 0.007) + 0.8 * ring(t, 0.058, 0.011)) +
-        0.25 * sine(t, 190) * ring(t, 0.058, 0.014)
+        0.25 * sine(t, 260) * ring(t, 0.058, 0.014)
     },
   ],
   // One notch of a cord over a small wheel.
@@ -103,7 +104,7 @@ const samples: Record<string, [number, number, Draw]> = {
     () => {
       const [hiss, through] = [noise(5), band(0.6)]
       return (t) =>
-        through(hiss(), 1700) * ring(t, 0, 0.004) + 0.7 * sine(t, 235) * ring(t, 0.013, 0.017)
+        through(hiss(), 1700) * ring(t, 0, 0.004) + 0.7 * sine(t, 310) * ring(t, 0.013, 0.017)
     },
   ],
 }

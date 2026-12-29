@@ -4,8 +4,8 @@ const LINE = 54
 /** Pixels between a title and the brand: gone at the first, whole from the second on. */
 const NEAR = 5
 const ROOM = 15
-/** Rows of a scene still move by themselves this long after the page, in ms. */
-const AFTER = 700
+/** With motion the rows of a scene still move by themselves this long after the page, in ms. */
+const AFTER = document.documentElement.classList.contains('gerak') ? 700 : 0
 
 /**
  * The bar has no ground of its own, so the words of a scene that scrolls away pass right under the
