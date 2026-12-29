@@ -1,3 +1,4 @@
+import type { AppSlug } from '@badrylabs/contract'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate, useSearch } from '@tanstack/react-router'
 import { ArrowUpRight, Bell, ChevronDown } from 'lucide-react'
@@ -59,6 +60,14 @@ export function TopBar({
 /** Without this Semua counts as the current choice under every app. */
 const ONLY_THIS = { exact: true }
 
+/** Another app has other rows: the page and the business of this one mean nothing there. */
+const forApp = <T extends object>(search: T, app: AppSlug | undefined) => ({
+  ...search,
+  app,
+  hal: undefined,
+  usaha: undefined,
+})
+
 /** Filters every screen by app; the choice lives in the address. */
 function Switcher() {
   const { app } = useSearch({ from: '/_dasbor' })
@@ -73,7 +82,7 @@ function Switcher() {
     >
       <Link
         to="."
-        search={(prev) => ({ ...prev, app: undefined })}
+        search={(prev) => forApp(prev, undefined)}
         activeOptions={ONLY_THIS}
         className={`${item} px-3 text-[13px] md:px-[18px] md:text-sm ${app === undefined ? 'font-semibold' : ''}`}
       >
@@ -84,7 +93,7 @@ function Switcher() {
         <Link
           key={slug}
           to="."
-          search={(prev) => ({ ...prev, app: slug })}
+          search={(prev) => forApp(prev, slug)}
           activeOptions={ONLY_THIS}
           aria-label={APPS[slug].name}
           title={APPS[slug].name}

@@ -49,6 +49,33 @@ export function Field({ label, error, end, id, ...input }: Props) {
   )
 }
 
+/** The same for more than one line. */
+export function TextField({
+  label,
+  error,
+  ...input
+}: Omit<ComponentProps<'textarea'>, 'className' | 'id'> & {
+  label: string
+  error?: string | null
+}) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id} className="block pb-2 font-semibold text-second leading-[17px]">
+        {label}
+      </label>
+      <textarea
+        {...input}
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={`${id}-error`}
+        className={`block w-full resize-none rounded-field border-2 bg-soft px-4 py-3.5 text-body leading-[19px] outline-none placeholder:text-ink-second placeholder:opacity-100 focus:border-ink pointer-coarse:text-base pointer-coarse:leading-5 ${error ? 'border-danger' : 'border-transparent'}`}
+      />
+      <Problem id={`${id}-error`}>{error}</Problem>
+    </div>
+  )
+}
+
 export function PasswordField({ label, ...input }: Props & { label: string }) {
   const [visible, setVisible] = useState(false)
   const name = visible ? `Sembunyikan ${label.toLowerCase()}` : `Lihat ${label.toLowerCase()}`

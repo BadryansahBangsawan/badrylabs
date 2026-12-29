@@ -189,7 +189,7 @@ function AppSide({ overview }: { overview: Overview }) {
       {businesses !== null && (
         <Link
           to="/pengguna"
-          search={(prev) => prev}
+          search={(prev) => ({ ...prev, lihat: 'usaha' as const })}
           className="press flex h-12 items-center gap-[9px] rounded-full bg-ink px-[22px] font-semibold text-body text-page"
         >
           <Store aria-hidden="true" className="size-[18px]" />

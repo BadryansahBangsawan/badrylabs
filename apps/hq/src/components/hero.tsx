@@ -92,7 +92,7 @@ export function ListHero({
           )}
         </div>
       </div>
-      {children && <div className="md:pb-2">{children}</div>}
+      {children && <div className="max-md:w-full md:pb-2">{children}</div>}
     </div>
   )
 }
