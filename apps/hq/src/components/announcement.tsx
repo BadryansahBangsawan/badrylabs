@@ -1,21 +1,18 @@
 import type { HistoryItem, OpsAction } from '@badrylabs/contract'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Check, CircleQuestionMark, Send, X } from 'lucide-react'
+import { Check, CircleQuestionMark, Megaphone, Send, X } from 'lucide-react'
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { ANNOUNCES, announcementsQuery, audienceQuery, oneRowQuery } from '../data/control'
 import { APPS } from '../lib/apps'
-import { useHydrated } from '../lib/clock'
 import { appSilence, useOnline, whyNothingCame } from '../lib/connection'
 import { type AnnouncementSearch, AUDIENCES } from '../lib/control-search'
 import { type Draft, EMPTY, keepDraft, readDraft } from '../lib/draft'
 import { formatCount, formatDay, wibDay } from '../lib/format'
 import { ActionDialog } from './action-dialog'
-import { AppLogo } from './app-logo'
 import { Field, TextField } from './field'
 import { Staleness } from './headline'
 import { ListHero } from './hero'
-import { LocalTime } from './local-time'
 import { pillClass } from './modal'
 import { RowIcon, RowText } from './row'
 import { Segments, segmentClass } from './segments'
@@ -216,46 +213,33 @@ export function AnnouncementScreen({ untuk, usaha }: AnnouncementSearch) {
   )
 }
 
-/** How the words look in the app. Only on a laptop, as drawn. */
+/**
+ * The entry as the inbox of CatatKerja draws it, in the colours of that app: unread, the title on
+ * one line, two lines of text. Only on a laptop, as drawn.
+ */
 function Preview({ title, body }: { title: string; body: string }) {
-  const hydrated = useHydrated()
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 10_000)
-    return () => clearInterval(timer)
-  }, [])
-  const day = new Intl.DateTimeFormat('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'short',
-  }).format(now)
   return (
     <section
       aria-label="Pratinjau"
-      className="h-[440px] rounded-[40px] bg-soft px-3.5 pt-11 text-center max-lg:hidden"
+      className="flex h-[440px] items-center rounded-panel-large bg-[light-dark(#f3f5f8,#09090b)] px-3.5 max-lg:hidden"
     >
-      {/* The server's clock and zone are not the viewer's. */}
-      <div className="h-[126px]">
-        {hydrated && (
-          <>
-            <p className="text-ink-second text-sm leading-[19px]">{day}</p>
-            <p className="pt-2.5 font-semibold text-[64px] leading-[66px] tracking-[-0.04em]">
-              <LocalTime at={new Date(now).toISOString()} />
-            </p>
-          </>
-        )}
-      </div>
-      <div className="rounded-panel bg-selected p-4 text-left">
-        <p className="flex items-center gap-2 text-second leading-6">
-          <AppLogo app={ANNOUNCES} className="size-6 rounded-[7px]" />
-          <span className="font-semibold">{APPS[ANNOUNCES].name}</span> sekarang
-        </p>
-        <p className="wrap-anywhere line-clamp-2 pt-2 font-semibold text-body leading-5">
-          {title || 'Judul'}
-        </p>
-        <p className="wrap-anywhere line-clamp-3 whitespace-pre-line pt-1.5 text-sm leading-[18px]">
-          {body || 'Isi pengumuman'}
-        </p>
+      <div className="flex min-w-0 flex-1 items-start gap-3.5 rounded-logo bg-[light-dark(#ffffff,#151517)] px-4 py-3.5 text-[light-dark(#3f4a59,#b4b4bc)]">
+        <span
+          aria-hidden="true"
+          className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl bg-[light-dark(#e8effe,#20242e)] text-[light-dark(#1d4ed8,#8fb2ff)]"
+        >
+          <Megaphone className="size-[19px]" strokeWidth={1.65} />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <p className="flex items-center gap-2 font-semibold text-[light-dark(#0f1722,#f4f4f5)] text-body leading-snug">
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#2563eb]" />
+            <span className="min-w-0 flex-1 truncate">{title || 'Judul'}</span>
+          </p>
+          <p className="wrap-anywhere line-clamp-2 text-second leading-snug">
+            {body || 'Isi pengumuman'}
+          </p>
+          <p className="text-xs leading-snug">Baru saja</p>
+        </div>
       </div>
     </section>
   )
