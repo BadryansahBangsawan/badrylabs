@@ -74,7 +74,8 @@ export function Modal({
       role={alert ? 'alertdialog' : undefined}
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        // React hands it on to the dialog this one was opened from, which has to stay.
+        if (event.target === event.currentTarget) onClose()
       }}
       // Not on click: marking text and letting go beside the dialog would close it.
       onPointerDown={(event) => {

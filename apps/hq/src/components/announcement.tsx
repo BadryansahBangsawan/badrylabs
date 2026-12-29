@@ -117,7 +117,7 @@ export function AnnouncementScreen({ untuk, usaha }: AnnouncementSearch) {
           method="post"
           onSubmit={submit}
           noValidate
-          className="flex flex-col gap-[18px] lg:self-start"
+          className="flex min-w-0 flex-col gap-[18px] lg:self-start"
         >
           <div className="flex flex-wrap items-center gap-2.5">
             <Segments label="Penerima">
@@ -144,7 +144,7 @@ export function AnnouncementScreen({ untuk, usaha }: AnnouncementSearch) {
                 to="/pengumuman"
                 search={(prev) => ({ ...prev, usaha: undefined })}
                 aria-label={`Kirim ke semua usaha, bukan cuma ${businessName}`}
-                className="press flex h-11 min-w-0 items-center gap-2 rounded-full bg-soft pr-3 pl-4 font-semibold text-sm"
+                className="press flex h-11 min-w-0 max-w-full items-center gap-2 rounded-full bg-soft pr-3 pl-4 font-semibold text-sm"
               >
                 <span className="truncate">Cuma {businessName}</span>
                 <X aria-hidden="true" className="size-4 shrink-0" />
