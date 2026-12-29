@@ -1,6 +1,6 @@
 import type { AppSlug } from '@badrylabs/contract'
 import { Link } from '@tanstack/react-router'
-import { CloudOff, Folder, RefreshCw, SearchX } from 'lucide-react'
+import { CircleCheck, CloudOff, Folder, History, RefreshCw, SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { APPS } from '../lib/apps'
 import { AppLogo } from './app-logo'
@@ -13,15 +13,18 @@ function Message({
   icon,
   title,
   text,
+  above = 'pt-[204px]',
   children,
 }: {
   icon: ReactNode
   title: string
   text: string
+  /** The room above; less when something stands over it or under it. */
+  above?: string
   children?: ReactNode
 }) {
   return (
-    <div className="mx-auto flex max-w-[350px] flex-col items-center px-5 pt-[204px] text-center">
+    <div className={`mx-auto flex max-w-[350px] flex-col items-center px-5 text-center ${above}`}>
       {icon}
       <h1 className="wrap-anywhere pt-4 font-semibold text-section-large">{title}</h1>
       <p className="pt-1.5 pb-4 text-body text-ink-second">{text}</p>
@@ -96,6 +99,56 @@ export function NothingFound({ asked, action }: { asked: string; action: string 
   )
 }
 
+/** Nothing open is good news, not an empty screen. */
+export function AllCalm({ app, more }: { app?: AppSlug; more: boolean }) {
+  return (
+    <Message
+      above={more ? 'pt-16' : undefined}
+      icon={
+        <Tile>
+          <CircleCheck className="text-ok" />
+        </Tile>
+      }
+      title={app ? `${APPS[app].name} aman` : 'Semua aman'}
+      text="Nggak ada yang perlu dilihat."
+    />
+  )
+}
+
+export function NoHistory() {
+  return (
+    <Message
+      icon={
+        <Tile>
+          <History />
+        </Tile>
+      }
+      title="Belum ada perubahan"
+      text="Yang kamu ubah dan yang terjadi sendiri muncul di sini."
+    />
+  )
+}
+
+/** The filters leave nothing over. */
+export function NothingLeft({ title }: { title: string }) {
+  return (
+    <Message
+      above="pt-24"
+      icon={
+        <Tile>
+          <SearchX />
+        </Tile>
+      }
+      title={title}
+      text="Coba lihat yang lain juga."
+    >
+      <Link to="/riwayat" className={pill}>
+        Lihat semua
+      </Link>
+    </Message>
+  )
+}
+
 const Bone = ({ className }: { className: string }) => (
   <span className={`block bg-soft ${className}`} />
 )
@@ -110,17 +163,47 @@ export function Loading() {
       </div>
       <span className="mt-[66px] block h-[142px] bg-chart-area md:mt-[70px] md:h-[212px]" />
       <div className="wide px-5 pt-[46px] md:px-0">
-        {['a', 'b', 'c'].map((row) => (
-          <div key={row} className="flex h-[84px] items-start gap-3.5">
-            <Bone className="size-12 rounded-logo" />
-            <span className="flex-1 pt-1.5">
-              <Bone className="h-4 w-[120px] rounded-full" />
-              <Bone className="mt-2 h-3 w-20 rounded-full" />
-            </span>
-            <Bone className="mt-3 h-6 w-10 rounded-[10px]" />
-          </div>
-        ))}
+        <BoneRows />
       </div>
+    </div>
+  )
+}
+
+export const BoneRows = () =>
+  ['a', 'b', 'c'].map((row) => (
+    <div key={row} className="flex h-[84px] items-start gap-3.5">
+      <Bone className="size-12 rounded-logo" />
+      <span className="flex-1 pt-1.5">
+        <Bone className="h-4 w-[120px] rounded-full" />
+        <Bone className="mt-2 h-3 w-20 rounded-full" />
+      </span>
+      <Bone className="mt-3 h-6 w-10 rounded-[10px]" />
+    </div>
+  ))
+
+export function LoadingList() {
+  return (
+    <div role="status" aria-label="Memuat">
+      <div className="wide px-5 pt-4 md:px-0 md:pt-8">
+        <Bone className="h-[75px] w-[120px] rounded-panel md:h-[90px] md:w-[150px]" />
+        <div className="pt-12">
+          <BoneRows />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Two columns on a laptop, like the settings themselves. */
+export function LoadingSettings() {
+  return (
+    <div role="status" aria-label="Memuat" className="grid gap-x-16 gap-y-6 md:grid-cols-2">
+      {['a', 'b'].map((column) => (
+        <div key={column}>
+          <Bone className="mt-3 mb-5 h-4 w-24 rounded-full" />
+          <BoneRows />
+        </div>
+      ))}
     </div>
   )
 }

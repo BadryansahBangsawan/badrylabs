@@ -3,7 +3,6 @@ import {
   Bug,
   Camera,
   Check,
-  ChevronRight,
   Download,
   FileX,
   type LucideIcon,
@@ -26,6 +25,7 @@ import {
   formatRequests,
   formatShort,
 } from '../lib/format'
+import { RowChevron, RowIcon, type RowLook, RowText } from './row'
 
 /** Everything `satu-app` has below the line. A part without data says so in one sentence. */
 export function AppDetail({
@@ -50,7 +50,7 @@ export function AppDetail({
             <Row
               key={`${build.name} ${build.at}`}
               Icon={build.ok ? Check : X}
-              look={build.ok ? 'bg-soft text-ok' : 'bg-danger-soft text-danger'}
+              look={build.ok ? 'ok' : 'danger'}
               title={build.name}
               note={
                 <>
@@ -157,14 +157,14 @@ function Section({
 
 function Row({
   Icon,
-  look = 'bg-soft',
+  look,
   title,
   note,
   side,
   url,
 }: {
   Icon: LucideIcon
-  look?: string
+  look?: RowLook
   title: string
   note: ReactNode
   side?: string
@@ -173,20 +173,10 @@ function Row({
   const box = 'flex h-[72px] items-center gap-3.5'
   const content = (
     <>
-      <span
-        aria-hidden="true"
-        className={`grid size-11 shrink-0 place-items-center rounded-logo ${look}`}
-      >
-        <Icon className="size-[19px]" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold text-body leading-[19px]" title={title}>
-          {title}
-        </span>
-        <span className="block pt-[3px] text-[13px] text-ink-second leading-[17px]">{note}</span>
-      </span>
+      <RowIcon Icon={Icon} look={look} />
+      <RowText title={title} note={note} />
       {side && <span className="shrink-0 font-semibold text-sm">{side}</span>}
-      {url && <ChevronRight aria-hidden="true" className="size-[18px] shrink-0 text-ink-second" />}
+      {url && <RowChevron />}
     </>
   )
   return (

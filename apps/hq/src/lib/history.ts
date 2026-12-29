@@ -33,7 +33,7 @@ const PLAIN: Record<string, [text: string, failed: string]> = {
   review: ['Ulasan baru', 'Ulasan baru'],
 }
 
-export function describe({ action, target, label, result }: HistoryItem): string {
+export function sentenceOf({ action, target, label, result }: HistoryItem): string {
   if (label) return label
   const failed = result === 'failed'
   const plain = PLAIN[action]

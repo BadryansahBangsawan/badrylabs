@@ -1,5 +1,7 @@
-import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router'
+import { createFileRoute, Link, Outlet, useLocation } from '@tanstack/react-router'
+import { Settings2 } from 'lucide-react'
 import { Dock } from '../components/dock'
+import { PhoneBar } from '../components/page-title'
 import { TopBar } from '../components/top-bar'
 import { readSearch } from '../lib/search'
 
@@ -10,16 +12,32 @@ export const Route = createFileRoute('/_dasbor')({
 })
 
 function Frame() {
-  const isHome = useLocation({ select: (location) => location.pathname === '/' })
+  const path = useLocation({ select: (location) => location.pathname })
+  // Not in the dock: on a phone these two have a way back instead of the whole frame.
+  const aside = path === '/peringatan' || path === '/pengaturan'
   return (
     <>
-      <div className="wide">
-        <TopBar showsNumbers={isHome} />
+      {path === '/peringatan' && (
+        <PhoneBar title="Peringatan">
+          <Link
+            to="/pengaturan"
+            search={readSearch}
+            aria-label="Atur peringatan"
+            title="Atur peringatan"
+            className="press grid size-11 place-items-center rounded-full bg-soft"
+          >
+            <Settings2 aria-hidden="true" className="size-[19px]" />
+          </Link>
+        </PhoneBar>
+      )}
+      {path === '/pengaturan' && <PhoneBar title="Pengaturan" />}
+      <div className={`wide ${aside ? 'max-md:hidden' : ''}`}>
+        <TopBar showsNumbers={path === '/'} />
       </div>
-      <main className="pb-32">
+      <main className={aside ? 'pb-10 md:pb-32' : 'pb-32'}>
         <Outlet />
       </main>
-      <Dock />
+      <Dock onPhone={!aside} />
     </>
   )
 }

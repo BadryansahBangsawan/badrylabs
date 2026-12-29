@@ -38,6 +38,8 @@ export function historyQuery({ app, actor }: { app?: AppSlug; actor?: HistoryAct
     initialPageParam: 1,
     getNextPageParam: ({ page, pageSize, total }) => (page * pageSize < total ? page + 1 : null),
     staleTime: 60_000,
+    // Would ask for every page that was scrolled to, one after the other.
+    refetchOnWindowFocus: false,
   })
 }
 

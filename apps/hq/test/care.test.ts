@@ -2,7 +2,7 @@ import { Alerts, Contacts, SettingsInput } from '@badrylabs/contract'
 import { describe, expect, it } from 'vitest'
 import { sampleAlerts, sampleHistory, sampleSettings } from '../src/data/care-samples'
 import { SAMPLE_NAMES } from '../src/data/samples'
-import { dayIn, describe as describeItem, groupByDay, nameDay } from '../src/lib/history'
+import { dayIn, groupByDay, nameDay, sentenceOf } from '../src/lib/history'
 import {
   applyPatch,
   checkInstagram,
@@ -48,14 +48,14 @@ describe('history', () => {
   } as const
 
   it('says what happened', () => {
-    expect(describeItem(item)).toBe('Laundry Kilat dibekukan')
-    expect(describeItem({ ...item, target: null })).toBe('Usaha dibekukan')
-    expect(describeItem({ ...item, result: 'failed' })).toBe('Laundry Kilat gagal dibekukan')
-    expect(describeItem({ ...item, action: 'account.sendPasswordReset', target: 'Yohanes' })).toBe(
+    expect(sentenceOf(item)).toBe('Laundry Kilat dibekukan')
+    expect(sentenceOf({ ...item, target: null })).toBe('Usaha dibekukan')
+    expect(sentenceOf({ ...item, result: 'failed' })).toBe('Laundry Kilat gagal dibekukan')
+    expect(sentenceOf({ ...item, action: 'account.sendPasswordReset', target: 'Yohanes' })).toBe(
       'Tautan ganti sandi dikirim ke Yohanes',
     )
-    expect(describeItem({ ...item, action: 'site.publish', target: null })).toBe('site.publish')
-    expect(describeItem({ ...item, label: 'Server mati' })).toBe('Server mati')
+    expect(sentenceOf({ ...item, action: 'site.publish', target: null })).toBe('site.publish')
+    expect(sentenceOf({ ...item, label: 'Server mati' })).toBe('Server mati')
   })
 
   it('names days in the zone they are shown in', () => {

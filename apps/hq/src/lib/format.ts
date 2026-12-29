@@ -60,6 +60,9 @@ export function formatDay(date: string): string {
 /** The calendar day in WIB, which is how every number is counted. */
 export const wibDay = (ms: number) => new Date(ms + WIB_MS).toISOString().slice(0, 10)
 
+/** For a sentence that goes on: `Kemarin` becomes `kemarin`, `9 Des` stays. */
+export const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
+
 export function formatAgo(at: string, now: number): string {
   const then = Date.parse(at)
   const minutes = Math.max(0, Math.floor((now - then) / 60_000))
