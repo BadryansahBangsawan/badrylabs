@@ -53,6 +53,13 @@ describe('reading an app', () => {
     const audience = await ask('catatkerja/audience?audience=owner', json({ recipients: 7 }))
     expect(OpsAudience.parse(audience.body)).toEqual({ recipients: 7 })
     expect(audience.app.requests[0]?.url).toBe('https://ops/api/ops/v1/audience?audience=owner')
+    const one = await ask(
+      'catatkerja/audience?audience=all&organizationId=org_1',
+      json({ recipients: 6 }),
+    )
+    expect(one.app.requests[0]?.url).toBe(
+      'https://ops/api/ops/v1/audience?audience=all&organizationId=org_1',
+    )
   })
 
   it('drops fields the contract does not have', async () => {

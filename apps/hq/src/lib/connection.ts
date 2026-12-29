@@ -25,6 +25,12 @@ export function whyNothingCame(online: boolean, error: Error | null): string {
   return said(error) ?? 'Server badry.labs belum menjawab.'
 }
 
+/** What an app that is behind hq did not do: not set up yet, or not answering. In hq's words. */
+export const appSilence = (error: unknown): string | null =>
+  error instanceof ApiFailure && error.code === 'app_unavailable'
+    ? error.message.replace(/\.$/, '')
+    : null
+
 /** Why a change did not happen, with what to do about it. */
 export function whyNotDone(error: unknown): string {
   if (!navigator.onLine) return 'Kamu lagi offline. Sambungin internet, lalu coba lagi.'

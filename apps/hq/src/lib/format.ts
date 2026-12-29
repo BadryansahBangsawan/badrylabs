@@ -73,6 +73,18 @@ export function formatAgo(at: string, now: number): string {
   return days === 1 ? 'Kemarin' : formatDay(wibDay(then))
 }
 
+/** The day only: `Hari ini`, `Kemarin`, `3 hari lalu`, and the date after a month. */
+export function formatDaysAgo(at: string, now: number): string {
+  const day = wibDay(Date.parse(at))
+  const days = Math.round((Date.parse(wibDay(now)) - Date.parse(day)) / DAY_MS)
+  if (days <= 0) return 'Hari ini'
+  if (days === 1) return 'Kemarin'
+  return days <= 30 ? `${days} hari lalu` : formatFullDay(day)
+}
+
+/** `2026-08-12` becomes `12 Agu 2026`. */
+export const formatFullDay = (date: string) => `${formatDay(date)} ${date.slice(0, 4)}`
+
 /** How long something has been going on, in the largest unit that says enough. */
 export function formatDuration(ms: number): { value: number; unit: 'menit' | 'jam' | 'hari' } {
   const minutes = Math.max(0, Math.floor(ms / 60_000))

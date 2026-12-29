@@ -26,6 +26,7 @@ export function Modal({
   label,
   describedBy,
   alert = false,
+  behind = false,
   className = '',
   onClose,
   children,
@@ -35,6 +36,8 @@ export function Modal({
   describedBy?: string
   /** A question that must be answered. */
   alert?: boolean
+  /** Another dialog is open over it: on a laptop only that one is seen. */
+  behind?: boolean
   className?: string
   onClose: () => void
   children: ReactNode
@@ -71,13 +74,14 @@ export function Modal({
       role={alert ? 'alertdialog' : undefined}
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        // React hands it on to the dialog this one was opened from, which has to stay.
+        if (event.target === event.currentTarget) onClose()
       }}
       // Not on click: marking text and letting go beside the dialog would close it.
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
-      className={`max-w-none overflow-y-auto overscroll-contain p-0 text-ink backdrop:bg-[#0c0d0e80] motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:ease-out ${SHAPES[shape]}`}
+      className={`max-w-none overflow-y-auto overscroll-contain p-0 text-ink backdrop:bg-[#0c0d0e80] motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:ease-out ${behind ? 'md:invisible' : 'visible'} ${SHAPES[shape]}`}
     >
       <div className={className}>{children}</div>
     </dialog>

@@ -23,7 +23,13 @@ const sampleName = createIsomorphicFn()
   .server(() => getCookie('contoh'))
   .client(() => readCookie(document.cookie, 'contoh'))
 
-async function ask<T>(method: Method, path: string, body?: unknown, signal?: AbortSignal) {
+async function ask<T>(
+  method: Method,
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+  key?: string,
+) {
   if (__HQ_SAMPLES__) {
     const { sampleAnswer } = await import('./samples')
     return readAnswer<T>(await sampleAnswer(path, sampleName(), Date.now(), method, body))
@@ -33,7 +39,10 @@ async function ask<T>(method: Method, path: string, body?: unknown, signal?: Abo
       method,
       signal: signal ?? null,
       ...(body !== undefined && {
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          ...(key && { 'idempotency-key': key }),
+        },
         body: JSON.stringify(body),
       }),
     }),
@@ -46,5 +55,10 @@ export const get = <T>(path: string, signal?: AbortSignal) => ask<T>('GET', path
 const WRITE_TIMEOUT_MS = 15_000
 
 /** Every write, from the browser only. */
-export const write = <T>(method: Exclude<Method, 'GET'>, path: string, body?: object) =>
-  ask<T>(method, path, body, AbortSignal.timeout(WRITE_TIMEOUT_MS))
+export const write = <T>(
+  method: Exclude<Method, 'GET'>,
+  path: string,
+  body?: object,
+  /** `key`: the server does the same key once, however often it is sent. */
+  { key, timeoutMs = WRITE_TIMEOUT_MS }: { key?: string; timeoutMs?: number } = {},
+) => ask<T>(method, path, body, AbortSignal.timeout(timeoutMs), key)

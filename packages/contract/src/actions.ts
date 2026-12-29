@@ -11,6 +11,8 @@ const announcement = z.object({
   title: z.string().trim().min(1).max(80),
   body: z.string().trim().min(1).max(500),
   audience: z.enum(['all', 'owner', 'admin']),
+  /** Only the people of this business. Without it everybody of the audience. */
+  organizationId: z.string().min(1).optional(),
 })
 
 /** What hq sends to an app. The `Idempotency-Key` header travels with it. */

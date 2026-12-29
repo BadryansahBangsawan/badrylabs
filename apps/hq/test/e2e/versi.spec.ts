@@ -38,7 +38,7 @@ test('changes screens without loading when the build is the same', async ({ page
   await open(page, () => undefined)
   await mark(page)
   await go(page, 'Pengguna')
-  await expect(page.getByRole('heading', { name: 'Pengguna' })).toBeVisible()
+  await expect(page).toHaveTitle('Pengguna · badry.labs hq')
   expect(await marked(page)).toBe(true)
 })
 

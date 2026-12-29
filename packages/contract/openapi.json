@@ -1616,6 +1616,15 @@
             }
           },
           {
+            "name": "organizationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
             "name": "X-App-Version",
             "in": "header",
             "required": false,
@@ -2004,6 +2013,15 @@
                 "admin"
               ]
             }
+          },
+          {
+            "name": "organizationId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         ],
         "responses": {
@@ -2321,6 +2339,10 @@
                   "owner",
                   "admin"
                 ]
+              },
+              "organizationId": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "required": [

@@ -3,6 +3,7 @@ import { useInfiniteQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {
   CircleCheck,
+  CircleQuestionMark,
   Hammer,
   History,
   KeyRound,
@@ -209,16 +210,12 @@ function LastTime({ at, today, timeZone }: { at: string; today: string; timeZone
 }
 
 function HistoryRow({ item }: { item: HistoryItem }) {
-  const facts = [
-    item.actor === 'owner' ? 'Kamu' : 'Otomatis',
-    item.app && APPS[item.app].name,
-    item.result === 'pending' && 'belum selesai',
-  ]
+  const facts = [item.actor === 'owner' ? 'Kamu' : 'Otomatis', item.app && APPS[item.app].name]
   return (
     <li className="flex h-[66px] items-center gap-3.5 border-line not-first:border-t md:h-18">
       <RowIcon
-        Icon={ICONS.get(item.action) ?? History}
-        look={isTrouble(item) ? 'danger' : 'plain'}
+        Icon={item.result === 'pending' ? CircleQuestionMark : (ICONS.get(item.action) ?? History)}
+        look={item.result === 'pending' ? 'unsure' : isTrouble(item) ? 'danger' : 'plain'}
       />
       <RowText title={sentenceOf(item)} note={facts.filter(Boolean).join(' · ')} />
       {item.app && <AppLogo app={item.app} className="size-7 rounded-lg max-md:hidden" />}

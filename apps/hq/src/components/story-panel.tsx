@@ -1,20 +1,13 @@
 import type { Story } from '@badrylabs/contract'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  Archive,
-  ArchiveRestore,
-  ChevronRight,
-  type LucideIcon,
-  MailOpen,
-  Reply,
-  Trash2,
-} from 'lucide-react'
+import { Archive, ArchiveRestore, MailOpen, Reply, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { storyFromLists, storyQuery, useDeleteStory, useStoryState } from '../data/site'
 import { useOnline, whyNothingCame } from '../lib/connection'
 import { answerLink } from '../lib/story-answer'
 import { Problem } from './field'
 import { Modal, pillClass, Question } from './modal'
+import { PanelAction } from './panel-action'
 import { PanelHead } from './panel-head'
 import { StoryTime } from './site-stories'
 import type { Notice } from './toast'
@@ -146,18 +139,18 @@ function Content({
       <Problem>{isError && 'Statusnya nggak kesimpan. Coba lagi.'}</Problem>
       <ul className="pt-4">
         {story.state === 'answered' && (
-          <Action
+          <PanelAction
             Icon={MailOpen}
             label="Tandai belum dijawab"
             onClick={() => mutate({ story, state: 'read' })}
           />
         )}
-        <Action
+        <PanelAction
           Icon={archived ? ArchiveRestore : Archive}
           label={archived ? 'Balikin dari arsip' : 'Arsipkan'}
           onClick={archive}
         />
-        <Action Icon={Trash2} label="Hapus cerita" danger onClick={() => setAsking(true)} />
+        <PanelAction Icon={Trash2} label="Hapus cerita" danger onClick={() => setAsking(true)} />
       </ul>
       {asking && (
         <Question
@@ -176,31 +169,5 @@ function Content({
         </Question>
       )}
     </>
-  )
-}
-
-function Action({
-  Icon,
-  label,
-  danger = false,
-  onClick,
-}: {
-  Icon: LucideIcon
-  label: string
-  danger?: boolean
-  onClick: () => void
-}) {
-  return (
-    <li className="border-line not-first:border-t">
-      <button
-        type="button"
-        onClick={onClick}
-        className={`flex h-[57px] w-full items-center gap-3.5 rounded-lg text-left font-semibold text-body ${danger ? 'text-danger' : ''}`}
-      >
-        <Icon aria-hidden="true" className="size-[19px]" />
-        <span className="flex-1">{label}</span>
-        <ChevronRight aria-hidden="true" className="size-[18px] text-ink-second" />
-      </button>
-    </li>
   )
 }

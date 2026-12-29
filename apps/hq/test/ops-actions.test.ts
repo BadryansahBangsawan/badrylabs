@@ -231,6 +231,24 @@ describe('an action', () => {
     expect(JSON.stringify(audit)).not.toContain('dini hari')
   })
 
+  it('sends an announcement to one business only, and never the same key to another', async () => {
+    const send = {
+      action: 'announcement.send',
+      title: 'Libur',
+      body: 'Besok.',
+      audience: 'all',
+      organizationId: 'org_1',
+    }
+    expect((await act(send)).status).toBe(200)
+    expect(app.effects).toEqual([send])
+    expect(await rows()).toMatchObject([{ target: 'org_1', result: 'ok' }])
+    const { organizationId: _one, ...everybody } = send
+    for (const other of [everybody, { ...send, organizationId: 'org_2' }]) {
+      expect((await act(other)).status).toBe(409)
+    }
+    expect(app.effects).toHaveLength(1)
+  })
+
   it('shows in the history without ids, unanswered ones as pending', async () => {
     const history = async (query = '') => {
       const url = `${ORIGIN}/api/v1/history${query}`
