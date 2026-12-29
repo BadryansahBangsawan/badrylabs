@@ -215,12 +215,7 @@ async function once(
           actor: 'owner',
           action: action.action,
           app: target.slug,
-          target:
-            'organizationId' in action
-              ? action.organizationId
-              : 'accountId' in action
-                ? action.accountId
-                : null,
+          target: ('accountId' in action ? action.accountId : action.organizationId) ?? null,
           result: 'pending',
           detail,
           idempotencyKey: key,
