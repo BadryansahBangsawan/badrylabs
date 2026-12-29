@@ -109,7 +109,7 @@ export function SiteApps({
                       />
                       {STATUS_NAMES[app.status]}
                     </span>
-                    <span className="ml-2 hidden min-w-16 whitespace-nowrap text-right font-semibold text-body md:block">
+                    <span className="ml-2 hidden w-16 justify-end whitespace-nowrap font-semibold text-body md:flex">
                       {formatShort(clicks.get(app.slug) ?? 0)} klik
                     </span>
                   </>

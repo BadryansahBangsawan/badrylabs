@@ -78,7 +78,7 @@ const pill =
 
 export const pillClass = {
   main: `${pill} bg-ink text-page aria-disabled:opacity-60`,
-  quiet: `${pill} bg-soft`,
+  quiet: `${pill} bg-soft text-ink`,
   danger: `${pill} bg-danger-fill text-white aria-disabled:opacity-60`,
 }
 
