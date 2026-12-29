@@ -45,6 +45,8 @@ class HqApi(
     private val client: ClientInfo,
     private val tokens: Tokens,
     private val onUpgradeRequired: () -> Unit = {},
+    /** A connection failed; called before a read is tried again. */
+    private val onBroken: () -> Unit = {},
 ) {
     private val base = baseUrl.trimEnd('/')
     private val http = HttpClient(engine) {
@@ -212,6 +214,7 @@ class HqApi(
                 }
                 response.status.value to Answer(response.headers, response.bodyAsText())
             } catch (e: IOException) {
+                onBroken()
                 if (again) {
                     again = false
                     continue

@@ -3,6 +3,7 @@ package com.badrylabs.hq
 import android.app.Application
 import android.os.Build
 import com.badrylabs.hq.api.ClientInfo
+import com.badrylabs.hq.api.Connections
 import com.badrylabs.hq.api.HqApi
 import com.badrylabs.hq.auth.SessionStore
 import com.badrylabs.hq.auth.SignIn
@@ -24,7 +25,6 @@ import com.badrylabs.hq.work.RefreshHost
 import com.badrylabs.hq.work.RefreshJob
 import com.badrylabs.hq.work.RefreshSchedule
 import io.ktor.client.engine.HttpClientEngine
-import io.ktor.client.engine.okhttp.OkHttp
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +43,14 @@ open class HqApp : Application(), RefreshHost, PushHost {
     val api by lazy {
         // The web dashboard knows this phone by the first word.
         val userAgent = "badrylabs-hq/${BuildConfig.VERSION_NAME} (Android ${Build.VERSION.RELEASE}; ${Build.MODEL})"
-        HqApi(engine(), BuildConfig.HQ_URL, ClientInfo(userAgent, BuildConfig.VERSION_CODE), session, versions::refusedByServer)
+        HqApi(
+            engine(),
+            BuildConfig.HQ_URL,
+            ClientInfo(userAgent, BuildConfig.VERSION_CODE),
+            session,
+            versions::refusedByServer,
+            onBroken = { connections.drop() },
+        )
     }
     val repository by lazy { Repository(api, cache.answers(), session) }
     override val push by lazy {
@@ -64,8 +71,8 @@ open class HqApp : Application(), RefreshHost, PushHost {
     open val biometrics: Biometrics by lazy { PhoneBiometrics(this) }
     val lock by lazy { Lock(choices, biometrics) }
 
-    // OkHttp would repeat a write by itself after a dropped connection.
-    protected open fun engine(): HttpClientEngine = OkHttp.create { config { retryOnConnectionFailure(false) } }
+    private val connections by lazy { Connections() }
+    protected open fun engine(): HttpClientEngine = connections.engine()
 
     override fun onCreate() {
         super.onCreate()
