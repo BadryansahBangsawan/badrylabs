@@ -44,7 +44,16 @@ class SignIn(
 
     private suspend fun verify(path: String, step: CodeStep, code: String) {
         val answer = api.auth("/api/auth/two-factor/$path", body("code" to code), step.cookie)
-        session.start(answer.headers["set-auth-token"] ?: throw HqException.Unreadable())
+        val token = answer.headers["set-auth-token"] ?: throw HqException.Unreadable()
+        // Signing in again instead of a fingerprint: the session before this one is not left behind.
+        if (session.token() != null) {
+            try {
+                api.auth("/api/auth/sign-out", "{}")
+            } catch (_: HqException) {
+                // It ends by itself later, and the list of devices still has it.
+            }
+        }
+        session.start(token)
         afterSignIn()
     }
 
