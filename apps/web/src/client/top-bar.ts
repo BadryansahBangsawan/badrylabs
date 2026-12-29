@@ -19,7 +19,10 @@ export function makeRoom() {
   const scenes = [...document.querySelectorAll<HTMLElement>('[data-bar][data-adegan]')].map(
     (scene) => ({
       stage: scene.firstElementChild as HTMLElement,
-      words: scene.querySelectorAll('.tombol, :is(h1, h2, h3, p):not(.hanya-suara)'),
+      // The dark track of the switch too: the ink of the brand cannot be read on it.
+      words: scene.querySelectorAll(
+        '.tombol, .alas, .hitungan > span, :is(h1, h2, h3, p):not(.hanya-suara, .hitungan)',
+      ),
     }),
   )
   let shown = 1

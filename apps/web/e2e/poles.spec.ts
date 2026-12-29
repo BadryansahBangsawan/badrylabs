@@ -144,7 +144,6 @@ test.describe('on a phone', () => {
       const body = ball.querySelector('.bola-badan') as HTMLElement
       const button = document.querySelector('.kontak .tombol-ember') as HTMLElement
       const words = button.querySelector('span') as HTMLElement
-      const ember = getComputedStyle(button).backgroundColor
       const from = scrollY
       const to = document.documentElement.scrollHeight - innerHeight
       const start = performance.now()
@@ -160,8 +159,17 @@ test.describe('on a phone', () => {
         const middle = b.top + b.height / 2
         if (middle > k.top && middle < k.bottom) {
           seen.inside++
-          const poured = Number(ball.style.getPropertyValue('--isi'))
-          if (getComputedStyle(body).backgroundColor === ember && poured < 0.4) seen.ember++
+          // White from edge to edge of the button, ember outside it.
+          const { backgroundImage } = getComputedStyle(body)
+          const stops = [...backgroundImage.matchAll(/([\d.]+)%/g)].map(([, part]) => Number(part))
+          const top = b.top + ((stops[0] ?? 100) / 100) * b.height
+          const foot = b.top + ((stops[2] ?? 0) / 100) * b.height
+          const white = backgroundImage.includes('rgb(255, 255, 255)')
+          const off = Math.max(
+            Math.abs(top - Math.max(k.top, b.top)),
+            Math.abs(foot - Math.min(k.bottom, b.bottom)),
+          )
+          if (!white || off > 3) seen.ember++
         }
         if (b.right > w.left && b.left < w.right && b.bottom > w.top && b.top < w.bottom) {
           seen.overWords++

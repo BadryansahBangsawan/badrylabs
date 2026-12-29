@@ -1,7 +1,7 @@
 /** Scene 10: the ball hits the y and becomes the dot of badry.labs. */
 import gsap from 'gsap'
 import type { Adegan, Bola, Point, Ukuran } from '../bola/scene'
-import { celup } from '../bola/warna'
+import { belah } from '../bola/warna'
 import { bunyi } from '../bunyi'
 
 export function tutup(): Adegan {
@@ -15,29 +15,22 @@ export function tutup(): Adegan {
   const element = document.querySelector('#bola') as HTMLElement
   const contact = document.querySelector('.tutup .kontak') as HTMLElement
   const buttons = [...contact.querySelectorAll<HTMLElement>('.tombol')]
+  const ember = buttons.findIndex((button) => button.classList.contains('tombol-ember'))
   const labels = labelsAbove(contact)
   let places: ReturnType<Ukuran['kotak']>[] = []
   let fallen = false
   let wide = true
   gsap.set(letters, { transformOrigin: '50% 100%' })
 
-  /** Ember on ember cannot be seen: the ball is white as far as it covers that button. */
+  /** Ember on ember cannot be seen: the ball is white exactly where it covers that button. */
   function cross({ x, y, r }: Bola) {
-    const covered = places.map((box) =>
-      x + r < box.x || x - r > box.x + box.w
-        ? 0
-        : Math.min(y + r, box.y + box.h) - Math.max(y - r, box.y),
-    )
-    labels.style.visibility = Math.max(...covered) > 0 ? 'visible' : 'hidden'
-    const ember = buttons.findIndex((button) => button.classList.contains('tombol-ember'))
+    const beside = (box: (typeof places)[number]) => x + r < box.x || x - r > box.x + box.w
+    const meets = places.some((box) => !beside(box) && y + r > box.y && y - r < box.y + box.h)
+    labels.style.visibility = meets ? 'visible' : 'hidden'
     const box = places[ember]
     if (!box) return
-    celup(element, {
-      dasar: '',
-      warna: '#ffffff',
-      share: Math.max(covered[ember] as number, 0) / Math.min(2 * r, box.h),
-      dari: y < box.y + box.h / 2 ? '50% 100%' : '50% 0%',
-    })
+    const part = (at: number) => Math.min(Math.max((at - (y - r)) / (2 * r), 0), 1)
+    belah(element, '#ffffff', part(box.y), beside(box) ? 0 : part(box.y + box.h))
   }
 
   /** The one hit of this scene: like pins, the nearest letter the most, each a little later. */
