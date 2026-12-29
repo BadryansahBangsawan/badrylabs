@@ -1,0 +1,113 @@
+import { z } from 'zod'
+import { AppSlug, count, day, instant, named, ratio } from './common'
+import { DayValue } from './site'
+
+export const OverviewQuery = z.object({
+  days: z.coerce.number().int().min(1).max(90).default(30),
+  app: AppSlug.optional(),
+})
+export type OverviewQuery = z.infer<typeof OverviewQuery>
+
+export const OverviewEvent = named(
+  'OverviewEvent',
+  z.object({
+    id: z.string().min(1),
+    app: AppSlug.nullable(),
+    kind: z.enum(['release', 'down', 'up', 'build_failed', 'review']),
+    at: instant,
+    /** The WIB day the event is pinned to on the line. */
+    date: day,
+    label: z.string(),
+  }),
+)
+export type OverviewEvent = z.infer<typeof OverviewEvent>
+
+/** One row of `aktivitas`. `null` means there is no such number for this app, never zero. */
+export const OverviewApp = named(
+  'OverviewApp',
+  z.object({
+    slug: AppSlug,
+    name: z.string(),
+    status: z.enum(['up', 'down', 'unknown', 'unreleased']),
+    version: z.string().nullable(),
+    activeThisWeek: count.nullable(),
+    /** Active people per day, oldest first; `null` is a day without data. */
+    bars: z.array(count.nullable()),
+    crashRate: ratio.nullable(),
+    responseMs: count.nullable(),
+    /** Play rating. */
+    rating: z.number().min(1).max(5).nullable(),
+    stars: count.nullable(),
+    downloads: count.nullable(),
+    checkedAt: instant.nullable(),
+  }),
+)
+export type OverviewApp = z.infer<typeof OverviewApp>
+
+/** The extra parts of `satu-app`. */
+export const OverviewDetail = named(
+  'OverviewDetail',
+  z.object({
+    accountsTotal: count.nullable(),
+    newAccounts: count.nullable(),
+    organizationsTotal: count.nullable(),
+    serverErrorRate: ratio.nullable(),
+    installs: count.nullable(),
+    builds: z.array(
+      z.object({ name: z.string(), ok: z.boolean(), at: instant, url: z.url().nullable() }),
+    ),
+    topCrashes: z.array(
+      z.object({
+        title: z.string(),
+        androidVersion: z.string(),
+        appVersion: z.string(),
+        people: count,
+      }),
+    ),
+    /** `requests` is a count, `photos` and `database` are bytes. */
+    quotas: z.array(
+      z.object({
+        key: z.enum(['requests', 'photos', 'database']),
+        used: count,
+        limit: count,
+      }),
+    ),
+    reviews: z
+      .object({
+        average: z.number().min(1).max(5),
+        count,
+        items: z.array(
+          z.object({
+            stars: z.int().min(1).max(5),
+            text: z.string(),
+            date: day,
+            version: z.string(),
+          }),
+        ),
+      })
+      .nullable(),
+  }),
+)
+export type OverviewDetail = z.infer<typeof OverviewDetail>
+
+/** One request per screen: `aktivitas`, or `satu-app` when `app` is set. */
+export const Overview = named(
+  'Overview',
+  z.object({
+    generatedAt: instant,
+    days: z.int().min(1),
+    app: AppSlug.nullable(),
+    headline: z.object({
+      activeThisWeek: count.nullable(),
+      deltaFromLastWeek: z.int().nullable(),
+      accountsTotal: count.nullable(),
+    }),
+    line: z.array(DayValue),
+    events: z.array(OverviewEvent),
+    apps: z.array(OverviewApp),
+    /** `null` without the `app` filter. */
+    detail: OverviewDetail.nullable(),
+    openAlerts: count,
+  }),
+)
+export type Overview = z.infer<typeof Overview>
