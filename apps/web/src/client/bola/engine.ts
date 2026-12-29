@@ -567,7 +567,8 @@ export class Engine {
     const dy = this.onFloor(goal, place.y - shift, place.r) - leap.from.y
     const up = Math.max(leap.up ?? 0, -dy)
     const x = leap.from.x + (place.x - leap.from.x) * t
-    const y = leap.from.y + leapAt(up, dy, t)
+    // A high arc turns at the upper edge instead of leaving the window.
+    const y = Math.max(leap.from.y + leapAt(up, dy, t), Math.min(ball.r, leap.from.y + dy))
     ball.vx = (x - ball.x) / dt
     ball.vy = (y - ball.y) / dt
     ball.x = x
