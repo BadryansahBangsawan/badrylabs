@@ -22,18 +22,15 @@ import {
   signOutEverywhere,
   startAuthenticator,
 } from '../data/care'
-
 import { useServerNow } from '../lib/clock'
 import { refusalOf, useOnline, whyNotDone, whyNothingCame } from '../lib/connection'
 import { formatAgo, lowerFirst } from '../lib/format'
 import { isPhone, keyOf, nameDevice } from '../lib/settings'
+import { PASSWORD_MIN } from '../server/auth/password'
 import { CODE_LENGTH, CodeField, Field, PasswordField, Problem } from './field'
 import { Dialog, DialogButton, DialogButtons } from './modal'
 import { RowChevron, RowIcon, RowText, SETTINGS_ROW, SettingsSection } from './row'
 import { BoneRows } from './states'
-
-/** As the sign-in of the server asks for. */
-const PASSWORD_MIN = 12
 
 type Part = 'password' | 'authenticator' | 'codes' | 'devices'
 type Status = Settings['security']

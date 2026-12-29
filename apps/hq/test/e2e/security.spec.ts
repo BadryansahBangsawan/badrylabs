@@ -1,5 +1,8 @@
 import { expect, test } from './fixtures'
 
+// Who is signed in already is sent home.
+test.use({ storageState: { cookies: [], origins: [] } })
+
 test('runs its scripts under the policy and hydrates', async ({ page }) => {
   const response = await page.goto('/masuk', { waitUntil: 'networkidle' })
   const csp = response?.headers()['content-security-policy'] ?? ''

@@ -4,8 +4,8 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { createAuthMiddleware } from 'better-auth/api'
 import { bearer, twoFactor } from 'better-auth/plugins'
 import { log, redact } from '../log'
+import { PASSWORD_MIN } from './password'
 
-export const PASSWORD_MIN = 12
 const DAY = 24 * 60 * 60
 
 export function createAuth(env: Env, origin: string, requestId?: string) {

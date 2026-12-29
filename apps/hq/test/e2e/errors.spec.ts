@@ -1,5 +1,8 @@
 import { expect, test } from './fixtures'
 
+// Who is signed in already is sent home.
+test.use({ storageState: { cookies: [], origins: [] } })
+
 test('sends an error of its own script once, also before anybody signed in', async ({ page }) => {
   const sent: unknown[] = []
   await page.route('**/api/errors', (route) => {

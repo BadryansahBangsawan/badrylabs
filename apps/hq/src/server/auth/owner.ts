@@ -7,7 +7,7 @@ import { betterAuth } from 'better-auth'
 import { memoryAdapter } from 'better-auth/adapters/memory'
 import { twoFactor } from 'better-auth/plugins'
 import { getTableColumns, getTableName, type Table } from 'drizzle-orm'
-import { PASSWORD_MIN } from './auth'
+import { PASSWORD_MIN } from './password'
 import { recordStatements } from './record'
 
 export interface Statement {

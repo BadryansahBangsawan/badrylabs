@@ -19,8 +19,8 @@ import { createInterface } from 'node:readline'
 import { Writable } from 'node:stream'
 import { parseArgs, parseEnv } from 'node:util'
 import { DATABASE } from '../../../packages/db/src/database'
-import { PASSWORD_MIN } from '../src/server/auth/auth'
 import { ownerStatements, resetStatements, type Statement } from '../src/server/auth/owner'
+import { PASSWORD_MIN } from '../src/server/auth/password'
 
 const app = join(import.meta.dirname, '..')
 
