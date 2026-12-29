@@ -118,7 +118,7 @@ function AlertsLink({ showsNumbers }: { showsNumbers: boolean }) {
     >
       <Bell aria-hidden="true" className="size-[19px]" />
       {count > 0 && (
-        <span className="absolute -top-[3px] left-[27px] grid h-5 min-w-5 place-items-center rounded-full bg-danger-fill px-1 font-semibold text-white text-xs">
+        <span className="absolute -top-[3px] -right-[3px] grid h-5 min-w-5 place-items-center rounded-full bg-danger-fill px-1 font-semibold text-white text-xs">
           {count > 99 ? '99+' : count}
         </span>
       )}
