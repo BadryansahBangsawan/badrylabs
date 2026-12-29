@@ -13,6 +13,8 @@ export type Way =
   | 'jatuh'
   /** up and over in an arc */
   | 'lompat'
+  /** in one hop that goes along with the page, so that it stays in the window from scene to scene */
+  | 'ikut'
   /** along a curve in the coordinates of the stage, from 0 to 1 */
   | ((t: number) => Point)
 
@@ -101,7 +103,9 @@ function trace(from: Knot, to: Knot): (t: number) => Point {
     const total = up + Math.sqrt(dy - top)
     return (t) => ({ x: from.x + dx * t, y: from.y + top + (t * total - up) ** 2 })
   }
-  return (t) => ({ x: from.x + dx * t, y: from.y + dy * t })
+  // Between two scenes the page moves as evenly as this line, so in the window only the hop is left.
+  const hop = lewat === 'ikut' ? 8 * Math.max(from.r, to.r) : 0
+  return (t) => ({ x: from.x + dx * t, y: from.y + dy * t - hop * t * (1 - t) })
 }
 
 /** Joins the stations of all scenes, already on the shared sheet, into one path. */

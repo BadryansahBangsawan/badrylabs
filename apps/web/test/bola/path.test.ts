@@ -63,6 +63,16 @@ describe('the path', () => {
     expect(y(700) - y(550)).toBeCloseTo(150, 0)
   })
 
+  it('stays in the window on a hop that goes along with the page', () => {
+    // From the end of the first scene to the moment the second one fills the window.
+    const over = join([knot(100, 700, 400), knot(700, 1100, 1200, { lewat: 'ikut' })])
+    for (let scroll = 400; scroll <= 1200; scroll += 20) {
+      const y = placeAt(over, distanceAt(over, scroll)).y - camera(stages, scroll)
+      expect(y).toBeGreaterThan(50)
+      expect(y).toBeLessThanOrEqual(701)
+    }
+  })
+
   it('spends the way as its pace says', () => {
     const half = placeAt(path, distanceAt(path, 1150))
     expect(half.x).toBeCloseTo(600 - 300 / 4)

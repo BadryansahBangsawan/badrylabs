@@ -94,6 +94,8 @@ export interface Terbang {
   benturan?: Hit
   /** It has come to rest, or close enough to go home. */
   selesai: boolean
+  /** The scene has moved its station to where the ball lies now. */
+  menetap?: boolean
 }
 
 /** A scene without a behaviour of its own: the ball leaps to its resting place and stays. */

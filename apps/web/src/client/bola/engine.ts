@@ -172,6 +172,13 @@ export class Engine {
     return true
   }
 
+  /** Leaves the resting ball to the physics of its scene, as if a hand had let go of it. */
+  lepaskan() {
+    if (this.state !== 'mengikuti' || !this.current?.landed) return
+    Object.assign(this.ball, { vx: 0, vy: 0 })
+    this.send('lepas')
+  }
+
   // Measuring
 
   private measure() {
@@ -395,7 +402,7 @@ export class Engine {
     ball.vx = (place.x - before.x) / dt
     ball.vy = (place.y - before.y) / dt
     ball.x = place.x
-    ball.y = place.y - shift
+    ball.y = this.inside(place, target, shift)
     ball.r = place.r
     const drift = -this.lean(place.turn) * Math.exp(-9 * dt)
     this.turn = place.turn + drift
@@ -406,6 +413,20 @@ export class Engine {
     ball.vx = 0
     ball.vy = 0
     return false
+  }
+
+  /**
+   * Height of the ball in the window. A hard flick leaves it far behind; then it slides along the
+   * edge until it has caught up, so that it is never out of sight while its goal is in sight.
+   */
+  private inside(place: Place, target: number, shift: number): number {
+    const y = place.y - shift
+    const low = window.innerHeight - place.r
+    if (y >= place.r && y <= low) return y
+    const goal = placeAt(this.path, target)
+    const seen = goal.y - shift
+    if (seen < goal.r || seen > window.innerHeight - goal.r) return y
+    return Math.min(Math.max(y, place.r), low)
   }
 
   /** Turn left until the ball stands as if it had rolled here, the short way round. */
@@ -473,10 +494,11 @@ export class Engine {
     if (current?.adegan.terbang) {
       const top = this.topOf(current)
       ball.y -= top
-      const { benturan, selesai } = current.adegan.terbang(ball, dt, current.ukuran)
+      const { benturan, selesai, menetap } = current.adegan.terbang(ball, dt, current.ukuran)
       ball.y += top
       if (benturan) press(this.shape, benturan.speed, benturan.normal)
       this.turn += (ball.vx / ball.r) * dt
+      if (menetap) this.remeasure()
       if (selesai) this.send('lelah')
       return
     }
