@@ -3,8 +3,9 @@
 **Now:** design approved, nothing built. **Next:** wave 0. Tick a box here only after the lead has checked it.
 
 Sessions run headless in the background, one git worktree each (`.worktrees/<name>`), one milestone part per brief, a fresh
-session per brief. Ready briefs are in `.briefs/` (not in git). Limits: 2 Claude Opus sessions at effort medium, SUPER-2 as
-listed.
+session per brief. Ready briefs are in `.briefs/` (not in git). Limits: 3 Claude Opus and 5 Claude Sonnet sessions, all at
+effort medium. The Mac has 16 GB: look at `memory_pressure` before each start and hold the next session back while memory is
+short, or tests time out for no reason of their own.
 
 ## Waves
 | Wave | Session | Piece | Needs |
@@ -12,15 +13,19 @@ listed.
 | 0 | SUPER-2 | `00-foundation`: workspace, both Workers, D1, contract, CI, deploy, health | |
 | 1 | Opus A | `10-ball`: tokens and fonts, `Bola` engine, scenes 0 to 2, top bar | 0 |
 | 1 | Opus B | `20-hq-shell`: dashboard shell, dock, switcher, line chart with the ball, `aktivitas`, `satu-app`, all states, on sample data from the contract | 0 |
-| 1 | SUPER-2 a | `11-site-api`: snapshot, publish and revert, stories, visits, GitHub changes, SEO routes | 0 |
-| 1 | SUPER-2 b | `21-auth-monitor`: sign-in with TOTP, health checks, events, alerts, Telegram outbox, backup | 0 |
-| 1 | SUPER-2 c | `22-ops-api`: `/api/ops/v1` in CatatKerja and CatatSaldo, each in its own repo and branch | 0 |
-| 2 | Opus A | scenes 3 to 6, then 7 to 10 | 10 |
-| 2 | Opus B | sign-in, alerts, history, settings, `situs`, inbox | 20 |
-| 2 | SUPER-2 | Android data layer: Ktor client from the OpenAPI file, Room, token, push, WorkManager | 21 |
-| 3 | Opus A | form, sent, 404, product pages, English, sound, reduced motion, budgets | scenes |
+| 1 | Opus C | `12-entry-screens`: sign-in, code, form, sent, 404, all states, without the ball's motion | 0 |
+| 1 | Sonnet a | `11-site-api`: snapshot, publish and revert, stories, visits, GitHub changes, SEO routes | 0 |
+| 1 | Sonnet b | `21a-auth`: sign-in with TOTP, sessions, bearer tokens, route guard, logs | 0 |
+| 1 | Sonnet c | `21b-monitor`: health checks, events, alerts, Telegram outbox, overview, backup | 0 |
+| 1 | Sonnet d | `22a-ops-catatkerja`: `/api/ops/v1` in the CatatKerja repo | 0 |
+| 1 | Sonnet e | `22b-ops-catatsaldo`: `/api/ops/v1` in the CatatSaldo repo | 0 |
+| 2 | Opus A | scenes 3 to 6 | 10 |
+| 2 | Opus C | scenes 7 to 10; the ball in form, sent and 404 | 10, 12 |
+| 2 | Opus B | alerts, history, settings, `situs`, inbox | 20 |
+| 2 | Sonnet | Android data layer: Ktor client from the OpenAPI file, Room, token, push, WorkManager | 21a |
+| 3 | Opus A, C | product pages, English, sound, reduced motion, budgets | scenes |
 | 3 | Opus B | Android: theme, navigation, all screens, widgets, notifications | Android data |
-| 3 | SUPER-2 | bbserver check, restore test, Android release build and Play track | 21 |
+| 3 | Sonnet | bbserver check, restore test, Android release build and Play track | 21b |
 | 4 | both | milestone 4, then 5, then 6, same split | 3 |
 
 Before wave 3 the lead draws four product pages (CatatKerja, CatatBerkas, Pairdraw, Awet) and gets the owner's yes.
@@ -33,7 +38,7 @@ P="/Volumes/Badry's SSD/Badry's file/code/Aplikasi & Tools/badrylabs"
 git -C "$P" worktree add "$P/.worktrees/<name>" -b "<branch>"
 # omp
 cd "$P/.worktrees/<name>" && omp -p --preset SUPER-2 "$(cat "$P/.briefs/<brief>.md")" > "$P/.briefs/<brief>.log" 2>&1 < /dev/null
-# Opus
+# Claude: --model opus or --model sonnet
 cd "$P/.worktrees/<name>" && claude -p "$(cat "$P/.briefs/<brief>.md")" --model opus --effort medium \
   --dangerously-skip-permissions > "$P/.briefs/<brief>.log" 2>&1 < /dev/null
 ```
