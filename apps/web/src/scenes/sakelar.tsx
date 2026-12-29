@@ -35,6 +35,7 @@ export function Sakelar({ lang }: { lang: Bahasa }) {
         <span className="beres">{beres}</span>
       </h2>
       <div className="jalur" role="radiogroup" aria-labelledby="sakelar-judul" data-jalur>
+        <span className="alas" data-alas />
         <span className="banjir" data-banjir />
         <Stasiun nama="sakelar" />
         {tahap.map(([nama, isi], i) => (

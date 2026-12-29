@@ -28,14 +28,13 @@
     left: var(--tepi);
     height: calc(500 * var(--u));
 
-    &::before,
+    .alas,
     .banjir {
       position: absolute;
       inset: 0 auto 0 0;
       width: calc(132 * var(--u));
       border-radius: calc(66 * var(--u));
       background: var(--color-switch-track);
-      content: "";
     }
     .banjir {
       background: var(--color-ember);
@@ -145,7 +144,7 @@
       right: var(--tepi);
       height: calc(300 * var(--u));
 
-      &::before,
+      .alas,
       .banjir {
         width: 100%;
         border-radius: calc(150 * var(--u));
