@@ -212,7 +212,8 @@ test('a jump over many screens is one arc of at most 0.8 s', async ({ page }) =>
   const took = await page.evaluate(async () => {
     const goal = document.querySelector('[data-adegan="awet"]') as HTMLElement
     const station = goal.querySelector('[data-stasiun]') as Element
-    window.scrollTo(0, goal.offsetTop)
+    // Where the cord has pulled the ball up.
+    window.scrollTo(0, goal.offsetTop + (goal.offsetHeight - innerHeight) * 0.7)
     const start = performance.now()
     for (;;) {
       await new Promise(requestAnimationFrame)

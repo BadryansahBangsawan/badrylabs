@@ -30,6 +30,7 @@ export function Berkas({ app, lang }: PropProduk) {
     <Adegan nama="berkas" id="catatberkas">
       <div className="kertas" data-kertas>
         <Surat />
+        <span className="bayang" data-bayang />
         <div className="tepi" data-tepi>
           {['kiri-atas', 'kanan-atas', 'kiri-bawah', 'kanan-bawah'].map((sudut) => (
             <span key={sudut} className={`sudut ${sudut}`} data-sudut={sudut} />
@@ -60,6 +61,8 @@ export function Berkas({ app, lang }: PropProduk) {
           </span>
         </p>
       </div>
+      <span className="kilat" data-kilat />
+      <output className="hanya-suara" data-kabar />
     </Adegan>
   )
 }

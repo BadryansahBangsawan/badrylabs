@@ -1,9 +1,9 @@
 import type { Point, Stasiun } from './path'
-import type { Solid } from './physics'
+import type { Body, Hit, Solid } from './physics'
 import type { State } from './state'
 
 export type { Point, Stasiun } from './path'
-export type { Solid } from './physics'
+export type { Body, Hit, Solid } from './physics'
 
 /** The stage of a scene as it was last measured; every length is in pixels of that stage. */
 export interface Ukuran {
@@ -73,14 +73,21 @@ export interface Adegan {
   /** The scene gets the ball, the scene gives it away. */
   masuk?(): void
   keluar?(): void
-  /** Speed the ball gets from a tap, Enter or Space; nothing if it goes to its station. */
+  /** Speed the ball gets from a tap, Enter or Space; nothing if it goes to its station or stays. */
   sentuh?(ukuran: Ukuran): { vx: number; vy: number } | undefined
   /** A hand takes the ball. */
   pegang?(): void
   /** The hand lets go after more than a tap; true if the ball goes to its station, not flying. */
   lepas?(bola: Point & { vx: number; vy: number }, ukuran: Ukuran): boolean
-  /** Where the ball may be while the hand is at `tangan`. */
-  batasi?(tangan: Point, ukuran: Ukuran): Point
+  /** The browser took the finger to scroll the page, or the finger went past the end. */
+  batal?(): void
+  /**
+   * Where the ball may be while the hand is at `tangan`. `sisa` is how far a finger went past the
+   * end of the control: from there on the finger scrolls the page.
+   */
+  batasi?(tangan: Point, ukuran: Ukuran): Point & { sisa?: number }
+  /** Moves a ball that was let go, in stage pixels, instead of the engine. */
+  terbang?(bola: Body, dt: number, ukuran: Ukuran): Terbang
   /** The ball only moves along this line here: the point of the line that belongs to a point. */
   rel?(titik: Point, ukuran: Ukuran): Point
   /** A moved station is reached in an arc; the ball slides there if left out. */
@@ -88,11 +95,13 @@ export interface Adegan {
   /**
    * What a finger on the ball may do besides taking it. `datar`: up and down scrolls the page.
    * `tahan`: a quick swipe up or down scrolls it, a finger that waits a moment takes the ball.
-   * Left out: the finger always takes the ball.
+   * Left out: `touch-action` in the CSS of the scene decides.
    */
   jari?: 'datar' | 'tahan'
   /** Every frame the ball moves here. Write `transform` only, read nothing from the page. */
   tiap?(bola: Bola, ukuran: Ukuran): void
+  /** Every frame the ball is on its way between this scene and the one that has it now. */
+  dekat?(bola: Bola, ukuran: Ukuran): void
   /**
    * The ball reached its resting place: show the result. Speed 0 means nobody saw it land (the page
    * was opened or jumped past here): show the result without a movement.
@@ -100,6 +109,14 @@ export interface Adegan {
   mendarat?(kecepatan: number): void
   /** The ball was taken away, or the visitor scrolled back to before the landing. */
   pergi?(): void
+}
+
+export interface Terbang {
+  benturan?: Hit
+  /** It has come to rest, or close enough to go home. */
+  selesai: boolean
+  /** The scene has moved its station to where the ball lies now. */
+  menetap?: boolean
 }
 
 /** A scene without a behaviour of its own: the ball leaps to its resting place and stays. */

@@ -45,6 +45,11 @@ describe('who moves the ball', () => {
     expect(run('mengikuti', 'pasang', 'lepas')).toBe('dilempar')
   })
 
+  it('goes home without a throw when a hand only opens', () => {
+    expect(run('mengikuti', 'pegang', 'kembali')).toBe('pulang')
+    expect(next('mengikuti', 'kembali')).toBe('pulang')
+  })
+
   it('ignores what means nothing now', () => {
     expect(next('mengikuti', 'gulir')).toBe('mengikuti')
     expect(next('mengikuti', 'lelah')).toBe('mengikuti')

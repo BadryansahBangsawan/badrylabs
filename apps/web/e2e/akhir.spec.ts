@@ -323,6 +323,25 @@ for (const [name, values] of [
   })
 }
 
+/** Scrolls up out of a scene; how far the ball got outside the window, below 0 if it never did. */
+const wayUp = (page: Page, scene: string) =>
+  page.evaluate(async (id) => {
+    const element = document.querySelector('#bola') as Element
+    const from = scrollY
+    const top = (document.querySelector(`[data-adegan="${id}"]`) as HTMLElement).offsetTop
+    const to = top - innerHeight
+    const start = performance.now()
+    let worst = Number.NEGATIVE_INFINITY
+    for (let part = 0; part < 1; ) {
+      const now = await new Promise(requestAnimationFrame)
+      part = Math.min(Math.max((now - start) / 1300, 0), 1)
+      window.scrollTo(0, from + (to - from) * part)
+      const box = element.getBoundingClientRect()
+      worst = Math.max(worst, box.top - innerHeight, -box.bottom)
+    }
+    return worst
+  }, scene)
+
 for (const viewport of [PHONE, LAPTOP]) {
   test(`scrolling up the ball stays in the window at ${viewport.width}`, async ({ page }) => {
     await page.setViewportSize(viewport)
@@ -335,24 +354,20 @@ for (const viewport of [PHONE, LAPTOP]) {
         await page.keyboard.press('End')
         await comesToRest(page, scene)
       }
-      const out = await page.evaluate(async (id) => {
-        const element = document.querySelector('#bola') as Element
-        const from = scrollY
-        const top = (document.querySelector(`[data-adegan="${id}"]`) as HTMLElement).offsetTop
-        const to = top - innerHeight
-        const start = performance.now()
-        let worst = Number.NEGATIVE_INFINITY
-        for (let part = 0; part < 1; ) {
-          const now = await new Promise(requestAnimationFrame)
-          part = Math.min(Math.max((now - start) / 1300, 0), 1)
-          window.scrollTo(0, from + (to - from) * part)
-          const box = element.getBoundingClientRect()
-          worst = Math.max(worst, box.top - innerHeight, -box.bottom)
-        }
-        return worst
-      }, scene)
-      expect(out, scene).toBeLessThan(0)
+      expect(await wayUp(page, scene), scene).toBeLessThan(0)
     }
+  })
+
+  test(`scrolling up before the ball is home keeps it in the window at ${viewport.width}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await open(page)
+    await visit(page, 'sakelar')
+    await page.locator('#bola').focus()
+    await page.keyboard.press('End')
+    await page.waitForTimeout(150)
+    expect(await wayUp(page, 'sakelar')).toBeLessThan(0)
   })
 }
 

@@ -20,6 +20,7 @@ const teks = {
     bulan: 'Keluar Desember',
     keluar: '3.760.000',
     tambah: 'Jatuhin transaksi baru ke toples',
+    miring: 'Miringin HP',
     layar:
       'Layar utama CatatSaldo: saldo Rp 12.480.000, kartu GoPay, Mandiri dan BCA, dan pengeluaran Desember Rp 3.760.000 sebagai bola di dalam toples.',
   },
@@ -28,6 +29,7 @@ const teks = {
     bulan: 'Spent in December',
     keluar: '3.760.000',
     tambah: 'Drop a new transaction into the jar',
+    miring: 'Tilt the phone',
     layar:
       'The CatatSaldo home screen: a balance of Rp 12,480,000, GoPay, Mandiri and BCA cards, and Rp 3,760,000 spent in December shown as balls in a jar.',
   },
@@ -74,6 +76,17 @@ export function Saldo({ app, lang }: PropProduk) {
           Rp <b data-keluar>{t.keluar}</b>
         </p>
       </div>
+      <button
+        type="button"
+        className="miring"
+        data-miring
+        aria-label={t.miring}
+        aria-pressed="false"
+        hidden
+      >
+        <Ikon nama="vibrate" />
+      </button>
+      <output className="hanya-suara" data-kabar />
       <div className="layar" data-hp>
         <Gambar avif={avif} webp={webp} width={780} height={1688} alt={t.layar} />
         <b className="angka" data-keluar aria-hidden="true">

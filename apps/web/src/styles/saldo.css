@@ -3,6 +3,7 @@
   --k: var(--color-saldo-jar);
   --huruf: 56;
   --s: calc(100vw / 390);
+  --tahan: 0.7;
   background: var(--color-saldo);
 
   .teks {
@@ -32,6 +33,7 @@
     position: absolute;
     inset: 0;
     width: 100%;
+    touch-action: pan-y;
 
     &:focus-visible {
       outline-color: #fff;
@@ -75,6 +77,37 @@
   }
   .nada-5 {
     background: var(--color-saldo-ball-5);
+  }
+
+  .jumlah {
+    position: absolute;
+    color: #fff;
+    font-weight: 600;
+    font-size: max(17px, 20 * var(--u));
+    white-space: nowrap;
+  }
+  .miring {
+    position: absolute;
+    right: calc(20 * var(--u));
+    bottom: calc(300 * var(--u));
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 50%;
+    background: #3a332a;
+    color: #f5efe4;
+    font-size: 22px;
+
+    &:not([hidden]) {
+      display: grid;
+    }
+    &[aria-pressed="true"] {
+      background: #f5efe4;
+      color: var(--k);
+    }
+    &:focus-visible {
+      outline-color: #fff;
+    }
   }
 
   .keluar {

@@ -25,6 +25,7 @@ export function Pairdraw({ app, lang }: PropProduk) {
       atas={
         <div className="bidang">
           <Kursor nama="agen" label={t.agen} />
+          <span className="xy" data-xy aria-hidden="true" />
         </div>
       }
     >
@@ -36,6 +37,7 @@ export function Pairdraw({ app, lang }: PropProduk) {
             fill="none"
             stroke="#fff"
             strokeWidth="72"
+            pathLength="1"
             data-kurva
           />
           <path
@@ -44,6 +46,12 @@ export function Pairdraw({ app, lang }: PropProduk) {
             fillRule="evenodd"
             data-gagang
           />
+          <g className="handel" data-handel>
+            <line />
+            <line />
+            <rect />
+            <rect />
+          </g>
         </svg>
         <button type="button" className="ujung" data-ujung aria-label={t.tarik}>
           <Stasiun nama="pairdraw" />

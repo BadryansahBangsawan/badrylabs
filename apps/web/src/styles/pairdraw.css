@@ -2,6 +2,7 @@
 .pairdraw {
   --huruf: 70;
   --bola-warna: #ffffff;
+  --tahan: 0.8;
   background: var(--color-pairdraw);
 
   .merek {
@@ -35,6 +36,7 @@
     height: calc(624 * var(--b));
   }
   .ujung {
+    touch-action: pan-y;
     position: absolute;
     top: 0;
     left: calc(372 * var(--b));
@@ -56,10 +58,49 @@
     pointer-events: none;
 
     circle {
+      transform-box: fill-box;
+      transform-origin: center;
       r: calc(var(--d) / 2 - 1.5px);
       stroke-width: 3px;
       stroke-dasharray: 8 7;
     }
+  }
+
+  /* The handles of the curve and the place of its end, only while the visitor bends it. */
+  .handel,
+  .xy {
+    opacity: 0;
+    transition: opacity 140ms;
+  }
+  &[data-tarik] :is(.handel, .xy) {
+    opacity: 1;
+  }
+  .handel {
+    fill: #fff;
+    stroke: var(--k);
+
+    line {
+      stroke-width: 2px;
+      vector-effect: non-scaling-stroke;
+    }
+    rect {
+      stroke-width: 2.5px;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+  .xy {
+    position: absolute;
+    top: calc(120 * var(--b) - var(--d-xy) - 34px);
+    left: calc(492 * var(--b) - 60px);
+    width: 120px;
+    color: var(--k);
+    font-weight: 600;
+    font-size: max(15px, 17 * var(--u));
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    text-align: center;
+    pointer-events: none;
+    --d-xy: calc(68 * var(--u));
   }
 
   .kursor {
@@ -132,6 +173,9 @@
         stroke-dasharray: 10 8;
       }
     }
+    .xy {
+      --d-xy: calc(136 * var(--u));
+    }
     .kursor {
       top: calc(194 * var(--u));
       left: calc(556 * var(--u));
@@ -154,5 +198,21 @@
         }
       }
     }
+  }
+
+  /* White on the white ball: while it drags, the cursor of the visitor gets an outline. */
+  &[data-tarik] .kursor.kamu {
+    path {
+      stroke: var(--k);
+    }
+    span {
+      box-shadow: 0 0 0 2px var(--k);
+    }
+  }
+
+  /* With the ball it lies on the upper sheet and is placed by script. */
+  .lembar-atas > .kursor.kamu {
+    top: 0;
+    left: 0;
   }
 }
