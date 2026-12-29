@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
 import { ApiFailure } from './data/answer'
+import { reportError } from './lib/report-errors'
 import { routeTree } from './routeTree.gen'
 
 /** Asking again helps against a hiccup, not against "sign in first" or "slow down". */
@@ -22,6 +23,8 @@ export function getRouter() {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreload: 'intent',
+    // A screen's error boundary catches what `window` would otherwise hear.
+    defaultOnCatch: (error) => reportError?.(error),
     // Query decides what is fresh.
     defaultPreloadStaleTime: 0,
   })
