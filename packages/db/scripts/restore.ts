@@ -6,8 +6,10 @@
  * Without `--remote` it fills a local database (default: the one `bun dev` of hq uses). It applies
  * the migrations first and refuses a database that already holds rows.
  */
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { DATABASE } from '../src/database'
-import { type Backup, restoreStatements } from '../src/restore'
+import { type Backup, checkBackup, restoreStatements } from '../src/restore'
 
 const [file, ...flags] = process.argv.slice(2)
 if (!file || file.startsWith('--')) throw new Error('Usage: restore.ts <backup.json.gz>')
@@ -17,9 +19,20 @@ const state = at === -1 ? '../../apps/hq/.cloudflare/state' : flags[at + 1]
 if (!state) throw new Error('--persist-to needs a directory')
 const where = remote ? [] : ['--local', '--persist-to', state]
 
-const backup = (await new Response(
-  Bun.file(file).stream().pipeThrough(new DecompressionStream('gzip')),
-).json()) as Backup
+// Read and checked in full before the database is touched. `gunzipSync` also checks the length and
+// checksum at the end of the file, so a cut-off download does not pass.
+function read(path: string): Backup {
+  let value: unknown
+  try {
+    value = JSON.parse(gunzipSync(readFileSync(path)).toString())
+  } catch (error) {
+    throw new Error(`Backup refused: ${path} cannot be read, it may be cut off or empty.`, {
+      cause: error,
+    })
+  }
+  return checkBackup(value)
+}
+const backup = read(file)
 
 function cf(...args: string[]): string {
   const run = Bun.spawnSync(['bunx', '--no-install', 'cf', 'd1', ...args, ...where], {
