@@ -23,6 +23,8 @@ listed.
 | 3 | SUPER-2 | bbserver check, restore test, Android release build and Play track | 21 |
 | 4 | both | milestone 4, then 5, then 6, same split | 3 |
 
+Before wave 3 the lead draws four product pages (CatatKerja, CatatBerkas, Pairdraw, Awet) and gets the owner's yes.
+
 The site goes live at the end of wave 3 part A, without waiting for Android.
 
 ## Start commands

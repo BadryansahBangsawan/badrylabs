@@ -43,7 +43,8 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 - [ ] All scenes of `design/situs/laptop` and `design/situs/hp`, at 390, 768, 1440 and 1920 wide
 - [ ] The motion of `docs/motion.md`, every row of its table, with its budgets measured on a throttled phone
 - [ ] Product pages `/catatkerja`, `/catatsaldo`, `/catatberkas`, `/pairdraw`, `/awet`; the CatatSaldo page follows its
-      picture, the others get their own idea from their own world and no shared template
+      picture; the lead draws the other four in `design/situs.fig` and shows them to the owner before they are built, each
+      with its own idea and no shared template
 - [ ] Without JavaScript every word, picture and link is there; with reduced motion nothing travels
 - [ ] Contact form: labels, error at the field, input kept after an error, locked while sending, sent state, works offline
       by telling so; rate limit and bot check; the same story sent twice arrives once
