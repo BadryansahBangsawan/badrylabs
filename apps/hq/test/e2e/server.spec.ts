@@ -104,7 +104,7 @@ test('walks from the sign-in to the way out', async ({ page, browser }) => {
   expect(reads.filter((url) => !url.includes('/api/v1/apps/'))).toEqual([])
   await open(page, '/')
   await expect(page.getByText(/Telegram terkirim \d\d\.\d\d · dicek lagi/)).toBeVisible()
-  await expect(page.getByText('Kunci Cloudflare dan GitHub belum dipasang')).toBeVisible()
+  await expect(page.getByText('Kunci Cloudflare, GitHub, dan Play belum dipasang')).toBeVisible()
 
   // An app nobody measured yet says so in words, not with a dash as large as a number.
   await open(page, '/?app=pairdraw')
