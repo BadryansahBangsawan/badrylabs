@@ -20,6 +20,7 @@ export default defineConfig({
       // The published site. web binds the same namespace; scripts/database.test.ts keeps them equal.
       SNAPSHOT: bindings.kv({ id: 'badrylabs-site-snapshot' }),
       TURNSTILE_SECRET_KEY: bindings.secret(),
+      GITHUB_TOKEN: bindings.secret(),
     },
   },
 })
