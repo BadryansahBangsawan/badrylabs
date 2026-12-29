@@ -81,6 +81,8 @@ const TRAVEL_TIME = 0.58
 const JUMP_TIME = 0.7
 const UP: Point = { x: 0, y: -1 }
 const FULL = Math.PI * 2
+/** Height of the top bar and a little air: a waiting ball does not hide behind it. */
+const BAR = 120
 /** A finger that waited this long on the ball, in ms, wants the ball and not the page. */
 const WAIT = 110
 
@@ -233,6 +235,8 @@ export class Engine {
       }
       const start = outer.top + scrolled
       const index = this.stages.length
+      // The first scene need not stand at the top of its page.
+      if (index === 0) top = start
       const adegan = this.adegan.find(({ id }) => id === section.dataset.adegan) ?? {
         id: section.dataset.adegan ?? '',
         stasiun: leapIn,
@@ -274,7 +278,7 @@ export class Engine {
       const from = knots[i - 1]
       if (!knot.sendiri || !from || from.scene === knot.scene) return
       // It leaves before its last place scrolls out of the window.
-      const top = from.y - camera(this.stages, from.scroll) - 1.5 * from.r
+      const top = from.y - camera(this.stages, from.scroll) - Math.max(1.5 * from.r, BAR)
       knot.scroll = Math.max(Math.min(knot.scroll, from.scroll + top), from.scroll)
     })
     this.path = join(knots)
@@ -492,7 +496,9 @@ export class Engine {
     if (!first) return undefined
     const edge = ahead ? first.a : first.b
     const left = Math.abs(edge - value)
-    if (left > Math.abs(speed) * 0.05 + 4 && left < window.innerHeight) {
+    const { y, r } = this.ball
+    const seen = y > -r && y < window.innerHeight + r
+    if (seen && left > Math.abs(speed) * 0.05 + 4 && left < window.innerHeight) {
       return { halt: edge, falls: false }
     }
     if (!ahead) return { goal: between[0]?.a, falls: false }
@@ -536,8 +542,19 @@ export class Engine {
   }
 
   /** A leap in its own time, with real gravity. */
-  private soar(leap: Leap, goal: number, shift: number, dt: number) {
+  private soar(leap: Leap, goal: number, target: number, shift: number, dt: number) {
     const { ball } = this
+    const on = Math.abs(target - goal) > 1
+    if (on && this.onFloor(goal, placeAt(this.path, goal).y - shift, ball.r) < ball.r) {
+      // The page is faster: where it wanted to land is gone, so it makes for the next place.
+      this.along.value = goal
+      this.along.speed = 0
+      const plan = this.plan(target)
+      if (plan?.goal !== undefined && plan.goal !== goal) {
+        this.leapTo(plan.goal, plan.falls)
+        return
+      }
+    }
     this.clock += dt
     const t = Math.min(this.clock / (leap.time ?? JUMP_TIME), 1)
     const place = placeAt(this.path, goal)
@@ -555,7 +572,7 @@ export class Engine {
     press(this.shape, speed, UP)
     if (!leap.again) {
       this.stationAt(goal)?.tiba?.(speed)
-      if (speed > 500) {
+      if (speed > 500 && !on) {
         const high = Math.min(speed / 1600, 1) * ball.r * 0.26
         this.clock = 0
         this.leap = {
@@ -666,7 +683,7 @@ export class Engine {
   private jump(target: number, shift: number, dt: number) {
     const { ball, leap } = this
     if (!leap) return
-    if (leap.goal !== undefined) return this.soar(leap, leap.goal, shift, dt)
+    if (leap.goal !== undefined) return this.soar(leap, leap.goal, target, shift, dt)
     this.clock += dt
     const t = Math.min(this.clock / JUMP_TIME, 1)
     const place = placeAt(this.path, target)

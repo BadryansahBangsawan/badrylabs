@@ -122,7 +122,7 @@ function trace(from: Knot, to: Knot): (t: number) => Point {
 export function leapOf(dy: number, r: number, falls: boolean): { up: number; time: number } {
   const up = falls && dy > 0 ? 0 : Math.max(0, -dy) + 1.3 * r
   const time = (Math.sqrt(up) + Math.sqrt(up + dy)) / Math.sqrt(1500)
-  return { up, time: Math.min(Math.max(time, 0.26), 0.62) }
+  return { up, time: Math.min(Math.max(time, 0.26), falls ? 0.5 : 0.6) }
 }
 
 /** Height of a leap at `t` from 0 to 1, from 0 to `dy`. */
