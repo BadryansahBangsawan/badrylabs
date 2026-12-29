@@ -1,8 +1,18 @@
-import type { DayValue, OverviewEvent } from '@badrylabs/contract'
+import type { DayValue } from '@badrylabs/contract'
 import { Hammer, Rocket, Star, ZapOff } from 'lucide-react'
 import { type CSSProperties, memo, useMemo, useRef, useState } from 'react'
 import { formatCount, formatDay } from '../lib/format'
-import { curve, nearestDay, type Pin, placePins, pointsOf, ticksOf } from '../lib/timeline'
+import {
+  curve,
+  type LineEvent,
+  nearestDay,
+  type Pin,
+  placePins,
+  pointsOf,
+  ticksOf,
+} from '../lib/timeline'
+import { AppLogo } from './app-logo'
+import { InstagramIcon } from './instagram-icon'
 
 const share = (value: number) => `${+(value * 100).toFixed(3)}%`
 
@@ -11,16 +21,17 @@ const LOOKS = {
   release: { Icon: Rocket, color: 'bg-ink text-page' },
   review: { Icon: Star, color: 'bg-review text-brand-ink' },
   build_failed: { Icon: Hammer, color: 'bg-danger-fill text-white' },
+  instagram: { Icon: InstagramIcon, color: 'bg-ink text-page' },
 }
-type PinKind = keyof typeof LOOKS
+type PinKind = keyof typeof LOOKS | 'app'
 
 /** A phone has room for what changes the line: outages and releases. The table has them all. */
-const PHONE_KINDS: PinKind[] = ['down', 'release']
-const LAPTOP_KINDS = Object.keys(LOOKS) as PinKind[]
+const PHONE_KINDS: PinKind[] = ['down', 'release', 'app', 'instagram']
+const LAPTOP_KINDS = ['app', ...Object.keys(LOOKS)] as PinKind[]
 
 interface Data {
   line: DayValue[]
-  events: OverviewEvent[]
+  events: LineEvent[]
 }
 
 /**
@@ -32,8 +43,11 @@ export function Timeline({
   events,
   color = 'var(--ink)',
   quiet,
+  label = 'Orang aktif per hari',
 }: Data & {
   color?: string
+  /** What the line counts, for screen readers. */
+  label?: string
   /** Old data: the line steps back. */
   quiet: boolean
 }) {
@@ -85,7 +99,7 @@ export function Timeline({
   }
 
   return (
-    <section aria-label="Orang aktif per hari" className="relative">
+    <section aria-label={label} className="relative">
       <div
         onPointerDown={(event) => {
           if (event.button !== 0) return
@@ -150,7 +164,7 @@ export function Timeline({
           </span>
         </div>
       </div>
-      <Table line={line} events={events} />
+      <Table line={line} events={events} label={label} />
     </section>
   )
 }
@@ -239,7 +253,6 @@ function Pins({
   return (
     <div className={className}>
       {pins.map((pin) => {
-        const { Icon, color } = LOOKS[pin.event.kind as PinKind]
         // Beside the ball a pin sits lower: the ball is on the line, not above it.
         const lift = pin.anchor === points.length - 1 ? '19px' : 'var(--lift)'
         return (
@@ -255,11 +268,7 @@ function Pins({
               } as CSSProperties
             }
           >
-            <span
-              className={`grid size-[34px] place-items-center rounded-full border-3 border-page md:size-11 ${color}`}
-            >
-              <Icon aria-hidden="true" className="size-[15px] md:size-[19px]" />
-            </span>
+            <PinFace event={pin.event} />
             {pin === newestRelease && pin.shift === 0 && hasRoom(pin) && (
               <span className="absolute left-full hidden whitespace-nowrap pl-2 font-semibold text-sm md:inline">
                 {pin.event.label}
@@ -272,12 +281,30 @@ function Pins({
   )
 }
 
+function PinFace({ event }: { event: LineEvent }) {
+  if (event.kind === 'app') {
+    return event.app ? (
+      <span className="grid size-[34px] place-items-center md:size-11">
+        <AppLogo app={event.app} className="size-[30px] rounded-lg md:size-10 md:rounded-[11px]" />
+      </span>
+    ) : null
+  }
+  const { Icon, color } = LOOKS[event.kind as keyof typeof LOOKS]
+  return (
+    <span
+      className={`grid size-[34px] place-items-center rounded-full border-3 border-page md:size-11 ${color}`}
+    >
+      <Icon aria-hidden="true" className="size-[15px] md:size-[19px]" />
+    </span>
+  )
+}
+
 /** The same numbers as text, for screen readers. */
-const Table = memo(function Table({ line, events }: Data) {
+const Table = memo(function Table({ line, events, label }: Data & { label: string }) {
   return (
     <div className="sr-only">
       <table>
-        <caption>Orang aktif per hari</caption>
+        <caption>{label}</caption>
         <thead>
           <tr>
             <th scope="col">Hari</th>
