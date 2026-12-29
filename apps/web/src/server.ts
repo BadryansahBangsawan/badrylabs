@@ -4,6 +4,7 @@ import { withEdgeCache } from './server/edge'
 import { withHealth } from './server/health'
 import { withErrorShape } from './server/not-found'
 import { renderDocument } from './server/render'
+import { withSecurityHeaders } from './server/security'
 import { withSeo } from './server/seo'
 import { withVisits } from './server/visits'
 
@@ -22,4 +23,7 @@ const pages = import.meta.env.DEV
 
 const counted = withVisits(pages, { hq: env.HQ, keep: waitUntil })
 
-export default { fetch: withHealth(withErrorShape(counted)) }
+const answers = withHealth(withErrorShape(counted))
+
+// `vite dev` adds inline scripts of its own, which the policy would refuse.
+export default { fetch: import.meta.env.DEV ? answers : withSecurityHeaders(answers) }

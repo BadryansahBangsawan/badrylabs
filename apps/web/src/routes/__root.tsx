@@ -2,23 +2,9 @@ import gabarito from '@badrylabs/ui/fonts/gabarito-latin-800-normal.woff2?url'
 import geistMedium from '@badrylabs/ui/fonts/geist-latin-500-normal.woff2?url'
 import geistSemibold from '@badrylabs/ui/fonts/geist-latin-600-normal.woff2?url'
 import { createRootRoute, HeadContent, Outlet, useLocation } from '@tanstack/react-router'
+import { beforePaint } from '../shell/before-paint'
 import { ClientEntry } from '../shell/client-entry'
 import stylesheet from '../styles/app.css?url'
-
-/**
- * Runs before the first paint: allows motion and sets the opening pose, once per visit. The classes
- * are described in `styles/app.css`.
- */
-const beforePaint = `(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const page = document.documentElement.classList
-  page.add('gerak', 'siaga')
-  try {
-    if (location.pathname !== '/' || location.hash || sessionStorage.getItem('buka')) return
-    sessionStorage.setItem('buka', '1')
-    page.add('buka')
-  } catch {}
-})()`
 
 export const Route = createRootRoute({
   head: () => ({
@@ -53,7 +39,7 @@ function Root() {
     <html lang={english ? 'en' : 'id'}>
       <head>
         <HeadContent />
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant of this file */}
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant of this site */}
         <script dangerouslySetInnerHTML={{ __html: beforePaint }} />
       </head>
       <body>
