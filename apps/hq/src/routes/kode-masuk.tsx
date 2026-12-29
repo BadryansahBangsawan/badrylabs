@@ -19,7 +19,7 @@ const BOXES = Array.from({ length: LENGTH }, (_, index) => index)
 
 export const Route = createFileRoute('/kode-masuk')({
   validateSearch: (search): { cara?: 'pemulihan'; ke?: string } => ({
-    ...(search.cara === 'pemulihan' && { cara: 'pemulihan' }),
+    cara: search.cara === 'pemulihan' ? 'pemulihan' : undefined,
     ke: readWayBack(search.ke),
   }),
   beforeLoad: skipWhenSignedIn,

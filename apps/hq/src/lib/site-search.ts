@@ -14,9 +14,10 @@ export interface SiteSearch {
 export function readSiteSearch(raw: Record<string, unknown>): SiteSearch {
   const page = Number(raw.page)
   return {
-    ...(typeof raw.edit === 'string' && isAppSlug(raw.edit) && { edit: raw.edit }),
-    ...(typeof raw.story === 'string' && raw.story !== '' && { story: raw.story }),
-    ...((raw.show === 'new' || raw.show === 'archived') && { show: raw.show }),
-    ...(Number.isInteger(page) && page > 1 && { page }),
+    // Every key by name: the router fills a missing one from the raw address.
+    edit: typeof raw.edit === 'string' && isAppSlug(raw.edit) ? raw.edit : undefined,
+    story: typeof raw.story === 'string' && raw.story !== '' ? raw.story : undefined,
+    show: raw.show === 'new' || raw.show === 'archived' ? raw.show : undefined,
+    page: Number.isInteger(page) && page > 1 ? page : undefined,
   }
 }
