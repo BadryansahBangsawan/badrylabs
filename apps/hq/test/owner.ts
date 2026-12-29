@@ -86,3 +86,10 @@ export async function signedIn(uri: string) {
   const token = response.headers.get('set-auth-token') ?? ''
   return { ...browser, token, bearer: { authorization: `Bearer ${token}` } }
 }
+
+/** Creates the owner, signs in and calls the API as the phone does, with a bearer token. */
+export async function ownerApi() {
+  const { bearer } = await signedIn((await createOwner()).totpUri)
+  return (path: string, init: RequestInit = {}, bindings: Env = env) =>
+    api.request(`${ORIGIN}${path}`, { ...init, headers: { ...init.headers, ...bearer } }, bindings)
+}

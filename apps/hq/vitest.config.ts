@@ -19,6 +19,11 @@ export default defineConfig(async () => {
             TEST_MIGRATIONS: migrations,
             BETTER_AUTH_SECRET: 'test-only-secret-not-used-anywhere-else',
           },
+          // The live apps are not here; tests pass their own stubs where it matters.
+          serviceBindings: {
+            CATATKERJA: () => new Response(null, { status: 404 }),
+            CATATSALDO: () => new Response(null, { status: 404 }),
+          },
         },
       }),
     ],

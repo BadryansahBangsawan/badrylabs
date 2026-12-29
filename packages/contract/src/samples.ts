@@ -11,7 +11,15 @@ import type {
   OpsTotals,
 } from './ops'
 import type { Overview, OverviewApp, OverviewDetail } from './overview'
-import type { Alert, Alerts, Settings, SignedInDevice, SignedInDevices } from './owner'
+import type {
+  Alert,
+  Alerts,
+  HistoryItem,
+  HistoryPage,
+  Settings,
+  SignedInDevice,
+  SignedInDevices,
+} from './owner'
 import type { DayValue, Site, SiteApp, SiteSnapshot } from './site'
 import type { PublicStoryReceipt, StoriesPage, Story } from './stories'
 
@@ -280,6 +288,38 @@ const signedInDevices: SignedInDevices = {
   items: [signedIn, { ...signedIn, id: 'ses_2', current: false, userAgent: 'badrylabs-hq/1.0' }],
 }
 
+const change: HistoryItem = {
+  id: 'aud_1',
+  source: 'audit',
+  at: '2026-12-29T02:00:00Z',
+  actor: 'owner',
+  action: 'settings.save',
+  app: null,
+  target: null,
+  result: 'ok',
+  label: null,
+}
+
+const history: HistoryPage = {
+  items: [
+    change,
+    {
+      id: 'evt_down',
+      source: 'event',
+      at: '2026-12-08T20:12:00Z',
+      actor: 'system',
+      action: 'down',
+      app: 'catatkerja',
+      target: null,
+      result: null,
+      label: 'Server mati',
+    },
+  ],
+  page: 1,
+  pageSize: 20,
+  total: 2,
+}
+
 const account: OpsAccount = {
   id: 'usr_1',
   name: 'Rina Lestari',
@@ -497,6 +537,17 @@ export const samples = {
     } satisfies Alerts,
     error: errors.server,
   },
+  getHistory: {
+    normal: history,
+    empty: { items: [], page: 1, pageSize: 20, total: 0 } satisfies HistoryPage,
+    long: {
+      ...history,
+      items: [{ ...change, action: 'organization.freeze', target: longBusiness }],
+      total: 12_480,
+    } satisfies HistoryPage,
+    error: errors.signedOut,
+  },
+  getSettings: { normal: settings, error: errors.signedOut },
   saveSettings: {
     normal: settings,
     error: fail('invalid_request', 'Nomor WhatsApp pakai kode negara.', 'contacts.whatsapp'),
@@ -518,6 +569,10 @@ export const samples = {
   runAction: {
     normal: done,
     error: fail('totp_required', 'Kodenya salah atau sudah lewat.', 'totp'),
+  },
+  getHeartbeat: {
+    normal: { lastRunAt: checkedAt, ageSeconds: 120 },
+    error: errors.server,
   },
   opsHealth: { normal: health, error: errors.secret },
   opsTotals: { normal: totals, error: errors.secret },

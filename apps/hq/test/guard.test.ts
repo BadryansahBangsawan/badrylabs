@@ -14,10 +14,13 @@ const call = (method: string, path: string, headers: Record<string, string> = {}
 
 const code = async (response: Response) => ApiError.parse(await response.json()).error.code
 
+/** Open on purpose. The check on bbserver has no session, and it reads only a time. */
+const OPEN = new Set(['/api/heartbeat'])
+
 /** What this app serves and what the contract promises the owner, so neither can be forgotten. */
 const ownerRoutes = [
   ...api.routes
-    .filter((route) => !route.path.startsWith('/api/auth/'))
+    .filter((route) => !route.path.startsWith('/api/auth/') && !OPEN.has(route.path))
     .map((route) => [route.method === 'ALL' ? 'GET' : route.method, route.path]),
   ...Object.values(endpoints)
     .filter((endpoint) => endpoint.auth === 'owner')

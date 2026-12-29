@@ -9,3 +9,4 @@ export function createDb(d1: D1Database | D1DatabaseSession) {
   return drizzle(d1 as D1Database, { schema })
 }
 export type Db = ReturnType<typeof createDb>
+export { type Backup, restoreStatements } from './restore'

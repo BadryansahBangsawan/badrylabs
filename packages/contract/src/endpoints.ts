@@ -15,6 +15,9 @@ import {
   Alerts,
   DeviceRegistration,
   DeviceRemoval,
+  Heartbeat,
+  HistoryPage,
+  HistoryQuery,
   Settings,
   SettingsInput,
   SignedInDevices,
@@ -34,8 +37,11 @@ export interface Endpoint {
   method: 'get' | 'post' | 'put' | 'patch' | 'delete'
   /** OpenAPI form: `/stories/{id}`. */
   path: string
-  /** `web`: the public Worker over its service binding. `owner`: session. `hq`: app secret. */
-  auth: 'web' | 'owner' | 'hq'
+  /**
+   * `web`: the public Worker over its service binding. `owner`: session. `hq`: app secret.
+   * `public`: anyone, for answers that hold nothing private.
+   */
+  auth: 'web' | 'owner' | 'hq' | 'public'
   status: 200 | 201 | 204
   query?: z.ZodObject
   params?: Record<string, z.ZodType | 'string'>
@@ -128,6 +134,21 @@ export const endpoints = {
     status: 200,
     response: Alerts,
   },
+  getHistory: {
+    method: 'get',
+    path: '/api/v1/history',
+    auth: 'owner',
+    status: 200,
+    query: HistoryQuery,
+    response: HistoryPage,
+  },
+  getSettings: {
+    method: 'get',
+    path: '/api/v1/settings',
+    auth: 'owner',
+    status: 200,
+    response: Settings,
+  },
   saveSettings: {
     method: 'put',
     path: '/api/v1/settings',
@@ -201,6 +222,13 @@ export const endpoints = {
     body: ActionRequest,
     response: OpsActionResult,
     idempotent: true,
+  },
+  getHeartbeat: {
+    method: 'get',
+    path: '/api/heartbeat',
+    auth: 'public',
+    status: 200,
+    response: Heartbeat,
   },
   opsHealth: {
     method: 'get',
