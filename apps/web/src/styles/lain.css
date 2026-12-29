@@ -69,8 +69,14 @@
     margin-top: calc(8 * var(--u));
     color: #33353b;
   }
+  /* On a short phone the rows keep their height for a finger, so the picture gives way. */
   .gambar {
-    max-width: calc(350 * var(--u));
+    max-width: min(
+      350 *
+      var(--u),
+      (100svh - 327 * var(--u) - 5 * max(44px, 44 * var(--u)) - 34px) *
+      1.6
+    );
     margin-top: calc(8 * var(--u));
     border-radius: calc(26 * var(--u));
     overflow: hidden;

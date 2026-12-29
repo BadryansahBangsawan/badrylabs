@@ -2,7 +2,7 @@
 .tutup {
   --huruf: 58;
   --k: var(--color-wordmark);
-  --w: min(100vw / 390, 1.25 * var(--u));
+  --w: min(100vw / 390, 1.08 * var(--u));
   background: var(--color-opening);
 
   .kontak {
