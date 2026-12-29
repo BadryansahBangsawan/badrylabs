@@ -235,6 +235,27 @@ export const appErrors = sqliteTable(
   (t) => [index('app_errors_first_at').on(t.firstAt), index('app_errors_last_at').on(t.lastAt)],
 )
 
+/**
+ * Reviews from Play, which only hands out those of the last week. The writer's name is never
+ * stored; `at` is when the review was last written, and it is removed 12 months later.
+ */
+export const playReviews = sqliteTable(
+  'play_reviews',
+  {
+    app: text('app').notNull(),
+    reviewId: text('review_id').notNull(),
+    stars: integer('stars').notNull(),
+    text: text('text').notNull(),
+    version: text('version').notNull(),
+    at: time('at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.app, t.reviewId] }),
+    index('play_reviews_app_at').on(t.app, t.at),
+    index('play_reviews_at').on(t.at),
+  ],
+)
+
 export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: json('value').notNull(),
