@@ -2,6 +2,7 @@
 import type { ApiError, AppSlug, DayValue, Overview, OverviewApp } from '@badrylabs/contract'
 import { samples } from '@badrylabs/contract/samples'
 import { wibDay } from '../lib/format'
+import { SampleSite } from './samples-site'
 
 const DAY_MS = 86_400_000
 const MINUTE_MS = 60_000
@@ -163,15 +164,26 @@ function detailOf(
   }
 }
 
+/** One site per kind of day, so a change stays until the page is loaded again. */
+const sites = new Map<string | undefined, SampleSite>()
+
 /** Answers like the API would. The cookie `contoh` picks another day than the normal one. */
 export async function sampleAnswer(
   path: string,
   name: string | undefined,
   now: number,
+  method = 'GET',
+  body?: unknown,
 ): Promise<Response> {
   if (name === 'gagal') return Response.json(error satisfies ApiError, { status: 500 })
   if (name === 'lambat') await new Promise((resolve) => setTimeout(resolve, 3000))
-  const query = new URL(path, 'https://contoh.invalid').searchParams
+  const { pathname, searchParams: query } = new URL(path, 'https://contoh.invalid')
+  if (/^\/api\/v1\/(site|stories)\b/.test(pathname)) {
+    const site = sites.get(name) ?? new SampleSite(name, now)
+    sites.set(name, site)
+    const { status, json } = site.answer(method, path, body, now)
+    return Response.json(json, { status })
+  }
   const app = query.get('app') as AppSlug | null
   return Response.json(sampleOverview({ app, days: Number(query.get('days')) }, name, now))
 }
