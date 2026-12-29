@@ -38,6 +38,28 @@ for (const viewport of [PHONE, LAPTOP]) {
   })
 }
 
+test('one loop moves the ball, however often its state changes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const ask = window.requestAnimationFrame.bind(window)
+    const asked = new Map<FrameRequestCallback, number>()
+    const seen = { most: 0 }
+    Object.assign(window, { seen })
+    window.requestAnimationFrame = (run) => {
+      asked.set(run, (asked.get(run) ?? 0) + 1)
+      seen.most = Math.max(seen.most, asked.get(run) ?? 0)
+      return ask((now) => {
+        asked.set(run, (asked.get(run) ?? 1) - 1)
+        run(now)
+      })
+    }
+  })
+  await open(page)
+  for (const scene of ['lain', 'garis', 'sakelar', 'tutup']) await visit(page, scene)
+  expect(
+    await page.evaluate(() => (window as unknown as { seen: { most: number } }).seen.most),
+  ).toBe(1)
+})
+
 test('CatatBerkas shows its own logo in the bar and in its scene', async ({ page }) => {
   await open(page)
   for (const place of ['.bar a[href="#catatberkas"]', '.berkas [data-merek]']) {

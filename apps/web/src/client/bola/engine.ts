@@ -371,8 +371,9 @@ export class Engine {
     if (this.last) this.watchPace(gap)
     this.last = now
     // Two frames can carry the same time; a speed is a distance divided by it.
-    if (this.step(Math.min(Math.max(gap, STEP), 1 / 20)))
-      this.frame = requestAnimationFrame(this.tick)
+    const moving = this.step(Math.min(Math.max(gap, STEP), 1 / 20))
+    // A change of state in the step has asked for the next frame already; two would never end.
+    if (moving && !this.frame) this.frame = requestAnimationFrame(this.tick)
   }
 
   /** docs/motion.md: over 24 ms on average in the first 60 frames is a slow device. */
