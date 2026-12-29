@@ -121,8 +121,19 @@
       font-size: max(14px, 15 * var(--u));
     }
   }
-  &.memotret .pdf {
+  &:is(.memotret, .jadi) .pdf {
     display: flex;
+  }
+  /* The result without a movement, see `client/tenang.ts`. */
+  &.jadi {
+    .kertas {
+      rotate: 0deg;
+      scale: 0.68;
+      transform-origin: 50% 0;
+    }
+    .tepi {
+      opacity: 0;
+    }
   }
   .ikon-pdf {
     display: grid;
@@ -183,6 +194,9 @@
       width: calc(520 * var(--u));
       height: calc(690 * var(--u));
       rotate: 0deg;
+    }
+    &.jadi .kertas {
+      scale: 1;
     }
     .surat {
       padding: calc(54 * var(--u)) calc(52 * var(--u));

@@ -37,3 +37,19 @@ if (root.classList.contains('gerak') && document.querySelector('#bola')) {
     }
   })
 }
+
+// Without motion the controls of the scenes still answer, each with its end state.
+if (!root.classList.contains('gerak') && document.querySelector('#bola')) {
+  const near = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some(({ isIntersecting }) => isIntersecting)) return
+      near.disconnect()
+      import('./tenang').then(({ mulai }) => mulai()).catch(() => {})
+    },
+    { rootMargin: '50% 0px' },
+  )
+  for (const id of ['saldo', 'berkas', 'pairdraw', 'awet']) {
+    const scene = document.querySelector(`[data-adegan="${id}"]`)
+    if (scene) near.observe(scene)
+  }
+}

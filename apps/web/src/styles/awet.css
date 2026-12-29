@@ -101,6 +101,10 @@
       height: var(--bola);
       pointer-events: none;
     }
+    :focus-visible ~ .stasiun {
+      outline: 3px solid var(--k);
+      outline-offset: 4px;
+    }
     .ikon {
       z-index: 2;
       padding: calc(25 * var(--u));

@@ -36,6 +36,7 @@
     height: calc(624 * var(--b));
   }
   .ujung {
+    touch-action: pan-y;
     position: absolute;
     top: 0;
     left: calc(372 * var(--b));
