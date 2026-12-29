@@ -12,7 +12,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "dev": "bun run --filter './apps/*' dev",
-    "build": "bun run --filter './apps/*' build"
+    "build": "bun run --filter './apps/*' build",
+    "size": "bun scripts/size-budget.ts apps/web"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

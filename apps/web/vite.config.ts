@@ -4,6 +4,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { buildDefines } from '../../scripts/build-info'
+import { bundleGraph } from '../../scripts/bundle-graph'
 
 export default defineConfig({
   define: buildDefines(import.meta.dirname),
@@ -14,5 +15,6 @@ export default defineConfig({
     tanstackStart(),
     viteReact(),
     tailwindcss(),
+    bundleGraph(import.meta.dirname),
   ],
 })
