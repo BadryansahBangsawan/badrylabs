@@ -1,13 +1,12 @@
 import { createDb, schema } from '@badrylabs/db'
 import { APIError } from 'better-auth/api'
-import { eq, sql } from 'drizzle-orm'
+import { sql } from 'drizzle-orm'
 import type { Context } from 'hono'
 import { fail } from '../fail'
 import { createAuth } from './auth'
 import type { OwnerEnv } from './guard'
+import { countTry, forgetTries } from './tries'
 
-const TRIES = 5
-const TRIES_SECONDS = 15 * 60
 /** Longer than the library accepts one code. */
 const CODE_SECONDS = 2 * 60
 
@@ -25,31 +24,9 @@ export async function freshTotp(c: Context<OwnerEnv>, code: unknown): Promise<Re
   const db = createDb(c.env.DB)
   const now = Date.now()
 
-  // Counted before the check, in one statement, so guesses sent at once are all counted.
   const tries = `totp-tries:${userId}`
-  const over = sql`${verification.expiresAt} <= ${now}`
-  const [counted] = await db
-    .insert(verification)
-    .values({
-      id: tries,
-      identifier: tries,
-      value: '1',
-      expiresAt: new Date(now + TRIES_SECONDS * 1000),
-    })
-    .onConflictDoUpdate({
-      target: verification.id,
-      set: {
-        value: sql`case when ${over} then 1 else ${verification.value} + 1 end`,
-        expiresAt: sql`case when ${over} then ${now + TRIES_SECONDS * 1000} else ${verification.expiresAt} end`,
-      },
-    })
-    .returning({ value: verification.value, expiresAt: verification.expiresAt })
-  if (!counted || Number(counted.value) > TRIES) {
-    const wait = Math.ceil(((counted?.expiresAt.getTime() ?? now) - now) / 1000)
-    return fail(429, 'rate_limited', 'Terlalu sering. Coba lagi nanti.', 'totp', {
-      'retry-after': String(Math.max(wait, 1)),
-    })
-  }
+  const refused = await countTry(db, tries, 'totp')
+  if (refused) return refused
 
   const auth = createAuth(c.env, new URL(c.req.url).origin)
   try {
@@ -61,7 +38,9 @@ export async function freshTotp(c: Context<OwnerEnv>, code: unknown): Promise<Re
   }
 
   const used = `totp-used:${userId}:${code}`
-  await db.delete(verification).where(sql`${verification.id} = ${used} and ${over}`)
+  await db
+    .delete(verification)
+    .where(sql`${verification.id} = ${used} and ${verification.expiresAt} <= ${now}`)
   const claimed = await db
     .insert(verification)
     .values({
@@ -74,6 +53,6 @@ export async function freshTotp(c: Context<OwnerEnv>, code: unknown): Promise<Re
     .returning({ id: verification.id })
   if (claimed.length === 0) return wrong()
 
-  await db.delete(verification).where(eq(verification.id, tries))
+  await forgetTries(db, tries)
   return null
 }
