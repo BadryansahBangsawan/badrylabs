@@ -47,6 +47,10 @@ describe('what search engines read', () => {
     expect(all).toContain('<loc>https://badrylabs.com/en</loc>')
     const live = await (await get('/sitemap.xml')).text()
     expect(live).toContain('<loc>https://badrylabs.com/</loc>')
+    expect(live).toContain(
+      '<loc>https://badrylabs.com/privasi</loc><xhtml:link rel="alternate" hreflang="id" href="https://badrylabs.com/privasi"/><xhtml:link rel="alternate" hreflang="en" href="https://badrylabs.com/en/privacy"/>',
+    )
+    expect(live).toContain('<loc>https://badrylabs.com/en/privacy</loc>')
     expect(await (await get('/robots.txt')).text()).toContain(
       'Sitemap: https://badrylabs.com/sitemap.xml',
     )

@@ -119,7 +119,7 @@ export const PAGES: SitePage[] = [
   },
   {
     path: '/privasi',
-    live: none,
+    live: { id: true, en: true },
     text: {
       id: {
         title: 'Privasi di badry.labs',
