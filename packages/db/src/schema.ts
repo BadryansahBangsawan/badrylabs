@@ -209,3 +209,14 @@ export const settings = sqliteTable('settings', {
   value: json('value').notNull(),
   updatedAt: time('updated_at').notNull(),
 })
+
+/** Requests per caller and time window. `key` holds a salted hash, never an address. */
+export const rateLimits = sqliteTable(
+  'rate_limits',
+  {
+    key: text('key').notNull(),
+    window: integer('window').notNull(),
+    count: integer('count').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.window] })],
+)

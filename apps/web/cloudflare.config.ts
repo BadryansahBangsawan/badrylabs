@@ -11,6 +11,8 @@ export default defineConfig({
     env: {
       // Only web reaches this entrypoint: hq's public address does not serve it.
       HQ: bindings.worker({ worker: 'badrylabs-hq', exportName: 'SiteEntrypoint' }),
+      // Written by hq, only read here. Same namespace as in apps/hq/cloudflare.config.ts.
+      SNAPSHOT: bindings.kv({ id: 'badrylabs-site-snapshot' }),
     },
   },
 })

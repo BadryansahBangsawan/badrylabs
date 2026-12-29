@@ -21,6 +21,7 @@ describe('openapi.json', () => {
         'GET /api/v1/stories',
         'GET /api/v1/stories/{id}',
         'PATCH /api/v1/stories/{id}',
+        'DELETE /api/v1/stories/{id}',
         'GET /api/v1/site',
         'PUT /api/v1/site',
         'POST /api/v1/site/publish',

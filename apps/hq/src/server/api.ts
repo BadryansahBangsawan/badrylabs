@@ -9,6 +9,8 @@ import { heartbeatRoutes } from './routes/heartbeat'
 import { historyRoutes } from './routes/history'
 import { overviewRoutes } from './routes/overview'
 import { settingsRoutes } from './routes/settings'
+import { siteRoutes } from './routes/site'
+import { storyRoutes } from './routes/stories'
 
 /** Every HTTP route of the dashboard and the Android app hangs off this app. */
 export const api = new OpenAPIHono<{ Bindings: Env }>().basePath('/api')
@@ -24,3 +26,5 @@ api.route('/v1', alertRoutes)
 api.route('/v1', settingsRoutes)
 api.route('/v1', historyRoutes)
 api.route('/', heartbeatRoutes)
+api.route('/v1/site', siteRoutes)
+api.route('/v1/stories', storyRoutes)

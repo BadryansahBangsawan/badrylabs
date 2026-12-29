@@ -23,6 +23,9 @@ async function hqWorker() {
     modules: true,
     script: bundle.outputFiles[0]?.text ?? '',
     d1Databases: { DB: DATABASE.id },
+    bindings: { TURNSTILE_SECRET_KEY: 'test-secret' },
+    // Stands in for Turnstile: nothing in the tests leaves the machine.
+    outboundService: () => Response.json({ success: true }),
   }
 }
 

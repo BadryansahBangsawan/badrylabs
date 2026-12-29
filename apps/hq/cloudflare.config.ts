@@ -26,6 +26,8 @@ export default defineConfig({
       // The operations APIs of the two live apps, reached without the public internet.
       CATATKERJA: bindings.worker({ worker: 'catatkerja-api' }),
       CATATSALDO: bindings.worker({ worker: 'catatsaldo-api' }),
+      // The published site. web binds the same namespace; scripts/database.test.ts keeps them equal.
+      SNAPSHOT: bindings.kv({ id: 'badrylabs-site-snapshot' }),
     },
   },
 })

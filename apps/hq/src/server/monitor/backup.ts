@@ -7,9 +7,18 @@ const KEEP_CHECKS_DAYS = 90
 
 /**
  * Left out on purpose. A restore must not bring back a signed-out session (and the push token that
- * hangs on it), a one-time code, or the visitor hashes that are meant to be gone by morning.
+ * hangs on it), a one-time code, or the visitor hashes that are meant to be gone by morning. The
+ * limits hold such hashes too, and the salt in `settings` would undo them.
  */
-const SKIPPED = ['d1_migrations', 'session', 'devices', 'verification', 'rate_limit', 'visit_seen']
+const SKIPPED = [
+  'd1_migrations',
+  'session',
+  'devices',
+  'verification',
+  'rate_limit',
+  'rate_limits',
+  'visit_seen',
+]
 
 const keyOf = (day: string) => `backup/${day}.json.gz`
 
@@ -24,7 +33,11 @@ async function exportTables(env: Env): Promise<Backup['tables']> {
     .sort((a, b) => Number(b === 'user') - Number(a === 'user') || a.localeCompare(b))
   // One batch is one transaction: all tables are from the same moment.
   const rows = await env.DB.batch<Record<string, unknown>>(
-    names.map((name) => env.DB.prepare(`SELECT * FROM "${name}"`)),
+    names.map((name) =>
+      env.DB.prepare(
+        `SELECT * FROM "${name}"${name === 'settings' ? " WHERE key <> 'visit_salt'" : ''}`,
+      ),
+    ),
   )
   return names.map((name, i) => ({ name, rows: rows[i]?.results ?? [] }))
 }

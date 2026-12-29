@@ -1,27 +1,40 @@
-import { type ApiError, type ErrorCode, PublicStory } from '@badrylabs/contract'
+import { PublicStory, PublicVisit } from '@badrylabs/contract'
 import { createDb, schema } from '@badrylabs/db'
 import { eq } from 'drizzle-orm'
-import { type Context, Hono } from 'hono'
+import { Hono } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
+import { fail, sha256 } from './http'
 import { notFound } from './not-found'
+import { recordVisit } from './record-visit'
+import { passesTurnstile } from './turnstile'
+import { visitorHash, withinLimit } from './visitor'
 
-type AppContext = Context<{ Bindings: Env }>
-
-const fail = (c: AppContext, status: 400 | 409, code: ErrorCode, message: string, field?: string) =>
-  c.json({ error: { code, message, field } } satisfies ApiError, status)
-
-async function sha256(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
-}
+const STORIES_PER_HOUR = 5
 
 /** What the public site may ask of hq. Served only to web, see site-entrypoint.ts. */
 export const siteApi = new Hono<{ Bindings: Env }>().basePath('/api/public')
 
 siteApi.notFound(notFound)
+siteApi.use(
+  bodyLimit({
+    maxSize: 16 * 1024,
+    onError: (c) => fail(c, 400, 'invalid_request', 'Ceritanya kepanjangan.', 'text'),
+  }),
+)
+
+async function storedStory(env: Env, key: string) {
+  const [stored] = await createDb(env.DB)
+    .select({ id: schema.stories.id, requestHash: schema.stories.requestHash })
+    .from(schema.stories)
+    .where(eq(schema.stories.idempotencyKey, key))
+  return stored
+}
 
 siteApi.post('/stories', async (c) => {
   const key = c.req.header('idempotency-key')
-  if (!key) return fail(c, 400, 'invalid_request', 'Kirim ulang dari formulirnya.')
+  if (!key || key.length < 8 || key.length > 100) {
+    return fail(c, 400, 'invalid_request', 'Kirim ulang dari formulirnya.')
+  }
 
   const parsed = PublicStory.safeParse(await c.req.json().catch(() => null))
   if (!parsed.success) {
@@ -29,11 +42,41 @@ siteApi.post('/stories', async (c) => {
     return fail(c, 400, 'invalid_request', 'Ada isian yang belum pas.', field)
   }
 
-  const { text, name, contact, locale } = parsed.data
+  const { text, name, contact, locale, turnstileToken, website } = parsed.data
+  const botCheckFailed = () =>
+    fail(c, 403, 'bot_check_failed', 'Cek anti-bot gagal. Muat ulang halaman, lalu kirim lagi.')
+  if (website) return botCheckFailed()
+
   const requestHash = await sha256(JSON.stringify([text, name, contact, locale]))
-  const db = createDb(c.env.DB)
+  const answer = (stored: { id: string; requestHash: string }) =>
+    stored.requestHash === requestHash
+      ? c.json({ id: stored.id }, 201)
+      : fail(c, 409, 'conflict', 'Cerita ini sudah berubah, kirim sekali lagi.')
+
+  // A story already taken answers again without spending quota or a used bot-check token.
+  const known = await storedStory(c.env, key)
+  if (known) return answer(known)
+
+  const ip = c.req.header('x-client-ip') ?? ''
+  const caller = await visitorHash(c.env, ip)
+  if (!(await withinLimit(c.env, `story:${caller}`, STORIES_PER_HOUR, 3_600_000))) {
+    c.header('retry-after', '3600')
+    return fail(c, 429, 'rate_limited', 'Terlalu sering. Coba lagi sejam lagi.')
+  }
+
+  try {
+    if (!(await passesTurnstile(c.env, turnstileToken, ip, key))) {
+      // The twin of this request may have spent the token and stored the story meanwhile.
+      const twin = await storedStory(c.env, key)
+      return twin ? answer(twin) : botCheckFailed()
+    }
+  } catch (error) {
+    console.error(JSON.stringify({ message: 'turnstile_failed', error: (error as Error).message }))
+    return fail(c, 503, 'app_unavailable', 'Cerita belum bisa dikirim. Coba lagi sebentar.')
+  }
+
   // The unique index on the key makes two requests at once end as one row.
-  await db
+  await createDb(c.env.DB)
     .insert(schema.stories)
     .values({
       id: crypto.randomUUID(),
@@ -46,13 +89,14 @@ siteApi.post('/stories', async (c) => {
       createdAt: new Date(),
     })
     .onConflictDoNothing({ target: schema.stories.idempotencyKey })
-  const [stored] = await db
-    .select({ id: schema.stories.id, requestHash: schema.stories.requestHash })
-    .from(schema.stories)
-    .where(eq(schema.stories.idempotencyKey, key))
+  const stored = await storedStory(c.env, key)
+  return stored ? answer(stored) : fail(c, 500, 'internal', 'Ada yang rusak di server.')
+})
 
-  if (stored?.requestHash !== requestHash) {
-    return fail(c, 409, 'conflict', 'Cerita ini sudah berubah, kirim sekali lagi.')
-  }
-  return c.json({ id: stored.id }, 201)
+siteApi.post('/visits', async (c) => {
+  const visit = PublicVisit.safeParse(await c.req.json().catch(() => null))
+  if (!visit.success) return fail(c, 400, 'invalid_request', 'Isiannya tidak dikenal.')
+  const ip = c.req.header('x-client-ip') ?? ''
+  await recordVisit(c.env, visit.data, ip, c.req.header('x-client-agent') ?? '')
+  return c.body(null, 204)
 })

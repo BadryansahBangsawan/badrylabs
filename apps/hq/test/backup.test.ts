@@ -26,6 +26,12 @@ async function seed() {
   await db.insert(schema.account).values({ id: 'a', accountId: 'u', providerId: 'p', userId: 'u' })
   await db.insert(schema.stories).values(story)
   await db.insert(schema.visitSeen).values({ day: '2026-12-29', path: '/', hash: 'h' })
+  await db.insert(schema.rateLimits).values({ key: 'visit:h', window: 1, count: 1 })
+  const updatedAt = NOW
+  await db.insert(schema.settings).values([
+    { key: 'visit_salt', value: { day: '2026-12-29', salt: 's' }, updatedAt },
+    { key: 'contacts', value: {}, updatedAt },
+  ])
 }
 
 describe('nightly backup', () => {
@@ -41,6 +47,8 @@ describe('nightly backup', () => {
     expect(await db.select().from(schema.account)).toHaveLength(1)
     expect(await db.select().from(schema.session)).toHaveLength(0)
     expect(await db.select().from(schema.visitSeen)).toHaveLength(0)
+    expect(await db.select().from(schema.rateLimits)).toHaveLength(0)
+    expect(await db.select().from(schema.settings)).toMatchObject([{ key: 'contacts' }])
   })
 
   it('keeps thirty days', async () => {

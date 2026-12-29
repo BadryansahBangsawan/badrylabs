@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as NgobrolRouteImport } from './routes/ngobrol'
 import { Route as TerkirimRouteImport } from './routes/terkirim'
-import { Route as ApiStoriesRouteImport } from './routes/api/stories'
 import { Route as EnSplatRouteImport } from './routes/en/$'
 import { Route as EnNgobrolRouteImport } from './routes/en/ngobrol'
 import { Route as EnTerkirimRouteImport } from './routes/en/terkirim'
@@ -38,11 +37,6 @@ const TerkirimRoute = TerkirimRouteImport.update({
   path: '/terkirim',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiStoriesRoute = ApiStoriesRouteImport.update({
-  id: '/api/stories',
-  path: '/api/stories',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const EnSplatRoute = EnSplatRouteImport.update({
   id: '/en/$',
   path: '/en/$',
@@ -64,7 +58,6 @@ export interface FileRoutesByFullPath {
   '/$': typeof SplatRoute
   '/ngobrol': typeof NgobrolRoute
   '/terkirim': typeof TerkirimRoute
-  '/api/stories': typeof ApiStoriesRoute
   '/en/$': typeof EnSplatRoute
   '/en/ngobrol': typeof EnNgobrolRoute
   '/en/terkirim': typeof EnTerkirimRoute
@@ -74,7 +67,6 @@ export interface FileRoutesByTo {
   '/$': typeof SplatRoute
   '/ngobrol': typeof NgobrolRoute
   '/terkirim': typeof TerkirimRoute
-  '/api/stories': typeof ApiStoriesRoute
   '/en/$': typeof EnSplatRoute
   '/en/ngobrol': typeof EnNgobrolRoute
   '/en/terkirim': typeof EnTerkirimRoute
@@ -85,7 +77,6 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/ngobrol': typeof NgobrolRoute
   '/terkirim': typeof TerkirimRoute
-  '/api/stories': typeof ApiStoriesRoute
   '/en/$': typeof EnSplatRoute
   '/en/ngobrol': typeof EnNgobrolRoute
   '/en/terkirim': typeof EnTerkirimRoute
@@ -97,7 +88,6 @@ export interface FileRouteTypes {
     | '/$'
     | '/ngobrol'
     | '/terkirim'
-    | '/api/stories'
     | '/en/$'
     | '/en/ngobrol'
     | '/en/terkirim'
@@ -107,7 +97,6 @@ export interface FileRouteTypes {
     | '/$'
     | '/ngobrol'
     | '/terkirim'
-    | '/api/stories'
     | '/en/$'
     | '/en/ngobrol'
     | '/en/terkirim'
@@ -117,7 +106,6 @@ export interface FileRouteTypes {
     | '/$'
     | '/ngobrol'
     | '/terkirim'
-    | '/api/stories'
     | '/en/$'
     | '/en/ngobrol'
     | '/en/terkirim'
@@ -128,7 +116,6 @@ export interface RootRouteChildren {
   SplatRoute: typeof SplatRoute
   NgobrolRoute: typeof NgobrolRoute
   TerkirimRoute: typeof TerkirimRoute
-  ApiStoriesRoute: typeof ApiStoriesRoute
   EnSplatRoute: typeof EnSplatRoute
   EnNgobrolRoute: typeof EnNgobrolRoute
   EnTerkirimRoute: typeof EnTerkirimRoute
@@ -164,13 +151,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TerkirimRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/stories': {
-      id: '/api/stories'
-      path: '/api/stories'
-      fullPath: '/api/stories'
-      preLoaderRoute: typeof ApiStoriesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/en/$': {
       id: '/en/$'
       path: '/en/$'
@@ -200,7 +180,6 @@ const rootRouteChildren: RootRouteChildren = {
   SplatRoute: SplatRoute,
   NgobrolRoute: NgobrolRoute,
   TerkirimRoute: TerkirimRoute,
-  ApiStoriesRoute: ApiStoriesRoute,
   EnSplatRoute: EnSplatRoute,
   EnNgobrolRoute: EnNgobrolRoute,
   EnTerkirimRoute: EnTerkirimRoute,

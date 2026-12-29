@@ -1,3 +1,6 @@
+import { syncGithub } from '../github'
+import { forgetVisitors } from '../record-visit'
+import { copyToKv } from '../site'
 import { backUpIfDue } from './backup'
 import { queuePending } from './deliver'
 import { checkHealth } from './health'
@@ -20,6 +23,13 @@ export async function runTick(env: Env, now: Date) {
   await run('alerts', () => queuePending(env))
   // What the outside check reads: a run counts when it checked the apps and queued the alerts.
   if (failed.length === 0) await run('heartbeat', () => beat(env, now))
+  if (now.getUTCMinutes() < 5) {
+    // The first of these runs in a WIB day is at midnight.
+    await run('visitors', () => forgetVisitors(env, now.getTime()))
+    await run('github', () => syncGithub(env, now.getTime()))
+    // Puts the new changes line on the site, and repairs a publication whose copy failed.
+    await run('site', () => copyToKv(env))
+  }
   // Once an hour; the run of 16:55 UTC (23:55 WIB) is the last one of the day.
   if (now.getUTCMinutes() >= 55) await run('snapshot', () => snapshotTotals(env, now))
   await run('backup', () => backUpIfDue(env, now))

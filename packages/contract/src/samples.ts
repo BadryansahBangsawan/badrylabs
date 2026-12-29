@@ -500,6 +500,7 @@ export const samples = {
     normal: { ...story, state: 'answered' } satisfies Story,
     error: fail('not_found', 'Cerita ini sudah dihapus.'),
   },
+  deleteStory: { normal: ok, error: fail('not_found', 'Cerita ini sudah dihapus.') },
   getSite: {
     normal: site,
     empty: {

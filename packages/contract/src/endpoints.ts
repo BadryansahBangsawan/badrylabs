@@ -104,6 +104,14 @@ export const endpoints = {
     body: StoryPatch,
     response: Story,
   },
+  deleteStory: {
+    method: 'delete',
+    path: '/api/v1/stories/{id}',
+    auth: 'owner',
+    status: 200,
+    params: id,
+    response: Ok,
+  },
   getSite: { method: 'get', path: '/api/v1/site', auth: 'owner', status: 200, response: Site },
   saveSite: {
     method: 'put',
