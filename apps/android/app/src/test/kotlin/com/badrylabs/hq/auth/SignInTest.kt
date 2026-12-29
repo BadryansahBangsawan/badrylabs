@@ -69,6 +69,18 @@ class SignInTest {
     }
 
     @Test
+    fun `signing in again ends the session before it on the server`() = runTest {
+        val session = store()
+        session.start("old-token")
+        val signIn = SignIn(api(session), session)
+        signIn.code(signIn.password("o@example.com", "p"), "123456")
+
+        val out = server.requests.single { it.url.encodedPath == "/api/auth/sign-out" }
+        assertEquals("Bearer old-token", out.headers[HttpHeaders.Authorization])
+        assertEquals("secret-token", session.token())
+    }
+
+    @Test
     fun `the token survives a restart and is not readable in the file`() = runTest {
         val session = store()
         val signIn = SignIn(api(session), session)
