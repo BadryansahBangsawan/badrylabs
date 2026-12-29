@@ -24,6 +24,8 @@ export type Event =
   | 'lelah'
   | 'sampai'
   | 'pasang'
+  /** let go without a throw */
+  | 'kembali'
 
 const table: Record<State, Partial<Record<Event, State>>> = {
   membuka: {
@@ -33,8 +35,14 @@ const table: Record<State, Partial<Record<Event, State>>> = {
     lepas: 'pulang',
     sampai: 'mengikuti',
   },
-  mengikuti: { pegang: 'dipegang', lepas: 'dilempar', loncat: 'melompat', pasang: 'terpasang' },
-  dipegang: { lepas: 'dilempar' },
+  mengikuti: {
+    pegang: 'dipegang',
+    lepas: 'dilempar',
+    loncat: 'melompat',
+    pasang: 'terpasang',
+    kembali: 'pulang',
+  },
+  dipegang: { lepas: 'dilempar', kembali: 'pulang' },
   dilempar: {
     pegang: 'dipegang',
     lepas: 'dilempar',
@@ -42,6 +50,7 @@ const table: Record<State, Partial<Record<Event, State>>> = {
     lelah: 'pulang',
     loncat: 'melompat',
     pasang: 'terpasang',
+    kembali: 'pulang',
   },
   pulang: {
     pegang: 'dipegang',

@@ -116,6 +116,8 @@ export class Engine {
     start: Point & { time: number }
     samples: (Point & { time: number })[]
   }
+  /** A finger that pulled past the end of a control and now draws the page. */
+  private drawn?: { y: number; scroll: number }
   private value = 0
   private touched = 0
 
@@ -151,7 +153,7 @@ export class Engine {
     element.addEventListener('pointerdown', this.grab)
     element.addEventListener('pointermove', this.drag)
     element.addEventListener('pointerup', this.release)
-    element.addEventListener('pointercancel', this.release)
+    element.addEventListener('pointercancel', this.cancel)
     element.addEventListener('click', this.click)
     element.addEventListener('keydown', this.key)
     element.addEventListener('blur', this.blur)
@@ -261,6 +263,13 @@ export class Engine {
       if (this.state !== 'membuka') this.state = 'mengikuti'
     }
     this.wake()
+  }
+
+  /** Measures again after a scene moved its own station; the ball goes there from where it is. */
+  private remeasure() {
+    const { current } = this
+    this.measure()
+    this.current = this.scenes.find(({ section }) => section === current?.section)
   }
 
   // The loop
@@ -431,10 +440,25 @@ export class Engine {
   private carry(dt: number) {
     const { ball, grip, world } = this
     if (!grip) return
+    const at = this.reach(grip.at)
     for (let left = dt; left > 1e-6; left -= STEP) {
-      this.toward(grip.at, HAND, Math.min(left, STEP))
+      this.toward(at, HAND, Math.min(left, STEP))
       hold(ball, world?.solids ?? [])
     }
+  }
+
+  /** Where the ball may be for a hand, in the window. */
+  private reach(hand: Point): Point & { sisa?: number } {
+    const { current } = this
+    if (!current?.adegan.batasi) return hand
+    const top = this.topOf(current)
+    const at = current.adegan.batasi({ x: hand.x, y: hand.y - top }, current.ukuran)
+    return { ...at, y: at.y + top }
+  }
+
+  /** Top of the stage of a scene in the window. */
+  private topOf(scene: Scene): number {
+    return scene.top - camera(this.stages, this.scroll)
   }
 
   private near(goal: Point, distance: number): boolean {
@@ -443,9 +467,19 @@ export class Engine {
   }
 
   private throw(dt: number) {
-    const { ball, world } = this
+    const { ball, world, current } = this
     if (!world) return
     this.clock += dt
+    if (current?.adegan.terbang) {
+      const top = this.topOf(current)
+      ball.y -= top
+      const { benturan, selesai } = current.adegan.terbang(ball, dt, current.ukuran)
+      ball.y += top
+      if (benturan) press(this.shape, benturan.speed, benturan.normal)
+      this.turn += (ball.vx / ball.r) * dt
+      if (selesai) this.send('lelah')
+      return
+    }
     const hit = fly(ball, world, dt)
     if (hit) press(this.shape, hit.speed, hit.normal)
     this.turn += (ball.vx / ball.r) * dt
@@ -523,9 +557,14 @@ export class Engine {
     element.setAttribute('aria-label', kendali?.nama ?? this.nama)
     if (kendali?.peran === 'slider') {
       element.setAttribute('role', 'slider')
-      element.setAttribute('aria-valuemin', '0')
-      element.setAttribute('aria-valuemax', '100')
-      element.setAttribute('aria-valuenow', String(Math.round(this.value * 100)))
+      const { dari, sampai, nilai } = kendali.tetap ?? {
+        dari: 0,
+        sampai: 100,
+        nilai: () => Math.round(this.value * 100),
+      }
+      element.setAttribute('aria-valuemin', String(dari))
+      element.setAttribute('aria-valuemax', String(sampai))
+      element.setAttribute('aria-valuenow', String(nilai()))
       element.setAttribute('aria-valuetext', kendali.arti(this.value))
       return
     }
@@ -561,6 +600,8 @@ export class Engine {
         x: ball.x,
         y: ball.y + shift - scene.top,
         r: ball.r,
+        vx: ball.vx,
+        vy: ball.vy,
         bebas: state === 'dipegang' || state === 'dilempar',
       },
       scene.ukuran,
@@ -611,7 +652,7 @@ export class Engine {
       solids: [],
     }
     if (!current) return world
-    const top = current.top - camera(this.stages, this.scroll)
+    const top = this.topOf(current)
     for (const solid of current.adegan.rintangan?.(current.ukuran) ?? []) {
       world.solids.push(
         solid.jenis === 'kotak'
@@ -647,6 +688,7 @@ export class Engine {
       start: at,
       samples: [at],
     }
+    this.current?.adegan.pegang?.()
     press(this.shape, 900, UP)
     this.send('pegang')
     this.wake()
@@ -654,14 +696,51 @@ export class Engine {
 
   private readonly drag = (event: PointerEvent) => {
     const { grip } = this
+    if (this.drawn) window.scrollTo(0, this.drawn.scroll - event.clientY + this.drawn.y)
     if (!grip) return
     grip.at = { x: event.clientX + grip.dx, y: event.clientY + grip.dy }
     grip.samples.push({ x: event.clientX, y: event.clientY, time: event.timeStamp })
     if (grip.samples.length > 12) grip.samples.shift()
+    if (event.pointerType === 'touch' && this.reach(grip.at).sisa) {
+      this.drawn = { y: event.clientY, scroll: window.scrollY }
+      this.drop()
+    }
     this.wake()
   }
 
+  /** The hand opens without a throw. */
+  private drop() {
+    if (!this.grip) return
+    this.grip = undefined
+    this.letGo()
+    Object.assign(this.ball, { vx: 0, vy: 0 })
+    this.send('kembali')
+  }
+
+  private letGo() {
+    const { current } = this
+    if (!current) return
+    current.adegan.lepas?.(current.ukuran)
+    this.settle()
+  }
+
+  /** A slider that keeps its value has moved its station. */
+  private settle() {
+    const kendali = this.current?.adegan.kendali
+    if (kendali?.peran !== 'slider' || !kendali.tetap) return
+    this.remeasure()
+    this.name()
+  }
+
+  /** The browser scrolls the page with this finger from here on. */
+  private readonly cancel = (event: PointerEvent) => {
+    this.touched = event.timeStamp
+    this.drawn = undefined
+    this.drop()
+  }
+
   private readonly release = (event: PointerEvent) => {
+    this.drawn = undefined
     const { grip, ball } = this
     if (!grip) return
     this.grip = undefined
@@ -677,6 +756,7 @@ export class Engine {
     const time = first ? (event.timeStamp - first.time) / 1000 : 0
     ball.vx = first && time > 0.004 ? (event.clientX - first.x) / time : 0
     ball.vy = first && time > 0.004 ? (event.clientY - first.y) / time : 0
+    this.letGo()
     this.send('lepas')
   }
 
@@ -687,14 +767,36 @@ export class Engine {
 
   private push() {
     const { current, ball } = this
-    const speed = current?.adegan.sentuh?.(current.ukuran) ?? { vx: 380, vy: -1250 }
-    Object.assign(ball, speed)
     press(this.shape, 1500, UP)
-    this.send('lepas')
+    const speed = current?.adegan.sentuh
+      ? current.adegan.sentuh(current.ukuran)
+      : { vx: 380, vy: -1250 }
+    if (speed) Object.assign(ball, speed)
+    this.send(speed ? 'lepas' : 'kembali')
+    this.wake()
   }
 
   private readonly key = (event: KeyboardEvent) => {
-    if (this.current?.adegan.kendali?.peran !== 'slider') return
+    const kendali = this.current?.adegan.kendali
+    if (kendali?.peran !== 'slider') return
+    if (kendali.tetap) {
+      const { dari, sampai, langkah, nilai, pilih } = kendali.tetap
+      const goal = {
+        ArrowUp: nilai() + langkah,
+        ArrowRight: nilai() + langkah,
+        ArrowDown: nilai() - langkah,
+        ArrowLeft: nilai() - langkah,
+        Home: dari,
+        End: sampai,
+      }[event.key]
+      if (goal === undefined) return
+      event.preventDefault()
+      pilih(Math.min(Math.max(goal, dari), sampai))
+      this.settle()
+      this.send('kembali')
+      this.wake()
+      return
+    }
     const { value } = this
     const to = {
       ArrowUp: value + 0.1,
