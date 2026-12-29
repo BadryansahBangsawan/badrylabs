@@ -1,5 +1,7 @@
 /** The running stack of one test file, with invented people and businesses. */
 import { createHmac } from 'node:crypto'
+import { mkdtempSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Miniflare } from 'miniflare'
 import { totp } from '../../apps/hq/test/totp'
 import {
@@ -18,12 +20,12 @@ import {
 
 export type D1 = Awaited<ReturnType<Miniflare['getD1Database']>>
 
-export const DIR = process.env.E2E_DIR ?? ''
+const RUN_DIR = process.env.E2E_DIR ?? ''
 export const REPOS: Repos = {
   catatkerja: process.env.CATATKERJA_DIR ?? '',
   catatsaldo: process.env.CATATSALDO_DIR ?? '',
 }
-if (!DIR || !REPOS.catatkerja) throw new Error('Run these with `bun run e2e:ops`.')
+if (!RUN_DIR || !REPOS.catatkerja) throw new Error('Run these with `bun run e2e:ops`.')
 
 export const origin = (name: keyof typeof PORTS) => `http://127.0.0.1:${PORTS[name]}`
 const PASSWORD = 'kata-sandi-e2e-123'
@@ -146,6 +148,8 @@ export async function startWorld() {
     kerjaAuth: secret(),
     saldoAuth: secret(),
   }
+  // Every file starts on empty databases of its own.
+  const DIR = mkdtempSync(join(RUN_DIR, 'world-'))
   const totpUri = prepare(DIR, REPOS, secrets)
   const workers = {
     catatkerja: await startApp(DIR, REPOS, 'catatkerja', secrets),
