@@ -8,6 +8,7 @@ import { errorRoutes } from './errors/routes'
 import { onError } from './log'
 import { notFound } from './not-found'
 import { alertRoutes } from './routes/alerts'
+import { appRoutes } from './routes/apps'
 import { deviceRoutes } from './routes/devices'
 import { heartbeatRoutes } from './routes/heartbeat'
 import { historyRoutes } from './routes/history'
@@ -29,6 +30,7 @@ api.route('/auth', authRoutes)
 api.route('/errors', errorRoutes)
 // Keep this above every /v1 route: routes added before it would be open.
 api.use('/v1/*', requireOwner)
+api.route('/v1/apps', appRoutes)
 api.route('/v1/sessions', sessionRoutes)
 api.route('/v1/devices', deviceRoutes)
 api.route('/v1/security', securityRoutes)
