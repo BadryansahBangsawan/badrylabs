@@ -42,6 +42,7 @@ data class Notice(
                     else -> Destination.ServerDown(app, alertId)
                 }
                 "errors_up" -> Channel.Errors to page
+                "job_failed" -> Channel.Errors to Destination.Alerts
                 "quota" -> Channel.Quota to Destination.Alerts
                 "build_failed" -> Channel.Builds to page
                 "quiet_organizations" -> Channel.Organizations to page

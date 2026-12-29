@@ -55,7 +55,12 @@ data class Overview(
     val apps: List<OverviewApp>,
     val detail: OverviewDetail?,
     val openAlerts: Long,
+    val sourcesOff: List<Source>,
 ) {
+    /** Where numbers come from that need a key the server does not have. */
+    @Serializable
+    enum class Source { cloudflare, github }
+
     @Serializable
     data class Headline(
         val activeThisWeek: Long?,
@@ -91,6 +96,7 @@ data class OverviewApp(
     val stars: Long?,
     val downloads: Long?,
     val checkedAt: String?,
+    val alertedAt: String?,
 ) {
     @Serializable
     enum class Status { up, down, unknown, unreleased }
@@ -200,6 +206,8 @@ data class Site(
     val previousVersion: Int?,
     val hasChanges: Boolean,
     val visits: Visits,
+    /** Newer than some servers; see [Settings.apps]. */
+    val openAlerts: Long? = null,
 ) {
     @Serializable
     data class Visits(
@@ -231,7 +239,7 @@ data class Alert(
     val closedAt: String?,
 ) {
     @Serializable
-    enum class Kind { server_down, errors_up, quota, build_failed, quiet_organizations, low_review }
+    enum class Kind { server_down, errors_up, quota, build_failed, job_failed, quiet_organizations, low_review }
 
     @Serializable
     enum class Level { danger, info }
@@ -262,7 +270,43 @@ data class Settings(
     val notifications: Notifications,
     val contacts: Contacts,
     val telegramConnected: Boolean,
+    /** This and the two below came to the contract later: `null` means the server is older. */
+    val apps: List<AppCheck>? = null,
+    val security: Security? = null,
+    val openAlerts: Long? = null,
+) {
+    @Serializable
+    data class Security(val totpEnabled: Boolean, val recoveryCodesLeft: Long, val devices: Long)
+}
+
+@Serializable
+data class AppCheck(val slug: AppSlug, val status: OverviewApp.Status, val checkedAt: String?)
+
+@Serializable
+data class SecurityStatus(val totpEnabled: Boolean, val recoveryCodesLeft: Long)
+
+@Serializable
+data class PasswordChange(val currentPassword: String, val newPassword: String, val totp: String)
+
+@Serializable
+data class PasswordCheck(val password: String, val totp: String)
+
+/** One of [totp] and [recoveryCode]. */
+@Serializable
+data class AuthenticatorStart(
+    val password: String,
+    val totp: String? = null,
+    val recoveryCode: String? = null,
 )
+
+@Serializable
+data class AuthenticatorSetup(val totpUri: String)
+
+@Serializable
+data class AuthenticatorCheck(val totp: String)
+
+@Serializable
+data class RecoveryCodes(val recoveryCodes: List<String>)
 
 @Serializable
 data class DeviceRegistration(
@@ -318,6 +362,9 @@ data class HistoryPage(
     val page: Int,
     val pageSize: Int,
     val total: Long,
+    /** This and [openAlerts] are newer than some servers; see [Settings.apps]. */
+    val thisMonth: Long? = null,
+    val openAlerts: Long? = null,
 )
 
 @Serializable

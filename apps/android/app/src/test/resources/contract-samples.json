@@ -221,7 +221,8 @@
           "rating": 4.6,
           "stars": null,
           "downloads": null,
-          "checkedAt": "2026-12-29T12:40:00Z"
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
         },
         {
           "slug": "catatsaldo",
@@ -266,7 +267,8 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": "2026-12-29T12:40:00Z"
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
         },
         {
           "slug": "pairdraw",
@@ -280,7 +282,8 @@
           "rating": null,
           "stars": 5,
           "downloads": 64,
-          "checkedAt": "2026-12-29T12:40:00Z"
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
         },
         {
           "slug": "awet",
@@ -294,7 +297,8 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": null
+          "checkedAt": null,
+          "alertedAt": null
         },
         {
           "slug": "catatberkas",
@@ -308,11 +312,13 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": null
+          "checkedAt": null,
+          "alertedAt": null
         }
       ],
       "detail": null,
-      "openAlerts": 3
+      "openAlerts": 3,
+      "sourcesOff": []
     },
     "app": {
       "generatedAt": "2026-12-29T12:40:00Z",
@@ -515,7 +521,8 @@
           "rating": 4.6,
           "stars": null,
           "downloads": null,
-          "checkedAt": "2026-12-29T12:40:00Z"
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
         },
         {
           "slug": "catatsaldo",
@@ -560,7 +567,8 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": "2026-12-29T12:40:00Z"
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
         },
         {
           "slug": "pairdraw",
@@ -574,7 +582,8 @@
           "rating": null,
           "stars": 5,
           "downloads": 64,
-          "checkedAt": "2026-12-29T12:40:00Z"
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
         },
         {
           "slug": "awet",
@@ -588,7 +597,8 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": null
+          "checkedAt": null,
+          "alertedAt": null
         },
         {
           "slug": "catatberkas",
@@ -602,7 +612,8 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": null
+          "checkedAt": null,
+          "alertedAt": null
         }
       ],
       "detail": {
@@ -663,7 +674,8 @@
           ]
         }
       },
-      "openAlerts": 3
+      "openAlerts": 3,
+      "sourcesOff": []
     },
     "empty": {
       "generatedAt": "2026-12-29T12:40:00Z",
@@ -689,7 +701,8 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": null
+          "checkedAt": null,
+          "alertedAt": null
         },
         {
           "slug": "catatsaldo",
@@ -703,7 +716,8 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": null
+          "checkedAt": null,
+          "alertedAt": null
         },
         {
           "slug": "pairdraw",
@@ -717,7 +731,8 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": null
+          "checkedAt": null,
+          "alertedAt": null
         },
         {
           "slug": "awet",
@@ -731,7 +746,8 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": null
+          "checkedAt": null,
+          "alertedAt": null
         },
         {
           "slug": "catatberkas",
@@ -745,11 +761,13 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": null
+          "checkedAt": null,
+          "alertedAt": null
         }
       ],
       "detail": null,
-      "openAlerts": 0
+      "openAlerts": 0,
+      "sourcesOff": []
     },
     "long": {
       "generatedAt": "2026-12-29T12:40:00Z",
@@ -952,7 +970,8 @@
           "rating": 4.6,
           "stars": null,
           "downloads": null,
-          "checkedAt": "2026-12-29T12:40:00Z"
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
         },
         {
           "slug": "catatsaldo",
@@ -997,7 +1016,8 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": "2026-12-29T12:40:00Z"
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
         },
         {
           "slug": "pairdraw",
@@ -1011,7 +1031,8 @@
           "rating": null,
           "stars": 5,
           "downloads": 64,
-          "checkedAt": "2026-12-29T12:40:00Z"
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
         },
         {
           "slug": "awet",
@@ -1025,7 +1046,8 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": null
+          "checkedAt": null,
+          "alertedAt": null
         },
         {
           "slug": "catatberkas",
@@ -1039,11 +1061,13 @@
           "rating": null,
           "stars": null,
           "downloads": null,
-          "checkedAt": null
+          "checkedAt": null,
+          "alertedAt": null
         }
       ],
       "detail": null,
-      "openAlerts": 120
+      "openAlerts": 120,
+      "sourcesOff": []
     },
     "error": {
       "error": {
@@ -3122,6 +3146,75 @@
       "error": {
         "code": "unauthorized",
         "message": "Sesi kamu habis. Masuk lagi."
+      }
+    }
+  },
+  "getSecurity": {
+    "normal": {
+      "totpEnabled": true,
+      "recoveryCodesLeft": 8
+    },
+    "empty": {
+      "totpEnabled": true,
+      "recoveryCodesLeft": 0
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Sesi kamu habis. Masuk lagi."
+      }
+    }
+  },
+  "changePassword": {
+    "normal": {
+      "ok": true
+    },
+    "error": {
+      "error": {
+        "code": "forbidden",
+        "message": "Kata sandinya salah.",
+        "field": "currentPassword"
+      }
+    }
+  },
+  "startAuthenticator": {
+    "normal": {
+      "totpUri": "otpauth://totp/badry.labs:owner%40contoh.id?secret=CONTOHKUNCIBUKANASLI&issuer=badry.labs&digits=6&period=30"
+    },
+    "error": {
+      "error": {
+        "code": "forbidden",
+        "message": "Kata sandinya salah.",
+        "field": "password"
+      }
+    }
+  },
+  "confirmAuthenticator": {
+    "normal": {
+      "recoveryCodes": [
+        "aaaaa-11111",
+        "bbbbb-22222"
+      ]
+    },
+    "error": {
+      "error": {
+        "code": "conflict",
+        "message": "Penyiapan sudah kedaluwarsa. Mulai lagi."
+      }
+    }
+  },
+  "createRecoveryCodes": {
+    "normal": {
+      "recoveryCodes": [
+        "aaaaa-11111",
+        "bbbbb-22222"
+      ]
+    },
+    "error": {
+      "error": {
+        "code": "totp_required",
+        "message": "Kodenya salah atau sudah lewat.",
+        "field": "totp"
       }
     }
   },

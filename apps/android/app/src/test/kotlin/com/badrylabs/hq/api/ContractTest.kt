@@ -20,6 +20,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ContractTest {
+    /**
+     * Fields the app reads already although a server may not send them yet. They may be missing in
+     * the file, and are optional here even where the file requires them.
+     */
+    private val newer = setOf(
+        "getSettings response.apps", "getSettings response.security", "getSettings response.openAlerts",
+        "saveSettings response.apps", "saveSettings response.security", "saveSettings response.openAlerts",
+        "getHistory response.thisMonth", "getHistory response.openAlerts",
+        "getSite response.openAlerts", "saveSite response.openAlerts",
+    )
+
     private val document = Json.parseToJsonElement(File(System.getProperty("hq.openapi")!!).readText()).jsonObject
     private val schemas = document["components"]!!.jsonObject["schemas"]!!.jsonObject
 
@@ -110,13 +121,15 @@ class ContractTest {
                 val properties = schema["properties"]!!.jsonObject
                 val required = schema["required"]?.jsonArray.orEmpty().map { it.jsonPrimitive.content }.toSet()
                 val fields = (0 until type.elementsCount).associateBy(type::getElementName)
-                differs("fields", properties.keys.sorted(), fields.keys.sorted())
+                val early = fields.keys.filter { it !in properties && "$at.$it" in newer }.toSet()
+                differs("fields", properties.keys.sorted(), (fields.keys - early).sorted())
                 for ((field, property) in properties) {
                     val index = fields[field] ?: continue
-                    differs("$field required", field in required, !type.isElementOptional(index))
+                    val optional = "$at.$field" in newer || field !in required
+                    differs("$field required", !optional, !type.isElementOptional(index))
                     // A field that may be left out is `T? = null` here; it is never sent as null.
                     val element = type.getElementDescriptor(index)
-                    compare("$at.$field", property.jsonObject, if (field in required) element else element.notNull(), problems)
+                    compare("$at.$field", property.jsonObject, if (optional) element.notNull() else element, problems)
                 }
             }
             "array" -> {

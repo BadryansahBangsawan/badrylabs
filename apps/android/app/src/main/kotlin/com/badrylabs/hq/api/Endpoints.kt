@@ -45,6 +45,15 @@ object Endpoints {
     val listSessions = endpoint<SignedInDevices>("listSessions", "GET", "$V1/sessions")
     val signOutSession = endpoint<Ok>("signOutSession", "DELETE", "$V1/sessions/{id}")
     val signOutAll = endpoint<Ok>("signOutAll", "DELETE", "$V1/sessions")
+    val getSecurity = endpoint<SecurityStatus>("getSecurity", "GET", "$V1/security")
+    val changePassword = endpoint<Ok>("changePassword", "POST", "$V1/security/password", serializer<PasswordChange>())
+    val startAuthenticator =
+        endpoint<AuthenticatorSetup>("startAuthenticator", "POST", "$V1/security/authenticator", serializer<AuthenticatorStart>())
+    val confirmAuthenticator = endpoint<RecoveryCodes>(
+        "confirmAuthenticator", "POST", "$V1/security/authenticator/verify", serializer<AuthenticatorCheck>(),
+    )
+    val createRecoveryCodes =
+        endpoint<RecoveryCodes>("createRecoveryCodes", "POST", "$V1/security/recovery-codes", serializer<PasswordCheck>())
     val listAccounts = endpoint<OpsAccountsPage>(
         "listAccounts",
         "GET",
@@ -62,6 +71,7 @@ object Endpoints {
     val all: List<Endpoint<*>> = listOf(
         getOverview, listStories, getStory, updateStory, deleteStory, getSite, saveSite, publishSite,
         revertSite, getAlerts, getHistory, getSettings, saveSettings, addDevice, removeDevice,
-        listSessions, signOutSession, signOutAll, listAccounts, listOrganizations, runAction,
+        listSessions, signOutSession, signOutAll, getSecurity, changePassword, startAuthenticator,
+        confirmAuthenticator, createRecoveryCodes, listAccounts, listOrganizations, runAction,
     )
 }

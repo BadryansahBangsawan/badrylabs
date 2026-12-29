@@ -109,6 +109,20 @@ class HqApi(
 
     suspend fun signOutAll() = call(Endpoints.signOutAll)
 
+    suspend fun security() = call(Endpoints.getSecurity)
+
+    suspend fun changePassword(change: PasswordChange) = call(Endpoints.changePassword, body = json(change))
+
+    /** The old authenticator works until [confirmAuthenticator] is answered. */
+    suspend fun startAuthenticator(start: AuthenticatorStart) =
+        call(Endpoints.startAuthenticator, body = json(start))
+
+    suspend fun confirmAuthenticator(totp: String) =
+        call(Endpoints.confirmAuthenticator, body = json(AuthenticatorCheck(totp)))
+
+    suspend fun createRecoveryCodes(check: PasswordCheck) =
+        call(Endpoints.createRecoveryCodes, body = json(check))
+
     /** Names and emails of other apps' users: shown, never stored. */
     suspend fun accounts(
         app: OpsAppSlug,
