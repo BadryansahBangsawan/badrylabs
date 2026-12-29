@@ -348,7 +348,13 @@ data class HistoryItem(
     val target: String?,
     val result: Result?,
     val label: String?,
+    /** Only on `announcement.send`. */
+    val announcement: Announcement? = null,
 ) {
+    /** [recipients] is `null` until the app has said how many. */
+    @Serializable
+    data class Announcement(val title: String, val recipients: Long?)
+
     @Serializable
     enum class Source { audit, event }
 
@@ -427,6 +433,10 @@ data class OpsOrganizationsPage(
     data class Counts(val all: Long, val active: Long, val quiet: Long, val frozen: Long)
 }
 
+/** The number of people an announcement would reach now. */
+@Serializable
+data class OpsAudience(val recipients: Long)
+
 @Serializable
 @JsonClassDiscriminator("action")
 sealed interface OpsAction {
@@ -468,6 +478,8 @@ sealed interface OpsAction {
         val title: String,
         val body: String,
         val audience: Audience,
+        /** Only the people of this business. Without it everybody of the audience. */
+        val organizationId: String? = null,
     ) : OpsAction
 
     @Serializable

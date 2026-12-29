@@ -1454,6 +1454,7 @@
       },
       "previousVersion": 3,
       "hasChanges": false,
+      "openAlerts": 3,
       "visits": {
         "thisWeek": 318,
         "deltaFromLastWeek": 41,
@@ -1604,6 +1605,7 @@
       "published": null,
       "previousVersion": null,
       "hasChanges": false,
+      "openAlerts": 0,
       "visits": {
         "thisWeek": 0,
         "deltaFromLastWeek": 0,
@@ -1891,6 +1893,7 @@
       },
       "previousVersion": 3,
       "hasChanges": true,
+      "openAlerts": 3,
       "visits": {
         "thisWeek": 318,
         "deltaFromLastWeek": 41,
@@ -2321,6 +2324,7 @@
       },
       "previousVersion": 3,
       "hasChanges": true,
+      "openAlerts": 3,
       "visits": {
         "thisWeek": 318,
         "deltaFromLastWeek": 41,
@@ -2976,13 +2980,17 @@
       ],
       "page": 1,
       "pageSize": 20,
-      "total": 2
+      "total": 2,
+      "thisMonth": 2,
+      "openAlerts": 3
     },
     "empty": {
       "items": [],
       "page": 1,
       "pageSize": 20,
-      "total": 0
+      "total": 0,
+      "thisMonth": 0,
+      "openAlerts": 0
     },
     "long": {
       "items": [
@@ -3000,7 +3008,33 @@
       ],
       "page": 1,
       "pageSize": 20,
-      "total": 12480
+      "total": 12480,
+      "thisMonth": 1204,
+      "openAlerts": 3
+    },
+    "announcements": {
+      "items": [
+        {
+          "id": "aud_1",
+          "source": "audit",
+          "at": "2026-12-29T02:00:00Z",
+          "actor": "owner",
+          "action": "announcement.send",
+          "app": "catatkerja",
+          "target": null,
+          "result": "ok",
+          "label": null,
+          "announcement": {
+            "title": "Versi 0.3.0 sudah bisa diunduh",
+            "recipients": 57
+          }
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 1,
+      "thisMonth": 1,
+      "openAlerts": 3
     },
     "error": {
       "error": {
@@ -3026,7 +3060,40 @@
         "instagram": "badry.labs",
         "whatsapp": "6281200000000"
       },
-      "telegramConnected": true
+      "telegramConnected": true,
+      "apps": [
+        {
+          "slug": "catatkerja",
+          "status": "up",
+          "checkedAt": "2026-12-29T02:55:00Z"
+        },
+        {
+          "slug": "catatsaldo",
+          "status": "up",
+          "checkedAt": "2026-12-29T02:55:00Z"
+        },
+        {
+          "slug": "pairdraw",
+          "status": "up",
+          "checkedAt": "2026-12-29T02:00:00Z"
+        },
+        {
+          "slug": "awet",
+          "status": "unreleased",
+          "checkedAt": null
+        },
+        {
+          "slug": "catatberkas",
+          "status": "unreleased",
+          "checkedAt": null
+        }
+      ],
+      "security": {
+        "totpEnabled": true,
+        "recoveryCodesLeft": 8,
+        "devices": 2
+      },
+      "openAlerts": 3
     },
     "error": {
       "error": {
@@ -3052,7 +3119,40 @@
         "instagram": "badry.labs",
         "whatsapp": "6281200000000"
       },
-      "telegramConnected": true
+      "telegramConnected": true,
+      "apps": [
+        {
+          "slug": "catatkerja",
+          "status": "up",
+          "checkedAt": "2026-12-29T02:55:00Z"
+        },
+        {
+          "slug": "catatsaldo",
+          "status": "up",
+          "checkedAt": "2026-12-29T02:55:00Z"
+        },
+        {
+          "slug": "pairdraw",
+          "status": "up",
+          "checkedAt": "2026-12-29T02:00:00Z"
+        },
+        {
+          "slug": "awet",
+          "status": "unreleased",
+          "checkedAt": null
+        },
+        {
+          "slug": "catatberkas",
+          "status": "unreleased",
+          "checkedAt": null
+        }
+      ],
+      "security": {
+        "totpEnabled": true,
+        "recoveryCodesLeft": 8,
+        "devices": 2
+      },
+      "openAlerts": 3
     },
     "error": {
       "error": {
@@ -3441,6 +3541,20 @@
       }
     }
   },
+  "getAudience": {
+    "normal": {
+      "recipients": 59
+    },
+    "empty": {
+      "recipients": 0
+    },
+    "error": {
+      "error": {
+        "code": "app_unavailable",
+        "message": "CatatKerja belum bisa dihubungi."
+      }
+    }
+  },
   "runAction": {
     "normal": {
       "ok": true,
@@ -3720,6 +3834,20 @@
         "quiet": 900,
         "frozen": 12
       }
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Tidak diizinkan."
+      }
+    }
+  },
+  "opsAudience": {
+    "normal": {
+      "recipients": 59
+    },
+    "empty": {
+      "recipients": 0
     },
     "error": {
       "error": {

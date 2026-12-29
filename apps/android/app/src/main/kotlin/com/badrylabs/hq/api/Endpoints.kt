@@ -37,7 +37,7 @@ object Endpoints {
     val publishSite = endpoint<SiteSnapshot>("publishSite", "POST", "$V1/site/publish")
     val revertSite = endpoint<SiteSnapshot>("revertSite", "POST", "$V1/site/revert")
     val getAlerts = endpoint<Alerts>("getAlerts", "GET", "$V1/alerts")
-    val getHistory = endpoint<HistoryPage>("getHistory", "GET", "$V1/history", query = listOf("app", "actor") + paged)
+    val getHistory = endpoint<HistoryPage>("getHistory", "GET", "$V1/history", query = listOf("app", "actor", "action") + paged)
     val getSettings = endpoint<Settings>("getSettings", "GET", "$V1/settings")
     val saveSettings = endpoint<Settings>("saveSettings", "PUT", "$V1/settings", serializer<SettingsInput>())
     val addDevice = endpoint<Ok>("addDevice", "POST", "$V1/devices", serializer<DeviceRegistration>())
@@ -66,12 +66,19 @@ object Endpoints {
         "$V1/apps/{slug}/organizations",
         query = listOf("q", "filter") + paged,
     )
+    val getAudience = endpoint<OpsAudience>(
+        "getAudience",
+        "GET",
+        "$V1/apps/{slug}/audience",
+        query = listOf("audience", "organizationId"),
+    )
     val runAction = endpoint<OpsActionResult>("runAction", "POST", "$V1/apps/{slug}/actions", serializer<ActionRequest>())
 
     val all: List<Endpoint<*>> = listOf(
         getOverview, listStories, getStory, updateStory, deleteStory, getSite, saveSite, publishSite,
         revertSite, getAlerts, getHistory, getSettings, saveSettings, addDevice, removeDevice,
         listSessions, signOutSession, signOutAll, getSecurity, changePassword, startAuthenticator,
-        confirmAuthenticator, createRecoveryCodes, listAccounts, listOrganizations, runAction,
+        confirmAuthenticator, createRecoveryCodes, listAccounts, listOrganizations, getAudience,
+        runAction,
     )
 }
