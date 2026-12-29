@@ -10,14 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as NgobrolRouteImport } from './routes/ngobrol'
 import { Route as TerkirimRouteImport } from './routes/terkirim'
+import { Route as EnSplatRouteImport } from './routes/en/$'
 import { Route as EnNgobrolRouteImport } from './routes/en/ngobrol'
 import { Route as EnTerkirimRouteImport } from './routes/en/terkirim'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NgobrolRoute = NgobrolRouteImport.update({
@@ -28,6 +35,11 @@ const NgobrolRoute = NgobrolRouteImport.update({
 const TerkirimRoute = TerkirimRouteImport.update({
   id: '/terkirim',
   path: '/terkirim',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnSplatRoute = EnSplatRouteImport.update({
+  id: '/en/$',
+  path: '/en/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnNgobrolRoute = EnNgobrolRouteImport.update({
@@ -43,39 +55,68 @@ const EnTerkirimRoute = EnTerkirimRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/ngobrol': typeof NgobrolRoute
   '/terkirim': typeof TerkirimRoute
+  '/en/$': typeof EnSplatRoute
   '/en/ngobrol': typeof EnNgobrolRoute
   '/en/terkirim': typeof EnTerkirimRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/ngobrol': typeof NgobrolRoute
   '/terkirim': typeof TerkirimRoute
+  '/en/$': typeof EnSplatRoute
   '/en/ngobrol': typeof EnNgobrolRoute
   '/en/terkirim': typeof EnTerkirimRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/ngobrol': typeof NgobrolRoute
   '/terkirim': typeof TerkirimRoute
+  '/en/$': typeof EnSplatRoute
   '/en/ngobrol': typeof EnNgobrolRoute
   '/en/terkirim': typeof EnTerkirimRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ngobrol' | '/terkirim' | '/en/ngobrol' | '/en/terkirim'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/ngobrol'
+    | '/terkirim'
+    | '/en/$'
+    | '/en/ngobrol'
+    | '/en/terkirim'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ngobrol' | '/terkirim' | '/en/ngobrol' | '/en/terkirim'
+  to:
+    | '/'
+    | '/$'
+    | '/ngobrol'
+    | '/terkirim'
+    | '/en/$'
+    | '/en/ngobrol'
+    | '/en/terkirim'
   id:
-    '__root__' | '/' | '/ngobrol' | '/terkirim' | '/en/ngobrol' | '/en/terkirim'
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/ngobrol'
+    | '/terkirim'
+    | '/en/$'
+    | '/en/ngobrol'
+    | '/en/terkirim'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
   NgobrolRoute: typeof NgobrolRoute
   TerkirimRoute: typeof TerkirimRoute
+  EnSplatRoute: typeof EnSplatRoute
   EnNgobrolRoute: typeof EnNgobrolRoute
   EnTerkirimRoute: typeof EnTerkirimRoute
 }
@@ -87,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ngobrol': {
@@ -101,6 +149,13 @@ declare module '@tanstack/react-router' {
       path: '/terkirim'
       fullPath: '/terkirim'
       preLoaderRoute: typeof TerkirimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/$': {
+      id: '/en/$'
+      path: '/en/$'
+      fullPath: '/en/$'
+      preLoaderRoute: typeof EnSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/ngobrol': {
@@ -122,8 +177,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
   NgobrolRoute: NgobrolRoute,
   TerkirimRoute: TerkirimRoute,
+  EnSplatRoute: EnSplatRoute,
   EnNgobrolRoute: EnNgobrolRoute,
   EnTerkirimRoute: EnTerkirimRoute,
 }
