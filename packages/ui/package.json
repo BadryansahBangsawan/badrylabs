@@ -7,6 +7,10 @@
     ".": "./src/index.ts",
     "./tokens.css": "./tokens.css",
     "./fonts.css": "./fonts.css",
-    "./version": "./src/version-watcher.ts"
+    "./version": "./src/version-watcher.ts",
+    "./fonts/*": "./fonts/*"
+  },
+  "devDependencies": {
+    "tailwindcss": "4.3.5"
   }
 }
