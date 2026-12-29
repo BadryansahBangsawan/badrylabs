@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The B of the final logo files. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <group
+        android:scaleX="0.55"
+        android:scaleY="0.55"
+        android:translateX="50.150"
+        android:translateY="50.700">
+        <path
+            android:fillColor="#F4F4F5"
+            android:fillType="evenOdd"
+            android:pathData="M50 38H146A42 42 0 0 1 146 122H100V138H162A38 38 0 0 1 162 214H50Z" />
+        <path
+            android:fillColor="#FF5A1F"
+            android:pathData="M146 59A21 21 0 1 0 146 101A21 21 0 1 0 146 59ZM162 157A19 19 0 1 0 162 195A19 19 0 1 0 162 157Z" />
+    </group>
+</vector>
