@@ -176,12 +176,17 @@ test('speaks English under /en', async ({ page }) => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('sends a story', async ({ page }) => {
+  test('says the robot check could not run, names WhatsApp and keeps every word', async ({
+    page,
+  }) => {
     await open(page)
     await fill(page)
     await submit(page).click()
-    await expect(page).toHaveURL('/terkirim')
-    await expect(page.getByText('Saya balas ke rina@contoh.id')).toBeVisible()
+    await expect(page.getByRole('alert')).toHaveText(
+      'Pengecekan robotnya gagal. Coba lagi, atau lewat WhatsApp aja.',
+    )
+    await expect(page.getByRole('link', { name: 'WhatsApp' })).toBeVisible()
+    await expectKept(page)
   })
 
   test('answers a mistake at the field and keeps every word', async ({ page }) => {
