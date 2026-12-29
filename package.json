@@ -9,19 +9,26 @@
     "packages/*"
   ],
   "scripts": {
-    "lint": "biome check .",
-    "format": "biome check --write .",
     "dev": "bun run --filter './apps/*' dev",
-    "build": "bun run --filter './apps/*' build",
-    "size": "bun scripts/size-budget.ts apps/web"
+    "build": "bun scripts/parallel.ts build:web build:hq",
+    "build:web": "bun run --cwd apps/web build",
+    "build:hq": "bun run --cwd apps/hq build",
+    "check": "bun scripts/parallel.ts lint types test",
+    "lint": "biome check .",
+    "types": "bun scripts/types.ts",
+    "test": "vitest run",
+    "size": "bun scripts/size-budget.ts apps/web",
+    "format": "biome check --write ."
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@cloudflare/vitest-plugin": "1.13.2",
     "@types/bun": "1.5.0",
+    "@types/node": "26.1.1",
     "cf": "1.4.0",
     "esbuild": "0.28.2",
     "typescript": "5.9.3",
+    "vite": "8.4.6",
     "vitest": "5.1.2",
     "wrangler": "4.177.0"
   },

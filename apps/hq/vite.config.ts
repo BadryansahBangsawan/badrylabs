@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import { buildDefines } from '../../scripts/build-info'
+import { buildDefines } from '../../scripts/build-info.ts'
 
 export default defineConfig({
   define: buildDefines(import.meta.dirname),
