@@ -18,7 +18,7 @@ android {
 
     defaultConfig {
         applicationId = "com.badrylabs.hq"
-        minSdk = 28
+        minSdk = 29
         targetSdk = 37
         versionCode = providers.gradleProperty("hq.versionCode").get().toInt()
         versionName = providers.gradleProperty("hq.versionName").get()
@@ -79,6 +79,8 @@ dependencies {
     implementation(libs.coroutines.play.services)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    // Google's libraries still ask for a fragment version that breaks activity results.
+    constraints { implementation(libs.fragment) }
     implementation(libs.play.app.update)
 
     testImplementation(libs.junit)

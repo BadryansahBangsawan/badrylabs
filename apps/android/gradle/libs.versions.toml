@@ -13,6 +13,7 @@ work = "2.12.0"
 ktor = "3.6.3"
 serialization = "1.13.0"
 coroutines = "1.11.0"
+fragment = "1.9.2"
 firebaseBom = "35.3.0"
 appUpdate = "2.1.0"
 junit = "4.13.2"
@@ -37,6 +38,7 @@ serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-jso
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
 play-app-update = { module = "com.google.android.play:app-update-ktx", version.ref = "appUpdate" }

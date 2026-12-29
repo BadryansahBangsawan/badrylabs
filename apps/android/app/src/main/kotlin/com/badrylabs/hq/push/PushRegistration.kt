@@ -2,6 +2,7 @@ package com.badrylabs.hq.push
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.badrylabs.hq.api.DeviceRegistration
 import com.badrylabs.hq.api.DeviceRemoval
 import com.badrylabs.hq.api.HqApi
@@ -47,7 +48,10 @@ class PushRegistration(
         if (store.getString(ADDRESS, null) == address && store.getString(VERSION, null) == appVersion) return
         try {
             api.addDevice(DeviceRegistration(address, deviceName.take(80), appVersion))
-            store.edit().putString(ADDRESS, address).putString(VERSION, appVersion).apply()
+            store.edit {
+                putString(ADDRESS, address)
+                putString(VERSION, appVersion)
+            }
         } catch (_: HqException) {
             // Not stored, so the next refresh tries again.
         }
@@ -66,7 +70,7 @@ class PushRegistration(
     /** When a session ends, however it ends. Makes no call to hq. */
     suspend fun forget() {
         if (!store.contains(ADDRESS)) return
-        store.edit().clear().apply()
+        store.edit { clear() }
         tokens.discard()
     }
 

@@ -1,6 +1,7 @@
 package com.badrylabs.hq.nav
 
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.navigation3.runtime.NavKey
 import com.badrylabs.hq.api.AppSlug
 import kotlinx.serialization.Serializable
@@ -38,7 +39,7 @@ object DeepLink {
             Destination.Stories -> listOf("stories")
             is Destination.Story -> listOf("story", destination.id)
         }
-        return Uri.parse(BASE).buildUpon().apply { path.forEach(::appendPath) }.build()
+        return BASE.toUri().buildUpon().apply { path.forEach(::appendPath) }.build()
     }
 
     /** The back stack that leads to what [uri] names; anything unknown opens the start. */
