@@ -24,6 +24,10 @@ export type Event =
   | 'lelah'
   | 'sampai'
   | 'pasang'
+  /** let go without a throw */
+  | 'kembali'
+  /** leaps to a station in its own time */
+  | 'berangkat'
 
 const table: Record<State, Partial<Record<Event, State>>> = {
   membuka: {
@@ -33,8 +37,15 @@ const table: Record<State, Partial<Record<Event, State>>> = {
     lepas: 'pulang',
     sampai: 'mengikuti',
   },
-  mengikuti: { pegang: 'dipegang', lepas: 'dilempar', loncat: 'melompat', pasang: 'terpasang' },
-  dipegang: { lepas: 'dilempar' },
+  mengikuti: {
+    pegang: 'dipegang',
+    lepas: 'dilempar',
+    loncat: 'melompat',
+    pasang: 'terpasang',
+    kembali: 'pulang',
+    berangkat: 'melompat',
+  },
+  dipegang: { lepas: 'dilempar', kembali: 'pulang', berangkat: 'melompat' },
   dilempar: {
     pegang: 'dipegang',
     lepas: 'dilempar',
@@ -42,6 +53,8 @@ const table: Record<State, Partial<Record<Event, State>>> = {
     lelah: 'pulang',
     loncat: 'melompat',
     pasang: 'terpasang',
+    kembali: 'pulang',
+    berangkat: 'melompat',
   },
   pulang: {
     pegang: 'dipegang',
@@ -49,14 +62,17 @@ const table: Record<State, Partial<Record<Event, State>>> = {
     sampai: 'mengikuti',
     loncat: 'melompat',
     pasang: 'terpasang',
+    berangkat: 'melompat',
   },
-  melompat: { pegang: 'dipegang', sampai: 'mengikuti' },
+  melompat: { pegang: 'dipegang', sampai: 'mengikuti', kembali: 'pulang', berangkat: 'melompat' },
   terpasang: {
     pegang: 'dipegang',
     lepas: 'dilempar',
     gulir: 'pulang',
     sampai: 'mengikuti',
     loncat: 'melompat',
+    kembali: 'pulang',
+    berangkat: 'melompat',
   },
 }
 

@@ -26,6 +26,10 @@
  *      mendarat: (speed) => splash(speed),
  *    }
  *
+ * A station with `sendiri` is reached in a leap the ball makes in its own time, so it never hangs in
+ * the air when the scroll stops halfway. A scene whose control moves its `data-stasiun` tells the
+ * engine with `pindah()`, or lists the control as `tetap`.
+ *
  * The page is measured once and again after a resize, never while it scrolls. When nothing moves
  * the engine asks for no frames.
  */
@@ -33,8 +37,12 @@ import {
   camera,
   distanceAt,
   distanceOf,
+  type Flight,
+  flights,
   join,
   type Knot,
+  leapAt,
+  leapOf,
   type Path,
   type Place,
   type Point,
@@ -73,6 +81,21 @@ const TRAVEL_TIME = 0.58
 const JUMP_TIME = 0.7
 const UP: Point = { x: 0, y: -1 }
 const FULL = Math.PI * 2
+/** Height of the top bar and a little air: a waiting ball does not hide behind it. */
+const BAR = 120
+/** A finger that waited this long on the ball, in ms, wants the ball and not the page. */
+const WAIT = 110
+
+/** One flight. With `goal`, a distance along the path, the ball makes it in its own time. */
+interface Leap {
+  from: Point
+  turn: number
+  goal?: number
+  up?: number
+  time?: number
+  /** The small bounce after a landing. */
+  again?: boolean
+}
 
 const swing = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2)
 
@@ -88,6 +111,7 @@ export class Engine {
   private scenes: Scene[] = []
   private stages: Stage[] = []
   private path: Path = join([])
+  private flights: Flight[] = []
   private current?: Scene
   /** Half the width of the element before scaling. */
   private base = 1
@@ -105,7 +129,9 @@ export class Engine {
 
   private script?: Naskah
   private clock = 0
-  private leap?: { from: Point; turn: number }
+  private leap?: Leap
+  /** How far the ball still is from the line it belongs on, see `rel`. */
+  private lift?: Point
   private world?: World
   private slow = 0
   private travel?: { from: number; to: number; time: number }
@@ -116,6 +142,8 @@ export class Engine {
     start: Point & { time: number }
     samples: (Point & { time: number })[]
   }
+  /** What the finger on the ball does, once its first movement has told. */
+  private takes?: boolean
   private value = 0
   private touched = 0
 
@@ -139,6 +167,7 @@ export class Engine {
       this.clock = 0
     }
     this.last = performance.now()
+    if (!script) this.visit(this.along.value, 0)
     this.step(1 / 60)
     this.judge()
 
@@ -151,7 +180,8 @@ export class Engine {
     element.addEventListener('pointerdown', this.grab)
     element.addEventListener('pointermove', this.drag)
     element.addEventListener('pointerup', this.release)
-    element.addEventListener('pointercancel', this.release)
+    element.addEventListener('pointercancel', this.cancel)
+    element.addEventListener('touchmove', this.finger, { passive: false })
     element.addEventListener('click', this.click)
     element.addEventListener('keydown', this.key)
     element.addEventListener('blur', this.blur)
@@ -205,6 +235,8 @@ export class Engine {
       }
       const start = outer.top + scrolled
       const index = this.stages.length
+      // The first scene need not stand at the top of its page.
+      if (index === 0) top = start
       const adegan = this.adegan.find(({ id }) => id === section.dataset.adegan) ?? {
         id: section.dataset.adegan ?? '',
         stasiun: leapIn,
@@ -228,8 +260,8 @@ export class Engine {
           scroll: start + stasiun.pada * origin.height,
           lewat:
             typeof lewat === 'function'
-              ? (t) => {
-                  const point = lewat(t)
+              ? (t, dari) => {
+                  const point = lewat(t, { x: dari.x, y: dari.y - sheet })
                   return { x: point.x, y: point.y + sheet }
                 }
               : lewat,
@@ -242,7 +274,15 @@ export class Engine {
       top += origin.height
     }
 
+    knots.forEach((knot, i) => {
+      const from = knots[i - 1]
+      if (!knot.sendiri || !from || from.scene === knot.scene) return
+      // It leaves before its last place scrolls out of the window.
+      const top = from.y - camera(this.stages, from.scroll) - Math.max(1.5 * from.r, BAR)
+      knot.scroll = Math.max(Math.min(knot.scroll, from.scroll + top), from.scroll)
+    })
     this.path = join(knots)
+    this.flights = flights(this.path).filter(({ a, b }) => b - a > 1)
     for (const { scene, knot } of rests) {
       const { x, y, r, scroll } = knot
       scene.rest = { x, y, r, scroll, distance: distanceOf(this.path, knot) }
@@ -258,8 +298,41 @@ export class Engine {
     if (this.state !== 'dipegang') {
       this.along.value = distanceAt(this.path, this.scroll)
       this.along.speed = 0
-      if (this.state !== 'membuka') this.state = 'mengikuti'
+      if (this.state !== 'membuka') {
+        this.state = 'mengikuti'
+        this.visit(this.along.value, 0)
+      }
     }
+    this.wake()
+  }
+
+  /** A control of the page moved a station: the ball goes there from where it is. */
+  readonly pindah = () => this.relocate()
+
+  /** Takes the ball off its place, to a value of the slider of its scene. */
+  pasang(nilai: number) {
+    this.value = nilai
+    this.name()
+    this.send('pasang')
+    this.wake()
+  }
+
+  private relocate(from?: 'tangan' | 'ketuk') {
+    const { current, along, path } = this
+    const before = distanceAt(path, this.scroll)
+    const was = placeAt(path, before)
+    this.measure()
+    this.current = this.scenes.find(({ section }) => section === current?.section)
+    this.name()
+    const target = distanceAt(this.path, this.scroll)
+    const place = placeAt(this.path, target)
+    const moved = Math.hypot(place.x - was.x, place.y - was.y) > 1
+    if (this.state !== 'membuka' && (from || moved)) {
+      // Tapped where it lies it hops on the spot.
+      if (this.current?.adegan.lompat || (from === 'ketuk' && !moved)) this.leapTo(target, false)
+      else this.send('kembali')
+    }
+    if (this.state === 'mengikuti') along.value += target - before
     this.wake()
   }
 
@@ -325,6 +398,7 @@ export class Engine {
     }
 
     this.own(this.state === 'mengikuti' ? this.along.value : target)
+    this.rail(shift, dt)
     const home = this.current
     if (home && this.state !== 'mengikuti' && this.state !== 'membuka') {
       ball.r += (home.rest.r - ball.r) * (1 - Math.exp(-14 * dt))
@@ -366,7 +440,19 @@ export class Engine {
   private follow(target: number, shift: number, dt: number): boolean {
     const { along, ball, path } = this
     const was = along.value
-    pull(along, target, this.travel ? TRAVEL : FOLLOW, dt)
+    const plan = this.plan(target)
+    if (plan?.goal !== undefined) {
+      this.leapTo(plan.goal, plan.falls)
+      return true
+    }
+    const goal = plan?.halt ?? target
+    pull(along, goal, this.travel ? TRAVEL : FOLLOW, dt)
+    for (const { a, b } of this.flights) {
+      const edge = was <= a && along.value > a ? a : was >= b && along.value < b ? b : undefined
+      if (edge === undefined) continue
+      along.value = edge
+      along.speed *= -0.2
+    }
 
     for (const knot of path.knots) {
       if (!knot.benturan && !knot.dinding) continue
@@ -386,17 +472,155 @@ export class Engine {
     ball.vx = (place.x - before.x) / dt
     ball.vy = (place.y - before.y) / dt
     ball.x = place.x
-    ball.y = place.y - shift
+    ball.y = this.onFloor(along.value, place.y - shift, place.r)
     ball.r = place.r
     const drift = -this.lean(place.turn) * Math.exp(-9 * dt)
     this.turn = place.turn + drift
 
-    if (!isStill(along, target, 0.2) || Math.abs(drift) > 0.003) return true
+    if (goal !== target || !isStill(along, target, 0.2) || Math.abs(drift) > 0.003) return true
     along.value = target
     along.speed = 0
     ball.vx = 0
     ball.vy = 0
     return false
+  }
+
+  /** What to do when a leap lies between the ball and its target: get to the edge, or leap. */
+  private plan(target: number): { halt?: number; goal?: number; falls: boolean } | undefined {
+    const { value, speed } = this.along
+    const ahead = target > value
+    const between = this.flights.filter(({ a, b }) =>
+      ahead ? a >= value - 4 && b <= target + 0.5 : b <= value + 4 && a >= target - 0.5,
+    )
+    const first = ahead ? between[0] : between.at(-1)
+    if (!first) return undefined
+    const edge = ahead ? first.a : first.b
+    const left = Math.abs(edge - value)
+    const { y, r } = this.ball
+    const seen = y > -r && y < window.innerHeight + r
+    if (seen && left > Math.abs(speed) * 0.05 + 4 && left < window.innerHeight) {
+      return { halt: edge, falls: false }
+    }
+    if (!ahead) return { goal: between[0]?.a, falls: false }
+    const last = between.find(({ to }) => to.singgah) ?? between.at(-1)
+    return { goal: last?.b, falls: last?.to.lewat === 'jatuh' }
+  }
+
+  /**
+   * After a leap the ball waits on the lower edge of the window until its place has come up. On the
+   * way back the page can be faster than the ball, and then it waits there too.
+   */
+  private onFloor(distance: number, y: number, r: number): number {
+    const landed = this.flights.some(({ b }) => Math.abs(distance - b) < 1)
+    const back = distanceAt(this.path, this.scroll) < distance - 1
+    return landed || back ? Math.min(y, window.innerHeight - r) : y
+  }
+
+  private leapTo(goal: number, falls: boolean) {
+    const { ball } = this
+    const place = placeAt(this.path, goal)
+    const y = this.onFloor(goal, place.y - camera(this.stages, this.scroll), place.r)
+    this.send('berangkat')
+    this.clock = 0
+    this.leap = {
+      from: { x: ball.x, y: ball.y },
+      turn: this.turn,
+      goal,
+      ...leapOf(y - ball.y, ball.r, falls),
+    }
+    this.stationAt(goal)?.tuju?.()
+    this.name()
+  }
+
+  private stationAt(distance: number): Knot | undefined {
+    return this.path.knots
+      .filter(({ tuju, tiba }) => tuju || tiba)
+      .filter((knot) => Math.abs(distanceOf(this.path, knot) - distance) < 1)
+      .at(-1)
+  }
+
+  /** The ball stands at a distance without having leapt there. */
+  private visit(distance: number, speed: number) {
+    const knot = this.stationAt(distance)
+    knot?.tuju?.()
+    knot?.tiba?.(speed)
+    if (knot) this.name()
+  }
+
+  /** A leap in its own time, with real gravity. */
+  private soar(leap: Leap, goal: number, target: number, shift: number, dt: number) {
+    const { ball } = this
+    const on = Math.abs(target - goal) > 1
+    if (on && this.onFloor(goal, placeAt(this.path, goal).y - shift, ball.r) < ball.r) {
+      // The page is faster: where it wanted to land is gone, so it makes for the next place.
+      this.along.value = goal
+      this.along.speed = 0
+      const plan = this.plan(target)
+      if (plan?.goal !== undefined && plan.goal !== goal) {
+        this.leapTo(plan.goal, plan.falls)
+        return
+      }
+    }
+    this.clock += dt
+    const t = Math.min(this.clock / (leap.time ?? JUMP_TIME), 1)
+    const place = placeAt(this.path, goal)
+    const dy = this.onFloor(goal, place.y - shift, place.r) - leap.from.y
+    const up = Math.max(leap.up ?? 0, -dy)
+    const x = leap.from.x + (place.x - leap.from.x) * t
+    // A high arc turns at the upper edge instead of leaving the window.
+    const y = Math.max(leap.from.y + leapAt(up, dy, t), Math.min(ball.r, leap.from.y + dy))
+    ball.vx = (x - ball.x) / dt
+    ball.vy = (y - ball.y) / dt
+    ball.x = x
+    ball.y = y
+    this.turn += (ball.vx / ball.r) * dt
+    if (t < 1) return
+    const speed = Math.hypot(ball.vx, ball.vy)
+    press(this.shape, speed, UP)
+    if (!leap.again) {
+      this.stationAt(goal)?.tiba?.(speed)
+      if (speed > 500 && !on) {
+        const high = Math.min(speed / 1600, 1) * ball.r * 0.26
+        this.clock = 0
+        this.leap = {
+          from: { x, y },
+          turn: this.turn,
+          goal,
+          up: high,
+          time: 2 * Math.sqrt(high / 1500),
+          again: true,
+        }
+        return
+      }
+    }
+    this.along.value = goal
+    this.along.speed = 0
+    this.send('sampai')
+  }
+
+  /** Keeps a ball that is off the path on the line of its scene, if that has one. */
+  private rail(shift: number, dt: number) {
+    const { ball, current, state } = this
+    if (!current?.adegan.rel) return
+    if (state !== 'dipegang' && state !== 'pulang' && state !== 'terpasang') {
+      this.lift = undefined
+      return
+    }
+    const top = current.top - shift
+    const on = (x: number, y: number) =>
+      (current.adegan.rel as NonNullable<Adegan['rel']>)({ x, y }, current.ukuran)
+    const at = { x: ball.x, y: ball.y - top }
+    if (!this.lift) {
+      const near = on(at.x, at.y)
+      this.lift = { x: at.x - near.x, y: at.y - near.y }
+    }
+    const { lift } = this
+    const point = on(at.x - lift.x, at.y - lift.y)
+    const fade = Math.exp(-16 * dt)
+    lift.x *= fade
+    lift.y *= fade
+    ball.x = point.x + lift.x
+    ball.y = point.y + lift.y + top
   }
 
   /** Turn left until the ball stands as if it had rolled here, the short way round. */
@@ -431,10 +655,20 @@ export class Engine {
   private carry(dt: number) {
     const { ball, grip, world } = this
     if (!grip) return
+    const at = this.reach(grip.at)
     for (let left = dt; left > 1e-6; left -= STEP) {
-      this.toward(grip.at, HAND, Math.min(left, STEP))
+      this.toward(at, HAND, Math.min(left, STEP))
       hold(ball, world?.solids ?? [])
     }
+  }
+
+  /** Where the ball may be for a hand, in the window. */
+  private reach(hand: Point): Point {
+    const { current } = this
+    if (!current?.adegan.batasi) return hand
+    const top = current.top - camera(this.stages, this.scroll)
+    const at = current.adegan.batasi({ x: hand.x, y: hand.y - top }, current.ukuran)
+    return { x: at.x, y: at.y + top }
   }
 
   private near(goal: Point, distance: number): boolean {
@@ -456,6 +690,7 @@ export class Engine {
   private jump(target: number, shift: number, dt: number) {
     const { ball, leap } = this
     if (!leap) return
+    if (leap.goal !== undefined) return this.soar(leap, leap.goal, target, shift, dt)
     this.clock += dt
     const t = Math.min(this.clock / JUMP_TIME, 1)
     const place = placeAt(this.path, target)
@@ -470,7 +705,7 @@ export class Engine {
     this.turn = leap.turn + (place.turn - leap.turn) * even
     if (t < 1) return
     press(this.shape, 1200, UP)
-    this.arrive(target)
+    this.arrive(target, 1200)
   }
 
   /** The keyboard holds the ball on its object. */
@@ -492,10 +727,11 @@ export class Engine {
     return this.value === 0
   }
 
-  private arrive(distance: number) {
+  private arrive(distance: number, speed = 0) {
     this.along.value = distance
     this.along.speed = 0
     this.send('sampai')
+    this.visit(distance, speed)
   }
 
   // Scenes
@@ -512,6 +748,7 @@ export class Engine {
     dataset.di = adegan.id
     style.setProperty('--bola-warna', adegan.warna ?? '')
     style.setProperty('--cincin', adegan.cincin ?? '')
+    style.touchAction = adegan.jari ? 'pan-y' : ''
     this.value = 0
     this.name()
     adegan.masuk?.()
@@ -523,9 +760,11 @@ export class Engine {
     element.setAttribute('aria-label', kendali?.nama ?? this.nama)
     if (kendali?.peran === 'slider') {
       element.setAttribute('role', 'slider')
-      element.setAttribute('aria-valuemin', '0')
-      element.setAttribute('aria-valuemax', '100')
-      element.setAttribute('aria-valuenow', String(Math.round(this.value * 100)))
+      const { langkah = 100, terbalik, tetap } = kendali
+      const at = terbalik ? 1 - this.value : this.value
+      element.setAttribute('aria-valuemin', String(tetap?.dari ?? 0))
+      element.setAttribute('aria-valuemax', String(tetap?.sampai ?? langkah))
+      element.setAttribute('aria-valuenow', String(tetap?.nilai() ?? Math.round(at * langkah)))
       element.setAttribute('aria-valuetext', kendali.arti(this.value))
       return
     }
@@ -561,6 +800,9 @@ export class Engine {
         x: ball.x,
         y: ball.y + shift - scene.top,
         r: ball.r,
+        vx: ball.vx,
+        vy: ball.vy,
+        keadaan: state,
         bebas: state === 'dipegang' || state === 'dilempar',
       },
       scene.ukuran,
@@ -596,6 +838,7 @@ export class Engine {
     } else if (to === 'melompat') {
       this.clock = 0
       this.leap = { from: { x: this.ball.x, y: this.ball.y }, turn: this.turn }
+      this.value = 0
     } else if (to === 'mengikuti') {
       this.value = 0
       this.name()
@@ -647,6 +890,8 @@ export class Engine {
       start: at,
       samples: [at],
     }
+    this.takes = undefined
+    this.current?.adegan.pegang?.()
     press(this.shape, 900, UP)
     this.send('pegang')
     this.wake()
@@ -659,6 +904,28 @@ export class Engine {
     grip.samples.push({ x: event.clientX, y: event.clientY, time: event.timeStamp })
     if (grip.samples.length > 12) grip.samples.shift()
     this.wake()
+  }
+
+  /** Lets the page have a finger that swipes along it, see `jari`. */
+  private readonly finger = (event: TouchEvent) => {
+    const { grip } = this
+    const jari = this.current?.adegan.jari
+    const touch = event.touches[0]
+    if (!jari || !grip || !touch) return
+    if (this.takes === undefined) {
+      const across = Math.abs(touch.clientX - grip.start.x) > Math.abs(touch.clientY - grip.start.y)
+      this.takes = across || (jari === 'tahan' && event.timeStamp - grip.start.time > WAIT)
+    }
+    if (this.takes && event.cancelable) event.preventDefault()
+  }
+
+  /** The browser scrolls the page with this finger from here on. */
+  private readonly cancel = (event: PointerEvent) => {
+    if (!this.grip) return
+    this.grip = undefined
+    this.touched = event.timeStamp
+    Object.assign(this.ball, { vx: 0, vy: 0 })
+    this.send('kembali')
   }
 
   private readonly release = (event: PointerEvent) => {
@@ -677,7 +944,11 @@ export class Engine {
     const time = first ? (event.timeStamp - first.time) / 1000 : 0
     ball.vx = first && time > 0.004 ? (event.clientX - first.x) / time : 0
     ball.vy = first && time > 0.004 ? (event.clientY - first.y) / time : 0
-    this.send('lepas')
+    const { current } = this
+    const top = (current?.top ?? 0) - camera(this.stages, this.scroll)
+    if (current?.adegan.lepas?.({ ...ball, y: ball.y - top }, current.ukuran))
+      this.relocate('tangan')
+    else this.send('lepas')
   }
 
   /** Enter, Space and screen readers click without a pointer. */
@@ -687,32 +958,43 @@ export class Engine {
 
   private push() {
     const { current, ball } = this
-    const speed = current?.adegan.sentuh?.(current.ukuran) ?? { vx: 380, vy: -1250 }
-    Object.assign(ball, speed)
+    const speed = current?.adegan.sentuh
+      ? current.adegan.sentuh(current.ukuran)
+      : { vx: 380, vy: -1250 }
     press(this.shape, 1500, UP)
+    if (!speed) {
+      this.relocate('ketuk')
+      return
+    }
+    Object.assign(ball, speed)
     this.send('lepas')
   }
 
   private readonly key = (event: KeyboardEvent) => {
-    if (this.current?.adegan.kendali?.peran !== 'slider') return
-    const { value } = this
+    const kendali = this.current?.adegan.kendali
+    if (kendali?.peran !== 'slider') return
+    const { tetap, langkah = 10, terbalik } = kendali
+    const [low, high, step] = tetap ? [tetap.dari, tetap.sampai, tetap.langkah] : [0, langkah, 1]
+    const now = tetap?.nilai() ?? Math.round((terbalik ? 1 - this.value : this.value) * langkah)
     const to = {
-      ArrowUp: value + 0.1,
-      ArrowRight: value + 0.1,
-      ArrowDown: value - 0.1,
-      ArrowLeft: value - 0.1,
-      Home: 0,
-      End: 1,
+      ArrowUp: now + step,
+      ArrowRight: now + step,
+      ArrowDown: now - step,
+      ArrowLeft: now - step,
+      Home: low,
+      End: high,
     }[event.key]
     if (to === undefined) return
     event.preventDefault()
-    this.value = Math.min(Math.max(Math.round(to * 10) / 10, 0), 1)
-    this.name()
-    this.send('pasang')
-    this.wake()
+    const goal = Math.min(Math.max(to, low), high)
+    if (tetap) {
+      tetap.pilih(goal)
+      this.pindah()
+    } else this.pasang(terbalik ? 1 - goal / langkah : goal / langkah)
   }
 
   private readonly blur = () => {
-    if (this.state === 'terpasang') this.send('lepas')
+    if (this.state !== 'terpasang') return
+    this.send(this.current?.adegan.rel ? 'kembali' : 'lepas')
   }
 }

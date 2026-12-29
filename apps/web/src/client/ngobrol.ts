@@ -81,6 +81,7 @@ function attach(form: HTMLFormElement) {
   // Back from the sent page can bring this one back as it was left, still locked.
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return
+    form.closest('main')?.removeAttribute('data-pulang')
     lock(false)
     check.again()
   })
@@ -112,15 +113,22 @@ function attach(form: HTMLFormElement) {
     }
     saveDraft({})
     form.reset()
-    window.location.assign(sentPath[locale])
+    leave(() => window.location.assign(sentPath[locale]))
   })
 
   // Closing goes back to where the visitor was, when that was a page of this site.
   document.querySelector('.talk-close')?.addEventListener('click', (event) => {
     if (!document.referrer.startsWith(`${window.location.origin}/`)) return
     event.preventDefault()
-    window.history.back()
+    leave(() => window.history.back())
   })
+}
+
+/** Only the ember is left when the page shrinks to the ball, so the words go first. */
+function leave(go: () => void) {
+  if (!document.documentElement.classList.contains('gerak')) return go()
+  form?.closest('main')?.setAttribute('data-pulang', '')
+  setTimeout(go, 110)
 }
 
 async function send(form: HTMLFormElement, token: string): Promise<SendFailure | null> {

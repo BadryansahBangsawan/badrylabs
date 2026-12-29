@@ -7,7 +7,7 @@ export function Terkirim({ locale, contact }: { locale: Locale; contact: string 
     <main className="side sent" lang={locale}>
       <div className="side-ball" data-bola>
         <svg className="sent-check" viewBox="0 0 132 132" aria-hidden>
-          <path d="M110 33 49.5 93.5 22 66" />
+          <path d="M22 66 49.5 93.5 110 33" pathLength={1} />
         </svg>
       </div>
       <div className="sent-words">

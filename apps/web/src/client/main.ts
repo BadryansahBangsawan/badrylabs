@@ -4,6 +4,8 @@
  */
 import './errors'
 import './clicks'
+import './hari'
+import './jam'
 import './ngobrol'
 import { followWorlds } from './top-bar'
 

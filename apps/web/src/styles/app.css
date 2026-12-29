@@ -20,6 +20,8 @@
  *   siaga   the engine is still loading: scenes stand before their result
  *   buka    the opening plays: the B is whole, in the middle of the page
  *   hidup   the engine runs: the ball is one element, stations are empty
+ *   tumbuh  the ball grows until it is the ngobrol page
+ *   susut   that page shrinks back to the ball
  * Without any of them (no script, reduced motion) each scene shows its result and its own ball.
  */
 
@@ -37,6 +39,44 @@
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
+  }
+}
+
+/* `--ganti-*` is the ball on the other page, see `shell/before-paint.ts`. */
+html:is(.tumbuh, .susut)::view-transition-group(root),
+html:is(.tumbuh, .susut)::view-transition-old(root),
+html:is(.tumbuh, .susut)::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.tumbuh::view-transition-new(root) {
+  animation: ganti 520ms cubic-bezier(0.6, 0, 0.15, 1) both;
+}
+
+html.susut::view-transition-old(root) {
+  z-index: 1;
+  animation: ganti 520ms cubic-bezier(0.6, 0, 0.15, 1) reverse both;
+}
+
+@keyframes ganti {
+  from {
+    clip-path: circle(var(--ganti-r) at var(--ganti-x) var(--ganti-y));
+  }
+  to {
+    clip-path: circle(var(--ganti-jauh) at var(--ganti-x) var(--ganti-y));
+  }
+}
+
+/* Without motion a new result only fades in. */
+html:not(.gerak)
+  :is(.lain li:has(:checked) :is(.bukti, .isi-proyek), .jalur:has(.ke-3 :checked) .banjir) {
+  animation: muncul 120ms;
+}
+
+@keyframes muncul {
+  from {
+    opacity: 0;
   }
 }
 

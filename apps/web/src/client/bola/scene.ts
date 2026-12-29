@@ -1,5 +1,6 @@
 import type { Point, Stasiun } from './path'
 import type { Solid } from './physics'
+import type { State } from './state'
 
 export type { Point, Stasiun } from './path'
 export type { Solid } from './physics'
@@ -19,6 +20,11 @@ export interface Ukuran {
 /** The ball in the coordinates of the stage. */
 export interface Bola extends Point {
   r: number
+  /** Pixels per second in the window. */
+  vx: number
+  vy: number
+  /** Who moves it, see `state.ts`. */
+  keadaan: State
   /** A hand holds it, or it flies after a throw. */
   bebas: boolean
 }
@@ -32,7 +38,24 @@ export type Kendali =
       titik(nilai: number, ukuran: Ukuran): Point
       /** What the value means, read out loud. */
       arti(nilai: number): string
+      /** Steps from rest to 1, ten if left out. */
+      langkah?: number
+      /** The ball rests at the high end of the scale, so 1 is its lowest value. */
+      terbalik?: boolean
+      tetap?: Tetap
     }
+
+/**
+ * A slider whose value stays. The scene moves its `data-stasiun` with the value, and the ball goes
+ * there; `titik` is not asked.
+ */
+export interface Tetap {
+  dari: number
+  sampai: number
+  langkah: number
+  nilai(): number
+  pilih(nilai: number): void
+}
 
 export interface Adegan {
   /** Value of `data-adegan` on the section. */
@@ -50,8 +73,24 @@ export interface Adegan {
   /** The scene gets the ball, the scene gives it away. */
   masuk?(): void
   keluar?(): void
-  /** Speed the ball gets from a tap, Enter or Space. */
-  sentuh?(ukuran: Ukuran): { vx: number; vy: number }
+  /** Speed the ball gets from a tap, Enter or Space; nothing if it goes to its station. */
+  sentuh?(ukuran: Ukuran): { vx: number; vy: number } | undefined
+  /** A hand takes the ball. */
+  pegang?(): void
+  /** The hand lets go after more than a tap; true if the ball goes to its station, not flying. */
+  lepas?(bola: Point & { vx: number; vy: number }, ukuran: Ukuran): boolean
+  /** Where the ball may be while the hand is at `tangan`. */
+  batasi?(tangan: Point, ukuran: Ukuran): Point
+  /** The ball only moves along this line here: the point of the line that belongs to a point. */
+  rel?(titik: Point, ukuran: Ukuran): Point
+  /** A moved station is reached in an arc; the ball slides there if left out. */
+  lompat?: boolean
+  /**
+   * What a finger on the ball may do besides taking it. `datar`: up and down scrolls the page.
+   * `tahan`: a quick swipe up or down scrolls it, a finger that waits a moment takes the ball.
+   * Left out: the finger always takes the ball.
+   */
+  jari?: 'datar' | 'tahan'
   /** Every frame the ball moves here. Write `transform` only, read nothing from the page. */
   tiap?(bola: Bola, ukuran: Ukuran): void
   /**

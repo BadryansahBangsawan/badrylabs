@@ -3,8 +3,11 @@ import {
   camera,
   distanceAt,
   distanceOf,
+  flights,
   join,
   type Knot,
+  leapAt,
+  leapOf,
   placeAt,
   type Stage,
 } from '../../src/client/bola/path'
@@ -99,5 +102,44 @@ describe('the path', () => {
     const lewat = (t: number) => ({ x: Math.sin(t * Math.PI) * 100, y: 100 * t })
     const curve = join([knot(0, 0, 0), knot(0, 100, 1, { lewat })])
     expect(placeAt(curve, curve.length / 2).x).toBeCloseTo(100, 0)
+  })
+})
+
+describe('a leg the ball makes in its own time', () => {
+  const row = knot(100, 200, 0)
+  const next = knot(100, 330, 300, { lewat: 'lompat', sendiri: true })
+  const stay = knot(100, 330, 600)
+  const path = join([row, next, stay])
+
+  it('waits at its start until the scroll is at the goal, never in the air', () => {
+    const [flight] = flights(path)
+    expect(flight?.a).toBe(0)
+    for (const scroll of [0, 150, 299]) expect(distanceAt(path, scroll)).toBe(0)
+    for (const scroll of [300, 450]) expect(distanceAt(path, scroll)).toBeCloseTo(flight?.b ?? 0)
+  })
+
+  it('leaps over both ends, or drops off without going up', () => {
+    for (const [dy, falls] of [
+      [130, false],
+      [-130, false],
+      [130, true],
+      [0, false],
+    ] as const) {
+      const { up, time } = leapOf(dy, 40, falls)
+      expect(leapAt(up, dy, 0)).toBeCloseTo(0)
+      expect(leapAt(up, dy, 1)).toBeCloseTo(dy)
+      const top = Math.min(...Array.from({ length: 101 }, (_, i) => leapAt(up, dy, i / 100)))
+      expect(top).toBeCloseTo(falls ? 0 : Math.min(0, dy) - 52, 0)
+      expect(time).toBeGreaterThan(0.2)
+      expect(time).toBeLessThan(0.65)
+    }
+  })
+
+  it('gives a curve the point it starts from', () => {
+    const curve = join([
+      row,
+      knot(500, 200, 300, { lewat: (t, from) => ({ x: from.x + 400 * t, y: from.y }) }),
+    ])
+    expect(placeAt(curve, 0)).toMatchObject({ x: 100, y: 200 })
   })
 })

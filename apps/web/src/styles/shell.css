@@ -153,8 +153,9 @@
   opacity: 0;
 }
 
-/* The ball is the dot of the word here, so the B is whole again. */
-.bar[data-bar="tutup"] .b-kecil-titik[data-utuh] {
+/* The ball is the dot of the word here, so the B is whole again: once it has landed. */
+.bar[data-bar="tutup"][data-pulih] .b-kecil-titik[data-utuh],
+html:not(.hidup) .bar[data-bar="tutup"] .b-kecil-titik[data-utuh] {
   opacity: 1;
 }
 
@@ -334,6 +335,16 @@ main:has(.ke-3 :checked) #bola[data-di="sakelar"] {
 .hidup .batas .ikon,
 .hidup .titik:has(:checked) .ikon {
   visibility: hidden;
+}
+
+/* The script pours the ember out of the knob; `clip-path` says how far. */
+.hidup .jalur .banjir {
+  visibility: visible;
+  clip-path: circle(0);
+}
+
+#bola[data-di="sakelar"] .bola-badan {
+  transition: background-color 180ms;
 }
 
 [data-stasiun] {

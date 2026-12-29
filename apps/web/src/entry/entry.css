@@ -284,6 +284,19 @@
     display: none;
   }
 
+  /* The words come once there is room for them, and leave before the page is a ball again. */
+  .tumbuh .talk > :not(.talk-ball) {
+    animation: talk-in 300ms 240ms cubic-bezier(0.2, 1, 0.3, 1) both;
+  }
+
+  .gerak .talk > :not(.talk-ball) {
+    transition: opacity 110ms;
+  }
+
+  .talk[data-pulang] > :not(.talk-ball) {
+    opacity: 0;
+  }
+
   /* A failed send shakes once. */
   .talk-form[data-shake] {
     animation: talk-shake 360ms ease-out;
@@ -315,6 +328,16 @@
     stroke-linejoin: round;
   }
 
+  /* Drawn into the ball, once the page has become that ball. */
+  .gerak .sent-check path {
+    stroke-dasharray: 1 2;
+    animation: sent-draw 420ms 120ms cubic-bezier(0.5, 0, 0.2, 1) backwards;
+  }
+
+  .gerak.susut .sent-check path {
+    animation-delay: 500ms;
+  }
+
   .sent-words {
     display: grid;
     gap: 18px;
@@ -342,13 +365,29 @@
     padding: max(calc(var(--bar-top) + 82px), 25.6svh) 20px 40px;
   }
 
+  .lost-scene {
+    flex: none;
+    margin: 0 -20px;
+  }
+
   .lost-digits {
     position: relative;
-    flex: none;
-    align-self: center;
     width: calc(var(--u) * 390);
     height: calc(var(--u) * 197);
-    margin: 0 -20px;
+    margin: 0 auto;
+  }
+
+  .lost #bola {
+    width: calc(var(--u) * 132);
+    height: calc(var(--u) * 132);
+  }
+
+  .hidup .lost .side-ball {
+    background: none;
+  }
+
+  .lost #bola .bola-label {
+    visibility: hidden;
   }
 
   .lost-digits span {
@@ -605,10 +644,18 @@
       padding: calc(var(--u) * 150) 72px calc(var(--u) * 61);
     }
 
+    .lost-scene {
+      margin: 0 -72px;
+    }
+
     .lost-digits {
       width: calc(var(--u) * 1440);
       height: calc(var(--u) * 583);
-      margin: 0 -72px;
+    }
+
+    .lost #bola {
+      width: calc(var(--u) * 412);
+      height: calc(var(--u) * 412);
     }
 
     .lost-digits span {
@@ -652,6 +699,19 @@
     .talk-form[data-shake] {
       animation: none;
     }
+  }
+}
+
+@keyframes talk-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes sent-draw {
+  from {
+    stroke-dashoffset: 1.1;
   }
 }
 
