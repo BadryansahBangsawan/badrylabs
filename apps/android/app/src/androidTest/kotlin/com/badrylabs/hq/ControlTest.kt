@@ -314,7 +314,7 @@ class ControlTest : HqTest() {
         val button = compose.onAllNodes(hasText("Keluarkan dari semua perangkat") and androidx.compose.ui.test.hasClickAction()).onLast()
         button.press()
         see("Lagi dikeluarkan…").assertIsNotEnabled()
-        runCatching { compose.onAllNodesWithText("Lagi dikeluarkan…").onFirst().performClick() }
+        compose.onAllNodesWithText("Lagi dikeluarkan…").onFirst().performClick()
         // Nor does back close it over a request that is on its way.
         backOnSheet()
         see("Lagi dikeluarkan…")
@@ -345,6 +345,24 @@ class ControlTest : HqTest() {
         see("Usahanya dibekukan").shown()
         assertEquals(3, sent.size)
         assertEquals(1, sent.toSet().size)
+        assertEquals(1, server.carriedOut.size)
+    }
+
+    /** The list is asked again and no longer has the business, which must not take the question along. */
+    @Test
+    fun aDeletionWithoutAnAnswerStaysOpen() {
+        server.lost = 1
+        server.businesses = server.businesses.map { if (it.id == "o1") it.copy(status = OpsOrganization.Status.frozen) else it }
+        openDeed(toko, "Hapus usaha")
+        type("Ketik nama usahanya", "Toko Sinar Pagi")
+        code()
+        go("Hapus usaha")
+        see("Hasilnya belum diketahui").shown()
+        see("Usaha ini nggak ketemu. Mungkin sudah dihapus.")
+        see("Hasilnya belum diketahui").shown()
+        tap("Coba lagi", front = true)
+        see("Toko Sinar Pagi dihapus").shown()
+        assertEquals(2, sent.size)
         assertEquals(1, server.carriedOut.size)
     }
 

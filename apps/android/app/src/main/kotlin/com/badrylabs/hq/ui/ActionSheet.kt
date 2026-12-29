@@ -58,10 +58,6 @@ private fun wordsOf(ask: Ask): Words {
     }
 }
 
-/** What is said when it is done. */
-@Composable
-fun doneWords(ask: Ask.Do): String = stringResource(ask.deed.done, ask.who)
-
 /** Lives with the screen that opened the sheet, through a turn of the phone and a new process. */
 @Composable
 fun actionModel(): ActionModel {

@@ -62,12 +62,17 @@ fun PeoplePanel(to: Destination, work: Work) {
     val state by model.state.collectAsStateWithLifecycle()
     val (row, gone, error) = state
     val close = { nav.close(to) }
+    val action = actionModel()
+    var last by rememberSaveable { mutableStateOf<Deed?>(null) }
     PanelHead(stringResource(if (shelf == Shelf.People) R.string.role_user else R.string.history_business), close) {
         if (row != null) OpsTile(row, 56.dp)
     }
     Column(Modifier.verticalScroll(rememberScrollState()).panelRoom()) {
         when {
-            row != null -> Content(app, row, work, close)
+            row != null -> Content(app, row, last) {
+                last = null
+                action.open(it)
+            }
             gone -> {
                 Text(stringResource(if (shelf == Shelf.People) R.string.person_gone else R.string.business_gone), Modifier.padding(vertical = 24.dp), style = Type.body)
                 Pill(stringResource(R.string.back_to_list), Modifier.fillMaxWidth(), Kind.Quiet, onClick = close)
@@ -82,21 +87,27 @@ fun PeoplePanel(to: Destination, work: Work) {
             }
         }
     }
+    // Outside of what is shown of the row: a deletion without an answer may have taken that away.
+    val resources = LocalHq.current.resources
+    ActionSheet(action) { done ->
+        val ask = done.ask as Ask.Do
+        if (ask.deed.deletes) {
+            work.tell(resources.getString(ask.deed.done, ask.who))
+            close()
+        } else {
+            last = ask.deed
+        }
+    }
 }
 
 @Composable
-private fun ColumnScope.Content(app: OpsAppSlug, row: OpsRow, work: Work, onClose: () -> Unit) {
+private fun ColumnScope.Content(app: OpsAppSlug, row: OpsRow, last: Deed?, onAsk: (Ask) -> Unit) {
     val nav = LocalNav.current
     val now = System.currentTimeMillis()
-    val action = actionModel()
-    var last by rememberSaveable { mutableStateOf<Deed?>(null) }
     var freezeFirst by rememberSaveable { mutableStateOf(false) }
     val nobody = stringResource(R.string.this_account)
     val who = whoIs(row, nobody)
-    val ask = { deed: Deed ->
-        last = null
-        action.open(askOf(app, deed, row, nobody))
-    }
+    val ask = { deed: Deed -> onAsk(askOf(app, deed, row, nobody)) }
 
     Text(nameOf(row), Modifier.padding(top = 24.dp).semantics { heading() }, style = Type.name)
     Summary(row, now)
@@ -143,16 +154,6 @@ private fun ColumnScope.Content(app: OpsAppSlug, row: OpsRow, work: Work, onClos
             onStay = { freezeFirst = false },
             danger = true,
         )
-    }
-    val deleted = stringResource(if (row is OpsOrganization) R.string.business_deleted else R.string.account_deleted, who)
-    ActionSheet(action) { done ->
-        val deed = (done.ask as Ask.Do).deed
-        if (deed.deletes) {
-            work.tell(deleted)
-            onClose()
-        } else {
-            last = deed
-        }
     }
 }
 
