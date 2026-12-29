@@ -1,0 +1,231 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: rules of different scenes never meet */
+/*
+ * Scenes 3 to 10. `--u` is one unit of the drawings: 1440 by 900 on a laptop, 390 by 808 on a
+ * phone (its status bar left out), so that a scene keeps its proportions on every screen.
+ */
+@reference "@badrylabs/ui/tokens.css";
+
+.lembar-ikon {
+  position: absolute;
+}
+
+.adegan {
+  /* The tokens these scenes use, written out here so that the file stands on its own. */
+  /* biome-ignore-start lint/correctness/noMissingVarFunction: `--theme()` takes the bare name */
+  --color-awet: --theme(--color-awet inline);
+  --color-awet-water: --theme(--color-awet-water inline);
+  --color-berkas: --theme(--color-berkas inline);
+  --color-berkas-blue: --theme(--color-berkas-blue inline);
+  --color-berkas-paper: --theme(--color-berkas-paper inline);
+  --color-brand-ink: --theme(--color-brand-ink inline);
+  --color-ember: --theme(--color-ember inline);
+  --color-opening: --theme(--color-opening inline);
+  --color-opening-line: --theme(--color-opening-line inline);
+  --color-others: --theme(--color-others inline);
+  --color-pairdraw: --theme(--color-pairdraw inline);
+  --color-saldo: --theme(--color-saldo inline);
+  --color-saldo-ball-1: --theme(--color-saldo-ball-1 inline);
+  --color-saldo-ball-2: --theme(--color-saldo-ball-2 inline);
+  --color-saldo-ball-3: --theme(--color-saldo-ball-3 inline);
+  --color-saldo-ball-4: --theme(--color-saldo-ball-4 inline);
+  --color-saldo-ball-5: --theme(--color-saldo-ball-5 inline);
+  --color-saldo-jar: --theme(--color-saldo-jar inline);
+  --color-switch: --theme(--color-switch inline);
+  --color-switch-track: --theme(--color-switch-track inline);
+  --color-wordmark: --theme(--color-wordmark inline);
+  --font-heading: --theme(--font-heading inline);
+  --font-sans: --theme(--font-sans inline);
+  /* biome-ignore-end lint/correctness/noMissingVarFunction: see above */
+
+  --u: clamp(0.82px, min(100vw / 390, 100svh / 808), 1.4px);
+  --tepi: calc(20 * var(--u));
+  --atas: calc(88 * var(--u));
+  --k: var(--color-brand-ink);
+  position: relative;
+  overflow: clip;
+  min-height: max(100svh, 808 * var(--u));
+  color: var(--k);
+  font: 500 max(15px, 16 * var(--u)) / 1.45 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+
+  :where(&, & *, & *::before, & *::after) {
+    box-sizing: border-box;
+  }
+  :where(& :is(h2, h3, p, ul)) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  :where(& :is(a, button)) {
+    color: inherit;
+    text-decoration: none;
+  }
+  :where(& :is(button, input)) {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  :where(& svg) {
+    display: block;
+    overflow: visible;
+  }
+  :where(& img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  & :is(a, button):focus-visible {
+    outline: 3px solid var(--k);
+    outline-offset: 4px;
+  }
+
+  .ikon {
+    flex: none;
+    width: 1em;
+    height: 1em;
+  }
+
+  .stasiun {
+    display: block;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  :is(input:focus-visible) ~ .stasiun {
+    outline: 3px solid var(--k);
+    outline-offset: 4px;
+  }
+
+  .merek {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    height: calc(48 * var(--u));
+    font: 800 calc(24 * var(--u)) / 1 var(--font-heading);
+    letter-spacing: -0.028em;
+  }
+  .logo {
+    flex: none;
+    height: calc(48 * var(--u));
+    border-radius: calc(12 * var(--u));
+    overflow: hidden;
+  }
+
+  .judul {
+    font: 800 calc(var(--huruf) * var(--muat, 1) * var(--u)) / 0.94 var(--font-heading);
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .tombol-baris {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(10 * var(--u));
+  }
+  .tombol {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    min-height: max(52px, 54 * var(--u));
+    padding: 10px calc(22 * var(--u));
+    border-radius: max(26px, 27 * var(--u));
+    background: var(--color-brand-ink);
+    color: #fff;
+    font-weight: 600;
+    font-size: max(16px, 17 * var(--u));
+    line-height: 1.3;
+
+    span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .ikon {
+      font-size: 1.18em;
+    }
+    &.panjang {
+      font-size: max(13px, 13 * var(--u));
+      line-height: 1.25;
+    }
+    &.terang {
+      background: #fff;
+      color: var(--color-brand-ink);
+    }
+    &.ember {
+      background: var(--color-ember);
+      color: var(--color-brand-ink);
+    }
+    &.gelap {
+      background: #1c1c1f;
+    }
+  }
+  .status {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--u));
+    color: #55585e;
+
+    .ikon {
+      font-size: 1.1em;
+    }
+  }
+
+  .teks {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(16 * var(--u));
+    padding: var(--atas) var(--tepi) 0;
+  }
+
+  .tersembunyi {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (max-width: 899px) {
+    .laptop-saja {
+      display: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    --u: max(0.62px, min(100vw / 1440, 100svh / 900));
+    --tepi: calc(72 * var(--u));
+    --atas: calc(136 * var(--u));
+    min-height: max(100svh, 900 * var(--u));
+
+    .merek {
+      gap: calc(17 * var(--u));
+      height: calc(72 * var(--u));
+      font-size: calc(36 * var(--u));
+    }
+    .logo {
+      height: calc(72 * var(--u));
+      border-radius: calc(17 * var(--u));
+    }
+    .teks {
+      gap: calc(24 * var(--u));
+    }
+    .tombol-baris {
+      gap: calc(12 * var(--u));
+    }
+    .tombol {
+      min-height: max(52px, 60 * var(--u));
+      padding-inline: calc(26 * var(--u));
+      border-radius: max(26px, 30 * var(--u));
+    }
+    .status {
+      gap: calc(10 * var(--u));
+      font-size: max(15px, 19 * var(--u));
+    }
+  }
+}
