@@ -259,7 +259,11 @@ export function saldo(mesin: () => Mesin): Adegan {
       ]
     },
 
-    sentuh: ({ istirahat: { r } }) => ({ vx: gsap.utils.random(-5, 5) * r, vy: -27 * r }),
+    sentuh: ({ istirahat: { r } }) => {
+      // Still in the air or trembling in the pile: this push starts a new flight.
+      jar?.mendarat()
+      return { vx: gsap.utils.random(-5, 5) * r, vy: -27 * r }
+    },
     pegang: () => {
       jar?.mendarat()
       jar?.lepaskan()

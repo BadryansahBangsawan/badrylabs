@@ -172,6 +172,32 @@ for (const [name, viewport, hand] of [
   })
 }
 
+test('stirring never pushes the ball out of the window', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await open(page)
+  await enter(page, 'saldo')
+  // Its first visit frees the pile.
+  await page.locator('.saldo [data-tambah]').click({ position: { x: 100, y: 70 } })
+  await expect.poll(() => spent(page)).toBe(3_788_000)
+  const { x, y, r } = await ball(page)
+  const sweep = async (from: number, to: number, height: number) => {
+    for (let i = 0; i <= 22; i++) {
+      await page.mouse.move(from + ((to - from) * i) / 22, height)
+      await page.waitForTimeout(16)
+    }
+  }
+  for (let i = 0; i < 4; i++) {
+    await sweep(x - 78, x + 58, y + 30)
+    await sweep(x + 58, x - 98, y + 50)
+  }
+  await sweep(x - 78, PHONE.width, y + 30)
+  await becomesStill(page)
+  const end = await ball(page)
+  expect(end.x).toBeGreaterThan(r * 0.95)
+  expect(end.x).toBeLessThan(PHONE.width - r * 0.95)
+  expect(await spent(page)).toBe(3_788_000)
+})
+
 test.describe('a finger on the ball that moves along the page', () => {
   test.use({ viewport: PHONE, hasTouch: true })
   for (const scene of ['saldo', 'berkas', 'pairdraw', 'awet'] as const) {
@@ -202,6 +228,10 @@ for (const viewport of [LAPTOP, PHONE]) {
     const low = await ball(page)
     await page.keyboard.press('Enter')
     await expect.poll(async () => low.y - (await ball(page)).y).toBeGreaterThan(low.r)
+    // Pushed again before it lies still, it flies again.
+    await page.waitForTimeout(1500)
+    await page.keyboard.press('Enter')
+    await expect.poll(async () => low.y - (await ball(page)).y).toBeGreaterThan(low.r * 3)
     await comesToRest(page, 'saldo')
     await page.getByRole('button', { name: 'Jatuhin transaksi baru ke toples' }).focus()
     await page.keyboard.press('Enter')

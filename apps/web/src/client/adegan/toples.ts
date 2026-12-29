@@ -6,7 +6,7 @@
  * landing splashes them aside and they come back to the drawing. After a touch they are free and
  * lie where gravity leaves them. Lengths in here are metres: one is the radius of the ball.
  */
-import { type Body as Benda, BoxShape, CircleShape, Vec2, World } from 'planck'
+import { type Body as Benda, BoxShape, CircleShape, Settings, Vec2, World } from 'planck'
 import { putar } from '../bola/putar'
 import type { Body, Terbang } from '../bola/scene'
 
@@ -44,6 +44,16 @@ const STEP = 1 / 60
 const PULL = 64
 const BRAKE = 8.5
 const FASTEST = 60
+/** The ball of the site is a kind of its own for the walls of the window. */
+const EMBER = 2
+
+/** Seconds after the last touch from which the pile is slowed down, and at which it sleeps. */
+const CALM = 1.5
+const REST = 5
+
+// A stirred pile creeps on for half a minute at one pixel a second. Nobody sees that: let it sleep.
+Settings.linearSleepTolerance = 0.06
+Settings.angularSleepTolerance = 0.1
 
 export class Toples {
   private readonly world = new World({ gravity: new Vec2(0, G), allowSleep: true })
@@ -60,6 +70,8 @@ export class Toples {
   private slow = 0
   private clock = 0
   private late = 0
+  /** Seconds since something last disturbed the pile. */
+  private quiet = 0
   private hit: Terbang['benturan']
   private shown = false
   readonly bangun: () => void
@@ -73,14 +85,20 @@ export class Toples {
     const left = Math.min(0, ...isi.map(({ x, r }) => x - r))
     const right = Math.max(lebar, ...isi.map(({ x, r }) => x + r))
     const floor = Math.max(tinggi, ...isi.map(({ y, r }) => y + r))
-    const wall = (x: number, y: number, w: number, h: number) =>
+    const wall = (x: number, y: number, w: number, h: number, only = {}) =>
       world
         .createBody({ position: new Vec2(x / k, y / k) })
-        .createFixture({ shape: new BoxShape(w / k / 2, h / k / 2), friction: 0.5 })
+        .createFixture({ shape: new BoxShape(w / k / 2, h / k / 2), friction: 0.5, ...only })
     const deep = 6 * k
     wall(lebar / 2, floor + deep / 2, right - left + deep * 2, deep)
     wall(left - deep / 2, tinggi / 2 - tinggi, deep, tinggi * 4)
     wall(right + deep / 2, tinggi / 2 - tinggi, deep, tinggi * 4)
+    // The ball of the site alone also stays inside the window: nobody could take it out there.
+    const glass = { filterCategoryBits: 4, filterMaskBits: EMBER, restitution: 0.5 }
+    wall(lebar / 2, tinggi + deep / 2, lebar + deep * 2, deep, glass)
+    wall(lebar / 2, -deep / 2, lebar + deep * 2, deep, glass)
+    wall(-deep / 2, tinggi / 2, deep, tinggi + deep * 2, glass)
+    wall(lebar + deep / 2, tinggi / 2, deep, tinggi + deep * 2, glass)
 
     this.ember = world.createBody({
       type: 'kinematic',
@@ -92,6 +110,7 @@ export class Toples {
       density: 1.4,
       restitution: 0.32,
       friction: 0.4,
+      filterCategoryBits: EMBER,
     })
     this.stick = world.createBody({ type: 'kinematic', active: false })
     this.stick.createFixture({ shape: new CircleShape(0.6), friction: 0.1 })
@@ -209,6 +228,7 @@ export class Toples {
     }
     this.stirTo = { x: x / k, y: y / k }
     this.stir = 0.12
+    this.quiet = 0
     this.bangun()
   }
 
@@ -216,6 +236,7 @@ export class Toples {
     const now = this.world.getGravity()
     if (Math.hypot(now.x - x * G, now.y - y * G) < G * 0.04) return
     this.world.setGravity(new Vec2(x * G, y * G))
+    this.quiet = 0
     this.lepaskan()
   }
 
@@ -230,6 +251,7 @@ export class Toples {
     const satu = { element, ...spot, r, body, angle: 0, dasar: { x: lebar / 2, y: tinggi }, jatuh }
     this.all.push(satu)
     this.baru.push(satu)
+    this.quiet = 0
     if (this.all.length + 1 > terbanyak) this.buang(this.baru.shift() as Satu)
     this.lepaskan()
     this.draw(0)
@@ -246,6 +268,7 @@ export class Toples {
     const { ember, k } = this
     if (!this.flying) {
       this.flying = true
+      this.quiet = 0
       this.slow = 0
       this.clock = 0
       ember.setActive(true)
@@ -323,6 +346,9 @@ export class Toples {
         ember.setTransform(new Vec2(this.goal.x / k, this.goal.y / k), 0)
         go.setZero()
       }
+      // A speed that only corrects a rounding would keep the whole pile awake.
+      if (fast < 0.01) go.setZero()
+      else this.quiet = 0
       ember.setLinearVelocity(go)
     }
     if (this.stir > 0) {
@@ -334,7 +360,8 @@ export class Toples {
       stick.setLinearVelocity(go)
       if (this.stir <= 0) stick.setActive(false)
     }
-    if (!this.bebas) {
+    if (this.bebas) this.settle()
+    else {
       for (const { body, x, y } of all) {
         const at = body.getPosition()
         const v = body.getLinearVelocity()
@@ -363,19 +390,26 @@ export class Toples {
     }
   }
 
-  /** What gravity does not explain in the speed of the ball was a hit; the window is its jar too. */
+  /** Balls that are jammed tremble without end; friction with the air ends it. */
+  private settle() {
+    const { all, ember, quiet } = this
+    this.quiet += STEP
+    const thick = quiet > CALM ? 4 : 0
+    const bodies = [ember, ...all.map(({ body }) => body)]
+    if (ember.getLinearDamping() !== thick) {
+      for (const body of bodies) body.setLinearDamping(thick)
+      for (const body of bodies) body.setAngularDamping(thick)
+    }
+    if (quiet > REST) for (const body of bodies) if (body.isAwake()) body.setAwake(false)
+  }
+
+  /** What gravity does not explain in the speed of the ball was a hit. */
   private feel(before: Vec2) {
-    const { ember, k, jar } = this
+    const { ember, k } = this
     const g = this.world.getGravity()
-    const at = ember.getPosition()
-    const v = Vec2.clone(ember.getLinearVelocity())
-    const edge = (low: boolean, high: boolean, speed: number) =>
-      (low && speed < 0) || (high && speed > 0) ? -speed * 0.5 : speed
-    const x = edge(at.x < 1, at.x > jar.lebar / k - 1, v.x)
-    const y = edge(at.y < 1, false, v.y)
-    if (x !== v.x || y !== v.y) ember.setLinearVelocity(new Vec2(x, y))
-    const dx = x - before.x - g.x * STEP
-    const dy = y - before.y - g.y * STEP
+    const v = ember.getLinearVelocity()
+    const dx = v.x - before.x - g.x * STEP
+    const dy = v.y - before.y - g.y * STEP
     const jolt = Math.hypot(dx, dy)
     if (jolt * k < (this.hit?.speed ?? 220)) return
     this.hit = { speed: jolt * k, normal: { x: dx / jolt, y: dy / jolt } }
