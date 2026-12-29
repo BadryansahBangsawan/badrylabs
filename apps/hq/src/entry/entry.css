@@ -1,0 +1,311 @@
+/* The screens before the dashboard: masuk and kode-masuk. Sizes from design/dasbor.fig. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "@badrylabs/ui/tokens.css";
+@import "@badrylabs/ui/fonts.css";
+
+@layer components {
+  body:has(.entry) {
+    margin: 0;
+    background: var(--page);
+    color-scheme: light dark;
+  }
+
+  :root[data-theme="light"] body:has(.entry) {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] body:has(.entry) {
+    color-scheme: dark;
+  }
+
+  .entry,
+  .entry * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  .entry {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    overflow-x: clip;
+    background: var(--page);
+    color: var(--ink);
+    font: 500 15px / 1.25 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .entry-body {
+    width: min(100% - 40px, 380px);
+    margin-inline: auto;
+    /* 210 on the 960 high drawing; the phone drawing holds a 50 high status bar. */
+    padding-block: clamp(32px, 11.9svh, 100px) 40px;
+  }
+
+  .entry h1 {
+    margin-bottom: 20px;
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -1px;
+    line-height: 44px;
+  }
+
+  .entry form {
+    display: grid;
+    gap: 20px;
+  }
+
+  /* Out of the grid while empty, so it adds no gap. */
+  .entry form > [role="alert"]:empty {
+    position: absolute;
+  }
+
+  .entry-field {
+    display: grid;
+    gap: 8px;
+  }
+
+  .entry label {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 17px;
+  }
+
+  .entry-input {
+    position: relative;
+  }
+
+  .entry-input input {
+    width: 100%;
+    height: 56px;
+    padding: 0 16px;
+    border: 2px solid transparent;
+    border-radius: 20px;
+    outline: 0;
+    background: var(--soft);
+    color: var(--ink);
+    font: inherit;
+    text-overflow: ellipsis;
+  }
+
+  .entry-input input:not(:last-child) {
+    padding-right: 54px;
+  }
+
+  .entry-input input::placeholder {
+    color: var(--ink-second);
+    opacity: 1;
+  }
+
+  .entry-input input:focus {
+    border-color: var(--ink);
+  }
+
+  .entry-input input[aria-invalid] {
+    border-color: var(--danger);
+  }
+
+  .entry-input input[aria-invalid]:focus {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  /* The browser paints its own colour behind filled-in fields. */
+  .entry-input input:autofill {
+    box-shadow: inset 0 0 0 60px var(--soft);
+    -webkit-text-fill-color: var(--ink);
+  }
+
+  .entry-eye {
+    position: absolute;
+    top: 6px;
+    right: 5px;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: var(--ink-second);
+    cursor: pointer;
+  }
+
+  .entry-icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .entry-error {
+    display: flex;
+    gap: 7px;
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 17px;
+  }
+
+  .entry-error a {
+    color: inherit;
+  }
+
+  .entry-submit,
+  .entry-other {
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 600 15px / 19px var(--font-sans);
+    cursor: pointer;
+  }
+
+  .entry-submit {
+    height: 54px;
+    padding: 0 22px;
+    border-radius: 27px;
+    background: var(--ink);
+    color: var(--page);
+    transition: scale 120ms;
+  }
+
+  .entry-submit:active {
+    scale: 0.985;
+  }
+
+  .entry-submit[aria-disabled="true"] {
+    background: var(--ink-second);
+    cursor: progress;
+    scale: none;
+  }
+
+  .entry-other {
+    display: grid;
+    place-items: center;
+    width: fit-content;
+    min-height: 44px;
+    margin: 20px auto 0;
+    padding: 0 12px;
+    border-radius: 22px;
+    text-decoration: none;
+  }
+
+  .entry-other:hover {
+    background: var(--soft);
+  }
+
+  .entry :is(a, button):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .entry-code {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+
+  .entry-digit {
+    display: grid;
+    height: 56px;
+    place-items: center;
+    border: 2px solid transparent;
+    border-radius: 18px;
+    background: var(--soft);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  /* One real field over the six boxes. Its own text and caret are drawn by the boxes. */
+  .entry-code input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: transparent;
+    font-size: 22px;
+    caret-color: transparent;
+    cursor: text;
+  }
+
+  .entry-code input:autofill {
+    -webkit-text-fill-color: transparent;
+    transition: background-color 0s 99999s;
+  }
+
+  .entry-code input::selection {
+    background: none;
+  }
+
+  .entry-code input:focus ~ .entry-digit[data-next] {
+    border-color: var(--ink);
+  }
+
+  .entry-code input[aria-invalid] ~ .entry-digit {
+    border-color: var(--danger);
+  }
+
+  .entry-code input[aria-invalid]:focus ~ .entry-digit[data-next] {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+  }
+
+  .entry-line {
+    display: block;
+    flex: none;
+    width: 100%;
+    height: 183.5px;
+    margin-top: auto;
+    overflow: visible;
+  }
+
+  .entry-area {
+    fill: var(--chart-area);
+  }
+
+  .entry-stroke {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (min-width: 768px) {
+    .entry-body {
+      padding-top: clamp(40px, 21.875svh, 260px);
+    }
+
+    .entry-body:has(.entry-code) {
+      padding-top: clamp(40px, 25svh, 290px);
+    }
+
+    .entry-line {
+      height: 290px;
+    }
+
+    .entry-stroke {
+      stroke-width: 3.5px;
+    }
+  }
+
+  /* Below 16px iOS zooms the page into a focused field. */
+  @media (pointer: coarse) {
+    .entry-input input {
+      font-size: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .entry-submit {
+      transition: none;
+    }
+  }
+}
