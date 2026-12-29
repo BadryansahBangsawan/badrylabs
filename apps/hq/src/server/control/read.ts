@@ -3,8 +3,11 @@ import { log } from '../log'
 import { callOps, TIMEOUT_MS } from '../monitor/ops'
 import type { Target } from '../monitor/targets'
 
-/** An action may take longer than a read: an announcement is written to many inboxes. */
-export const LIMITS = { readMs: TIMEOUT_MS, actionMs: 15_000 }
+/**
+ * An action may take longer than a read: an announcement is written to many inboxes. For
+ * `resendMs` an action without an answer is sent again on the code that allowed it.
+ */
+export const LIMITS = { readMs: TIMEOUT_MS, actionMs: 15_000, resendMs: 10 * 60_000 }
 
 /**
  * One read of an app, asked twice at most. Only what the contract names comes back; `null` when

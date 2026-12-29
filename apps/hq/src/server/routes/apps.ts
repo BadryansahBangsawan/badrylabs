@@ -11,6 +11,7 @@ import { type Context, Hono } from 'hono'
 import type { z } from 'zod'
 import { APPS } from '../apps'
 import type { OwnerEnv } from '../auth/guard'
+import { runAction } from '../control/actions'
 import { readOps } from '../control/read'
 import { fail } from '../http'
 import { type Target, targets } from '../monitor/targets'
@@ -54,3 +55,7 @@ export const appRoutes = new Hono<OwnerEnv>()
       : organizations(c),
   )
   .get('/:slug/audience', passThrough('audience', OpsAudienceQuery, OpsAudience))
+  .post('/:slug/actions', (c) => {
+    const target = targetOf(c)
+    return target instanceof Response ? target : runAction(c, target)
+  })
