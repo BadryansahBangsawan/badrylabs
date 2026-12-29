@@ -77,7 +77,9 @@ const minutes = (alert: Alert) =>
   Math.round(((alert.closedAt as Date).getTime() - alert.openedAt.getTime()) / 60_000)
 
 const openedText = (alert: Alert) =>
-  `🔴 ${alert.title}\n${alert.detail}\nSejak ${wibClock(alert.openedAt)} WIB`
+  alert.kind === 'security'
+    ? `🔐 ${alert.title}\n${alert.detail}\nPukul ${wibClock(alert.openedAt)} WIB`
+    : `🔴 ${alert.title}\n${alert.detail}\nSejak ${wibClock(alert.openedAt)} WIB`
 
 const closedText = (alert: Alert) =>
   `🟢 ${closedTitle(alert)}\n${alert.app ?? ''} · ${minutes(alert)} menit, sampai ${wibClock(alert.closedAt as Date)} WIB`
@@ -97,7 +99,9 @@ export async function deliverAlert(env: Env, id: string, now: Date, channels = c
     await mark(db, id, { sentAt: now, ...(alert.closedAt && { closedSentAt: now }) })
     return
   }
-  if (notifications.quietHours && within(wibClock(now), notifications.quietHours)) return
+  // Someone else in the account cannot wait for the morning.
+  const quiet = alert.kind !== 'security' && notifications.quietHours
+  if (quiet && within(wibClock(now), quiet)) return
 
   const ready = channels.filter((channel) => channel.configured)
   if (ready.length === 0) return

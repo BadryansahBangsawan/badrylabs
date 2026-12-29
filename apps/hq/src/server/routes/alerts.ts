@@ -1,6 +1,6 @@
 import type { Alert, Alerts } from '@badrylabs/contract'
 import { createDb, schema } from '@badrylabs/db'
-import { desc, isNotNull, isNull } from 'drizzle-orm'
+import { and, desc, isNotNull, isNull, ne } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { closedTitle } from '../monitor/deliver'
 
@@ -32,7 +32,8 @@ export const alertRoutes = new Hono<{ Bindings: Env }>().get('/alerts', async (c
     db
       .select()
       .from(alerts)
-      .where(isNotNull(alerts.closedAt))
+      // Messages about the account are in the history, not among the alerts.
+      .where(and(isNotNull(alerts.closedAt), ne(alerts.kind, 'security')))
       .orderBy(desc(alerts.closedAt))
       .limit(CLOSED_SHOWN),
   ])
