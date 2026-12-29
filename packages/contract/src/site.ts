@@ -66,3 +66,6 @@ export const Site = named(
   }),
 )
 export type Site = z.infer<typeof Site>
+
+/** KV key under which hq publishes the `SiteSnapshot` and web reads it. */
+export const SNAPSHOT_KEY = 'site:snapshot'
