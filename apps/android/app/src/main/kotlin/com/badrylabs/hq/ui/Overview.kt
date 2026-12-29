@@ -303,5 +303,5 @@ private fun Bars(app: OverviewApp, overview: Overview) {
 private fun NotReleased(app: AppSlug) = Message(
     stringResource(R.string.not_released, app.title),
     stringResource(R.string.not_released_text),
-    { if (app == AppSlug.catatberkas) Tile(Icons.Folder) else AppLogo(app, 72.dp, 22.dp) },
+    { AppLogo(app, 72.dp, 22.dp) },
 )

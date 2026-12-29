@@ -83,7 +83,7 @@ fun PeoplePage(app: AppSlug?, business: String? = null) {
     val ops = app?.let(::opsApp)
     if (app != null && ops == null) {
         return Plain(stringResource(R.string.no_accounts, app.title), stringResource(R.string.no_accounts_text)) {
-            if (app == AppSlug.catatberkas) Tile(Icons.Folder) else AppLogo(app, 72.dp, 22.dp)
+            AppLogo(app, 72.dp, 22.dp)
         }
     }
     val shelf = if (business != null || ops == OpsAppSlug.catatsaldo) Shelf.People else nav.shelf
