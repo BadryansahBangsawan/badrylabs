@@ -1,0 +1,37 @@
+{
+  "name": "@badrylabs/hq",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "wrangler deploy",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "@badrylabs/contract": "workspace:*",
+    "@badrylabs/db": "workspace:*",
+    "@badrylabs/ui": "workspace:*",
+    "@hono/zod-openapi": "1.7.3",
+    "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-start": "1.170.3",
+    "drizzle-orm": "0.45.4",
+    "hono": "5.0.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.3",
+    "@cloudflare/vitest-pool-workers": "0.23.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
+  }
+}
