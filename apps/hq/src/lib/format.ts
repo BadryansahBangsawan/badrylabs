@@ -1,6 +1,20 @@
 const DAY_MS = 86_400_000
 const WIB_MS = 7 * 3_600_000
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+export const MONTH_NAMES = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+]
 
 const whole = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 })
 const one = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 })

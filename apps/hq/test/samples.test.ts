@@ -24,7 +24,7 @@ describe('sample answers', () => {
     expect(answer.line).toEqual([])
   })
 
-  it('names every special day once', () => expect(new Set(SAMPLE_NAMES).size).toBe(5))
+  it('names every special day once', () => expect(new Set(SAMPLE_NAMES).size).toBe(6))
 })
 
 describe('reading an answer', () => {

@@ -28,3 +28,23 @@ export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   }
   return readAnswer<T>(await send(path, signal))
 }
+
+const CHANGE_TIMEOUT_MS = 15_000
+
+/** Every change goes through here, only ever from the browser. */
+export async function change<T>(
+  method: 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: object,
+): Promise<T> {
+  if (__HQ_SAMPLES__) {
+    const { sampleChange } = await import('./care-samples')
+    return readAnswer<T>(await sampleChange(path, body, sampleName()))
+  }
+  const response = await fetch(path, {
+    method,
+    ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    signal: AbortSignal.timeout(CHANGE_TIMEOUT_MS),
+  })
+  return readAnswer<T>(response)
+}

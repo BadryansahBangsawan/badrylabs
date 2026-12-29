@@ -2,6 +2,7 @@
 import type { ApiError, AppSlug, DayValue, Overview, OverviewApp } from '@badrylabs/contract'
 import { samples } from '@badrylabs/contract/samples'
 import { wibDay } from '../lib/format'
+import { sampleAlerts, sampleDevices, sampleHistory, sampleSettings } from './care-samples'
 
 const DAY_MS = 86_400_000
 const MINUTE_MS = 60_000
@@ -13,7 +14,7 @@ const MONTH = [
 ]
 const month = (day: number) => MONTH[(((day % 30) + 30) % 30) as number] as number
 
-export const SAMPLE_NAMES = ['mati', 'pertama', 'panjang', 'gagal', 'lambat'] as const
+export const SAMPLE_NAMES = ['mati', 'pertama', 'panjang', 'gagal', 'lambat', 'tenang'] as const
 
 const { normal, app: single, long, error } = samples.getOverview
 
@@ -113,7 +114,7 @@ export function sampleOverview(
     events,
     apps,
     detail: app && detailOf(app, first, at, date),
-    openAlerts: first ? 0 : name === 'panjang' ? 120 : 3,
+    openAlerts: sampleAlerts(name, now).open.length,
   }
 }
 
@@ -171,7 +172,11 @@ export async function sampleAnswer(
 ): Promise<Response> {
   if (name === 'gagal') return Response.json(error satisfies ApiError, { status: 500 })
   if (name === 'lambat') await new Promise((resolve) => setTimeout(resolve, 3000))
-  const query = new URL(path, 'https://contoh.invalid').searchParams
+  const { pathname, searchParams: query } = new URL(path, 'https://contoh.invalid')
+  if (pathname === '/api/v1/alerts') return Response.json(sampleAlerts(name, now))
+  if (pathname === '/api/v1/history') return Response.json(sampleHistory(query, name, now))
+  if (pathname === '/api/v1/settings') return Response.json(sampleSettings(name, now))
+  if (pathname === '/api/v1/sessions') return Response.json(sampleDevices(name, now))
   const app = query.get('app') as AppSlug | null
   return Response.json(sampleOverview({ app, days: Number(query.get('days')) }, name, now))
 }
