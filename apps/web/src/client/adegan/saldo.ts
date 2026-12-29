@@ -147,7 +147,10 @@ export function saldo(mesin: () => Mesin): Adegan {
     const { element, r, jumlah } = bolaBaru(istirahat.r)
     // A key has no place of its own.
     const x = event.detail === 0 ? lebar * gsap.utils.random(0.15, 0.6) : event.clientX
-    element.animate({ scale: [0, 1] }, { duration: 160, easing: 'ease-out' })
+    element.animate(
+      { clipPath: ['circle(0%)', 'circle(50%)'] },
+      { duration: 160, easing: 'ease-out' },
+    )
     jar.tambah(element, x, r, (speed) => {
       more += jumlah
       kabari(count(0.5))
