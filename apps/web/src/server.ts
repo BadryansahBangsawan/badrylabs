@@ -1,6 +1,7 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { createStartHandler } from '@tanstack/react-start/server'
 import { withEdgeCache } from './server/edge'
+import { withErrors } from './server/errors'
 import { withHealth } from './server/health'
 import { withErrorShape } from './server/not-found'
 import { renderDocument } from './server/render'
@@ -22,4 +23,6 @@ const pages = import.meta.env.DEV
 
 const counted = withVisits(pages, { hq: env.HQ, keep: waitUntil })
 
-export default { fetch: withHealth(withErrorShape(counted)) }
+const reported = withErrors(withHealth(withErrorShape(counted)), { hq: env.HQ, keep: waitUntil })
+
+export default { fetch: reported }
