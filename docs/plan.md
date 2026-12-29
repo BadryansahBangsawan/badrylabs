@@ -1,9 +1,9 @@
 # Build plan
 
-**Now:** design approved, nothing built. **Next:** wave 0. Tick a box here only after the lead has checked it.
+**Now:** wave 0 is being closed while wave 1 runs on top of it. Tick a box here only after the lead has checked it.
 
 Sessions run headless in the background, one git worktree each (`.worktrees/<name>`), one milestone part per brief, a fresh
-session per brief. Ready briefs are in `.briefs/` (not in git). Limits: 3 Claude Opus and 5 Claude Sonnet sessions, all at
+session per brief. Ready briefs are in `.briefs/` (not in git). Limits: 4 Claude Opus and 5 Claude Sonnet sessions, all at
 effort medium. The Mac has 16 GB: look at `memory_pressure` before each start and hold the next session back while memory is
 short, or tests time out for no reason of their own.
 
@@ -15,13 +15,14 @@ short, or tests time out for no reason of their own.
 | 1 | Opus A | `10-ball`: tokens and fonts, `Bola` engine, scenes 0 to 2, top bar | 0 |
 | 1 | Opus B | `20-hq-shell`: dashboard shell, dock, switcher, line chart with the ball, `aktivitas`, `satu-app`, all states, on sample data from the contract | 0 |
 | 1 | Opus C | `12-entry-screens`: sign-in, code, form, sent, 404, all states, without the ball's motion | 0 |
+| 1 | Opus D | `13-static-scenes`: scenes 3 to 10 as still markup, no motion | 0 |
 | 1 | Sonnet a | `11-site-api`: snapshot, publish and revert, stories, visits, GitHub changes, SEO routes | 0 |
 | 1 | Sonnet b | `21a-auth`: sign-in with TOTP, sessions, bearer tokens, route guard, logs | 0 |
 | 1 | Sonnet c | `21b-monitor`: health checks, events, alerts, Telegram outbox, overview, backup | 0 |
 | 1 | Sonnet d | `22a-ops-catatkerja`: `/api/ops/v1` in the CatatKerja repo | 0 |
 | 1 | Sonnet e | `22b-ops-catatsaldo`: `/api/ops/v1` in the CatatSaldo repo | 0 |
-| 2 | Opus A | scenes 3 to 6 | 10 |
-| 2 | Opus C | scenes 7 to 10; the ball in form, sent and 404 | 10, 12 |
+| 2 | Opus A | motion of scenes 3 to 6 | 10, 13 |
+| 2 | Opus C | motion of scenes 7 to 10; the ball in form, sent and 404 | 10, 12, 13 |
 | 2 | Opus B | alerts, history, settings, `situs`, inbox | 20 |
 | 2 | Sonnet | Android data layer: Ktor client from the OpenAPI file, Room, token, push, WorkManager | 21a |
 | 3 | Opus A, C | product pages, English, sound, reduced motion, budgets | scenes |

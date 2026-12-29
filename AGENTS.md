@@ -7,7 +7,7 @@ pictures in `design/`. How it moves: `docs/motion.md`. How it is put together: `
 ## Who builds what
 | Work | Who |
 |---|---|
-| Everything people see or that moves: site scenes, motion, styling, dashboard screens, Compose UI, widgets | Claude Opus, effort medium, three sessions at most |
+| Everything people see or that moves: site scenes, motion, styling, dashboard screens, Compose UI, widgets | Claude Opus, effort medium, four sessions at most |
 | Contract, API, database, jobs, sign-in, integrations, CI, tests of those, Android data layer | Claude Sonnet, effort medium, five sessions at most |
 | Mechanical pieces that a script can check, when all five are busy | omp preset SUPER-2 |
 | Splitting, briefs, checking, merging, docs, shipping | the lead |

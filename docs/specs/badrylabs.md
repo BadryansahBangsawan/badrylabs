@@ -15,7 +15,7 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
   The contact links live in the dashboard settings, not in code.
 - Extras the owner picked: push notifications, Android widgets, English version, optional sound (off at first).
 - Agents at build time run headless. Everything people see or that moves is built by Claude Opus at medium effort (up
-  to three sessions). Claude Sonnet at medium effort (up to five) builds the rest and never touches styling, motion or
+  to four sessions). Claude Sonnet at medium effort (up to five) builds the rest and never touches styling, motion or
   Compose UI.
 - Honest status per app: CatatKerja live (web, Google Play, desktop), Pairdraw released, CatatSaldo and Awet "Segera",
   CatatBerkas "Lagi dibangun". Never invent users, ratings, clients or reviews.
