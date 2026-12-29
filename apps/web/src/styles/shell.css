@@ -278,6 +278,18 @@
   background: var(--bola-warna, var(--color-ember));
 }
 
+/* A new colour pours over the old one, see `client/bola/warna.ts`. */
+.bola-badan::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--tuang);
+  content: "";
+  transform: scale(var(--isi, 0));
+  transform-origin: var(--dari);
+}
+
 .bola-label {
   display: flex;
   align-items: center;

@@ -46,6 +46,7 @@ import { type Adegan, leapIn, type Ukuran } from './scene'
 import { FOLLOW, isStill, type Moving, pull, SETTLE, type Spring, STEP } from './spring'
 import { matrix, press, relax, round } from './squash'
 import { type Event, next, type State } from './state'
+import { tuang } from './warna'
 
 /** A script the ball follows by itself, for the opening. Coordinates of the window. */
 export interface Naskah {
@@ -89,6 +90,8 @@ export class Engine {
   private stages: Stage[] = []
   private path: Path = join([])
   private current?: Scene
+  /** The scene at the other end of the way the ball is on. */
+  private other?: Scene
   /** Half the width of the element before scaling. */
   private base = 1
 
@@ -257,6 +260,7 @@ export class Engine {
       scene.rest = { x, y, r, scroll, distance: distanceOf(this.path, knot) }
     }
     this.current = undefined
+    this.other = undefined
   }
 
   /** Measures again; also for a scene whose own controls move its station. */
@@ -560,13 +564,14 @@ export class Engine {
     const { leg, along }: Place = placeAt(this.path, distance)
     const { from, to } = this.path.legs[leg] as Path['legs'][number]
     const scene = this.scenes[along < 0.5 ? from.scene : to.scene]
+    this.other = this.scenes[along < 0.5 ? to.scene : from.scene]
     if (!scene || scene === this.current) return
     this.current?.adegan.keluar?.()
     this.current = scene
     const { adegan } = scene
     const { style, dataset } = this.element
     dataset.di = adegan.id
-    style.setProperty('--bola-warna', adegan.warna ?? '')
+    tuang(this.element, adegan.warna ?? '')
     style.setProperty('--cincin', adegan.cincin ?? '')
     this.value = 0
     this.name()
@@ -616,18 +621,11 @@ export class Engine {
       else adegan.pergi?.()
       if (mine) this.name()
     }
-    const scene = this.current
-    scene?.adegan.tiap?.(
-      {
-        x: ball.x,
-        y: ball.y + shift - scene.top,
-        r: ball.r,
-        vx: ball.vx,
-        vy: ball.vy,
-        bebas: state === 'dipegang' || state === 'dilempar',
-      },
-      scene.ukuran,
-    )
+    const bebas = state === 'dipegang' || state === 'dilempar'
+    const seen = ({ top }: Scene) => ({ ...ball, y: ball.y + shift - top, bebas })
+    const { current, other } = this
+    if (current) current.adegan.tiap?.(seen(current), current.ukuran)
+    if (other && other !== current) other.adegan.dekat?.(seen(other), other.ukuran)
   }
 
   private paint() {

@@ -81,6 +81,8 @@ export interface Adegan {
   terbang?(bola: Body, dt: number, ukuran: Ukuran): Terbang
   /** Every frame the ball moves here. Write `transform` only, read nothing from the page. */
   tiap?(bola: Bola, ukuran: Ukuran): void
+  /** Every frame the ball is on its way between this scene and the one that has it now. */
+  dekat?(bola: Bola, ukuran: Ukuran): void
   /**
    * The ball reached its resting place: show the result. Speed 0 means nobody saw it land (the page
    * was opened or jumped past here): show the result without a movement.
