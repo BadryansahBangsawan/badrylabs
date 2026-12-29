@@ -302,13 +302,6 @@ html:not(.hidup, .buka) [data-stasiun] {
   visibility: hidden;
 }
 
-.nanti-bola {
-  width: calc(var(--p-d) * var(--u));
-  height: calc(var(--p-d) * var(--u));
-  left: calc((100% - var(--p-d) * var(--u)) * var(--p-x));
-  top: calc((100% - var(--p-d) * var(--u)) * var(--p-y));
-}
-
 @media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
   #bola {
     --d: 220;
@@ -318,11 +311,5 @@ html:not(.hidup, .buka) [data-stasiun] {
   }
   .bola-kata {
     display: inline;
-  }
-  .nanti-bola {
-    width: calc(var(--l-d) * var(--u));
-    height: calc(var(--l-d) * var(--u));
-    left: calc((100% - var(--l-d) * var(--u)) * var(--l-x));
-    top: calc((100% - var(--l-d) * var(--u)) * var(--l-y));
   }
 }
