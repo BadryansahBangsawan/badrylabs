@@ -1,4 +1,4 @@
-import { defineConfig } from 'cf/config'
+import { bindings, defineConfig } from 'cf/config'
 import * as entrypoint from './src/server.ts' with { type: 'cf-worker' }
 
 export default defineConfig({
@@ -8,5 +8,9 @@ export default defineConfig({
     compatibilityFlags: ['nodejs_compat'],
     observability: { enabled: true },
     entrypoint,
+    env: {
+      // Only web reaches this entrypoint: hq's public address does not serve it.
+      HQ: bindings.worker({ worker: 'badrylabs-hq', exportName: 'SiteEntrypoint' }),
+    },
   },
 })
