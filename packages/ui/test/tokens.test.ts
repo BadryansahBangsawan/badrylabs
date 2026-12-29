@@ -80,6 +80,22 @@ describe('Tailwind', () => {
   })
 })
 
+describe('fonts', () => {
+  const faces = read('../fonts.css').replaceAll('"', "'")
+  const files = [...faces.matchAll(/url\('(\.\/fonts\/[^']+)'\)/g)].map((m) => m[1] as string)
+
+  it('are Gabarito 800 and Geist 500 and 600, within 60 KB together', () => {
+    expect(files).toEqual([
+      './fonts/gabarito-latin-800-normal.woff2',
+      './fonts/geist-latin-500-normal.woff2',
+      './fonts/geist-latin-600-normal.woff2',
+    ])
+    const bytes = files.map((file) => readFileSync(new URL(`../${file}`, import.meta.url)))
+    for (const font of bytes) expect(font.subarray(0, 4).toString()).toBe('wOF2')
+    expect(bytes.reduce((sum, font) => sum + font.length, 0)).toBeLessThanOrEqual(60 * 1024)
+  })
+})
+
 describe('brand and site', () => {
   const doc = read('../../../docs/design-system.md')
 
