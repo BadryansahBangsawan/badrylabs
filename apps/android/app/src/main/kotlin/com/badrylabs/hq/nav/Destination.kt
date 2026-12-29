@@ -1,5 +1,7 @@
 package com.badrylabs.hq.nav
 
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.core.net.toUri
 import androidx.navigation3.runtime.NavKey
@@ -74,6 +76,12 @@ object DeepLink {
         }
         return BASE.toUri().buildUpon().apply { path.forEach(::appendPath) }.build()
     }
+
+    /** Opens the app at [destination], in front of what it showed; a locked app asks for the finger first. */
+    fun intent(context: Context, destination: Destination): Intent =
+        context.packageManager.getLaunchIntentForPackage(context.packageName)!!
+            .setData(of(destination))
+            .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
     /** The back stack that leads to what [uri] names; anything unknown opens the start. */
     fun backStack(uri: Uri?): List<Destination> {

@@ -581,4 +581,26 @@
     <plurals name="days">
         <item quantity="other">hari</item>
     </plurals>
+    <string name="widget_week">Minggu ini</string>
+    <string name="widget_week_about">Berapa orang yang pakai app kamu minggu ini</string>
+    <string name="widget_status">Status app</string>
+    <string name="widget_status_about">Semua jalan, atau app mana yang mati</string>
+    <string name="widget_stories">Cerita baru</string>
+    <string name="widget_stories_about">Berapa cerita yang belum kamu baca</string>
+    <string name="widget_this_week">minggu ini</string>
+    <string name="widget_all_running">Semua jalan</string>
+    <string name="widget_down">%1$s mati</string>
+    <string name="widget_apps_down">%1$d app mati</string>
+    <string name="widget_no_news">Belum ada kabar</string>
+    <string name="widget_data_of">data %1$s</string>
+    <string name="widget_unread">belum dibaca</string>
+    <string name="widget_no_stories">Cerita</string>
+    <string name="widget_all_read">semua sudah dibaca</string>
+    <string name="widget_sign_in">Belum masuk</string>
+    <string name="widget_sign_in_line">ketuk buat masuk</string>
+    <string name="widget_no_data">Belum ada data</string>
+    <string name="widget_no_data_line">ketuk buat muat</string>
+    <plurals name="widget_stories_count">
+        <item quantity="other">%1$s cerita</item>
+    </plurals>
 </resources>

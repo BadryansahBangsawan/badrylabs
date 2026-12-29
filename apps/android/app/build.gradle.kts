@@ -99,6 +99,7 @@ dependencies {
     // Google's libraries still ask for a fragment version that breaks activity results.
     constraints { implementation(libs.fragment) }
     implementation(libs.play.app.update)
+    implementation(libs.glance.appwidget)
     baselineProfile(project(":baseline"))
 
     testImplementation(libs.junit)

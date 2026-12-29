@@ -76,7 +76,7 @@ class Colors(
     }
 }
 
-private val Light = Colors(
+internal val Light = Colors(
     page = Color.White,
     ink = Color(0xFF0C0D0E),
     inkSecond = Color(0xFF5C6066),
@@ -95,7 +95,7 @@ private val Light = Colors(
     neutral = Color(0xFFD5D8DC),
 )
 
-private val Dark = Colors(
+internal val Dark = Colors(
     page = Color(0xFF0C0D0E),
     ink = Color(0xFFF5F6F7),
     inkSecond = Color(0xFFA3A8AF),

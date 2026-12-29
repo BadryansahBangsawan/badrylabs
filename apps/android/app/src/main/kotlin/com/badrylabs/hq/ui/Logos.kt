@@ -93,22 +93,23 @@ val AppSlug.title
 
 /** Always beside the name of the app, or in something that has it as its own name. */
 @Composable
-fun AppLogo(app: AppSlug, size: Dp, radius: Dp, modifier: Modifier = Modifier) {
-    val mark = when (app) {
-        AppSlug.catatkerja -> Marks.CatatKerja
-        AppSlug.catatsaldo -> Marks.CatatSaldo
-        AppSlug.pairdraw -> Marks.Pairdraw
-        AppSlug.awet -> Marks.Awet
-        AppSlug.catatberkas -> Marks.CatatBerkas
-    }
-    Image(mark, null, modifier.size(size).clip(RoundedCornerShape(radius)))
+fun AppLogo(app: AppSlug, size: Dp, radius: Dp, modifier: Modifier = Modifier) =
+    Image(markOf(app), null, modifier.size(size).clip(RoundedCornerShape(radius)))
+
+fun markOf(app: AppSlug): ImageVector = when (app) {
+    AppSlug.catatkerja -> Marks.CatatKerja
+    AppSlug.catatsaldo -> Marks.CatatSaldo
+    AppSlug.catatberkas -> Marks.CatatBerkas
+    AppSlug.pairdraw -> Marks.Pairdraw
+    AppSlug.awet -> Marks.Awet
 }
 
-private val Ink = Color(0xFF0A0A0B)
+val BrandInk = Color(0xFF0A0A0B)
+val BrandB: ImageVector get() = Marks.B
 
 /** The B on its own ink: a circle in the bar, a tile where the app opens. */
 @Composable
 fun BrandMark(size: Dp, modifier: Modifier = Modifier, tile: Boolean = false) = Box(
-    modifier.size(size).clip(if (tile) RoundedCornerShape(size * 0.3f) else CircleShape).background(Ink),
+    modifier.size(size).clip(if (tile) RoundedCornerShape(size * 0.3f) else CircleShape).background(BrandInk),
     Alignment.Center,
 ) { Image(Marks.B, null, Modifier.size(size * 34 / 44)) }

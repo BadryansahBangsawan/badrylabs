@@ -48,6 +48,9 @@ class Repository(
 
     suspend fun <T> stored(screen: Screen<T>): Stored<T>? = answers.get(screen.key)?.read(screen)
 
+    /** What is stored of [screen], and every change of it. Asks nobody. */
+    fun <T> kept(screen: Screen<T>): Flow<Stored<T>?> = answers.observe(screen.key).map { it?.read(screen) }
+
     /**
      * What the owner has just changed, by screen. An answer that was asked for before the change
      * does not have it, so it may not cover it.
@@ -88,6 +91,11 @@ class Repository(
                 body["openAlerts"]?.jsonPrimitive?.longOrNull ?: body["open"]?.jsonArray?.size?.toLong()
             }.getOrNull()
         } ?: 0
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
+
+    /** How many stories nobody has read, from the newest list, whichever filter it was asked with. */
+    val newStories: Flow<Stored<Long>?> = answers.newest(emptyList(), "stories:").map { newest ->
+        newest.firstNotNullOfOrNull { it.read(Screens.stories()) }?.let { Stored(it.value.newCount, it.at) }
     }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
     private suspend fun signedIn(): String = session.token()

@@ -1,6 +1,7 @@
 package com.badrylabs.hq
 
 import android.app.Application
+import android.content.res.Configuration
 import android.os.Build
 import com.badrylabs.hq.api.ClientInfo
 import com.badrylabs.hq.api.Connections
@@ -13,6 +14,7 @@ import com.badrylabs.hq.control.Control
 import com.badrylabs.hq.control.Drafts
 import com.badrylabs.hq.data.Cache
 import com.badrylabs.hq.data.Repository
+import com.badrylabs.hq.data.Screens
 import com.badrylabs.hq.lock.Biometrics
 import com.badrylabs.hq.lock.Lock
 import com.badrylabs.hq.lock.PhoneBiometrics
@@ -23,6 +25,7 @@ import com.badrylabs.hq.push.PushRegistration
 import com.badrylabs.hq.ui.ThemeChoice
 import com.badrylabs.hq.update.VersionCheck
 import com.badrylabs.hq.update.playNewest
+import com.badrylabs.hq.widget.Widgets
 import com.badrylabs.hq.work.RefreshHost
 import com.badrylabs.hq.work.RefreshJob
 import com.badrylabs.hq.work.RefreshSchedule
@@ -31,6 +34,9 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 /** Builds the layers once. The screens take what they need from here. Open for the tests. */
@@ -68,7 +74,7 @@ open class HqApp : Application(), RefreshHost, PushHost {
             RefreshSchedule.start(this)
         }
     }
-    override val refreshJob by lazy { RefreshJob(session, repository, push::register) }
+    override val refreshJob by lazy { RefreshJob(session, repository, push::register) { Widgets.redraw(this) } }
 
     /** What belongs to the phone and not to a session. */
     private val choices by lazy { getSharedPreferences("choices", MODE_PRIVATE) }
@@ -84,7 +90,19 @@ open class HqApp : Application(), RefreshHost, PushHost {
         Notifications.createChannels(this)
         scope.launch {
             if (session.token() != null) RefreshSchedule.start(this@HqApp) else session.wipeIfSignedOut()
+            Widgets.publishPreviews(this@HqApp, choices, BuildConfig.VERSION_CODE)
         }
+        // What the owner sees or changes in the app shows on the home screen as well.
+        scope.launch {
+            combine(session.signedIn, repository.kept(Screens.overview()), repository.newStories, ::Triple)
+                .distinctUntilChanged().conflate().collect { Widgets.redraw(this@HqApp) }
+        }
+    }
+
+    /** Another language or text size: the words of the widgets are drawn, so they are drawn again. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        scope.launch { Widgets.redraw(this@HqApp) }
     }
 
     private suspend fun wipe() {
@@ -94,5 +112,6 @@ open class HqApp : Application(), RefreshHost, PushHost {
         push.forget()
         control.forget()
         drafts.clear()
+        Widgets.redraw(this)
     }
 }

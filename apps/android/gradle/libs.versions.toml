@@ -22,6 +22,9 @@ coroutines = "1.11.0"
 fragment = "1.9.2"
 firebaseBom = "35.3.0"
 appUpdate = "2.1.0"
+glance = "1.2.0"
+crashlyticsPlugin = "3.0.8"
+adaptiveNavigation3 = "1.3.0"
 junit = "4.13.2"
 robolectric = "4.18.1"
 androidxTestCore = "1.7.0"
@@ -55,6 +58,8 @@ coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", ve
 fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
+adaptive-navigation3 = { module = "androidx.compose.material3.adaptive:adaptive-navigation3", version.ref = "adaptiveNavigation3" }
 play-app-update = { module = "com.google.android.play:app-update-ktx", version.ref = "appUpdate" }
 junit = { module = "junit:junit", version.ref = "junit" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }

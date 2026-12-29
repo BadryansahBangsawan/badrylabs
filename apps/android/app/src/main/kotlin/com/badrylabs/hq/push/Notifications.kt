@@ -5,7 +5,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -30,11 +29,8 @@ object Notifications {
         // The permission exists from Android 13 on.
         if (android.os.Build.VERSION.SDK_INT >= 33 && allowed != PackageManager.PERMISSION_GRANTED) return
         // The link is the data of the intent, so two notices never share one pending intent.
-        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
-            .setData(DeepLink.of(notice.destination))
-            .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val tap = PendingIntent.getActivity(
-            context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            context, 0, DeepLink.intent(context, notice.destination), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = NotificationCompat.Builder(context, notice.channel.id)
             .setSmallIcon(R.drawable.ic_notification)
