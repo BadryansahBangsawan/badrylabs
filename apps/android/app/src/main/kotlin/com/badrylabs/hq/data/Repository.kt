@@ -4,6 +4,7 @@ import com.badrylabs.hq.api.ErrorCode
 import com.badrylabs.hq.api.HqApi
 import com.badrylabs.hq.api.HqException
 import com.badrylabs.hq.api.HqJson
+import com.badrylabs.hq.api.Story
 import com.badrylabs.hq.auth.SessionStore
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +49,9 @@ class Repository(
 
     suspend fun <T> stored(screen: Screen<T>): Stored<T>? = answers.get(screen.key)?.read(screen)
 
+    /** What is stored of [screen], and every change of it. Asks nobody. */
+    fun <T> kept(screen: Screen<T>): Flow<Stored<T>?> = answers.observe(screen.key).map { it?.read(screen) }
+
     /**
      * What the owner has just changed, by screen. An answer that was asked for before the change
      * does not have it, so it may not cover it.
@@ -88,6 +92,15 @@ class Repository(
                 body["openAlerts"]?.jsonPrimitive?.longOrNull ?: body["open"]?.jsonArray?.size?.toLong()
             }.getOrNull()
         } ?: 0
+    }.distinctUntilChanged().flowOn(Dispatchers.Default)
+
+    /** A story by itself or from the newest list, whichever the phone has. */
+    suspend fun storedStory(id: String): Story? =
+        stored(Screens.story(id))?.value ?: stored(Screens.stories())?.value?.items?.find { it.id == id }
+
+    /** How many stories nobody has read, from the newest list, whichever filter it was asked with. */
+    val newStories: Flow<Stored<Long>?> = answers.newest(emptyList(), "stories:").map { newest ->
+        newest.firstNotNullOfOrNull { it.read(Screens.stories()) }?.let { Stored(it.value.newCount, it.at) }
     }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
     private suspend fun signedIn(): String = session.token()

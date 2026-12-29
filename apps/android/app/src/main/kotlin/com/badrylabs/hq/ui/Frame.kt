@@ -1,5 +1,7 @@
 package com.badrylabs.hq.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -18,6 +20,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,6 +31,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -44,6 +49,11 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
+import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -74,6 +84,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.DialogSceneStrategy
+import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import androidx.compose.ui.window.DialogProperties
@@ -86,32 +97,58 @@ private data object Home : NavKey
 
 private const val QUICK = 220
 
+/** From here on a list keeps its place while one of its rows is open. */
+private val SIDE_BY_SIDE = 840.dp
+
 /** The whole app of a signed-in owner. */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun Frame(nav: Nav, work: Work) {
     val wide = Hq.wide
     val decorators = listOf(rememberSaveableStateHolderNavEntryDecorator<NavKey>(), rememberViewModelStoreNavEntryDecorator<NavKey>())
     val notice by work.notice.collectAsStateWithLifecycle()
+    val window = LocalWindowInfo.current.containerDpSize.width
+    val stack = listOf(Home) + nav.asides
+    // Every detail that lies right on its own list, by that list.
+    val pairs: Map<NavKey, NavKey> = if (window < SIDE_BY_SIDE) emptyMap() else {
+        stack.zipWithNext().filter { (below, detail) -> nav.isListOf(below as? Destination, detail as Destination) }.toMap()
+    }
+    val list = maxOf(window / 2, window - PANEL - 24.dp)
+    val panes = rememberListDetailSceneStrategy<NavKey>(
+        // Back closes the detail, not both.
+        backNavigationBehavior = BackNavigationBehavior.PopLatest,
+        directive = remember(window) { PaneScaffoldDirective(if (window < SIDE_BY_SIDE) 1 else 2, 0.dp, 1, 0.dp, list, emptyList()) },
+    )
     CompositionLocalProvider(LocalNav provides nav) {
         Box(Modifier.fillMaxSize().background(Hq.colors.page)) {
             NavDisplay(
-                backStack = listOf(Home) + nav.asides,
+                backStack = stack,
                 onBack = { nav.asides.removeLastOrNull() },
                 entryDecorators = decorators,
-                sceneStrategies = listOf(DialogSceneStrategy(), SinglePaneSceneStrategy()),
+                sceneStrategies = listOf(panes, DialogSceneStrategy(), SinglePaneSceneStrategy()),
                 transitionSpec = {
-                    (slideInHorizontally(tween(QUICK)) { it / 6 } + fadeIn(tween(QUICK))) togetherWith fadeOut(tween(QUICK))
+                    // The list stays where it is when its detail comes or goes.
+                    if (oneIsPaired()) fadeIn(tween(QUICK)) togetherWith fadeOut(tween(QUICK)) else (slideInHorizontally(tween(QUICK)) { it / 6 } + fadeIn(tween(QUICK))) togetherWith fadeOut(tween(QUICK))
                 },
                 popTransitionSpec = {
-                    fadeIn(tween(QUICK)) togetherWith (slideOutHorizontally(tween(QUICK)) { it / 6 } + fadeOut(tween(QUICK)))
+                    if (oneIsPaired()) fadeIn(tween(QUICK)) togetherWith fadeOut(tween(QUICK)) else fadeIn(tween(QUICK)) togetherWith (slideOutHorizontally(tween(QUICK)) { it / 6 } + fadeOut(tween(QUICK)))
                 },
                 predictivePopTransitionSpec = {
                     fadeIn(tween(QUICK)) togetherWith (scaleOut(targetScale = 0.9f) + fadeOut())
                 },
                 entryProvider = { key ->
-                    when (key) {
-                        Home -> NavEntry(key) { Places(nav, work) }
-                        is Destination.Story, is Destination.EditApp, is Destination.Person, is Destination.Business ->
+                    val detail = pairs.entries.find { it.value == key }
+                    when {
+                        key in pairs -> NavEntry(key, metadata = ListDetailSceneStrategy.listPane(key) + ListDetailSceneStrategy.preferredPaneSize(width = list)) {
+                            CompositionLocalProvider(LocalPane provides list) {
+                                Box(Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.End))) {
+                                    if (it == Home) Places(nav, work) else Aside(it as Destination, work)
+                                }
+                            }
+                        }
+                        detail != null -> NavEntry(key, metadata = ListDetailSceneStrategy.detailPane(detail.key)) { Panel(it as Destination, work, beside = true) }
+                        key == Home -> NavEntry(key) { Places(nav, work) }
+                        key is Destination.Story || key is Destination.EditApp || key is Destination.Person || key is Destination.Business ->
                             NavEntry(key, metadata = if (wide) DialogSceneStrategy.dialog(PanelProperties) else emptyMap()) { Panel(it as Destination, work) }
                         else -> NavEntry(key) { Aside(it as Destination, work) }
                     }
@@ -126,6 +163,11 @@ fun Frame(nav: Nav, work: Work) {
         }
     }
 }
+
+/** Two panes on one side of the change. */
+private fun AnimatedContentTransitionScope<Scene<NavKey>>.oneIsPaired() = initialState.entries.size > 1 || targetState.entries.size > 1
+
+private val PANEL = 480.dp
 
 private val PanelProperties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
 
@@ -159,6 +201,8 @@ private fun Places(nav: Nav, work: Work) {
                     }
                 },
             )
+            // Beside an open detail the places are on screen too; back is for the detail then.
+            BackHandler(nav.asides.isNotEmpty()) { nav.asides.removeLastOrNull() }
             TopBar(nav, Modifier.graphicsLayer { translationY = -bar.scrolled().toFloat() }.background(Hq.colors.page))
             Dock(nav, nav.place, Modifier.align(Alignment.BottomCenter))
         }
@@ -215,26 +259,37 @@ private fun Aside(to: Destination, work: Work) {
     }
 }
 
-/** A story or the words of an app: a whole screen on a phone, a panel at the right on a tablet. */
+/**
+ * A story or the words of an app: a whole screen on a phone, a panel at the right on a tablet, over
+ * the page or [beside] its list.
+ */
 @Composable
-private fun Panel(to: Destination, work: Work) {
+private fun Panel(to: Destination, work: Work, beside: Boolean = false) {
     val wide = Hq.wide
     val shape = RoundedCornerShape(32.dp)
+    if (beside) {
+        Column(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End + WindowInsetsSides.Bottom))
+                .padding(top = 8.dp, end = 24.dp, bottom = 16.dp).border(1.dp, Hq.colors.line, shape).clip(shape).background(Hq.colors.popover),
+        ) { PanelContent(to, work) }
+        return
+    }
     Box(
         if (wide) Modifier.fillMaxSize().statusBarsPadding().padding(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 24.dp).imePadding() else Modifier.fillMaxSize().background(Hq.colors.page).statusBarsPadding().sides().imePadding(),
         Alignment.TopEnd,
     ) {
         Column(
-            if (wide) Modifier.width(480.dp).clip(shape).background(Hq.colors.popover) else Modifier.fillMaxSize(),
-        ) {
-            when (to) {
-                is Destination.Story -> StoryPanel(to, work)
-                is Destination.EditApp -> AppEditor(to, work)
-                is Destination.Person, is Destination.Business -> PeoplePanel(to, work)
-                else -> Unit
-            }
-        }
+            if (wide) Modifier.width(PANEL).clip(shape).background(Hq.colors.popover) else Modifier.fillMaxSize(),
+        ) { PanelContent(to, work) }
     }
+}
+
+@Composable
+private fun PanelContent(to: Destination, work: Work) = when (to) {
+    is Destination.Story -> StoryPanel(to, work)
+    is Destination.EditApp -> AppEditor(to, work)
+    is Destination.Person, is Destination.Business -> PeoplePanel(to, work)
+    else -> Unit
 }
 
 @Composable

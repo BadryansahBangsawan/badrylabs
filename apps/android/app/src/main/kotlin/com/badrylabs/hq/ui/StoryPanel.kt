@@ -75,7 +75,7 @@ fun StoryPanel(to: Destination.Story, work: Work) {
     }
     Column(Modifier.verticalScroll(rememberScrollState()).panelRoom()) {
         when {
-            story != null -> StoryContent(story, stored.at, work, close)
+            story != null -> StoryContent(story, stored.at, work, to.answer, close)
             refreshing || error == null -> Column(Modifier.padding(top = 24.dp), Arrangement.spacedBy(24.dp)) {
                 Bone(Modifier.size(200.dp, 28.dp))
                 Bone(Modifier.fillMaxWidth().heightIn(min = 96.dp), 20.dp)
@@ -86,18 +86,31 @@ fun StoryPanel(to: Destination.Story, work: Work) {
 }
 
 @Composable
-private fun ColumnScope.StoryContent(story: Story, receivedAt: Long, work: Work, onClose: () -> Unit) {
+private fun ColumnScope.StoryContent(story: Story, receivedAt: Long, work: Work, answerAtOnce: Boolean, onClose: () -> Unit) {
     val say = LocalSay.current
     val context = LocalContext.current
     val now = serverNow(receivedAt, receivedAt, 30_000)
     var asking by rememberSaveable { mutableStateOf(false) }
     var noApp by remember { mutableStateOf(false) }
 
+    val answer = answerLink(story, stringResource(R.string.greeting, story.name), stringResource(R.string.greeting_subject))
+    val send = { link: AnswerLink ->
+        noApp = try {
+            context.startActivity(Intent(if (link.byMail) Intent.ACTION_SENDTO else Intent.ACTION_VIEW, link.address.toUri()))
+            if (story.state != StoryState.answered) work.setStateSoon(story, StoryState.answered)
+            false
+        } catch (_: ActivityNotFoundException) {
+            true
+        }
+    }
+
     // Once per opening: a failed attempt leaves the story new, and that is the truth.
     var marked by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(story.id) {
-        if (story.state == StoryState.NEW && !marked) work.setStateSoon(story, StoryState.read)
+        if (marked) return@LaunchedEffect
         marked = true
+        if (answerAtOnce && answer != null) send(answer)
+        if (story.state == StoryState.NEW && (!answerAtOnce || answer == null || noApp)) work.setStateSoon(story, StoryState.read)
     }
 
     Text(story.name, Modifier.padding(top = 24.dp).semantics { heading() }, style = Type.name)
@@ -109,18 +122,8 @@ private fun ColumnScope.StoryContent(story: Story, receivedAt: Long, work: Work,
     Text(facts.joinToString(" · "), Modifier.padding(top = 4.dp), Hq.colors.inkSecond, style = Type.small)
     SelectionContainer { Text(story.text, Modifier.padding(vertical = 24.dp), style = Type.read) }
 
-    val answer = answerLink(story, stringResource(R.string.greeting, story.name), stringResource(R.string.greeting_subject))
     if (answer != null) {
-        Pill(stringResource(if (answer.byMail) R.string.answer_email else R.string.answer_whatsapp), Modifier.fillMaxWidth(), icon = Icons.Reply) {
-            noApp = try {
-                val intent = Intent(if (answer.byMail) Intent.ACTION_SENDTO else Intent.ACTION_VIEW, answer.address.toUri())
-                context.startActivity(intent)
-                if (story.state != StoryState.answered) work.setStateSoon(story, StoryState.answered)
-                false
-            } catch (_: ActivityNotFoundException) {
-                true
-            }
-        }
+        Pill(stringResource(if (answer.byMail) R.string.answer_email else R.string.answer_whatsapp), Modifier.fillMaxWidth(), icon = Icons.Reply) { send(answer) }
         Problem(if (noApp) stringResource(R.string.no_app_for_this) else null)
     }
     Column(Modifier.padding(top = 16.dp)) {

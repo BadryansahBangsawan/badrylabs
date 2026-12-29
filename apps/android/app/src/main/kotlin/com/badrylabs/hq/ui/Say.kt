@@ -1,6 +1,11 @@
 package com.badrylabs.hq.ui
 
+import android.app.Application
+import android.app.LocaleManager
+import android.content.Context
+import android.content.res.Configuration
 import android.content.res.Resources
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -157,6 +162,17 @@ class Say(private val words: Resources, private val zone: ZoneId = ZoneId.system
         seconds < 60 -> words.getString(R.string.too_often_seconds, seconds)
         else -> words.getString(R.string.too_often_minutes, (seconds + 59) / 60)
     }
+}
+
+/**
+ * This context in the language chosen for the app. Without a screen the phone sometimes hands the
+ * application its own language instead, and widgets and notifications have no screen.
+ */
+fun Context.inAppLanguage(): Context {
+    if (Build.VERSION.SDK_INT < 33 || this !is Application) return this
+    val chosen = getSystemService(LocaleManager::class.java).applicationLocales
+    if (chosen.isEmpty || chosen == resources.configuration.locales) return this
+    return createConfigurationContext(Configuration(resources.configuration).apply { setLocales(chosen) })
 }
 
 /** For a sentence that goes on: `Kemarin` becomes `kemarin`, `9 Des` stays. */

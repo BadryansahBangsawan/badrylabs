@@ -43,6 +43,12 @@ class NoticeTest {
     }
 
     @Test
+    fun `the link of an answer keeps the way back of its story`() {
+        val answer = Destination.Story("s1", answer = true)
+        assertEquals(listOf(Destination.Stories, answer), DeepLink.backStack(DeepLink.of(answer)).drop(1))
+    }
+
+    @Test
     fun `a change to the owner's own security opens the settings, loudly`() {
         val notice = Notice.from(data + ("kind" to "security"))!!
         assertEquals(Channel.Security, notice.channel)

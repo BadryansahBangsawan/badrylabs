@@ -2,6 +2,7 @@
 <resources>
     <color name="page">#FFFFFF</color>
     <color name="brand_ink">#0A0A0B</color>
+    <color name="ember">#FF5A1F</color>
 
     <!-- Compose draws everything; this is what shows before its first frame. -->
     <style name="Theme.Hq" parent="android:Theme.Material.Light.NoActionBar">

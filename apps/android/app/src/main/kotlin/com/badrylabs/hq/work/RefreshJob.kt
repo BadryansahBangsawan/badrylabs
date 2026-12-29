@@ -11,8 +11,16 @@ class RefreshJob(
     private val repository: Repository,
     /** Renews the push address if it could not be told before. */
     private val register: suspend () -> Unit = {},
+    /** Shows what is stored now, also when nothing came: its age is news too. */
+    private val redraw: suspend () -> Unit = {},
 ) {
-    suspend fun run() {
+    suspend fun run() = try {
+        refresh()
+    } finally {
+        redraw()
+    }
+
+    private suspend fun refresh() {
         if (session.token() != null) register()
         for (screen in listOf(Screens.overview(), Screens.stories(), Screens.alerts)) {
             // Without a session there is nothing to ask; a 401 on one screen ends it for the rest.

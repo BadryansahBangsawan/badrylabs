@@ -36,10 +36,11 @@ class RefreshTest {
     private val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
     private val session by lazy { SessionStore(folder.root.resolve("session"), TokenCipher { key }) {} }
     private var status = 500
+    private var redrawn = 0
     private val server = FakeServer { json(error("unauthorized"), status) }
     private val job by lazy {
         val api = HqApi(server.engine, "https://hq.test", ClientInfo("ua", 1), session)
-        RefreshJob(session, Repository(api, cache.answers(), session))
+        RefreshJob(session, Repository(api, cache.answers(), session), redraw = { redrawn++ })
     }
 
     @After fun close() = cache.close()
@@ -59,6 +60,14 @@ class RefreshTest {
             listOf("/api/v1/overview", "/api/v1/stories", "/api/v1/alerts"),
             server.requests.map { it.url.encodedPath },
         )
+    }
+
+    @Test
+    fun `the widgets are drawn again after every run, also when nothing came`() = runTest {
+        job.run()
+        session.start("tok")
+        job.run()
+        assertEquals(2, redrawn)
     }
 
     @Test

@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -129,12 +130,23 @@ fun ListRow(
     height: Dp = 72.dp,
     onClick: (() -> Unit)? = null,
     label: String? = null,
+    /** It is open beside the list. */
+    chosen: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     if (!first) Rule()
+    val soft = Hq.colors.soft
     Row(
         modifier
             .fillMaxWidth()
+            .then(
+                if (!chosen) Modifier else {
+                    Modifier.semantics { selected = true }.drawBehind {
+                        val out = 12.dp.toPx()
+                        drawRoundRect(soft, Offset(-out, 0f), Size(size.width + 2 * out, size.height), CornerRadius(18.dp.toPx()))
+                    }
+                },
+            )
             .then(
                 if (onClick == null) Modifier.semantics(mergeDescendants = true) {} else {
                     Modifier.clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button, onClickLabel = label, onClick = onClick)

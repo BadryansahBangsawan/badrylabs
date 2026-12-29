@@ -195,7 +195,7 @@ private fun StoryRow(story: Story, first: Boolean, now: Long) {
         StoryState.answered -> Icons.Reply to R.string.story_answered
         StoryState.archived -> Icons.Archive to R.string.story_archived
     }
-    ListRow(first, height = if (Hq.wide) 73.dp else 69.dp, onClick = { nav.open(Destination.Story(story.id)) }) {
+    ListRow(first, height = if (Hq.wide) 73.dp else 69.dp, onClick = { nav.open(Destination.Story(story.id)) }, chosen = LocalPane.current != null && (nav.asides.lastOrNull() as? Destination.Story)?.id == story.id) {
         RowIcon(icon, if (story.state == StoryState.NEW) Look.Fresh else Look.Plain, stringResource(name))
         RowText(story.name, story.text)
         Quiet(LocalSay.current.recent(story.createdAt, now))

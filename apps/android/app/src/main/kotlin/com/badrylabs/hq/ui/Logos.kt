@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +36,13 @@ private object Marks {
         fill(0xFFF5EFE4, "M4.9 31.99L16.22 31.99C26.38 31.99 23.94 38.9 34.1 38.9L43.75 38.9C38.81 45.69 30.43 49.07 22.16 47.6C13.89 46.13 7.19 40.07 4.9 31.99Z")
         fill(0xFF17140F, "M17.47 19.91a3.05 4.27 0 1 0 6.1 0a3.05 4.27 0 1 0 -6.1 0Z")
         fill(0xFF17140F, "M28.43 19.91a3.05 4.27 0 1 0 6.1 0a3.05 4.27 0 1 0 -6.1 0Z")
+    }
+
+    /** Its cut for small sizes, from its own logo files. */
+    val CatatBerkas = mark(256f) {
+        fill(0xFF161617, "M0 0h256v256H0z")
+        fill(0xFFF5F5F7, "M48 58A32 32 0 0 1 80 26H176A32 32 0 0 1 208 58V136H186C138 136 150 102 102 102H48ZM87 66A15 20 0 0 0 117 66A15 20 0 0 0 87 66ZM139 66A15 20 0 0 0 169 66A15 20 0 0 0 139 66Z")
+        fill(0xFF0071E3, "M28 150A26 26 0 0 1 54 124H90C138 124 126 158 174 158H202A26 26 0 0 1 228 184V198A32 32 0 0 1 196 230H60A32 32 0 0 1 28 198Z")
     }
 
     val Pairdraw = mark(52f) {
@@ -87,28 +93,23 @@ val AppSlug.title
 
 /** Always beside the name of the app, or in something that has it as its own name. */
 @Composable
-fun AppLogo(app: AppSlug, size: Dp, radius: Dp, modifier: Modifier = Modifier) {
-    val mark = when (app) {
-        AppSlug.catatkerja -> Marks.CatatKerja
-        AppSlug.catatsaldo -> Marks.CatatSaldo
-        AppSlug.pairdraw -> Marks.Pairdraw
-        AppSlug.awet -> Marks.Awet
-        // It has no mark yet: a neutral folder.
-        AppSlug.catatberkas -> null
-    }
-    val box = modifier.size(size).clip(RoundedCornerShape(radius))
-    if (mark != null) {
-        Image(mark, null, box)
-    } else {
-        Box(box.background(Hq.colors.neutral), Alignment.Center) { Icon(Icons.Folder, null, Modifier.size(size * 0.46f)) }
-    }
+fun AppLogo(app: AppSlug, size: Dp, radius: Dp, modifier: Modifier = Modifier) =
+    Image(markOf(app), null, modifier.size(size).clip(RoundedCornerShape(radius)))
+
+fun markOf(app: AppSlug): ImageVector = when (app) {
+    AppSlug.catatkerja -> Marks.CatatKerja
+    AppSlug.catatsaldo -> Marks.CatatSaldo
+    AppSlug.catatberkas -> Marks.CatatBerkas
+    AppSlug.pairdraw -> Marks.Pairdraw
+    AppSlug.awet -> Marks.Awet
 }
 
-private val Ink = Color(0xFF0A0A0B)
+val BrandInk = Color(0xFF0A0A0B)
+val BrandB: ImageVector get() = Marks.B
 
 /** The B on its own ink: a circle in the bar, a tile where the app opens. */
 @Composable
 fun BrandMark(size: Dp, modifier: Modifier = Modifier, tile: Boolean = false) = Box(
-    modifier.size(size).clip(if (tile) RoundedCornerShape(size * 0.3f) else CircleShape).background(Ink),
+    modifier.size(size).clip(if (tile) RoundedCornerShape(size * 0.3f) else CircleShape).background(BrandInk),
     Alignment.Center,
 ) { Image(Marks.B, null, Modifier.size(size * 34 / 44)) }
