@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.baselineprofile)
 }
 
 // Push needs the Firebase file. Without it the app builds and runs, and registers no device.
@@ -63,6 +64,16 @@ android {
     }
 }
 
+// The builds that are measured are release builds that may also talk to a local server.
+androidComponents {
+    onVariants { variant ->
+        if (variant.buildType == "nonMinifiedRelease" || variant.buildType == "benchmarkRelease") {
+            variant.sources.manifests.addStaticManifestFile("src/debug/AndroidManifest.xml")
+            variant.sources.res?.addStaticSourceDirectory("src/debug/res")
+        }
+    }
+}
+
 dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
@@ -88,6 +99,7 @@ dependencies {
     // Google's libraries still ask for a fragment version that breaks activity results.
     constraints { implementation(libs.fragment) }
     implementation(libs.play.app.update)
+    baselineProfile(project(":baseline"))
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
@@ -101,4 +113,9 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.ktor.client.mock)
+}
+
+baselineProfile {
+    // Written by hand with `:app:generateReleaseBaselineProfile`: it needs a phone and a server.
+    automaticGenerationDuringBuild = false
 }

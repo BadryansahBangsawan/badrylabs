@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "badrylabs-hq"
-include(":app")
+include(":app", ":baseline")
