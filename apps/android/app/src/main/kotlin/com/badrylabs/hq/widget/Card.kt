@@ -9,6 +9,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.DpSize
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withClip
 import com.badrylabs.hq.api.DayValue
 import com.badrylabs.hq.ui.Colors
 import com.badrylabs.hq.ui.Light
@@ -48,7 +50,7 @@ class Card(resources: Resources, size: DpSize, drawn: DpSize) {
     private fun layer(name: String, color: ((Colors) -> Color)?, draw: (Canvas) -> Unit) {
         val (_, canvas) = made.getOrPut(name) {
             val config = if (color == null) Bitmap.Config.ARGB_8888 else Bitmap.Config.ALPHA_8
-            val picture = Bitmap.createBitmap((width * scale).toInt(), (height * scale).toInt(), config)
+            val picture = createBitmap((width * scale).toInt(), (height * scale).toInt(), config)
             Layer(picture, color) to Canvas(picture).apply { scale(this@Card.scale, this@Card.scale) }
         }
         draw(canvas)
@@ -91,16 +93,10 @@ class Card(resources: Resources, size: DpSize, drawn: DpSize) {
         val corner = CORNER / grown
         val round = Path().apply { addRoundRect(0f, 0f, width, height, corner, corner, Path.Direction.CW) }
         layer("area", { it.chartArea }) {
-            it.save()
-            it.clipPath(round)
-            it.drawPath(area, Pen.paint())
-            it.restore()
+            it.withClip(round) { drawPath(area, Pen.paint()) }
         }
         val pen = { canvas: Canvas ->
-            canvas.save()
-            canvas.clipPath(round)
-            canvas.drawPath(curve, Pen.line(BLACK, 3f))
-            canvas.restore()
+            canvas.withClip(round) { drawPath(curve, Pen.line(BLACK, 3f)) }
         }
         if (note == null) ink(pen) else second(pen)
         colored { it.drawCircle(right, spots.last().second, ball, Pen.paint(Light.today.toArgb())) }

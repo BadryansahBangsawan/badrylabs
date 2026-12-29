@@ -18,6 +18,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.toPath
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withClip
+import androidx.core.graphics.withTranslation
 import com.badrylabs.hq.R
 import com.badrylabs.hq.api.AppSlug
 
@@ -25,35 +28,34 @@ import com.badrylabs.hq.api.AppSlug
 object Pen {
     /** [mark] in a square of [size] pixels with its corner at [x], [y]. */
     fun mark(canvas: Canvas, mark: ImageVector, x: Float, y: Float, size: Float) {
-        canvas.save()
-        canvas.translate(x, y)
-        canvas.scale(size / mark.viewportWidth, size / mark.viewportHeight)
-        for (part in mark.root) {
-            if (part !is VectorPath) continue
-            val path = part.pathData.toPath().asAndroidPath()
-            path.fillType = if (part.pathFillType == PathFillType.EvenOdd) Path.FillType.EVEN_ODD else Path.FillType.WINDING
-            (part.fill as? SolidColor)?.let { canvas.drawPath(path, paint(it.value.toArgb())) }
-            (part.stroke as? SolidColor)?.let { canvas.drawPath(path, line(it.value.toArgb(), part.strokeLineWidth)) }
+        canvas.withTranslation(x, y) {
+            scale(size / mark.viewportWidth, size / mark.viewportHeight)
+            for (part in mark.root) {
+                if (part !is VectorPath) continue
+                val path = part.pathData.toPath().asAndroidPath()
+                path.fillType = if (part.pathFillType == PathFillType.EvenOdd) Path.FillType.EVEN_ODD else Path.FillType.WINDING
+                (part.fill as? SolidColor)?.let { drawPath(path, paint(it.value.toArgb())) }
+                (part.stroke as? SolidColor)?.let { drawPath(path, line(it.value.toArgb(), part.strokeLineWidth)) }
+            }
         }
-        canvas.restore()
     }
 
     /** The logo of an app, or of badry.labs, as a tile with round corners. */
-    fun tile(app: AppSlug?, size: Int): Bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+    fun tile(app: AppSlug?, size: Int): Bitmap = createBitmap(size, size).also {
         tile(Canvas(it), app, 0f, 0f, size.toFloat())
     }
 
     fun tile(canvas: Canvas, app: AppSlug?, x: Float, y: Float, size: Float) {
-        canvas.save()
-        canvas.clipPath(Path().apply { addRoundRect(RectF(x, y, x + size, y + size), size * CORNER, size * CORNER, Path.Direction.CW) })
-        if (app != null) {
-            mark(canvas, markOf(app), x, y, size)
-        } else {
-            canvas.drawColor(BrandInk.toArgb())
-            val b = size * 34 / 44
-            mark(canvas, BrandB, x + (size - b) / 2, y + (size - b) / 2, b)
+        val round = Path().apply { addRoundRect(RectF(x, y, x + size, y + size), size * CORNER, size * CORNER, Path.Direction.CW) }
+        canvas.withClip(round) {
+            if (app != null) {
+                mark(this, markOf(app), x, y, size)
+            } else {
+                drawColor(BrandInk.toArgb())
+                val b = size * 34 / 44
+                mark(this, BrandB, x + (size - b) / 2, y + (size - b) / 2, b)
+            }
         }
-        canvas.restore()
     }
 
     fun paint(color: Int = android.graphics.Color.BLACK) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
@@ -95,9 +97,4 @@ val StaticLayout.inkWidth: Float get() = (0 until lineCount).maxOfOrNull(::getLi
 
 val StaticLayout.isCut: Boolean get() = (0 until lineCount).any { getEllipsisCount(it) > 0 }
 
-fun StaticLayout.at(canvas: Canvas, x: Float, y: Float) {
-    canvas.save()
-    canvas.translate(x, y)
-    draw(canvas)
-    canvas.restore()
-}
+fun StaticLayout.at(canvas: Canvas, x: Float, y: Float) = canvas.withTranslation(x, y) { draw(this) }

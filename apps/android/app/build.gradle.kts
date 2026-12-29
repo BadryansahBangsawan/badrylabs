@@ -82,6 +82,9 @@ android {
         }
     }
 
+    // The language can be another one than the phone's, so both come with every install.
+    bundle { language { enableSplit = false } }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

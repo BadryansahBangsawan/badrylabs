@@ -249,13 +249,19 @@ object Widgets {
             val ids = manager.getAppWidgetIds(ComponentName(context, receiver.java)) ?: continue
             if (ids.isEmpty()) continue
             val widget = receiver.java.getDeclaredConstructor().newInstance().glanceAppWidget
-            for (id in ids) widget.update(context, glance.getGlanceIdBy(id))
+            for (id in ids) {
+                try {
+                    widget.update(context, glance.getGlanceIdBy(id))
+                } catch (_: IllegalArgumentException) {
+                    // It was taken off the home screen a moment ago.
+                }
+            }
         }
     }
 
     /** Hands the pictures for the list of widgets to the phone, once per version and language. */
     suspend fun publishPreviews(context: Context, store: SharedPreferences, version: Int) {
-        if (Build.VERSION.SDK_INT < 35) return
+        if (Build.VERSION.SDK_INT < 35 || AppWidgetManager.getInstance(context) == null) return
         val made = "$version ${context.inAppLanguage().resources.configuration.locales.toLanguageTags()}"
         if (store.getString(PREVIEWS, null) == made) return
         val manager = GlanceAppWidgetManager(context)
