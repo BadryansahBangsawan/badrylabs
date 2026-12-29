@@ -1,0 +1,65 @@
+import { z } from 'zod'
+import { AppSlug, instant, named } from './common'
+import { Contacts } from './site'
+
+export const Alert = named(
+  'Alert',
+  z.object({
+    id: z.string().min(1),
+    /** One open alert per key, e.g. `down:catatkerja`. */
+    key: z.string().min(1),
+    kind: z.enum([
+      'server_down',
+      'errors_up',
+      'quota',
+      'build_failed',
+      'quiet_organizations',
+      'low_review',
+    ]),
+    level: z.enum(['danger', 'info']),
+    app: AppSlug.nullable(),
+    title: z.string(),
+    detail: z.string(),
+    openedAt: instant,
+    closedAt: instant.nullable(),
+  }),
+)
+export type Alert = z.infer<typeof Alert>
+
+export const Alerts = named('Alerts', z.object({ open: z.array(Alert), closed: z.array(Alert) }))
+export type Alerts = z.infer<typeof Alerts>
+
+/** `HH:MM` in WIB. */
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+
+export const SettingsInput = named(
+  'SettingsInput',
+  z.object({
+    notifications: z.object({
+      serverDown: z.boolean(),
+      errorsUp: z.boolean(),
+      quota: z.boolean(),
+      lowReview: z.boolean(),
+      newStory: z.boolean(),
+      quietHours: z.object({ from: clock, to: clock }).nullable(),
+    }),
+    contacts: Contacts,
+  }),
+)
+export type SettingsInput = z.infer<typeof SettingsInput>
+
+export const Settings = named('Settings', SettingsInput.extend({ telegramConnected: z.boolean() }))
+export type Settings = z.infer<typeof Settings>
+
+export const DeviceRegistration = named(
+  'DeviceRegistration',
+  z.object({
+    fcmToken: z.string().min(1).max(4096),
+    name: z.string().max(80).optional(),
+    appVersion: z.string().max(20),
+  }),
+)
+export type DeviceRegistration = z.infer<typeof DeviceRegistration>
+
+export const DeviceRemoval = named('DeviceRemoval', DeviceRegistration.pick({ fcmToken: true }))
+export type DeviceRemoval = z.infer<typeof DeviceRemoval>

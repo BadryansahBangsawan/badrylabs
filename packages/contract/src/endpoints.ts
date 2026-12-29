@@ -1,0 +1,217 @@
+/** Every row of the API table in `docs/architecture.md`. `openapi.json` is generated from this. */
+import type { z } from 'zod'
+import { ActionRequest, OpsAction, OpsActionResult } from './actions'
+import { Ok, OpsAppSlug } from './common'
+import {
+  OpsAccountsPage,
+  OpsAccountsQuery,
+  OpsHealth,
+  OpsOrganizationsPage,
+  OpsOrganizationsQuery,
+  OpsTotals,
+} from './ops'
+import { Overview, OverviewQuery } from './overview'
+import { Alerts, DeviceRegistration, DeviceRemoval, Settings, SettingsInput } from './owner'
+import { Site, SiteDraft, SiteSnapshot } from './site'
+import {
+  PublicStory,
+  PublicStoryReceipt,
+  PublicVisit,
+  StoriesPage,
+  StoriesQuery,
+  Story,
+  StoryPatch,
+} from './stories'
+
+export interface Endpoint {
+  method: 'get' | 'post' | 'put' | 'patch' | 'delete'
+  /** OpenAPI form: `/stories/{id}`. */
+  path: string
+  /** `web`: the public Worker over its service binding. `owner`: session. `hq`: app secret. */
+  auth: 'web' | 'owner' | 'hq'
+  status: 200 | 201 | 204
+  query?: z.ZodObject
+  params?: Record<string, z.ZodType | 'string'>
+  body?: z.ZodType
+  response?: z.ZodType
+  /** Needs an `Idempotency-Key` header. */
+  idempotent?: true
+}
+
+const slug = { slug: OpsAppSlug }
+const id = { id: 'string' } as const
+
+export const endpoints = {
+  createStory: {
+    method: 'post',
+    path: '/api/public/stories',
+    auth: 'web',
+    status: 201,
+    body: PublicStory,
+    response: PublicStoryReceipt,
+    idempotent: true,
+  },
+  recordVisit: {
+    method: 'post',
+    path: '/api/public/visits',
+    auth: 'web',
+    status: 204,
+    body: PublicVisit,
+  },
+  getOverview: {
+    method: 'get',
+    path: '/api/v1/overview',
+    auth: 'owner',
+    status: 200,
+    query: OverviewQuery,
+    response: Overview,
+  },
+  listStories: {
+    method: 'get',
+    path: '/api/v1/stories',
+    auth: 'owner',
+    status: 200,
+    query: StoriesQuery,
+    response: StoriesPage,
+  },
+  getStory: {
+    method: 'get',
+    path: '/api/v1/stories/{id}',
+    auth: 'owner',
+    status: 200,
+    params: id,
+    response: Story,
+  },
+  updateStory: {
+    method: 'patch',
+    path: '/api/v1/stories/{id}',
+    auth: 'owner',
+    status: 200,
+    params: id,
+    body: StoryPatch,
+    response: Story,
+  },
+  getSite: { method: 'get', path: '/api/v1/site', auth: 'owner', status: 200, response: Site },
+  saveSite: {
+    method: 'put',
+    path: '/api/v1/site',
+    auth: 'owner',
+    status: 200,
+    body: SiteDraft,
+    response: Site,
+  },
+  publishSite: {
+    method: 'post',
+    path: '/api/v1/site/publish',
+    auth: 'owner',
+    status: 200,
+    response: SiteSnapshot,
+  },
+  revertSite: {
+    method: 'post',
+    path: '/api/v1/site/revert',
+    auth: 'owner',
+    status: 200,
+    response: SiteSnapshot,
+  },
+  getAlerts: {
+    method: 'get',
+    path: '/api/v1/alerts',
+    auth: 'owner',
+    status: 200,
+    response: Alerts,
+  },
+  saveSettings: {
+    method: 'put',
+    path: '/api/v1/settings',
+    auth: 'owner',
+    status: 200,
+    body: SettingsInput,
+    response: Settings,
+  },
+  addDevice: {
+    method: 'post',
+    path: '/api/v1/devices',
+    auth: 'owner',
+    status: 200,
+    body: DeviceRegistration,
+    response: Ok,
+  },
+  removeDevice: {
+    method: 'delete',
+    path: '/api/v1/devices',
+    auth: 'owner',
+    status: 200,
+    body: DeviceRemoval,
+    response: Ok,
+  },
+  listAccounts: {
+    method: 'get',
+    path: '/api/v1/apps/{slug}/accounts',
+    auth: 'owner',
+    status: 200,
+    params: slug,
+    query: OpsAccountsQuery,
+    response: OpsAccountsPage,
+  },
+  listOrganizations: {
+    method: 'get',
+    path: '/api/v1/apps/{slug}/organizations',
+    auth: 'owner',
+    status: 200,
+    params: slug,
+    query: OpsOrganizationsQuery,
+    response: OpsOrganizationsPage,
+  },
+  runAction: {
+    method: 'post',
+    path: '/api/v1/apps/{slug}/actions',
+    auth: 'owner',
+    status: 200,
+    params: slug,
+    body: ActionRequest,
+    response: OpsActionResult,
+    idempotent: true,
+  },
+  opsHealth: {
+    method: 'get',
+    path: '/api/ops/v1/health',
+    auth: 'hq',
+    status: 200,
+    response: OpsHealth,
+  },
+  opsTotals: {
+    method: 'get',
+    path: '/api/ops/v1/totals',
+    auth: 'hq',
+    status: 200,
+    response: OpsTotals,
+  },
+  opsAccounts: {
+    method: 'get',
+    path: '/api/ops/v1/accounts',
+    auth: 'hq',
+    status: 200,
+    query: OpsAccountsQuery,
+    response: OpsAccountsPage,
+  },
+  opsOrganizations: {
+    method: 'get',
+    path: '/api/ops/v1/organizations',
+    auth: 'hq',
+    status: 200,
+    query: OpsOrganizationsQuery,
+    response: OpsOrganizationsPage,
+  },
+  opsAction: {
+    method: 'post',
+    path: '/api/ops/v1/actions',
+    auth: 'hq',
+    status: 200,
+    body: OpsAction,
+    response: OpsActionResult,
+    idempotent: true,
+  },
+} satisfies Record<string, Endpoint>
+
+export type OperationId = keyof typeof endpoints
