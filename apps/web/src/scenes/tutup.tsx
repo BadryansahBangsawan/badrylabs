@@ -1,6 +1,7 @@
 import type { Contacts } from '@badrylabs/contract'
 import { localePath } from '../seo/pages'
 import { Adegan, type Bahasa, Ikon, kelasTombol, Stasiun } from './bagian'
+import { jamSerui } from './jam'
 import { huruf } from './tutup-huruf'
 
 const teks = {
@@ -17,13 +18,6 @@ const teks = {
     suara: 'Turn sound on',
   },
 }
-
-const jamSerui = () =>
-  new Intl.DateTimeFormat('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'Asia/Jayapura',
-  }).format(new Date())
 
 export function Tutup({ contacts, lang }: { contacts: Contacts; lang: Bahasa }) {
   const t = teks[lang]
@@ -54,8 +48,8 @@ export function Tutup({ contacts, lang }: { contacts: Contacts; lang: Bahasa }) 
         <p className="tempat">
           <Ikon nama="map-pin" />
           <span>
-            Serui<span className="laptop-saja">, Papua</span> · <time data-jam>{jamSerui()}</time>{' '}
-            WIT
+            Serui<span className="laptop-saja">, Papua</span> ·{' '}
+            <time data-jam>{jamSerui(new Date())}</time> WIT
           </span>
         </p>
         <nav aria-label="badry.labs">
