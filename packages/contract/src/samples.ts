@@ -288,6 +288,9 @@ const signedInDevices: SignedInDevices = {
   items: [signedIn, { ...signedIn, id: 'ses_2', current: false, userAgent: 'badrylabs-hq/1.0' }],
 }
 
+// Made-up codes that open nothing.
+const recoveryCodes = { recoveryCodes: ['aaaaa-11111', 'bbbbb-22222'] }
+
 const change: HistoryItem = {
   id: 'aud_1',
   source: 'audit',
@@ -565,6 +568,30 @@ export const samples = {
   },
   signOutSession: { normal: ok, error: fail('not_found', 'Perangkat ini sudah keluar.') },
   signOutAll: { normal: ok, error: errors.signedOut },
+  getSecurity: {
+    normal: { totpEnabled: true, recoveryCodesLeft: 8 },
+    empty: { totpEnabled: true, recoveryCodesLeft: 0 },
+    error: errors.signedOut,
+  },
+  changePassword: {
+    normal: ok,
+    error: fail('forbidden', 'Kata sandinya salah.', 'currentPassword'),
+  },
+  startAuthenticator: {
+    normal: {
+      totpUri:
+        'otpauth://totp/badry.labs:owner%40contoh.id?secret=CONTOHKUNCIBUKANASLI&issuer=badry.labs&digits=6&period=30',
+    },
+    error: fail('forbidden', 'Kata sandinya salah.', 'password'),
+  },
+  confirmAuthenticator: {
+    normal: recoveryCodes,
+    error: fail('conflict', 'Penyiapan sudah kedaluwarsa. Mulai lagi.'),
+  },
+  createRecoveryCodes: {
+    normal: recoveryCodes,
+    error: fail('totp_required', 'Kodenya salah atau sudah lewat.', 'totp'),
+  },
   listAccounts,
   listOrganizations,
   runAction: {
