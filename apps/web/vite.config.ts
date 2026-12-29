@@ -11,8 +11,11 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   server: { port: 3000, strictPort: true },
   plugins: [
-    cloudflare({ viteEnvironment: { name: 'ssr' }, inspectorPort: 9229 }),
-    tanstackStart(),
+    cloudflare({
+      viteEnvironment: { name: 'ssr' },
+      inspectorPort: Number(process.env.INSPECTOR_PORT ?? 9229),
+    }),
+    tanstackStart({ client: { entry: 'client/main.ts' } }),
     viteReact(),
     tailwindcss(),
     bundleGraph(import.meta.dirname),

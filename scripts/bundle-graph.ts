@@ -15,8 +15,8 @@ export function bundleGraph(appDir: string): Plugin {
               {
                 file: output.fileName,
                 isEntry: output.isEntry,
-                route: output.facadeModuleId?.includes('/src/routes/') ?? false,
                 imports: output.imports,
+                lazy: output.dynamicImports,
                 modules: output.moduleIds,
               },
             ]

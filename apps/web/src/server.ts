@@ -1,5 +1,8 @@
-import handler from '@tanstack/react-start/server-entry'
+import { createStartHandler } from '@tanstack/react-start/server'
 import { withHealth } from './server/health'
 import { withErrorShape } from './server/not-found'
+import { renderDocument } from './server/render'
 
-export default { fetch: withHealth(withErrorShape((request) => handler.fetch(request))) }
+const app = createStartHandler(renderDocument)
+
+export default { fetch: withHealth(withErrorShape((request) => app(request))) }
