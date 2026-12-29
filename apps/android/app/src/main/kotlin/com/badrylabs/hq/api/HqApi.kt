@@ -1,0 +1,240 @@
+package com.badrylabs.hq.api
+
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.header
+import io.ktor.client.request.parameter
+import io.ktor.client.request.request
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.Headers
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.content.TextContent
+import io.ktor.http.encodeURLPathPart
+import java.io.IOException
+import java.util.UUID
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.serializer
+
+/** The session token, wherever it is kept. */
+interface Tokens {
+    suspend fun token(): String?
+
+    /** The server no longer knows [token]. Ends the session only if it is still the current one. */
+    suspend fun expire(token: String)
+}
+
+/** What the server is told about this install; it shows [userAgent] in the list of devices. */
+data class ClientInfo(val userAgent: String, val versionCode: Int)
+
+val HqJson = Json { ignoreUnknownKeys = true }
+
+/**
+ * The calls of `openapi.json`. Reads are tried twice, writes once, and every write carries an
+ * idempotency key. A 401 on a call that sent the token ends the session.
+ */
+class HqApi(
+    engine: HttpClientEngine,
+    baseUrl: String,
+    private val client: ClientInfo,
+    private val tokens: Tokens,
+    private val onUpgradeRequired: () -> Unit = {},
+) {
+    private val base = baseUrl.trimEnd('/')
+    private val http = HttpClient(engine) {
+        expectSuccess = false
+        // A redirect would carry the token to wherever it points.
+        followRedirects = false
+        install(HttpTimeout) {
+            connectTimeoutMillis = 5_000
+            socketTimeoutMillis = 10_000
+            requestTimeoutMillis = 15_000
+        }
+    }
+
+    internal class Answer(val headers: Headers, val body: String)
+
+    suspend fun overview(days: Int = 30, app: AppSlug? = null) =
+        call(Endpoints.getOverview, query = mapOf("days" to days, "app" to app?.name))
+
+    suspend fun stories(state: StoryState? = null, page: Int = 1, pageSize: Int = 20) = call(
+        Endpoints.listStories,
+        query = mapOf("state" to state?.let(::wire), "page" to page, "pageSize" to pageSize),
+    )
+
+    suspend fun story(id: String) = call(Endpoints.getStory, mapOf("id" to id))
+
+    suspend fun updateStory(id: String, state: StoryState) =
+        call(Endpoints.updateStory, mapOf("id" to id), body = json(StoryPatch(state)))
+
+    suspend fun deleteStory(id: String) = call(Endpoints.deleteStory, mapOf("id" to id))
+
+    suspend fun site() = call(Endpoints.getSite)
+
+    suspend fun saveSite(draft: SiteDraft) = call(Endpoints.saveSite, body = json(draft))
+
+    suspend fun publishSite() = call(Endpoints.publishSite)
+
+    suspend fun revertSite() = call(Endpoints.revertSite)
+
+    suspend fun alerts() = call(Endpoints.getAlerts)
+
+    suspend fun history(
+        app: AppSlug? = null,
+        actor: HistoryActor? = null,
+        page: Int = 1,
+        pageSize: Int = 20,
+    ) = call(
+        Endpoints.getHistory,
+        query = mapOf("app" to app?.name, "actor" to actor?.name, "page" to page, "pageSize" to pageSize),
+    )
+
+    suspend fun settings() = call(Endpoints.getSettings)
+
+    suspend fun saveSettings(settings: SettingsInput) = call(Endpoints.saveSettings, body = json(settings))
+
+    suspend fun addDevice(device: DeviceRegistration) = call(Endpoints.addDevice, body = json(device))
+
+    suspend fun removeDevice(device: DeviceRemoval) = call(Endpoints.removeDevice, body = json(device))
+
+    suspend fun sessions() = call(Endpoints.listSessions)
+
+    suspend fun signOutSession(id: String) = call(Endpoints.signOutSession, mapOf("id" to id))
+
+    suspend fun signOutAll() = call(Endpoints.signOutAll)
+
+    /** Names and emails of other apps' users: shown, never stored. */
+    suspend fun accounts(
+        app: OpsAppSlug,
+        q: String? = null,
+        filter: String? = null,
+        organizationId: String? = null,
+        page: Int = 1,
+        pageSize: Int = 20,
+    ) = call(
+        Endpoints.listAccounts,
+        mapOf("slug" to app.name),
+        mapOf("q" to q, "filter" to filter, "organizationId" to organizationId, "page" to page, "pageSize" to pageSize),
+    )
+
+    suspend fun organizations(
+        app: OpsAppSlug,
+        q: String? = null,
+        filter: String? = null,
+        page: Int = 1,
+        pageSize: Int = 20,
+    ) = call(
+        Endpoints.listOrganizations,
+        mapOf("slug" to app.name),
+        mapOf("q" to q, "filter" to filter, "page" to page, "pageSize" to pageSize),
+    )
+
+    /** [idempotencyKey] stays the same while the owner repeats one intent, so it happens once. */
+    suspend fun runAction(app: OpsAppSlug, request: ActionRequest, idempotencyKey: String) = call(
+        Endpoints.runAction,
+        mapOf("slug" to app.name),
+        body = json(request),
+        idempotencyKey = idempotencyKey,
+    )
+
+    private suspend fun <R> call(
+        endpoint: Endpoint<R>,
+        values: Map<String, String> = emptyMap(),
+        query: Map<String, Any?> = emptyMap(),
+        body: String? = null,
+        idempotencyKey: String? = null,
+    ): R {
+        val path = values.entries.fold(endpoint.path) { path, (name, value) ->
+            path.replace("{$name}", value.encodeURLPathPart())
+        }
+        val answer = send(HttpMethod.parse(endpoint.method), path, query, body, idempotencyKey)
+        return try {
+            HqJson.decodeFromString(endpoint.response, answer.body)
+        } catch (e: SerializationException) {
+            throw HqException.Unreadable(e)
+        }
+    }
+
+    /** A sign-in call: a browser-like `Origin` and, between the two steps, the cookie. */
+    internal suspend fun auth(path: String, body: String, cookie: String? = null): Answer {
+        val extra = buildMap {
+            put(HttpHeaders.Origin, base)
+            if (cookie != null) put(HttpHeaders.Cookie, cookie)
+        }
+        // The code step must go without a token: the server refuses it to someone signed in.
+        return send(HttpMethod.Post, path, body = body, headers = extra, withToken = path.endsWith("/sign-out"))
+    }
+
+    private suspend fun send(
+        method: HttpMethod,
+        path: String,
+        query: Map<String, Any?> = emptyMap(),
+        body: String? = null,
+        idempotencyKey: String? = null,
+        headers: Map<String, String> = emptyMap(),
+        withToken: Boolean = true,
+    ): Answer {
+        val read = method == HttpMethod.Get
+        val token = if (withToken) tokens.token() else null
+        val key = if (read) null else idempotencyKey ?: UUID.randomUUID().toString()
+        var again = read
+        while (true) {
+            val (status, answer) = try {
+                val response = http.request(base + path) {
+                    this.method = method
+                    header(HttpHeaders.UserAgent, client.userAgent)
+                    header("X-App-Version", client.versionCode)
+                    token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+                    key?.let { header("Idempotency-Key", it) }
+                    headers.forEach { (name, value) -> header(name, value) }
+                    query.forEach { (name, value) -> parameter(name, value) }
+                    body?.let { setBody(TextContent(it, ContentType.Application.Json)) }
+                }
+                response.status.value to Answer(response.headers, response.bodyAsText())
+            } catch (e: IOException) {
+                if (again) {
+                    again = false
+                    continue
+                }
+                throw HqException.Unreachable(e)
+            }
+            if (status in 200..299) return answer
+            if (again && status in setOf(500, 502, 503, 504)) {
+                again = false
+                continue
+            }
+            val refused = refusal(status, answer)
+            if (status == 401 && token != null) tokens.expire(token)
+            if (status == 426 || refused.code == ErrorCode.upgrade_required) onUpgradeRequired()
+            throw refused
+        }
+    }
+
+    @Serializable
+    private class Wire(val error: Detail) {
+        @Serializable
+        class Detail(val code: String, val message: String, val field: String? = null)
+    }
+
+    private fun refusal(status: Int, answer: Answer): HqException.Refused {
+        // A proxy in between may answer with a page instead of the error shape.
+        val detail = runCatching { HqJson.decodeFromString<Wire>(answer.body).error }.getOrNull()
+        return HqException.Refused(
+            status = status,
+            code = ErrorCode.entries.find { it.name == detail?.code },
+            message = detail?.message ?: "HTTP $status",
+            field = detail?.field,
+            retryAfterSeconds = answer.headers[HttpHeaders.RetryAfter]?.toIntOrNull(),
+        )
+    }
+
+    private inline fun <reified B> json(body: B): String = HqJson.encodeToString(serializer<B>(), body)
+
+    private fun wire(state: StoryState) = HqJson.encodeToString(StoryState.serializer(), state).trim('"')
+}
