@@ -3,6 +3,7 @@
  * heavy parts after the first paint. Add a behaviour as a module of its own and start it here.
  */
 import './clicks'
+import './hari'
 import './ngobrol'
 import { followWorlds } from './top-bar'
 

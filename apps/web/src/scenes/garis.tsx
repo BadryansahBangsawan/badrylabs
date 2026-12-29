@@ -55,7 +55,12 @@ export function Garis({ changes, lang }: { changes: DayValue[]; lang: Bahasa }) 
           </span>
         </span>
       </h2>
-      <div className="grafik" data-grafik>
+      <div
+        className="grafik"
+        data-grafik
+        data-nilai={changes.map((hari) => hari.value).join(' ')}
+        data-mulai={changes[0]?.date}
+      >
         <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
           <path className="bawah-garis" d={`${d}V900H0Z`} data-isi-garis />
           <path className="tinta" d={d} fill="none" data-garis />
@@ -99,6 +104,7 @@ export function Garis({ changes, lang }: { changes: DayValue[]; lang: Bahasa }) 
           <Stasiun nama="garis" />
           <p data-hari>{t.kini}</p>
         </div>
+        <p className="hari-baca" data-baca aria-hidden="true" />
       </div>
     </Adegan>
   )

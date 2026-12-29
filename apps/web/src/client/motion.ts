@@ -27,7 +27,7 @@ export function start() {
     pairdraw,
     awet,
     lain: () => lain(() => engine.pindah()),
-    garis,
+    garis: () => garis((nilai) => engine.pasang(nilai)),
     sakelar,
     tutup,
   }
