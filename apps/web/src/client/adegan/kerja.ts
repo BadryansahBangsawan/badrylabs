@@ -101,12 +101,14 @@ export function kerja(): Adegan {
           a: corner,
           b: { x: corner.x + lebar * 2, y: corner.y - lebar * 2 },
           tebal: thick,
+          padat: true,
         },
         {
           jenis: 'batang',
           a: corner,
           b: { x: corner.x - side * SLOPE, y: corner.y - side * SLOPE },
           tebal: thick,
+          padat: true,
         },
       ]
     },

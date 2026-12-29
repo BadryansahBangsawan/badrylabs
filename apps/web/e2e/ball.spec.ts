@@ -103,12 +103,27 @@ for (const [name, viewport, hand] of [
       await pointer.down(from)
       const step = viewport.width * 0.045
       for (let i = 1; i <= 8; i++)
-        await pointer.move({ x: from.x + i * step, y: from.y - i * step })
+        // Flatter than the arm: the hand goes through the check, the ball must not.
+        await pointer.move({ x: from.x + i * step * 1.2, y: from.y - i * step * 0.9 })
       await expect(card(page)).toContainText('Belum absen')
       await expect(card(page).locator('[data-jam]')).not.toHaveText('07:54')
       await page.waitForTimeout(120)
+      await page.evaluate(() => {
+        // Along an arm of 45 degrees x + y stays the same; below the arm it is more.
+        const watch = () => {
+          const { x, y, width } = (
+            document.querySelector('#bola') as HTMLElement
+          ).getBoundingClientRect()
+          const most = Math.max(Number(document.body.dataset.deepest ?? 0), x + y + width)
+          document.body.dataset.deepest = String(most)
+          requestAnimationFrame(watch)
+        }
+        watch()
+      })
       await pointer.up()
       await expect(card(page)).toContainText('Hadir', { timeout: 4000 })
+      const deepest = await page.evaluate(() => Number(document.body.dataset.deepest))
+      expect(deepest).toBeLessThan(from.x + from.y + 12)
       await expect(card(page).locator('[data-jam]')).toHaveText('07:54')
       await comesToRest(page, 'kerja')
     })

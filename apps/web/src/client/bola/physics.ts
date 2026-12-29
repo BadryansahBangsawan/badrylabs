@@ -10,7 +10,15 @@ export interface Body extends Point {
 
 /** A straight bar with round ends, or a box. */
 export type Solid =
-  | { jenis: 'batang'; a: Point; b: Point; tebal: number; kena?: (speed: number) => void }
+  | {
+      jenis: 'batang'
+      a: Point
+      b: Point
+      tebal: number
+      /** Also stops a ball in the hand: it slides along instead of passing through. */
+      padat?: boolean
+      kena?: (speed: number) => void
+    }
   | { jenis: 'kotak'; x: number; y: number; w: number; h: number; kena?: (speed: number) => void }
 
 export interface World {
@@ -61,6 +69,34 @@ function rebound(body: Body, nx: number, ny: number): number {
   return into
 }
 
+/** Pushes the ball out of a solid and returns the way it was pushed, if they touched. */
+function part(solid: Solid, body: Body): Point | undefined {
+  const near = nearest(solid, body)
+  const dx = body.x - near.x
+  const dy = body.y - near.y
+  const away = Math.hypot(dx, dy)
+  const keep = near.keep + body.r
+  if (away >= keep) return undefined
+  // Its centre is inside: up is the way out that looks right.
+  const normal = away > 0 ? { x: dx / away, y: dy / away } : { x: 0, y: -1 }
+  body.x = near.x + normal.x * keep
+  body.y = near.y + normal.y * keep
+  return normal
+}
+
+/** Keeps a held ball outside the solids that stop a hand. */
+export function hold(body: Body, solids: Solid[]) {
+  for (const solid of solids) {
+    if (solid.jenis !== 'batang' || !solid.padat) continue
+    const normal = part(solid, body)
+    if (!normal) continue
+    const into = body.vx * normal.x + body.vy * normal.y
+    if (into >= 0) continue
+    body.vx -= into * normal.x
+    body.vy -= into * normal.y
+  }
+}
+
 /** Moves the ball for `dt` seconds and returns the hardest hit on the way. */
 export function fly(body: Body, world: World, dt: number): Hit | undefined {
   let hardest: Hit | undefined
@@ -82,18 +118,9 @@ export function fly(body: Body, world: World, dt: number): Hit | undefined {
     body.y += body.vy * h
 
     for (const solid of world.solids) {
-      const near = nearest(solid, body)
-      const dx = body.x - near.x
-      const dy = body.y - near.y
-      const away = Math.hypot(dx, dy)
-      const keep = near.keep + body.r
-      if (away >= keep) continue
-      // Its centre is inside: up is the way out that looks right.
-      const nx = away > 0 ? dx / away : 0
-      const ny = away > 0 ? dy / away : -1
-      body.x = near.x + nx * keep
-      body.y = near.y + ny * keep
-      const force = hit(nx, ny)
+      const normal = part(solid, body)
+      if (!normal) continue
+      const force = hit(normal.x, normal.y)
       if (force > 0) solid.kena?.(force)
     }
 

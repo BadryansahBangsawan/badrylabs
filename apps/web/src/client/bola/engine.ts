@@ -42,9 +42,9 @@ import {
   type Stage,
   type Stasiun,
 } from './path'
-import { type Body, fly, type World } from './physics'
+import { type Body, fly, hold, type World } from './physics'
 import type { Adegan, Ukuran } from './scene'
-import { FOLLOW, isStill, type Moving, pull, SETTLE, type Spring } from './spring'
+import { FOLLOW, isStill, type Moving, pull, SETTLE, type Spring, STEP } from './spring'
 import { matrix, press, relax, round } from './squash'
 import { type Event, next, type State } from './state'
 
@@ -186,9 +186,11 @@ export class Engine {
       if (!place) continue
       const outer = section.getBoundingClientRect()
       const origin = stage.getBoundingClientRect()
+      // Scenes ask again when the ball is thrown: by then the page has scrolled.
       const kotak = (element: Element) => {
         const box = element.getBoundingClientRect()
-        return { x: box.x - origin.x, y: box.y - origin.y, w: box.width, h: box.height }
+        const from = stage.getBoundingClientRect()
+        return { x: box.x - from.x, y: box.y - from.y, w: box.width, h: box.height }
       }
       const box = kotak(place)
       const hold = outer.height - origin.height
@@ -298,7 +300,7 @@ export class Engine {
         this.play(dt)
         break
       case 'dipegang':
-        this.toward(this.grip?.at ?? ball, HAND, dt)
+        this.carry(dt)
         break
       case 'dilempar':
         this.throw(dt)
@@ -351,6 +353,8 @@ export class Engine {
       this.send('loncat')
     } else if (Math.abs(scroll - this.scroll) > 1) {
       this.send('gulir')
+      // What the ball in the hand slid along has moved away with the page.
+      if (this.state === 'dipegang') this.world = undefined
     }
     this.scroll = scroll
     return scroll
@@ -418,6 +422,16 @@ export class Engine {
     pull(x, goal.x, spring, dt)
     pull(y, goal.y, spring, dt)
     Object.assign(ball, { x: x.value, vx: x.speed, y: y.value, vy: y.speed })
+  }
+
+  /** In the hand; in small steps, so that a fast hand cannot pull it through a solid. */
+  private carry(dt: number) {
+    const { ball, grip, world } = this
+    if (!grip) return
+    for (let left = dt; left > 1e-6; left -= STEP) {
+      this.toward(grip.at, HAND, Math.min(left, STEP))
+      hold(ball, world?.solids ?? [])
+    }
   }
 
   private near(goal: Point, distance: number): boolean {
@@ -571,7 +585,7 @@ export class Engine {
       // The scene was measured in the pose of the opening.
       this.measure()
     }
-    if (to === 'dilempar') {
+    if (to === 'dipegang' || to === 'dilempar') {
       this.clock = 0
       this.slow = 0
       this.world = this.surroundings()

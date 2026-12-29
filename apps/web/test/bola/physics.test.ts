@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type Body, fly, type World } from '../../src/client/bola/physics'
+import { type Body, fly, hold, type World } from '../../src/client/bola/physics'
 import { FOLLOW, type Moving, pull } from '../../src/client/bola/spring'
 import { matrix, press, relax, round } from '../../src/client/bola/squash'
 
@@ -47,6 +47,20 @@ describe('a thrown ball', () => {
     seconds(body, arms, 3)
     expect(body.x).toBeCloseTo(400, -1)
     expect(body.y).toBeCloseTo(600 - 100 * Math.SQRT2, -1)
+  })
+
+  it('does not let a hand pull it through a check, but along it', () => {
+    const arm = { jenis: 'batang', a: { x: 0, y: 800 }, b: { x: 800, y: 0 }, tebal: 100 } as const
+    const body = ball({ x: 330, y: 330, vx: 500, vy: 300 })
+    hold(body, [{ ...arm, padat: true }])
+    expect((800 - body.x - body.y) * Math.SQRT1_2).toBeCloseTo(100)
+    // What is left of the speed runs along the arm.
+    expect(body.vx + body.vy).toBeCloseTo(0)
+    expect(body.vx).toBeCloseTo(100)
+
+    const free = ball({ x: 330, y: 330 })
+    hold(free, [arm])
+    expect(free).toMatchObject({ x: 330, y: 330 })
   })
 
   it('bounces off a letter and lets the letter know', () => {
