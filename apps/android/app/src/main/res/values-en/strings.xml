@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_server">Server down</string>
+    <string name="channel_errors">Errors rising</string>
+    <string name="channel_quota">Quota</string>
+    <string name="channel_builds">Build failed</string>
+    <string name="channel_organizations">Quiet businesses</string>
+    <string name="channel_reviews">Low reviews</string>
+    <string name="channel_stories">New stories</string>
+</resources>

@@ -6,8 +6,14 @@ import com.badrylabs.hq.data.Repository
 import com.badrylabs.hq.data.Screens
 
 /** Renews what the widgets show. */
-class RefreshJob(private val session: SessionStore, private val repository: Repository) {
+class RefreshJob(
+    private val session: SessionStore,
+    private val repository: Repository,
+    /** Renews the push address if it could not be told before. */
+    private val register: suspend () -> Unit = {},
+) {
     suspend fun run() {
+        if (session.token() != null) register()
         for (screen in listOf(Screens.overview(), Screens.stories(), Screens.alerts)) {
             // Without a session there is nothing to ask; a 401 on one screen ends it for the rest.
             if (session.token() == null) return

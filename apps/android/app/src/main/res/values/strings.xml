@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">badry.labs hq</string>
+    <string name="channel_server">Server mati</string>
+    <string name="channel_errors">Error naik</string>
+    <string name="channel_quota">Kuota</string>
+    <string name="channel_builds">Build gagal</string>
+    <string name="channel_organizations">Usaha sepi</string>
+    <string name="channel_reviews">Ulasan rendah</string>
+    <string name="channel_stories">Cerita baru</string>
 </resources>
