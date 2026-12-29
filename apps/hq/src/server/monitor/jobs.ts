@@ -6,18 +6,25 @@ import { syncCloudflare } from './cloudflare'
 import { queuePending } from './deliver'
 import { checkHealth } from './health'
 import { beat } from './heartbeat'
+import { isWatched, settleJob } from './job-alerts'
 import { snapshotTotals } from './snapshot'
 
 /** Everything hq does by itself, from one cron trigger every five minutes. */
 export async function runTick(env: Env, now: Date) {
   const failed: unknown[] = []
-  // One job that fails must not keep the others from running.
+  // One job that fails must not keep the others from running. `false` is a job that failed and
+  // logged why itself; `undefined` is one that had nothing to do.
   const run = async (job: string, work: () => Promise<unknown>) => {
+    let result: unknown
     try {
-      await work()
+      result = await work()
     } catch (error) {
       console.error(JSON.stringify({ job, error: (error as Error).name }))
       failed.push(error)
+      result = false
+    }
+    if (isWatched(job) && typeof result === 'boolean') {
+      await settleJob(env, job, result, now).catch((error) => failed.push(error))
     }
   }
   await run('health', () => checkHealth(env, now))

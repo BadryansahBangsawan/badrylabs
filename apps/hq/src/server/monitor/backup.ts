@@ -69,9 +69,10 @@ export async function readBackup(env: Env, key: string): Promise<Backup> {
   return new Response(object.body.pipeThrough(new DecompressionStream('gzip'))).json()
 }
 
-/** From 01:00 WIB, whenever today's export is still missing. */
+/** From 01:00 WIB, whenever today's export is still missing; `true` when it made one. */
 export async function backUpIfDue(env: Env, now: Date) {
   if (wibClock(now) < '01:00') return
   if (await env.BACKUPS.head(keyOf(wibDay(now)))) return
   await backUp(env, now)
+  return true
 }
