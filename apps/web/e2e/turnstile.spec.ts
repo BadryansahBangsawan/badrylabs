@@ -62,6 +62,23 @@ test('asks Cloudflare for nothing until the visitor starts on the form', async (
   )
 })
 
+for (const [width, size] of [
+  [320, 'compact'],
+  [390, 'flexible'],
+  [1440, 'flexible'],
+] as const) {
+  test(`asks for the ${size} widget at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await stubTurnstile(page)
+    await open(page)
+    await page.getByLabel('Nama').focus()
+    await page.waitForFunction(() => (window as unknown as WithWidget).widget?.options)
+    expect(await page.evaluate(() => (window as unknown as WithWidget).widget.options.size)).toBe(
+      size,
+    )
+  })
+}
+
 test('sends a new token after a send that failed', async ({ page }) => {
   await stubTurnstile(page)
   const sent = await posts(page, 500)

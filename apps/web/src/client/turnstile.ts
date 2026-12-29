@@ -48,7 +48,10 @@ export function botCheck(box: HTMLElement, locale: Locale) {
   }
 
   function draw() {
-    const room = (box.parentElement?.clientWidth ?? 0) - 2 * box.offsetLeft
+    // The box itself is out of the grid and has no width yet: the form's is what it will get.
+    const form = box.parentElement as HTMLElement
+    const { paddingLeft, paddingRight } = getComputedStyle(form)
+    const room = form.clientWidth - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight)
     widget = api()?.render(box, {
       sitekey: box.dataset.turnstile,
       language: locale,
