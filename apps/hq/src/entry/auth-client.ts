@@ -1,10 +1,14 @@
-/** The sign-in calls of Better Auth, reduced to what the two entry screens have to say. */
+import { type ApiFailure, readAnswer } from '../data/answer'
+
+/** The served sign-in calls, reduced to what the two entry screens have to say. */
 export type SignInFailure =
   | { reason: 'wrong' }
-  | { reason: 'rate_limited'; minutes: number | null }
+  | { reason: 'rate_limited'; seconds: number | undefined }
   /** The password step is too old, so the code cannot be checked any more. */
   | { reason: 'expired' }
   | { reason: 'offline' }
+  /** Anything else the server will not do, in its own words. */
+  | { reason: 'refused'; message: string }
   | { reason: 'server' }
 
 export type SignInResult = { ok: true; next: 'code' | 'home' } | ({ ok: false } & SignInFailure)
@@ -31,29 +35,20 @@ async function post(path: string, body: Record<string, string>): Promise<SignInR
   } catch {
     return { ok: false, reason: navigator.onLine ? 'server' : 'offline' }
   }
-  const answer: unknown = await response.json().catch(() => null)
-  if (response.ok) {
-    const needsCode = isRecord(answer) && answer.twoFactorRedirect === true
-    return { ok: true, next: needsCode ? 'code' : 'home' }
+  try {
+    const answer = await readAnswer<{ twoFactorRedirect?: boolean }>(response)
+    return { ok: true, next: answer.twoFactorRedirect ? 'code' : 'home' }
+  } catch (error) {
+    const refusal = error as ApiFailure
+    // The code is refused unread when this browser is signed in already, in another tab.
+    if (refusal.status === 400 && path.includes('/two-factor/')) return { ok: true, next: 'home' }
+    return { ok: false, ...failure(refusal) }
   }
-  return { ok: false, ...failure(response, answer) }
 }
 
-function failure(response: Response, answer: unknown): SignInFailure {
-  if (response.status === 429) {
-    const header = response.headers.get('retry-after') ?? response.headers.get('x-retry-after')
-    const seconds = Number(header)
-    return { reason: 'rate_limited', minutes: seconds > 0 ? Math.ceil(seconds / 60) : null }
-  }
-  if (errorCode(answer) === 'INVALID_TWO_FACTOR_COOKIE') return { reason: 'expired' }
-  return { reason: response.status >= 500 ? 'server' : 'wrong' }
+function failure({ status, field, message, retryAfterSeconds }: ApiFailure): SignInFailure {
+  if (status === 429) return { reason: 'rate_limited', seconds: retryAfterSeconds }
+  // Without a field it is not the code that is wrong: the password step is over.
+  if (status === 401) return { reason: field ? 'wrong' : 'expired' }
+  return status >= 500 ? { reason: 'server' } : { reason: 'refused', message }
 }
-
-/** Better Auth answers `{ code }`, the rest of the API `{ error: { code } }`. */
-function errorCode(answer: unknown): unknown {
-  if (!isRecord(answer)) return undefined
-  return isRecord(answer.error) ? answer.error.code : answer.code
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null

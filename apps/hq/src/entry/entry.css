@@ -50,6 +50,12 @@
     line-height: 44px;
   }
 
+  .entry-note {
+    margin: -12px 0 24px;
+    color: var(--ink-second);
+    line-height: 19px;
+  }
+
   .entry form {
     display: grid;
     gap: 20px;

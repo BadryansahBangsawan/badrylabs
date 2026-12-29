@@ -2,14 +2,30 @@ import { createFileRoute, Link, Outlet, useLocation } from '@tanstack/react-rout
 import { Settings2 } from 'lucide-react'
 import { Dock } from '../components/dock'
 import { PhoneBar } from '../components/page-title'
+import { LoadFailed } from '../components/states'
 import { TopBar } from '../components/top-bar'
+import { requireSession } from '../data/gate'
 import { readSearch } from '../lib/search'
 
 /** The frame of every screen behind the sign-in. The filters in the address belong to all of them. */
 export const Route = createFileRoute('/_dasbor')({
   validateSearch: readSearch,
+  beforeLoad: requireSession,
+  errorComponent: Broken,
   component: Frame,
 })
+
+/** The session could not even be asked for. */
+function Broken() {
+  return (
+    <main>
+      <LoadFailed
+        text="Server badry.labs belum menjawab."
+        onRetry={() => window.location.reload()}
+      />
+    </main>
+  )
+}
 
 function Frame() {
   const path = useLocation({ select: (location) => location.pathname })

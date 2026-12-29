@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode, Ref } from 'react'
+import { tooOften } from '../lib/format'
 import type { SignInFailure } from './auth-client'
 
 /** The line under both screens: drawn, not data. Heights on the 1440 by 290 canvas of the design. */
@@ -13,11 +14,21 @@ const LINE = HEIGHTS.map((y, i) => {
   return `C${middle} ${HEIGHTS[i - 1]} ${middle} ${y} ${(i * STEP).toFixed(1)} ${y}`
 }).join('')
 
-export function EntryFrame({ title, children }: { title: string; children: ReactNode }) {
+export function EntryFrame({
+  title,
+  note,
+  children,
+}: {
+  title: string
+  /** Why this screen came by itself. */
+  note?: string | undefined
+  children: ReactNode
+}) {
   return (
     <main className="entry">
       <div className="entry-body">
         <h1>{title}</h1>
+        {note && <p className="entry-note">{note}</p>}
         {children}
       </div>
       <svg className="entry-line" viewBox="0 0 1440 290" preserveAspectRatio="none" aria-hidden>
@@ -90,9 +101,9 @@ export function Submit({ busy, children }: { busy: string | false; children: str
 export function failureText(failure: Exclude<SignInFailure, { reason: 'wrong' | 'expired' }>) {
   switch (failure.reason) {
     case 'rate_limited':
-      return failure.minutes
-        ? `Kebanyakan nyoba. Coba lagi ${failure.minutes} menit lagi.`
-        : 'Kebanyakan nyoba. Tunggu sebentar, lalu coba lagi.'
+      return tooOften(failure.seconds)
+    case 'refused':
+      return failure.message
     case 'offline':
       return 'Kamu lagi offline. Sambungin internet, lalu coba lagi.'
     case 'server':
