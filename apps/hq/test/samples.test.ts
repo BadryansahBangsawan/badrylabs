@@ -8,15 +8,18 @@ import { readSearch } from '../src/lib/search'
 const now = Date.parse('2026-12-29T12:45:00Z')
 
 describe('sample answers', () => {
-  it.each([undefined, 'mati', 'pertama', 'panjang'])('%s follows the contract', (name) => {
-    for (const app of [null, ...APP_SLUGS]) {
-      for (const days of [7, 30, 90]) {
-        const answer = sampleOverview({ app, days }, name, now)
-        expect(Overview.parse(answer)).toEqual(answer)
-        expect([0, days]).toContain(answer.line.length)
+  it.each([undefined, 'mati', 'pertama', 'panjang', 'tanpa-play'])(
+    '%s follows the contract',
+    (name) => {
+      for (const app of [null, ...APP_SLUGS]) {
+        for (const days of [7, 30, 90]) {
+          const answer = sampleOverview({ app, days }, name, now)
+          expect(Overview.parse(answer)).toEqual(answer)
+          expect([0, days]).toContain(answer.line.length)
+        }
       }
-    }
-  })
+    },
+  )
 
   it.each(['pairdraw', 'awet', 'catatberkas'] as const)('%s has no user number', (app) => {
     const answer = sampleOverview({ app, days: 30 }, undefined, now)
@@ -24,7 +27,7 @@ describe('sample answers', () => {
     expect(answer.line).toEqual([])
   })
 
-  it('names every special day once', () => expect(new Set(SAMPLE_NAMES).size).toBe(6))
+  it('names every special day once', () => expect(new Set(SAMPLE_NAMES).size).toBe(7))
 })
 
 describe('the sample site', () => {

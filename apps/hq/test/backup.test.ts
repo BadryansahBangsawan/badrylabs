@@ -17,6 +17,14 @@ const story = {
   requestHash: 'h',
   createdAt: NOW,
 }
+const review = {
+  app: 'catatkerja',
+  reviewId: 'gp:1',
+  stars: 2,
+  text: "Absen 'gagal'",
+  version: '0.3.0',
+  at: NOW,
+}
 const keys = async () => (await env.BACKUPS.list({ prefix: 'backup/' })).objects.map((o) => o.key)
 
 async function seed() {
@@ -25,6 +33,7 @@ async function seed() {
   await db.insert(schema.session).values({ id: 'x', token: 't', userId: 'u', expiresAt: NOW })
   await db.insert(schema.account).values({ id: 'a', accountId: 'u', providerId: 'p', userId: 'u' })
   await db.insert(schema.stories).values(story)
+  await db.insert(schema.playReviews).values(review)
   await db.insert(schema.visitSeen).values({ day: '2026-12-29', path: '/', hash: 'h' })
   await db.insert(schema.rateLimits).values({ key: 'visit:h', window: 1, count: 1 })
   const updatedAt = NOW
@@ -56,6 +65,7 @@ describe('nightly backup', () => {
     for (const statement of restoreStatements(backup)) await env.DB.prepare(statement).run()
     const db = createDb(env.DB)
     expect(await db.select().from(schema.stories)).toMatchObject([story])
+    expect(await db.select().from(schema.playReviews)).toEqual([review])
     expect(await db.select().from(schema.user)).toHaveLength(1)
     expect(await db.select().from(schema.account)).toHaveLength(1)
     expect(await db.select().from(schema.session)).toHaveLength(0)

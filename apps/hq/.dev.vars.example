@@ -21,6 +21,9 @@ GITHUB_TOKEN=
 FCM_SERVICE_ACCOUNT=
 # Service account JSON that reads crash, install and rating reports from Play.
 PLAY_SERVICE_ACCOUNT=
+# Not a secret: the Cloud Storage bucket of the Play Console reports (pubsite_prod_rev_…), for
+# installs and ratings.
+PLAY_REPORTS_BUCKET=
 # Reads Cloudflare usage for the plan limits: an API token with Account Analytics Read, and the id
 # of the account that holds the apps. Without both the source stays off.
 CLOUDFLARE_ANALYTICS_TOKEN=

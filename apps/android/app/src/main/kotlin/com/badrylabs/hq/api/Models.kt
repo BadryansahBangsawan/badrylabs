@@ -59,7 +59,7 @@ data class Overview(
 ) {
     /** Where numbers come from that need a key the server does not have. */
     @Serializable
-    enum class Source { cloudflare, github }
+    enum class Source { cloudflare, github, play }
 
     @Serializable
     data class Headline(
@@ -97,6 +97,8 @@ data class OverviewApp(
     val downloads: Long?,
     val checkedAt: String?,
     val alertedAt: String?,
+    val crashDate: String? = null,
+    val ratingDate: String? = null,
 ) {
     @Serializable
     enum class Status { up, down, unknown, unreleased }
@@ -113,6 +115,10 @@ data class OverviewDetail(
     val topCrashes: List<Crash>,
     val quotas: List<Quota>,
     val reviews: Reviews?,
+    val inPlay: Boolean = false,
+    val installsDate: String? = null,
+    val anrRate: Double? = null,
+    val anrDate: String? = null,
 ) {
     @Serializable
     data class Build(val name: String, val ok: Boolean, val at: String, val url: String?)

@@ -9,6 +9,7 @@ import { queuePending } from './deliver'
 import { checkHealth } from './health'
 import { beat } from './heartbeat'
 import { isWatched, settleJob } from './job-alerts'
+import { syncPlay } from './play'
 import { snapshotTotals } from './snapshot'
 
 /** Everything hq does by itself, from one cron trigger every five minutes. */
@@ -41,6 +42,7 @@ export async function runTick(env: Env, now: Date) {
     await run('errors', () => forgetErrors(env, now.getTime()))
     await run('github', () => syncGithub(env, now.getTime()))
     await run('cloudflare', () => syncCloudflare(env, now))
+    await run('play', () => syncPlay(env, now))
     // Puts the new changes line on the site, and repairs a publication whose copy failed.
     await run('site', () => copyToKv(env))
   }

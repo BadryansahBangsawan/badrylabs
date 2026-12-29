@@ -8,6 +8,7 @@ const TITLES = {
   snapshot: 'Ringkasan angka gagal',
   github: 'Data GitHub gagal dibaca',
   cloudflare: 'Data Cloudflare gagal dibaca',
+  play: 'Data Play gagal dibaca',
 }
 
 export type WatchedJob = keyof typeof TITLES

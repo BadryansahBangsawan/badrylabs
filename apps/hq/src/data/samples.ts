@@ -22,7 +22,15 @@ const MONTH = [
 ]
 const month = (day: number) => MONTH[(((day % 30) + 30) % 30) as number] as number
 
-export const SAMPLE_NAMES = ['mati', 'pertama', 'panjang', 'gagal', 'lambat', 'tenang'] as const
+export const SAMPLE_NAMES = [
+  'mati',
+  'pertama',
+  'panjang',
+  'gagal',
+  'lambat',
+  'tenang',
+  'tanpa-play',
+] as const
 
 const { normal, app: single, long, error } = samples.getOverview
 
@@ -43,6 +51,7 @@ export function sampleOverview(
   const down = name === 'mati'
   const first = name === 'pertama'
   const size = name === 'panjang' ? 4143 : 1
+  const noPlay = name === 'tanpa-play'
   const kerja = (daysAgo: number) => (first ? 0 : (month(29 - daysAgo) - 1) * size)
   const saldo = (daysAgo: number) => (!first && daysAgo < 11 && daysAgo % 3 !== 2 ? 1 : 0)
 
@@ -54,8 +63,23 @@ export function sampleOverview(
         status: down ? 'down' : 'up',
         activeThisWeek: first ? 0 : 41 * size,
         bars: series(kerja).map((day) => day.value),
+        // Play is days behind.
+        crashDate: date(2),
+        ratingDate: date(5),
         ...(down && { responseMs: null }),
-        ...(first && { responseMs: null, crashRate: null, rating: null }),
+        ...(noPlay && {
+          crashRate: null,
+          crashDate: undefined,
+          rating: null,
+          ratingDate: undefined,
+        }),
+        ...(first && {
+          responseMs: null,
+          crashRate: null,
+          crashDate: undefined,
+          rating: null,
+          ratingDate: undefined,
+        }),
         checkedAt,
       }
     }
@@ -121,24 +145,26 @@ export function sampleOverview(
     line: users ? series(app ? byApp : all) : [],
     events,
     apps,
-    detail: app && detailOf(app, first, at, date),
+    detail: app && detailOf(app, name, at, date),
     openAlerts: sampleAlerts(name, now).open.length,
-    sourcesOff: [],
+    sourcesOff: noPlay ? ['play'] : [],
   }
 }
 
 function detailOf(
   app: AppSlug,
-  first: boolean,
+  name: string | undefined,
   at: (daysAgo: number, minutes?: number) => string,
   date: (daysAgo: number) => string,
 ): Overview['detail'] {
+  const first = name === 'pertama'
   if (app !== 'catatkerja' || first) {
     return {
       accountsTotal: null,
       newAccounts: null,
       organizationsTotal: null,
       serverErrorRate: null,
+      inPlay: app === 'catatkerja' || app === 'catatsaldo',
       installs: null,
       builds: [],
       topCrashes: [],
@@ -147,29 +173,53 @@ function detailOf(
     }
   }
   const { detail } = single
+  const long = name === 'panjang'
+  const noPlay = name === 'tanpa-play'
+  const words = 'Sudah dicoba berkali-kali di HP lama saya dan hasilnya sama saja. '
   return {
     ...detail,
+    installsDate: date(5),
+    anrDate: date(2),
+    ...(noPlay && {
+      installs: null,
+      installsDate: undefined,
+      anrRate: undefined,
+      anrDate: undefined,
+    }),
     builds: [
       { name: 'Uji aplikasi', ok: false, at: at(0, 40), url: 'https://github.com/' },
       { name: 'Deploy server', ok: true, at: at(1), url: 'https://github.com/' },
     ],
-    topCrashes: [
-      ...detail.topCrashes,
-      { title: 'Slip PDF tidak tersimpan', androidVersion: '14', appVersion: '0.2.5', people: 2 },
-    ],
-    reviews: {
-      average: 4.6,
-      count: 23,
-      items: [
-        { stars: 5, text: 'Bagus, absen jadi nggak ribet.', date: date(1), version: '0.3.0' },
-        {
-          stars: 4,
-          text: 'Absennya gampang, tapi slip gaji lama kebuka di HP saya.',
-          date: date(5),
-          version: '0.3.0',
+    topCrashes: noPlay
+      ? []
+      : [
+          ...detail.topCrashes,
+          {
+            title: long
+              ? 'java.lang.IllegalStateException · id.catatkerja.app.payroll.SlipPdfWriter.writeEveryPage'
+              : 'Slip PDF tidak tersimpan',
+            androidVersion: '14',
+            appVersion: '0.2.5',
+            people: 2,
+          },
+        ],
+    reviews: noPlay
+      ? null
+      : {
+          average: 4.6,
+          count: 23,
+          items: [
+            { stars: 5, text: 'Bagus, absen jadi nggak ribet.', date: date(1), version: '0.3.0' },
+            {
+              stars: 4,
+              text: long
+                ? `<b>bukan tebal</b> ${words.repeat(5)}${'tanpaspasisamasekali'.repeat(6)}`
+                : 'Absennya gampang, tapi slip gaji lama kebuka di HP saya.',
+              date: date(5),
+              version: '0.3.0',
+            },
+          ],
         },
-      ],
-    },
   }
 }
 

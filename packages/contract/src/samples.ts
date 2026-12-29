@@ -70,8 +70,10 @@ const apps: OverviewApp[] = [
     activeThisWeek: 41,
     bars: series(30, 26).map((d) => d.value),
     crashRate: 0.004,
+    crashDate: '2026-12-27',
     responseMs: 212,
     rating: 4.6,
+    ratingDate: '2026-12-24',
     checkedAt,
   }),
   row('catatsaldo', 'CatatSaldo', {
@@ -136,7 +138,11 @@ const detail: OverviewDetail = {
   newAccounts: 6,
   organizationsTotal: 35,
   serverErrorRate: 0.0002,
+  inPlay: true,
   installs: 142,
+  installsDate: '2026-12-24',
+  anrRate: 0.001,
+  anrDate: '2026-12-27',
   builds: [
     { name: 'Uji aplikasi', ok: false, at: '2026-12-29T12:05:00Z', url: null },
     { name: 'Deploy server', ok: true, at: '2026-12-28T09:00:00Z', url: null },

@@ -5,10 +5,13 @@ import type { GithubStats } from './github'
 
 const { alerts, healthChecks: checks } = schema
 
-/** Every app of badry.labs, in the order of the screen. */
+/**
+ * Every app of badry.labs, in the order of the screen. `play` is the application id of an app that
+ * is in Google Play; without it an app has no store numbers.
+ */
 export const APPS = [
-  { slug: 'catatkerja', name: 'CatatKerja', unchecked: 'unknown' },
-  { slug: 'catatsaldo', name: 'CatatSaldo', unchecked: 'unknown' },
+  { slug: 'catatkerja', name: 'CatatKerja', unchecked: 'unknown', play: 'id.catatkerja.app' },
+  { slug: 'catatsaldo', name: 'CatatSaldo', unchecked: 'unknown', play: 'id.catatsaldo.app' },
   { slug: 'pairdraw', name: 'Pairdraw', unchecked: 'unknown' },
   { slug: 'awet', name: 'Awet', unchecked: 'unreleased' },
   { slug: 'catatberkas', name: 'CatatBerkas', unchecked: 'unreleased' },

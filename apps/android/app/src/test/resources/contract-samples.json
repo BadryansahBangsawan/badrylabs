@@ -222,7 +222,9 @@
           "stars": null,
           "downloads": null,
           "checkedAt": "2026-12-29T12:40:00Z",
-          "alertedAt": null
+          "alertedAt": null,
+          "crashDate": "2026-12-27",
+          "ratingDate": "2026-12-24"
         },
         {
           "slug": "catatsaldo",
@@ -522,7 +524,9 @@
           "stars": null,
           "downloads": null,
           "checkedAt": "2026-12-29T12:40:00Z",
-          "alertedAt": null
+          "alertedAt": null,
+          "crashDate": "2026-12-27",
+          "ratingDate": "2026-12-24"
         },
         {
           "slug": "catatsaldo",
@@ -621,7 +625,11 @@
         "newAccounts": 6,
         "organizationsTotal": 35,
         "serverErrorRate": 0.0002,
+        "inPlay": true,
         "installs": 142,
+        "installsDate": "2026-12-24",
+        "anrRate": 0.001,
+        "anrDate": "2026-12-27",
         "builds": [
           {
             "name": "Uji aplikasi",
@@ -971,7 +979,9 @@
           "stars": null,
           "downloads": null,
           "checkedAt": "2026-12-29T12:40:00Z",
-          "alertedAt": null
+          "alertedAt": null,
+          "crashDate": "2026-12-27",
+          "ratingDate": "2026-12-24"
         },
         {
           "slug": "catatsaldo",

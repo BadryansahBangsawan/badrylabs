@@ -40,6 +40,8 @@ describe('the first migration', () => {
     ['site_versions', 'select * from site_versions order by published_at desc'],
     ['site_visits_daily', "select * from site_visits_daily where day >= '2026-12-01'"],
     ['apps', 'select * from apps order by sort_order'],
+    ['play_reviews', "select * from play_reviews where app = 'x' order by at desc"],
+    ['play_reviews', 'delete from play_reviews where at < 0'],
   ])('reads %s through an index: %s', async (_, query) => {
     const { results } = await bindings.DB.prepare(`explain query plan ${query}`).all<{
       detail: string
@@ -88,5 +90,21 @@ describe('the first migration', () => {
       .values({ id: 'd', fcmToken: 'f', appVersion: '1', sessionId: 's', createdAt: now })
     await db().delete(schema.session)
     expect(await db().select().from(schema.devices)).toHaveLength(0)
+  })
+})
+
+describe('reviews from Play', () => {
+  const review = { app: 'catatkerja', reviewId: 'r1', stars: 5, text: 'Bagus', version: '0.3.0' }
+
+  it('keeps one row per review of an app, and no name of the writer', async () => {
+    await db()
+      .insert(schema.playReviews)
+      .values({ ...review, at: now })
+    await expect(
+      db()
+        .insert(schema.playReviews)
+        .values({ ...review, at: now }),
+    ).rejects.toThrow()
+    expect(Object.keys(getTableColumns(schema.playReviews)).join()).not.toMatch(/author|name/i)
   })
 })

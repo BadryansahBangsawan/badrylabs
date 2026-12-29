@@ -36,6 +36,13 @@
       "when": 1798562143972,
       "tag": "0004_push_reached",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798580523563,
+      "tag": "0005_play_reviews",
+      "breakpoints": true
     }
   ]
 }

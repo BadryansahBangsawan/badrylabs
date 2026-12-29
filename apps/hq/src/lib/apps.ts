@@ -13,6 +13,7 @@ export const APPS: Record<AppSlug, { name: string; color: string }> = {
 export const SOURCES: Record<Overview['sourcesOff'][number], string> = {
   cloudflare: 'Cloudflare',
   github: 'GitHub',
+  play: 'Play',
 }
 
 export const APP_SLUGS = Object.keys(APPS) as AppSlug[]
