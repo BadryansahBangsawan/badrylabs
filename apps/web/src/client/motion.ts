@@ -26,7 +26,7 @@ export function start() {
     berkas,
     pairdraw,
     awet,
-    lain,
+    lain: () => lain(() => engine.pindah()),
     garis,
     sakelar,
     tutup,
@@ -48,7 +48,7 @@ export function start() {
   setTimeout(run, Math.max(wait, 0))
 
   // A chosen row or step takes the resting place of the ball with it.
-  document.addEventListener('change', engine.resize)
+  document.addEventListener('change', engine.pindah)
 
   for (const link of document.querySelectorAll<HTMLAnchorElement>('.bar nav a')) {
     link.addEventListener('click', (event) => {
