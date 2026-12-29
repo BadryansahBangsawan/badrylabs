@@ -11,6 +11,11 @@ export default defineConfig({
     env: {
       // Only web reaches this entrypoint: hq's public address does not serve it.
       HQ: bindings.worker({ worker: 'badrylabs-hq', exportName: 'SiteEntrypoint' }),
+      // The public key of the form's Turnstile widget. The default is Cloudflare's test key, which
+      // always passes; `bun run deploy` refuses it, see scripts/check-site-key.ts.
+      TURNSTILE_SITE_KEY: bindings.text(
+        process.env.TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
+      ),
       // Written by hq, only read here. Same namespace as in apps/hq/cloudflare.config.ts.
       SNAPSHOT: bindings.kv({ id: 'badrylabs-site-snapshot' }),
     },

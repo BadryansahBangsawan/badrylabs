@@ -31,6 +31,10 @@ jobs:
           node-version: 24
       - run: bun install --frozen-lockfile
       - run: bun run build
+        env:
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+      # Before anything is changed: web must not ship the test key.
+      - run: bun scripts/check-site-key.ts
       # The schema goes first, so the new code never meets an old database.
       - name: apply D1 migrations
         working-directory: packages/db
