@@ -5,6 +5,7 @@ import type { OperationId } from './endpoints'
 import type {
   OpsAccount,
   OpsAccountsPage,
+  OpsAudience,
   OpsHealth,
   OpsOrganization,
   OpsOrganizationsPage,
@@ -447,6 +448,8 @@ const listOrganizations = {
   long: longOrganizations,
   error: errors.app,
 }
+const audience = { recipients: 59 } satisfies OpsAudience
+const nobody = { recipients: 0 } satisfies OpsAudience
 const done: OpsActionResult = { ok: true, recipients: null }
 const ok: Ok = { ok: true }
 const published = {
@@ -572,6 +575,20 @@ export const samples = {
       total: 12_480,
       thisMonth: 1_204,
     } satisfies HistoryPage,
+    /** `?action=announcement.send`: what `pengumuman` lists under the form. */
+    announcements: {
+      ...history,
+      items: [
+        {
+          ...change,
+          action: 'announcement.send',
+          app: 'catatkerja',
+          announcement: { title: 'Versi 0.3.0 sudah bisa diunduh', recipients: 57 },
+        },
+      ],
+      total: 1,
+      thisMonth: 1,
+    } satisfies HistoryPage,
     error: errors.signedOut,
   },
   getSettings: { normal: settings, error: errors.signedOut },
@@ -617,6 +634,7 @@ export const samples = {
   },
   listAccounts,
   listOrganizations,
+  getAudience: { normal: audience, empty: nobody, error: errors.app },
   runAction: {
     normal: done,
     error: fail('totp_required', 'Kodenya salah atau sudah lewat.', 'totp'),
@@ -629,5 +647,6 @@ export const samples = {
   opsTotals: { normal: totals, error: errors.secret },
   opsAccounts: { ...listAccounts, error: errors.secret },
   opsOrganizations: { ...listOrganizations, error: errors.secret },
+  opsAudience: { normal: audience, empty: nobody, error: errors.secret },
   opsAction: { normal: done, error: errors.secret },
 } satisfies Record<OperationId, object>

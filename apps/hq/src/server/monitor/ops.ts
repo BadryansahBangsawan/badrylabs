@@ -11,7 +11,15 @@ export interface Answer {
 }
 
 /** One `GET /api/ops/v1/...`, bounded in time also when the other side ignores the abort. */
-export async function getOps(target: Target, path: string, timeout = TIMEOUT_MS): Promise<Answer> {
+export const getOps = (target: Target, path: string, timeout = TIMEOUT_MS): Promise<Answer> =>
+  callOps(target, path, {}, timeout)
+
+export async function callOps(
+  target: Target,
+  path: string,
+  init: { method?: string; headers?: Record<string, string>; body?: string },
+  timeout: number,
+): Promise<Answer> {
   const started = Date.now()
   const abort = new AbortController()
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -23,7 +31,8 @@ export async function getOps(target: Target, path: string, timeout = TIMEOUT_MS)
   })
   const request = async () => {
     const response = await target.service.fetch(`https://ops/api/ops/v1/${path}`, {
-      headers: { authorization: `Bearer ${target.secret}` },
+      ...init,
+      headers: { ...init.headers, authorization: `Bearer ${target.secret}` },
       signal: abort.signal,
     })
     const body = await response.json().catch(() => null)

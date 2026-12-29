@@ -1,24 +1,50 @@
-import { type HistoryItem, type HistoryPage, HistoryQuery } from '@badrylabs/contract'
+import { type HistoryItem, type HistoryPage, HistoryQuery, OpsAction } from '@badrylabs/contract'
 import { createDb, type Db, schema } from '@badrylabs/db'
-import { and, count, desc, eq, gte, sql } from 'drizzle-orm'
+import { and, count, desc, eq, gt, gte, sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { eventLabel, openAlerts } from '../apps'
 import { wibDay } from '../wib'
 import { invalid } from './reply'
 
-type Filter = Partial<Pick<HistoryQuery, 'app' | 'actor'>>
+type Filter = Partial<Pick<HistoryQuery, 'app' | 'actor' | 'action'>>
+
+const opsActions: ReadonlySet<string> = new Set(OpsAction.options.map((o) => o.shape.action.value))
+
+/** An audit row in words the screens can use: the id of a person or business is no word. */
+function auditItem(row: typeof schema.auditLog.$inferSelect): HistoryItem {
+  const { title, recipients } = (row.detail ?? {}) as { title?: string; recipients?: number | null }
+  return {
+    id: row.id,
+    source: 'audit',
+    at: row.at.toISOString(),
+    actor: row.actor,
+    action: row.action,
+    app: row.app as HistoryItem['app'],
+    target: opsActions.has(row.action) ? null : row.target,
+    result: row.result,
+    label: null,
+    ...(row.action === 'announcement.send' &&
+      title && { announcement: { title, recipients: recipients ?? null } }),
+  }
+}
 
 /**
  * The newest `limit` rows of each log, and how many each holds, in all and since `month` began. Events are the system's, so a
  * filter on the owner matches none of them.
  */
-export function historyQueries(db: Db, { app, actor }: Filter, limit: number, month: Date) {
+export function historyQueries(db: Db, { app, actor, action }: Filter, limit: number, month: Date) {
   const { auditLog: audit, events } = schema
   const audited = and(
     app ? eq(audit.app, app) : undefined,
     actor ? eq(audit.actor, actor) : undefined,
+    action ? eq(audit.action, action) : undefined,
+    // A request whose name and code are still being checked has no moment yet: it did nothing.
+    gt(audit.at, new Date(0)),
   )
-  const noticed = and(app ? eq(events.app, app) : undefined, actor === 'owner' ? sql`0` : undefined)
+  const noticed = and(
+    app ? eq(events.app, app) : undefined,
+    actor === 'owner' || action ? sql`0` : undefined,
+  )
   return [
     db.select().from(audit).where(audited).orderBy(desc(audit.at)).limit(limit),
     db.select().from(events).where(noticed).orderBy(desc(events.at)).limit(limit),
@@ -47,17 +73,7 @@ export const historyRoutes = new Hono<{ Bindings: Env }>().get('/history', async
   )
 
   const items: HistoryItem[] = [
-    ...audit.map((row) => ({
-      id: row.id,
-      source: 'audit' as const,
-      at: row.at.toISOString(),
-      actor: row.actor,
-      action: row.action,
-      app: row.app as HistoryItem['app'],
-      target: row.target,
-      result: row.result,
-      label: null,
-    })),
+    ...audit.map(auditItem),
     ...events.map((row) => ({
       id: row.id,
       source: 'event' as const,

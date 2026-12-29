@@ -686,6 +686,15 @@
             }
           },
           {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "const": "announcement.send"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "required": false,
@@ -1573,6 +1582,73 @@
         }
       }
     },
+    "/api/v1/apps/{slug}/audience": {
+      "get": {
+        "operationId": "getAudience",
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/OpsAppSlug"
+            }
+          },
+          {
+            "name": "audience",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "owner",
+                "admin"
+              ]
+            }
+          },
+          {
+            "name": "X-App-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsAudience"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/apps/{slug}/actions": {
       "post": {
         "operationId": "runAction",
@@ -1890,6 +1966,53 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OpsOrganizationsPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ops/v1/audience": {
+      "get": {
+        "operationId": "opsAudience",
+        "security": [
+          {
+            "opsSecret": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "audience",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "owner",
+                "admin"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsAudience"
                 }
               }
             }
@@ -2658,6 +2781,19 @@
           "pageSize",
           "total",
           "counts"
+        ]
+      },
+      "OpsAudience": {
+        "type": "object",
+        "properties": {
+          "recipients": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "recipients"
         ]
       },
       "DayValue": {
@@ -4011,6 +4147,30 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "announcement": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "recipients": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "title",
+              "recipients"
             ]
           }
         },

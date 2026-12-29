@@ -43,12 +43,14 @@ describe('openapi.json', () => {
         'GET /api/v1/apps/{slug}/accounts',
         'GET /api/v1/apps/{slug}/organizations',
         'POST /api/v1/apps/{slug}/actions',
+        'GET /api/v1/apps/{slug}/audience',
         'GET /api/heartbeat',
         'GET /api/ops/v1/health',
         'GET /api/ops/v1/totals',
         'GET /api/ops/v1/accounts',
         'GET /api/ops/v1/organizations',
         'POST /api/ops/v1/actions',
+        'GET /api/ops/v1/audience',
       ].sort(),
     )
   })

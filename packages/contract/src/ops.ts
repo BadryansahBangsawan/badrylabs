@@ -112,3 +112,10 @@ export const OpsOrganizationsPage = named(
   }),
 )
 export type OpsOrganizationsPage = z.infer<typeof OpsOrganizationsPage>
+
+export const OpsAudienceQuery = z.object({ audience: z.enum(['all', 'owner', 'admin']) })
+export type OpsAudienceQuery = z.infer<typeof OpsAudienceQuery>
+
+/** The number of people an announcement would reach now. */
+export const OpsAudience = named('OpsAudience', z.object({ recipients: count }))
+export type OpsAudience = z.infer<typeof OpsAudience>
