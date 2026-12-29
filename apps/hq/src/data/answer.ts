@@ -8,6 +8,8 @@ export class ApiFailure extends Error {
     message: string,
     /** The field of the request that was refused. */
     readonly field?: string,
+    /** How long the server asks to wait. */
+    readonly retryAfterSeconds?: number,
   ) {
     super(message)
     this.name = 'ApiFailure'
@@ -23,5 +25,6 @@ export async function readAnswer<T>(response: Response): Promise<T> {
     error?.code ?? null,
     error?.message ?? response.statusText,
     error?.field,
+    Number(response.headers.get('retry-after')) || undefined,
   )
 }

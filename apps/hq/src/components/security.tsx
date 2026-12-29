@@ -24,11 +24,11 @@ import {
 } from '../data/care'
 
 import { useServerNow } from '../lib/clock'
-import { useOnline, whyNotDone, whyNothingCame } from '../lib/connection'
+import { refusalOf, useOnline, whyNotDone, whyNothingCame } from '../lib/connection'
 import { formatAgo, lowerFirst } from '../lib/format'
 import { isPhone, keyOf, nameDevice } from '../lib/settings'
-import { Dialog, DialogButton, DialogButtons } from './dialog'
-import { CODE_LENGTH, CodeField, PasswordField, Problem } from './fields'
+import { CODE_LENGTH, CodeField, Field, PasswordField, Problem } from './field'
+import { Dialog, DialogButton, DialogButtons } from './modal'
 import { RowChevron, RowIcon, RowText, SETTINGS_ROW, SettingsSection } from './row'
 import { BoneRows } from './states'
 
@@ -38,7 +38,7 @@ const PASSWORD_MIN = 12
 type Part = 'password' | 'authenticator' | 'codes' | 'devices'
 type Status = Settings['security']
 
-export function Security({ status }: { status?: Status }) {
+export function Security({ status }: { status: Status }) {
   const cache = useQueryClient()
   const [open, setOpen] = useState<Part | null>(null)
   const [changed, setChanged] = useState(false)
@@ -47,19 +47,14 @@ export function Security({ status }: { status?: Status }) {
   const update = (change: Partial<Status>) =>
     cache.setQueryData(
       settingsQuery.queryKey,
-      (now) => now?.security && { ...now, security: { ...now.security, ...change } },
+      (now) => now && { ...now, security: { ...now.security, ...change } },
     )
 
   const rows: [part: Part, Icon: LucideIcon, title: string, note?: string][] = [
     ['password', Lock, 'Ganti kata sandi', changed ? 'Baru diganti' : undefined],
-    [
-      'authenticator',
-      Smartphone,
-      'Autentikator',
-      status && (status.totpEnabled ? 'Aktif' : 'Belum aktif'),
-    ],
-    ['codes', LifeBuoy, 'Kode pemulihan', status && `Sisa ${status.recoveryCodesLeft}`],
-    ['devices', MonitorSmartphone, 'Perangkat yang masuk', status && String(status.devices)],
+    ['authenticator', Smartphone, 'Autentikator', status.totpEnabled ? 'Aktif' : 'Belum aktif'],
+    ['codes', LifeBuoy, 'Kode pemulihan', `Sisa ${status.recoveryCodesLeft}`],
+    ['devices', MonitorSmartphone, 'Perangkat yang masuk', String(status.devices)],
   ]
   return (
     <SettingsSection title="Keamanan">
@@ -91,6 +86,7 @@ export function Security({ status }: { status?: Status }) {
       {open === 'authenticator' && (
         <AuthenticatorDialog
           onClose={close}
+          onSpent={() => update({ recoveryCodesLeft: status.recoveryCodesLeft - 1 })}
           onDone={(codes) => update({ totpEnabled: true, recoveryCodesLeft: codes })}
         />
       )}
@@ -104,17 +100,17 @@ export function Security({ status }: { status?: Status }) {
   )
 }
 
-/** The refusal of one field, or null when something else is wrong. */
-const refusalOf = (error: unknown, field: string) =>
-  error instanceof ApiFailure && error.field === field ? error.message : null
-
 /** What is wrong with the attempt as a whole. */
 const otherProblem = (error: unknown, ...fields: string[]) =>
   error && !fields.some((field) => refusalOf(error, field)) ? whyNotDone(error) : null
 
+const shortCode = (code: string) =>
+  code.length < CODE_LENGTH ? `Kodenya harus ${CODE_LENGTH} angka` : null
+
 function PasswordDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
+  const [code, setCode] = useState('')
   const [checked, setChecked] = useState(false)
   const save = useMutation({
     networkMode: 'always',
@@ -128,8 +124,8 @@ function PasswordDialog({ onClose, onDone }: { onClose: () => void; onDone: () =
     event.preventDefault()
     if (save.isPending) return
     setChecked(true)
-    if (!current || next.length < PASSWORD_MIN) return
-    save.mutate({ currentPassword: current, newPassword: next })
+    if (!current || next.length < PASSWORD_MIN || shortCode(code)) return
+    save.mutate({ currentPassword: current, newPassword: next, totp: code })
   }
 
   return (
@@ -162,7 +158,15 @@ function PasswordDialog({ onClose, onDone }: { onClose: () => void; onDone: () =
             save.reset()
           }}
         />
-        <Problem>{otherProblem(save.error, 'currentPassword', 'newPassword')}</Problem>
+        <CodeField
+          value={code}
+          error={(checked && shortCode(code)) || refusalOf(save.error, 'totp')}
+          onChange={(value) => {
+            setCode(value)
+            save.reset()
+          }}
+        />
+        <Problem>{otherProblem(save.error, 'currentPassword', 'newPassword', 'totp')}</Problem>
         <DialogButtons>
           <DialogButton kind="quiet" onClick={onClose} busy={save.isPending}>
             Batal
@@ -176,11 +180,13 @@ function PasswordDialog({ onClose, onDone }: { onClose: () => void; onDone: () =
   )
 }
 
-/** The password once more, before something that locks the old way in. */
-function PasswordStep({
+/** The password and a code once more, before something that locks the old way in. */
+function CheckStep({
   action,
   busy,
   error,
+  notice,
+  lostPhone = false,
   onSubmit,
   onEdit,
   onClose,
@@ -188,18 +194,33 @@ function PasswordStep({
   action: string
   busy: boolean
   error: unknown
-  onSubmit: (password: string) => void
+  /** Why this step is here again. */
+  notice?: string | null
+  /** Takes a recovery code too, for an owner whose phone is gone. */
+  lostPhone?: boolean
+  onSubmit: (input: { password: string; totp?: string; recoveryCode?: string }) => void
   onEdit: () => void
   onClose: () => void
 }) {
   const [password, setPassword] = useState('')
-  const [empty, setEmpty] = useState(false)
+  const [code, setCode] = useState('')
+  const [recovery, setRecovery] = useState(false)
+  const [checked, setChecked] = useState(false)
+  const noPassword = password ? null : 'Kata sandinya belum diisi'
+  const noCode = recovery ? (code.trim() ? null : 'Kodenya belum diisi') : shortCode(code)
+
   function submit(event: FormEvent) {
     event.preventDefault()
     if (busy) return
-    setEmpty(!password)
-    if (password) onSubmit(password)
+    setChecked(true)
+    if (noPassword || noCode) return
+    onSubmit({ password, ...(recovery ? { recoveryCode: code.trim() } : { totp: code }) })
   }
+  function type(value: string) {
+    setCode(value)
+    onEdit()
+  }
+
   return (
     <form method="post" onSubmit={submit} noValidate className="flex flex-col gap-6">
       <PasswordField
@@ -207,14 +228,46 @@ function PasswordStep({
         name="password"
         autoComplete="current-password"
         value={password}
-        error={empty ? 'Kata sandinya belum diisi' : refusalOf(error, 'password')}
+        error={(checked && noPassword) || refusalOf(error, 'password')}
         onChange={(event) => {
           setPassword(event.target.value)
-          setEmpty(false)
           onEdit()
         }}
       />
-      <Problem>{otherProblem(error, 'password')}</Problem>
+      <div>
+        {recovery ? (
+          <Field
+            label="Salah satu kode yang kamu simpan"
+            name="recovery-code"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={code}
+            error={(checked && noCode) || refusalOf(error, 'recoveryCode')}
+            onChange={(event) => type(event.target.value)}
+          />
+        ) : (
+          <CodeField
+            value={code}
+            error={(checked && noCode) || refusalOf(error, 'totp')}
+            onChange={type}
+          />
+        )}
+        {lostPhone && (
+          <button
+            type="button"
+            onClick={() => {
+              setRecovery(!recovery)
+              setChecked(false)
+              type('')
+            }}
+            className="-mb-3 h-11 rounded-full font-semibold text-sm underline underline-offset-4"
+          >
+            {recovery ? 'Pakai kode autentikator' : 'HP-nya hilang? Pakai kode pemulihan'}
+          </button>
+        )}
+      </div>
+      <Problem>{notice ?? otherProblem(error, 'password', 'totp', 'recoveryCode')}</Problem>
       <DialogButtons>
         <DialogButton kind="quiet" onClick={onClose} busy={busy}>
           Batal
@@ -229,18 +282,34 @@ function PasswordStep({
 
 function AuthenticatorDialog({
   onClose,
+  onSpent,
   onDone,
 }: {
   onClose: () => void
+  /** A recovery code opened the way, and is gone whatever happens next. */
+  onSpent: () => void
   onDone: (codes: number) => void
 }) {
   const [code, setCode] = useState('')
-  const [short, setShort] = useState(false)
-  const start = useMutation({ networkMode: 'always', mutationFn: startAuthenticator })
+  const [short, setShort] = useState<string | null>(null)
+  const [expired, setExpired] = useState<string | null>(null)
+  const start = useMutation({
+    networkMode: 'always',
+    mutationFn: startAuthenticator,
+    onSuccess: (_setup, { recoveryCode }) => recoveryCode !== undefined && onSpent(),
+  })
   const confirm = useMutation({
     networkMode: 'always',
     mutationFn: confirmAuthenticator,
     onSuccess: ({ recoveryCodes }) => onDone(recoveryCodes.length),
+    onError: (error) => {
+      if (!(error instanceof ApiFailure && error.status === 409)) return
+      // The key on screen is worth nothing any more: from the start, with a new one.
+      setExpired(error.message)
+      setCode('')
+      start.reset()
+      confirm.reset()
+    },
   })
 
   if (confirm.data) return <CodesDialog codes={confirm.data.recoveryCodes} onClose={onClose} />
@@ -252,12 +321,20 @@ function AuthenticatorDialog({
         locked={start.isPending}
         onClose={onClose}
       >
-        <PasswordStep
+        <CheckStep
           action="Lanjut"
           busy={start.isPending}
           error={start.error}
-          onSubmit={(password) => start.mutate({ password })}
-          onEdit={start.reset}
+          notice={expired}
+          lostPhone
+          onSubmit={(input) => {
+            setExpired(null)
+            start.mutate(input)
+          }}
+          onEdit={() => {
+            setExpired(null)
+            start.reset()
+          }}
           onClose={onClose}
         />
       </Dialog>
@@ -268,8 +345,8 @@ function AuthenticatorDialog({
   function submit(event: FormEvent) {
     event.preventDefault()
     if (confirm.isPending) return
-    setShort(code.length < CODE_LENGTH)
-    if (code.length === CODE_LENGTH) confirm.mutate({ totp: code })
+    setShort(shortCode(code))
+    if (!shortCode(code)) confirm.mutate({ totp: code })
   }
   return (
     <Dialog
@@ -292,10 +369,10 @@ function AuthenticatorDialog({
         </div>
         <CodeField
           value={code}
-          error={short ? `Kodenya harus ${CODE_LENGTH} angka` : refusalOf(confirm.error, 'totp')}
+          error={short ?? refusalOf(confirm.error, 'totp')}
           onChange={(value) => {
             setCode(value)
-            setShort(false)
+            setShort(null)
             confirm.reset()
           }}
         />
@@ -362,11 +439,11 @@ function RecoveryDialog({
       locked={create.isPending}
       onClose={onClose}
     >
-      <PasswordStep
+      <CheckStep
         action="Buat kode baru"
         busy={create.isPending}
         error={create.error}
-        onSubmit={(password) => create.mutate({ password })}
+        onSubmit={({ password, totp = '' }) => create.mutate({ password, totp })}
         onEdit={create.reset}
         onClose={onClose}
       />

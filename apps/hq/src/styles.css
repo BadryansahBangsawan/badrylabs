@@ -123,13 +123,3 @@
     line-height: 90px;
   }
 }
-
-/* A dialog: comes up from the bottom of a phone. The page behind it stands still. */
-@utility sheet {
-  @media (width < 48rem) and (prefers-reduced-motion: no-preference) {
-    transition: translate 240ms ease-out;
-    @starting-style {
-      translate: 0 100%;
-    }
-  }
-}

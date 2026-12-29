@@ -31,9 +31,9 @@ import {
   undoPatch,
 } from '../lib/settings'
 import { AppLogo } from './app-logo'
-import { Dialog, DialogButton, DialogButtons } from './dialog'
-import { Problem, TextField } from './fields'
+import { Field, Problem } from './field'
 import { Staleness } from './headline'
+import { Dialog, DialogButton, DialogButtons } from './modal'
 import { RowChevron, RowIcon, RowText, SETTINGS_ROW, SettingsSection } from './row'
 import { Security } from './security'
 import { LoadFailed, LoadingSettings } from './states'
@@ -244,7 +244,7 @@ function Times({ hours }: { hours: Hours }) {
   }
 
   const field = (key: keyof Hours, label: string) => (
-    <TextField
+    <Field
       label={label}
       type="time"
       value={typed[key]}
@@ -394,7 +394,7 @@ function ContactDialog({
       onClose={onClose}
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-6">
-        <TextField
+        <Field
           {...input}
           label={label}
           value={typed}

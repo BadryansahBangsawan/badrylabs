@@ -71,7 +71,7 @@ export function AppEditor({
     onChange: (event) => setForm({ ...form, [key]: event.target.value }),
   })
   const language = (code: string) => (
-    <span aria-hidden="true" className="text-ink-second text-second">
+    <span aria-hidden="true" className="pointer-events-none pr-3 text-ink-second text-second">
       {code}
     </span>
   )
@@ -102,20 +102,24 @@ export function AppEditor({
           className="h-auto w-full rounded-panel"
         />
         <Group label="Judul">
-          <Field {...field('titleId')} name="Judul, bahasa Indonesia" end={language('ID')} />
+          <Field {...field('titleId')} aria-label="Judul, bahasa Indonesia" end={language('ID')} />
           <Field
             {...field('titleEn')}
-            name="Judul, bahasa Inggris"
+            aria-label="Judul, bahasa Inggris"
             lang="en"
             end={language('EN')}
           />
         </Group>
         <StatusPicker status={form.status} onPick={(status) => setForm({ ...form, status })} />
         <Group label="Tombol">
-          <Field {...field('buttonId')} name="Tombol, bahasa Indonesia" end={language('ID')} />
+          <Field
+            {...field('buttonId')}
+            aria-label="Tombol, bahasa Indonesia"
+            end={language('ID')}
+          />
           <Field
             {...field('buttonEn')}
-            name="Tombol, bahasa Inggris"
+            aria-label="Tombol, bahasa Inggris"
             lang="en"
             end={language('EN')}
           />
@@ -123,11 +127,16 @@ export function AppEditor({
         <Group label="Tautan">
           <Field
             {...field('link')}
-            name="Tautan"
+            aria-label="Tautan"
             type="url"
             inputMode="url"
             placeholder="Diisi waktu rilis"
-            end={<LinkIcon aria-hidden="true" className="size-[18px] shrink-0 text-ink-second" />}
+            end={
+              <LinkIcon
+                aria-hidden="true"
+                className="pointer-events-none mr-3 size-[18px] text-ink-second"
+              />
+            }
           />
         </Group>
         <div className="mt-auto flex gap-2.5">

@@ -80,3 +80,10 @@ export function formatDuration(ms: number): { value: number; unit: 'menit' | 'ja
   if (minutes < 48 * 60) return { value: Math.floor(minutes / 60), unit: 'jam' }
   return { value: Math.floor(minutes / (24 * 60)), unit: 'hari' }
 }
+
+/** After too many attempts: when the next one is let through, if the server said so. */
+export function tooOften(seconds: number | undefined): string {
+  if (!seconds) return 'Kebanyakan nyoba. Tunggu sebentar, lalu coba lagi.'
+  const wait = seconds < 60 ? `${Math.ceil(seconds)} detik` : `${Math.ceil(seconds / 60)} menit`
+  return `Kebanyakan nyoba. Coba lagi ${wait} lagi.`
+}

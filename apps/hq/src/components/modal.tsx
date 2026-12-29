@@ -1,4 +1,12 @@
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react'
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from 'react'
+import { Problem } from './field'
 
 const SHAPES = {
   /** At the right on a laptop, the whole screen on a phone. */
@@ -16,6 +24,7 @@ const SHAPES = {
 export function Modal({
   shape,
   label,
+  describedBy,
   alert = false,
   className = '',
   onClose,
@@ -23,7 +32,8 @@ export function Modal({
 }: {
   shape: keyof typeof SHAPES
   label: string
-  /** A question that must be answered: focus starts at the element with `data-first`. */
+  describedBy?: string
+  /** A question that must be answered. */
   alert?: boolean
   className?: string
   onClose: () => void
@@ -39,7 +49,6 @@ export function Modal({
     const dialog = ref.current
     if (!dialog) return
     dialog.showModal()
-    dialog.querySelector<HTMLElement>('[data-first]')?.focus()
     // Browsers close it by themselves on a second Escape or a back gesture.
     const reopen = () => {
       if (!dialog.isConnected || dialog.open) return
@@ -47,6 +56,7 @@ export function Modal({
       close.current()
     }
     dialog.addEventListener('close', reopen)
+    // While it is still in the page: only then the focus goes back to where it was.
     return () => {
       dialog.removeEventListener('close', reopen)
       dialog.close()
@@ -54,16 +64,17 @@ export function Modal({
   }, [])
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape does what a click beside the dialog does.
     <dialog
       ref={ref}
       aria-label={label}
+      aria-describedby={describedBy}
       role={alert ? 'alertdialog' : undefined}
       onCancel={(event) => {
         event.preventDefault()
         onClose()
       }}
-      onClick={(event) => {
+      // Not on click: marking text and letting go beside the dialog would close it.
+      onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
       className={`max-w-none overflow-y-auto overscroll-contain p-0 text-ink backdrop:bg-[#0c0d0e80] motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:ease-out ${SHAPES[shape]}`}
@@ -73,14 +84,99 @@ export function Modal({
   )
 }
 
+/** A title, a sentence and what can be done. `locked` leaves the buttons as the only way out. */
+export function Dialog({
+  title,
+  text,
+  alert = false,
+  locked = false,
+  onClose,
+  children,
+}: {
+  title: string
+  text: ReactNode
+  alert?: boolean
+  locked?: boolean
+  onClose: () => void
+  children: ReactNode
+}) {
+  const content = useRef<HTMLDivElement>(null)
+  const id = useId()
+
+  // Every step has its own title; a new one starts at its marked button, its first field or itself.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the title is the step.
+  useEffect(() => {
+    const find = (what: string) => content.current?.querySelector<HTMLElement>(what)
+    const first = find('[data-first]') ?? find('input') ?? find('h2')
+    first?.focus()
+  }, [title])
+
+  return (
+    <Modal
+      shape="dialog"
+      label={title}
+      describedBy={id}
+      alert={alert}
+      onClose={() => !locked && onClose()}
+    >
+      <div
+        ref={content}
+        className="flex flex-col gap-6 px-5 pt-2.5 pb-[max(2.5rem,env(safe-area-inset-bottom))] md:p-8"
+      >
+        <span
+          aria-hidden="true"
+          className="-mb-1 h-1 w-10 self-center rounded-full bg-neutral md:hidden"
+        />
+        <div>
+          <h2
+            tabIndex={-1}
+            className="wrap-anywhere font-semibold text-2xl leading-8 tracking-[-0.02em] outline-none"
+          >
+            {title}
+          </h2>
+          <div id={id} className="pt-2 text-body text-ink-second leading-[19px]">
+            {text}
+          </div>
+        </div>
+        {children}
+      </div>
+    </Modal>
+  )
+}
+
 const pill =
-  'press flex h-[54px] items-center justify-center gap-[9px] rounded-full px-[22px] font-semibold text-base aria-disabled:cursor-default'
+  'press flex h-[54px] items-center justify-center gap-[9px] rounded-full px-[22px] font-semibold text-base'
 
 export const pillClass = {
   main: `${pill} bg-ink text-page aria-disabled:opacity-60`,
-  quiet: `${pill} bg-soft text-ink`,
+  quiet: `${pill} bg-soft text-ink aria-disabled:opacity-60`,
   danger: `${pill} bg-danger-fill text-white aria-disabled:opacity-60`,
 }
+
+/** Keeps its focus while busy: a disabled button would drop it. */
+export function DialogButton({
+  kind,
+  busy = false,
+  onClick,
+  ...button
+}: Omit<ComponentProps<'button'>, 'className'> & {
+  kind: keyof typeof pillClass
+  busy?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      {...button}
+      aria-disabled={busy}
+      onClick={busy ? undefined : onClick}
+      className={`${pillClass[kind]} ${kind === 'quiet' ? 'shrink-0' : 'min-w-0 flex-1'} ${busy ? 'cursor-progress' : ''}`}
+    />
+  )
+}
+
+export const DialogButtons = ({ children }: { children: ReactNode }) => (
+  <div className="flex gap-2.5">{children}</div>
+)
 
 /** A question with its two answers. The safe one has the focus. */
 export function Question({
@@ -101,56 +197,30 @@ export function Question({
   /** What the button says while it runs; it is locked then. */
   busy?: string | false
   danger?: boolean
-  error?: string | undefined
+  error?: string | null | undefined
   onStay: () => void
   onGo: () => unknown
 }) {
   // `busy` arrives a moment after the press; a double tap is faster.
   const running = useRef(false)
   async function goOnce() {
-    if (busy || running.current) return
+    if (running.current) return
     running.current = true
     await onGo()
     running.current = false
   }
 
   return (
-    <Modal shape="dialog" alert label={title} onClose={() => !busy && onStay()}>
-      <div className="p-5 pt-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:p-8">
-        <h2 className="wrap-anywhere font-semibold text-2xl leading-[31px] tracking-[-0.02em]">
-          {title}
-        </h2>
-        <div className="pt-2 text-body text-ink-second leading-[19px]">{children}</div>
-        <Problem>{error}</Problem>
-        <div className="flex gap-2.5 pt-6">
-          <button
-            type="button"
-            data-first
-            aria-disabled={busy !== false}
-            onClick={() => !busy && onStay()}
-            className={pillClass.quiet}
-          >
-            {stay}
-          </button>
-          <button
-            type="button"
-            aria-disabled={busy !== false}
-            onClick={goOnce}
-            className={`${danger ? pillClass.danger : pillClass.main} flex-1`}
-          >
-            {busy || go}
-          </button>
-        </div>
-      </div>
-    </Modal>
-  )
-}
-
-/** Always in the page, so screen readers announce the text when it appears. */
-export function Problem({ children }: { children: ReactNode }) {
-  return (
-    <div role="alert">
-      {children && <p className="pt-4 font-semibold text-body text-danger">{children}</p>}
-    </div>
+    <Dialog alert title={title} text={children} locked={busy !== false} onClose={onStay}>
+      <Problem>{error}</Problem>
+      <DialogButtons>
+        <DialogButton kind="quiet" data-first busy={busy !== false} onClick={onStay}>
+          {stay}
+        </DialogButton>
+        <DialogButton kind={danger ? 'danger' : 'main'} busy={busy !== false} onClick={goOnce}>
+          {busy || go}
+        </DialogButton>
+      </DialogButtons>
+    </Dialog>
   )
 }

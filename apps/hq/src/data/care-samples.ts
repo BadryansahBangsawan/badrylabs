@@ -218,6 +218,9 @@ export async function sampleChange(path: string, body: object | undefined): Prom
     const field = 'password' in sent ? 'password' : 'currentPassword'
     return refuse(403, 'forbidden', 'Kata sandinya salah.', field)
   }
+  if (sent.recoveryCode === 'salah') {
+    return refuse(403, 'forbidden', 'Kodenya salah atau sudah dipakai.', 'recoveryCode')
+  }
   if (sent.totp === '000000') {
     return refuse(403, 'totp_required', 'Kodenya salah atau sudah lewat.', 'totp')
   }

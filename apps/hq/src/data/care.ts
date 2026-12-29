@@ -1,20 +1,19 @@
 import type {
   Alerts,
   AppSlug,
+  AuthenticatorCheck,
+  AuthenticatorSetup,
+  AuthenticatorStart,
   HistoryActor,
   HistoryPage,
+  PasswordChange,
+  PasswordCheck,
+  RecoveryCodes,
   Settings,
   SettingsInput,
   SignedInDevices,
 } from '@badrylabs/contract'
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
-import type {
-  AuthenticatorCheck,
-  AuthenticatorSetup,
-  PasswordChange,
-  PasswordCheck,
-  RecoveryCodes,
-} from './care-contract'
 import { get, write } from './client'
 import { CHECK_INTERVAL_MS } from './overview'
 
@@ -67,7 +66,7 @@ export const saveSettings = (input: SettingsInput) =>
 export const changePassword = (input: PasswordChange) =>
   write('POST', '/api/v1/security/password', input)
 
-export const startAuthenticator = (input: PasswordCheck) =>
+export const startAuthenticator = (input: AuthenticatorStart) =>
   write<AuthenticatorSetup>('POST', '/api/v1/security/authenticator', input)
 
 export const confirmAuthenticator = (input: AuthenticatorCheck) =>
