@@ -327,8 +327,14 @@ for (const viewport of [PHONE, LAPTOP]) {
   test(`scrolling up the ball stays in the window at ${viewport.width}`, async ({ page }) => {
     await page.setViewportSize(viewport)
     await open(page)
-    for (const scene of ['tutup', 'garis']) {
+    for (const scene of ['tutup', 'sakelar', 'garis']) {
       await visit(page, scene)
+      if (scene === 'sakelar') {
+        // From the far end the arc back to the line is the highest.
+        await page.locator('#bola').focus()
+        await page.keyboard.press('End')
+        await comesToRest(page, scene)
+      }
       const out = await page.evaluate(async (id) => {
         const element = document.querySelector('#bola') as Element
         const from = scrollY
@@ -341,7 +347,7 @@ for (const viewport of [PHONE, LAPTOP]) {
           part = Math.min(Math.max((now - start) / 1300, 0), 1)
           window.scrollTo(0, from + (to - from) * part)
           const box = element.getBoundingClientRect()
-          worst = Math.max(worst, box.top - innerHeight)
+          worst = Math.max(worst, box.top - innerHeight, -box.bottom)
         }
         return worst
       }, scene)
