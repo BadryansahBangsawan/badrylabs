@@ -23,6 +23,7 @@
         "@badrylabs/contract": "workspace:*",
         "@badrylabs/db": "workspace:*",
         "@badrylabs/ui": "workspace:*",
+        "@better-auth/utils": "0.5.3",
         "@hono/zod-openapi": "1.7.3",
         "@tanstack/react-query": "5.109.0",
         "@tanstack/react-router": "1.172.1",
