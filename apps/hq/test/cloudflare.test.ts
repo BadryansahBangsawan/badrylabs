@@ -2,6 +2,7 @@ import { createDb, schema } from '@badrylabs/db'
 import { asc } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type CloudflareUse, syncCloudflare } from '../src/server/monitor/cloudflare'
+import { runTick } from '../src/server/monitor/jobs'
 import { readSetting } from '../src/server/site'
 import { at, freshDatabase, monitorEnv } from './monitor-env'
 
@@ -123,6 +124,14 @@ describe('Cloudflare use', () => {
     const use = await stored()
     expect(use.d1).toMatchObject({ at: at(0).toISOString(), bytes: { [KERJA_DB]: 12_000_000 } })
     expect(use.r2).toMatchObject({ at: at(60).toISOString(), bytes: { 'catatkerja-media': 9 } })
+  })
+
+  it('is read by the run at the top of an hour only', async () => {
+    const tick = { ...env(), ALERTS: { send: async () => {} } as unknown as Env['ALERTS'] }
+    await runTick(tick, at(5))
+    expect(await stored()).toBeUndefined()
+    await runTick(tick, at(60))
+    expect((await stored()).workers?.at).toBe(at(60).toISOString())
   })
 
   it('does nothing without a token', async () => {
