@@ -203,8 +203,8 @@ export async function startWorld() {
    * once, and a new one comes every 30 seconds, so the run forgets which were used instead of
    * waiting. One test keeps that memory and shows that a used code is refused.
    */
-  async function code(forget = true) {
-    if (forget) await db.hq.prepare("DELETE FROM verification WHERE id LIKE 'totp-used:%'").run()
+  async function code() {
+    await db.hq.prepare("DELETE FROM verification WHERE id LIKE 'totp-used:%'").run()
     return totp(totpUri)
   }
 

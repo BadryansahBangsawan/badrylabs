@@ -7,7 +7,7 @@
  * empty home (no login) and no token, and every request a Worker sends out is answered here.
  */
 import { spawnSync } from 'node:child_process'
-import { createHash, randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { connect, createServer, type Server, type Socket } from 'node:net'
 import { join } from 'node:path'
@@ -25,7 +25,7 @@ export const OWNER = {
   password: 'kata-sandi-khusus-e2e',
 }
 
-const secret = () => randomBytes(32).toString('hex')
+export const secret = () => randomBytes(32).toString('hex')
 
 export interface Secrets {
   catatkerja: string
@@ -275,6 +275,3 @@ export async function startRelay(slug: AppSlug): Promise<Relay> {
       }),
   }
 }
-
-export const sha256 = (value: string) => createHash('sha256').update(value).digest('hex')
-export { secret }
