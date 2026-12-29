@@ -8,6 +8,7 @@
 import { createDb, type Db, schema } from '@badrylabs/db'
 import { and, eq, isNotNull, isNull, or } from 'drizzle-orm'
 import { wibClock } from '../wib'
+import { push } from './push'
 import { readSettings } from './settings'
 
 export interface AlertMessage {
@@ -16,11 +17,23 @@ export interface AlertMessage {
 
 export type ChannelName = 'telegram' | 'push'
 
+/** One of the two messages of an alert. */
+export interface News {
+  id: string
+  key: string
+  kind: string
+  app: string | null
+  title: string
+  body: string
+  closed: boolean
+}
+
 export interface Channel {
   name: ChannelName
   /** A channel without its key is left out; a message waits until one is set up. */
   configured: boolean
-  send(text: string): Promise<void>
+  /** `text` is the message as one piece, `news` the same in its parts. */
+  send(text: string, news: News): Promise<void>
 }
 
 export function telegram(env: Env, post: typeof fetch = fetch): Channel {
@@ -40,10 +53,7 @@ export function telegram(env: Env, post: typeof fetch = fetch): Channel {
   }
 }
 
-/** Push to the Android app. Not set up until the Firebase service account exists. */
-export const fcm = (): Channel => ({ name: 'push', configured: false, send: async () => {} })
-
-export const channelsOf = (env: Env): Channel[] => [telegram(env), fcm()]
+export const channelsOf = (env: Env): Channel[] => [telegram(env), push(env)]
 
 const MARKS = {
   telegram: { opened: 'sentAt', closed: 'closedSentAt' },
@@ -99,8 +109,20 @@ const openedText = (alert: Alert) =>
       ? `🔐 ${alert.title}\n${alert.detail}\nPukul ${wibClock(alert.openedAt)} WIB`
       : `🔴 ${alert.title}\n${alert.detail}\nSejak ${wibClock(alert.openedAt)} WIB`
 
-const closedText = (alert: Alert) =>
-  `🟢 ${closedTitle(alert)}\n${alert.app ? `${alert.app} · ` : ''}${minutes(alert)} menit, sampai ${wibClock(alert.closedAt as Date)} WIB`
+const closedLine = (alert: Alert) =>
+  `${alert.app ? `${alert.app} · ` : ''}${minutes(alert)} menit, sampai ${wibClock(alert.closedAt as Date)} WIB`
+
+const closedText = (alert: Alert) => `🟢 ${closedTitle(alert)}\n${closedLine(alert)}`
+
+const newsOf = ({ id, key, kind, app }: Alert, title: string, body: string, closed: boolean) => ({
+  id,
+  key,
+  kind,
+  app,
+  title,
+  body,
+  closed,
+})
 
 const mark = (db: Db, id: string, value: Partial<Alert>) =>
   db.update(schema.alerts).set(value).where(eq(schema.alerts.id, id))
@@ -135,12 +157,15 @@ export async function deliverAlert(env: Env, id: string, now: Date, channels = c
 async function sendOn(db: Db, channel: Channel, alert: Alert, now: Date) {
   const { opened, closed } = MARKS[channel.name]
   if (!alert[opened]) {
-    await channel.send(openedText(alert))
+    await channel.send(openedText(alert), newsOf(alert, alert.title, alert.detail, false))
     const told = channel.name === 'telegram' && { alertedAt: now }
     await mark(db, alert.id, { [opened]: now, ...told })
   }
   if (alert.closedAt && !alert[closed]) {
-    await channel.send(closedText(alert))
+    await channel.send(
+      closedText(alert),
+      newsOf(alert, closedTitle(alert), closedLine(alert), true),
+    )
     await mark(db, alert.id, { [closed]: now })
   }
 }

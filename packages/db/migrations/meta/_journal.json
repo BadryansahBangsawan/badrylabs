@@ -29,6 +29,13 @@
       "when": 1798559942388,
       "tag": "0003_app_errors",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798562143972,
+      "tag": "0004_push_reached",
+      "breakpoints": true
     }
   ]
 }

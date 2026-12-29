@@ -161,6 +161,8 @@ export const alerts = sqliteTable(
     closedSentAt: time('closed_sent_at'),
     pushSentAt: time('push_sent_at'),
     pushClosedSentAt: time('push_closed_sent_at'),
+    /** `opened:<device>` and `closed:<device>`: the phones that have that message already. */
+    pushReached: json('push_reached'),
     /** When Telegram really took the opening message; a skipped one has a mark but no time here. */
     alertedAt: time('alerted_at'),
   },
