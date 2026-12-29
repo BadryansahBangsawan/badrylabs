@@ -53,11 +53,15 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import com.badrylabs.hq.R
 import com.badrylabs.hq.api.HqException
 import com.badrylabs.hq.auth.SignIn
 import com.badrylabs.hq.lock.Biometrics
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** The two steps of the sign-in. It outlives a turn of the phone, and nothing of it is saved. */
@@ -276,32 +280,33 @@ fun LockScreen(onCode: () -> Unit) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val seen by lifecycle.currentStateFlow.collectAsStateWithLifecycle()
     val available = remember(seen) { hq.biometrics.available() }
-    var asking by remember { mutableStateOf(false) }
+    var asking by remember { mutableStateOf<Job?>(null) }
     var failed by rememberSaveable { mutableStateOf(false) }
 
     fun ask() {
-        if (asking) return
-        asking = true
+        if (asking?.isActive == true) return
         failed = false
-        scope.launch {
-            try {
-                when (hq.biometrics.ask(activity)) {
-                    Biometrics.Outcome.Opened -> hq.lock.open()
-                    Biometrics.Outcome.Failed -> failed = true
-                    Biometrics.Outcome.UseCode -> onCode()
-                    Biometrics.Outcome.Cancelled -> Unit
-                }
-            } finally {
-                asking = false
+        asking = scope.launch {
+            when (hq.biometrics.ask(activity)) {
+                Biometrics.Outcome.Opened -> hq.lock.open()
+                Biometrics.Outcome.Failed -> failed = true
+                Biometrics.Outcome.UseCode -> onCode()
+                Biometrics.Outcome.Cancelled -> Unit
             }
         }
     }
-    // Asked by itself once per opening, when the phone can show it.
-    var asked by remember { mutableStateOf(false) }
-    LaunchedEffect(seen) {
-        if (asked || !available || !seen.isAtLeast(Lifecycle.State.RESUMED)) return@LaunchedEffect
-        asked = true
-        ask()
+    // Asked by itself every time the owner comes to it. Leaving ends the question, so that coming back asks anew.
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+            if (!hq.biometrics.available()) return@repeatOnLifecycle
+            ask()
+            try {
+                awaitCancellation()
+            } finally {
+                asking?.cancel()
+            }
+        }
     }
     Box(Modifier.fillMaxSize().background(Hq.colors.page).safeDrawingPadding(), Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 420.dp).fillMaxSize().verticalScroll(rememberScrollState(), reverseScrolling = false), horizontalAlignment = Alignment.CenterHorizontally) {

@@ -3,6 +3,7 @@ package com.badrylabs.hq
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.lifecycle.Lifecycle
 import com.badrylabs.hq.lock.Biometrics
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -101,6 +102,23 @@ class EntryTest : HqTest() {
         app.finger.answer(Biometrics.Outcome.Failed)
         see("Belum terbuka. Coba lagi, atau pakai kode autentikator.").shown()
         tap("Buka pakai sidik jari")
+        compose.waitForIdle()
+        app.finger.answer(Biometrics.Outcome.Opened)
+        see("orang minggu ini").shown()
+    }
+
+    @Test
+    fun theLockAsksAnewAfterTheOwnerLeft() {
+        app.finger.enrolled = true
+        app.lock.set(true)
+        app.lock.leave()
+        open()
+        see("Halo, Badry")
+        // The phone takes its question away with the app.
+        app.finger.answer(Biometrics.Outcome.Cancelled)
+        scenario.moveToState(Lifecycle.State.CREATED)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        see("Halo, Badry")
         compose.waitForIdle()
         app.finger.answer(Biometrics.Outcome.Opened)
         see("orang minggu ini").shown()
