@@ -14,6 +14,8 @@ import com.badrylabs.hq.push.FirebasePushTokens
 import com.badrylabs.hq.push.Notifications
 import com.badrylabs.hq.push.PushHost
 import com.badrylabs.hq.push.PushRegistration
+import com.badrylabs.hq.update.VersionCheck
+import com.badrylabs.hq.update.playNewest
 import com.badrylabs.hq.work.RefreshHost
 import com.badrylabs.hq.work.RefreshJob
 import com.badrylabs.hq.work.RefreshSchedule
@@ -29,6 +31,7 @@ class HqApp : Application(), RefreshHost, PushHost {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val cache by lazy { Cache.open(this) }
 
+    val versions by lazy { VersionCheck(BuildConfig.VERSION_CODE, playNewest(this, BuildConfig.VERSION_CODE)) }
     override val session by lazy {
         SessionStore(File(noBackupFilesDir, "session"), TokenCipher(::keystoreKey), ::wipe)
     }
@@ -36,7 +39,7 @@ class HqApp : Application(), RefreshHost, PushHost {
         val userAgent = "badry.labs hq/${BuildConfig.VERSION_NAME} (Android ${Build.VERSION.RELEASE}; ${Build.MODEL})"
         // OkHttp would repeat a write by itself after a dropped connection.
         val engine = OkHttp.create { config { retryOnConnectionFailure(false) } }
-        HqApi(engine, BuildConfig.HQ_URL, ClientInfo(userAgent, BuildConfig.VERSION_CODE), session)
+        HqApi(engine, BuildConfig.HQ_URL, ClientInfo(userAgent, BuildConfig.VERSION_CODE), session, versions::refusedByServer)
     }
     val repository by lazy { Repository(api, cache.answers(), session) }
     override val push by lazy {
