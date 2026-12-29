@@ -211,6 +211,28 @@ export const auditLog = sqliteTable(
   ],
 )
 
+/**
+ * Errors of both apps, one row per error and version; see `apps/hq/src/server/errors`. `key` is a
+ * hash of what makes two reports the same one.
+ */
+export const appErrors = sqliteTable(
+  'app_errors',
+  {
+    key: text('key').primaryKey(),
+    app: text('app', { enum: ['web', 'hq'] }).notNull(),
+    side: text('side', { enum: ['browser', 'server'] }).notNull(),
+    message: text('message').notNull(),
+    script: text('script').notNull(),
+    line: integer('line').notNull(),
+    path: text('path').notNull(),
+    version: text('version').notNull(),
+    count: integer('count').notNull(),
+    firstAt: time('first_at').notNull(),
+    lastAt: time('last_at').notNull(),
+  },
+  (t) => [index('app_errors_first_at').on(t.firstAt), index('app_errors_last_at').on(t.lastAt)],
+)
+
 export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: json('value').notNull(),

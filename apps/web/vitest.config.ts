@@ -16,6 +16,7 @@ async function hqWorker() {
     format: 'esm',
     conditions: ['workerd'],
     external: ['cloudflare:*', 'node:*'],
+    define: buildDefines(join(import.meta.dirname, '../hq')),
   })
   return {
     ...compatibility,

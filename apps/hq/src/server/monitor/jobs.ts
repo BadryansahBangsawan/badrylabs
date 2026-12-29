@@ -1,3 +1,5 @@
+import { reportServerError } from '../errors/report'
+import { forgetErrors } from '../errors/store'
 import { syncGithub } from '../github'
 import { forgetVisitors } from '../record-visit'
 import { copyToKv } from '../site'
@@ -22,6 +24,8 @@ export async function runTick(env: Env, now: Date) {
       console.error(JSON.stringify({ job, error: (error as Error).name }))
       failed.push(error)
       result = false
+      // A watched job has its own message after two failures.
+      if (!isWatched(job)) await reportServerError(error, `/cron/${job}`, env)
     }
     if (isWatched(job) && typeof result === 'boolean') {
       await settleJob(env, job, result, now).catch((error) => failed.push(error))
@@ -34,6 +38,7 @@ export async function runTick(env: Env, now: Date) {
   if (now.getUTCMinutes() < 5) {
     // The first of these runs in a WIB day is at midnight.
     await run('visitors', () => forgetVisitors(env, now.getTime()))
+    await run('errors', () => forgetErrors(env, now.getTime()))
     await run('github', () => syncGithub(env, now.getTime()))
     await run('cloudflare', () => syncCloudflare(env, now))
     // Puts the new changes line on the site, and repairs a publication whose copy failed.

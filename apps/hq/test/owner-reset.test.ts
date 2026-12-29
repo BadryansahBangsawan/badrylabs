@@ -11,8 +11,11 @@ const PASSWORD = 'kata-sandi-setelah-reset'
 beforeAll(() => applyD1Migrations(env.DB, env.TEST_MIGRATIONS))
 
 describe('resetting the owner', () => {
+  let old: Awaited<ReturnType<typeof createOwner>>
+  let next: Awaited<ReturnType<typeof resetStatements>>
+
   it('gives a new way in, ends every session and keeps every other row', async () => {
-    const old = await createOwner()
+    old = await createOwner()
     const device = await signedIn(old.totpUri)
     await db()
       .insert(schema.settings)
@@ -30,7 +33,7 @@ describe('resetting the owner', () => {
       .set({ failedVerificationCount: 10, lockedUntil: new Date(Date.now() + 900_000) })
     const [before] = await db().select().from(schema.user)
 
-    const next = await resetStatements(
+    next = await resetStatements(
       { userId: old.userId, email: OWNER.email, name: OWNER.name, password: PASSWORD },
       env.BETTER_AUTH_SECRET,
     )
@@ -44,10 +47,6 @@ describe('resetting the owner', () => {
     const browser = client()
     expect((await browser.password(PASSWORD)).status).toBe(200)
     expect((await browser.code(await totp(next.totpUri))).status).toBe(200)
-    const other = client()
-    await other.password(PASSWORD)
-    expect((await other.recover(old.recoveryCodes[0] as string)).status).toBe(401)
-    expect((await other.recover(next.recoveryCodes[0] as string)).status).toBe(200)
 
     expect(await db().select().from(schema.user)).toMatchObject([
       { id: before?.id, email: OWNER.email, name: OWNER.name },
@@ -61,5 +60,13 @@ describe('resetting the owner', () => {
     expect(alerts).toMatchObject([{ kind: 'security', key: 'security.reset', sentAt: null }])
     const written = JSON.stringify([audit, alerts])
     for (const secret of [PASSWORD, ...next.recoveryCodes]) expect(written).not.toContain(secret)
+  })
+
+  it('takes a new recovery code and no old one', async () => {
+    await db().delete(schema.rateLimit)
+    const other = client()
+    await other.password(PASSWORD)
+    expect((await other.recover(old.recoveryCodes[0] as string)).status).toBe(401)
+    expect((await other.recover(next.recoveryCodes[0] as string)).status).toBe(200)
   })
 })

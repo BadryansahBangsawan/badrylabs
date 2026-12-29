@@ -9,6 +9,7 @@
       "!**/.wrangler",
       "!**/.cloudflare",
       "!**/test-results",
+      "!**/playwright-report",
       "!**/routeTree.gen.ts",
       "!**/worker-configuration.d.ts",
       "!**/openapi.json",

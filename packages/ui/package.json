@@ -8,6 +8,7 @@
     "./tokens.css": "./tokens.css",
     "./fonts.css": "./fonts.css",
     "./version": "./src/version-watcher.ts",
+    "./report": "./src/error-report.ts",
     "./fonts/*": "./fonts/*"
   },
   "devDependencies": {

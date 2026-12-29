@@ -83,8 +83,11 @@ const switchOf = {
   new_story: 'newStory',
 } as const
 
-export const closedTitle = (alert: Pick<Alert, 'kind' | 'title'>) =>
-  alert.kind === 'server_down' ? 'Server hidup lagi' : `Selesai: ${alert.title}`
+/** An error report is told once and never ends, so its title stays what it says. */
+export const closedTitle = (alert: Pick<Alert, 'key' | 'kind' | 'title'>) => {
+  if (alert.key.startsWith('error:')) return alert.title
+  return alert.kind === 'server_down' ? 'Server hidup lagi' : `Selesai: ${alert.title}`
+}
 
 const minutes = (alert: Alert) =>
   Math.round(((alert.closedAt as Date).getTime() - alert.openedAt.getTime()) / 60_000)

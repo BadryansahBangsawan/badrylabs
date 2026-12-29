@@ -1,10 +1,11 @@
-import { watchVersion } from '@badrylabs/ui/version'
 import { QueryClient } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { getRequestHeader } from '@tanstack/react-start/server'
 import { ApiFailure } from './data/answer'
+import { watchNewVersion } from './lib/new-version'
+import { reportError } from './lib/report-errors'
 import { routeTree } from './routeTree.gen'
 import { NONCE_HEADER } from './server/security'
 
@@ -31,21 +32,14 @@ export function getRouter() {
     ssr: { nonce: scriptNonce() },
     scrollRestoration: true,
     defaultPreload: 'intent',
+    // A screen's error boundary catches what `window` would otherwise hear.
+    defaultOnCatch: (error) => reportError?.(error),
     // Query decides what is fresh.
     defaultPreloadStaleTime: 0,
   })
   setupRouterSsrQueryIntegration({ router, queryClient })
 
-  if (typeof window !== 'undefined') {
-    watchVersion({
-      running: { version: __APP_VERSION__, commit: __APP_COMMIT__ },
-      onNavigate: (listener) =>
-        router.subscribe('onBeforeNavigate', (event) => {
-          if (event.pathChanged) listener(event.toLocation.href)
-        }),
-      reload: (href) => window.location.assign(href),
-    })
-  }
+  watchNewVersion(router, queryClient)
 
   return router
 }

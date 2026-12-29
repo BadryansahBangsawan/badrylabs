@@ -1,6 +1,7 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { createStartHandler } from '@tanstack/react-start/server'
 import { withEdgeCache } from './server/edge'
+import { withErrors } from './server/errors'
 import { withHealth } from './server/health'
 import { withErrorShape } from './server/not-found'
 import { renderDocument } from './server/render'
@@ -26,7 +27,7 @@ const pages =
 
 const counted = withVisits(pages, { hq: env.HQ, keep: waitUntil })
 
-const answers = withHealth(withErrorShape(counted))
+const answers = withErrors(withHealth(withErrorShape(counted)), { hq: env.HQ, keep: waitUntil })
 
 // `vite dev` adds inline scripts of its own, which the policy would refuse.
 export default { fetch: import.meta.env.DEV ? answers : withSecurityHeaders(answers) }

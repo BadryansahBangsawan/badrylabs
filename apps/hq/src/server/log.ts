@@ -1,3 +1,4 @@
+import { tellOwner } from './errors/report'
 import { fail } from './fail'
 
 type Level = 'info' | 'warn' | 'error' | 'debug' | 'success'
@@ -32,10 +33,14 @@ export function logError(error: unknown, fields: Record<string, unknown>) {
 export const internalError = () => fail(500, 'internal', 'Ada yang rusak di server. Coba lagi.')
 
 /** For `onError` of the Hono apps, which would otherwise print the whole error. */
-export function onError(error: Error, c: { req: { header(name: string): string | undefined } }) {
+export function onError(
+  error: Error,
+  c: { env?: unknown; req: { path: string; header(name: string): string | undefined } },
+) {
   // Hono's own refusals, such as a body that is no JSON, bring their answer along.
   if ('getResponse' in error) return (error.getResponse as () => Response)()
   logError(error, { requestId: c.req.header('x-request-id') })
+  tellOwner(error, c.req.path, c.env as Env | undefined)
   return internalError()
 }
 
@@ -59,7 +64,12 @@ export function withRequestLog(app: Fetch) {
       answer = await app(new Request(request, { headers }))
     } catch (error) {
       logError(error, fields)
+      tellOwner(error, fields.path)
       answer = internalError()
+    }
+    // A page that failed to render answers 500 without throwing.
+    if (answer.status === 500 && answer.headers.get('content-type')?.startsWith('text/html')) {
+      tellOwner({ name: 'HTTP 500' }, fields.path)
     }
     log(answer.status >= 500 ? 'error' : 'info', 'request', {
       ...fields,

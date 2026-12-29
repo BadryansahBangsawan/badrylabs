@@ -31,6 +31,7 @@ export const privacyWords: Record<Locale, PrivacyWords> = {
           'Biar kamu nggak kehitung dua kali, alamat IP dan jenis browsermu diubah jadi kode acak. Kode itu dihapus tiap lewat tengah malam WIB.',
           'Situs ini jalan di Cloudflare, jadi kunjunganmu lewat server mereka. Log per kunjungan saya matikan. Yang dicatat cuma kalau ada yang error di server, dan log itu hilang paling lama setelah 7 hari.',
           'Browsermu juga nyimpen tanda kalau animasi pembuka udah main. Tandanya hilang waktu tabnya ditutup. Nggak ada iklan atau cookie pelacak.',
+          'Kalau ada yang rusak waktu kamu buka, browsermu ngirim laporan: pesan error, nama skrip, halaman, dan versi situsnya. Laporan itu hilang 30 hari setelah errornya terakhir muncul. Alamat IP-mu cuma jadi kode acak buat ngebatasin jumlah laporan per jam.',
         ],
       },
       {
@@ -81,6 +82,7 @@ export const privacyWords: Record<Locale, PrivacyWords> = {
           'To avoid counting you twice, your IP address and browser type are turned into a random-looking code. That code is deleted every night, just after midnight in Jakarta.',
           'The site runs on Cloudflare, so your visit passes through their servers. I turned off the log of each visit. Only server errors are logged, and those entries are gone after 7 days at most.',
           'Your browser also remembers that the opening animation has played, until you close the tab. There are no ads and no tracking cookies.',
+          'If something breaks while you’re here, your browser sends a report: the error message, script name, page and site version. It’s gone 30 days after that error was last seen. Your IP address only becomes a code to limit how many reports can be sent per hour.',
         ],
       },
       {
