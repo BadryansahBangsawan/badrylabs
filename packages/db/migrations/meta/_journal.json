@@ -15,6 +15,13 @@
       "when": 1798557376139,
       "tag": "0001_rate_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798558323082,
+      "tag": "0002_channel_marks",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,12 @@
 import { createDb, schema } from '@badrylabs/db'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { consumeAlerts, deliverAlert, pendingAlerts, telegram } from '../src/server/monitor/deliver'
+import {
+  type Channel,
+  consumeAlerts,
+  deliverAlert,
+  pendingAlerts,
+  telegram,
+} from '../src/server/monitor/deliver'
 import { runTick } from '../src/server/monitor/jobs'
 import { at, broken, freshDatabase, healthy, monitorEnv, stubApp } from './monitor-env'
 
@@ -76,7 +82,13 @@ describe('alert messages', () => {
     await runTick(env, at(0))
     await runTick(env, at(5))
     const id = queued[0] as string
-    const channels = [{ configured: true, send: async (text: string) => void sent.push(text) }]
+    const channels = [
+      {
+        name: 'telegram' as const,
+        configured: true,
+        send: async (text: string) => void sent.push(text),
+      },
+    ]
     await deliverAlert(env, id, at(5), channels)
     await deliverAlert(env, id, at(5), channels)
     expect(sent).toHaveLength(1)
@@ -105,6 +117,8 @@ describe('alert messages', () => {
     for (const minute of [0, 5, 10]) await tick(minute)
     expect(sent).toHaveLength(0)
     expect(await pendingAlerts(env)).toEqual([])
+    const [row] = await createDb(env.DB).select().from(schema.alerts)
+    expect(row?.alertedAt).toBeNull()
   })
 
   it('leaves a message waiting while no channel is set up', async () => {
@@ -112,8 +126,43 @@ describe('alert messages', () => {
     await runTick(env, at(0))
     await runTick(env, at(5))
     await deliverAlert(env, queued[0] as string, at(5), [
-      { configured: false, send: async () => {} },
+      { name: 'telegram', configured: false, send: async () => {} },
     ])
     expect(await pendingAlerts(env)).toHaveLength(1)
+  })
+
+  it('does not repeat the Telegram message while push keeps failing', async () => {
+    const { env, sent, queued } = setup()
+    await runTick(env, at(0))
+    await runTick(env, at(5))
+    const id = queued[0] as string
+    const phone = { up: false, sent: [] as string[] }
+    const channels: Channel[] = [
+      {
+        name: 'push',
+        configured: true,
+        send: async (text) => {
+          if (!phone.up) throw new Error('fcm down')
+          phone.sent.push(text)
+        },
+      },
+      { name: 'telegram', configured: true, send: async (text) => void sent.push(text) },
+    ]
+    for (const minute of [5, 10, 15]) {
+      await expect(deliverAlert(env, id, at(minute), channels)).rejects.toThrow()
+    }
+    expect(sent).toHaveLength(1)
+    expect(await pendingAlerts(env)).toEqual([id])
+    phone.up = true
+    await deliverAlert(env, id, at(20), channels)
+    expect([sent.length, phone.sent.length]).toEqual([1, 1])
+    expect(await pendingAlerts(env)).toEqual([])
+  })
+
+  it('keeps when Telegram took a message, and none for a kind that is switched off', async () => {
+    const { env, tick } = setup()
+    for (const minute of [0, 5]) await tick(minute)
+    const [row] = await createDb(env.DB).select().from(schema.alerts)
+    expect(row?.alertedAt).toEqual(at(5))
   })
 })

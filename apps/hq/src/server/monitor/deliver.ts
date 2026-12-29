@@ -1,5 +1,6 @@
 /**
- * Alert messages. The alert row is its own outbox: a message is due while its `sent` time is empty.
+ * Alert messages. The alert row is its own outbox: a message is due while a channel's `sent` time
+ * is empty. Each channel has its own marks, so one that fails cannot repeat another's message.
  * The queue carries only the id, and every cron run queues what is still due, so a failed send
  * needs no retry of its own. The consumer runs one at a time, which makes each message go once; only
  * a crash between sending and marking can repeat one.
@@ -13,7 +14,10 @@ export interface AlertMessage {
   alertId: string
 }
 
+export type ChannelName = 'telegram' | 'push'
+
 export interface Channel {
+  name: ChannelName
   /** A channel without its key is left out; a message waits until one is set up. */
   configured: boolean
   send(text: string): Promise<void>
@@ -22,6 +26,7 @@ export interface Channel {
 export function telegram(env: Env, post: typeof fetch = fetch): Channel {
   const { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_ID: chat } = env
   return {
+    name: 'telegram',
     configured: Boolean(token && chat),
     async send(text) {
       const response = await post(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -36,13 +41,20 @@ export function telegram(env: Env, post: typeof fetch = fetch): Channel {
 }
 
 /** Push to the Android app. Not set up until the Firebase service account exists. */
-export const fcm = (): Channel => ({ configured: false, send: async () => {} })
+export const fcm = (): Channel => ({ name: 'push', configured: false, send: async () => {} })
 
 export const channelsOf = (env: Env): Channel[] => [telegram(env), fcm()]
 
+const MARKS = {
+  telegram: { opened: 'sentAt', closed: 'closedSentAt' },
+  push: { opened: 'pushSentAt', closed: 'pushClosedSentAt' },
+} as const satisfies Record<ChannelName, unknown>
+
+const { alerts } = schema
 const due = or(
-  isNull(schema.alerts.sentAt),
-  and(isNotNull(schema.alerts.closedAt), isNull(schema.alerts.closedSentAt)),
+  isNull(alerts.sentAt),
+  isNull(alerts.pushSentAt),
+  and(isNotNull(alerts.closedAt), or(isNull(alerts.closedSentAt), isNull(alerts.pushClosedSentAt))),
 )
 
 export async function pendingAlerts(env: Env): Promise<string[]> {
@@ -68,6 +80,7 @@ const switchOf = {
   errors_up: 'errorsUp',
   quota: 'quota',
   low_review: 'lowReview',
+  new_story: 'newStory',
 } as const
 
 export const closedTitle = (alert: Pick<Alert, 'kind' | 'title'>) =>
@@ -77,10 +90,12 @@ const minutes = (alert: Alert) =>
   Math.round(((alert.closedAt as Date).getTime() - alert.openedAt.getTime()) / 60_000)
 
 const openedText = (alert: Alert) =>
-  `🔴 ${alert.title}\n${alert.detail}\nSejak ${wibClock(alert.openedAt)} WIB`
+  alert.kind === 'new_story'
+    ? `📩 ${alert.title}\n${alert.detail}`
+    : `🔴 ${alert.title}\n${alert.detail}\nSejak ${wibClock(alert.openedAt)} WIB`
 
 const closedText = (alert: Alert) =>
-  `🟢 ${closedTitle(alert)}\n${alert.app ?? ''} · ${minutes(alert)} menit, sampai ${wibClock(alert.closedAt as Date)} WIB`
+  `🟢 ${closedTitle(alert)}\n${alert.app ? `${alert.app} · ` : ''}${minutes(alert)} menit, sampai ${wibClock(alert.closedAt as Date)} WIB`
 
 const mark = (db: Db, id: string, value: Partial<Alert>) =>
   db.update(schema.alerts).set(value).where(eq(schema.alerts.id, id))
@@ -94,25 +109,43 @@ export async function deliverAlert(env: Env, id: string, now: Date, channels = c
   const kind = switchOf[alert.kind as keyof typeof switchOf]
   if (kind && !notifications[kind]) {
     // Marked as sent, so switching it on later does not send old news.
-    await mark(db, id, { sentAt: now, ...(alert.closedAt && { closedSentAt: now }) })
+    for (const name of Object.keys(MARKS) as ChannelName[]) await skip(db, alert, name, now)
     return
   }
   if (notifications.quietHours && within(wibClock(now), notifications.quietHours)) return
+  if (!channels.some((channel) => channel.configured)) return
 
-  const ready = channels.filter((channel) => channel.configured)
-  if (ready.length === 0) return
-  const send = async (text: string) => {
-    for (const channel of ready) await channel.send(text)
+  const failed: unknown[] = []
+  for (const name of Object.keys(MARKS) as ChannelName[]) {
+    const channel = channels.find((each) => each.name === name && each.configured)
+    // Another channel carries the news; one that is set up later starts with what comes next.
+    if (!channel) await skip(db, alert, name, now)
+    else await sendOn(db, channel, alert, now).catch((error) => failed.push(error))
   }
+  if (failed.length > 0) throw new AggregateError(failed, 'some channels failed')
+}
 
-  if (!alert.sentAt) {
-    await send(openedText(alert))
-    await mark(db, id, { sentAt: now })
+async function sendOn(db: Db, channel: Channel, alert: Alert, now: Date) {
+  const { opened, closed } = MARKS[channel.name]
+  if (!alert[opened]) {
+    await channel.send(openedText(alert))
+    const told = channel.name === 'telegram' && { alertedAt: now }
+    await mark(db, alert.id, { [opened]: now, ...told })
   }
-  if (alert.closedAt && !alert.closedSentAt) {
-    await send(closedText(alert))
-    await mark(db, id, { closedSentAt: now })
+  if (alert.closedAt && !alert[closed]) {
+    await channel.send(closedText(alert))
+    await mark(db, alert.id, { [closed]: now })
   }
+}
+
+/** Marks what is due on a channel as done without sending it. */
+async function skip(db: Db, alert: Alert, name: ChannelName, now: Date) {
+  const { opened, closed } = MARKS[name]
+  const value = {
+    ...(!alert[opened] && { [opened]: now }),
+    ...(alert.closedAt && !alert[closed] && { [closed]: now }),
+  }
+  if (Object.keys(value).length > 0) await mark(db, alert.id, value)
 }
 
 /** The queue consumer. A failed send is acknowledged: the row is still due and comes back. */
