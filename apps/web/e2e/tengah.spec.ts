@@ -198,6 +198,49 @@ test('stirring never pushes the ball out of the window', async ({ page }) => {
   expect(await spent(page)).toBe(3_788_000)
 })
 
+test.describe('tilting the phone', () => {
+  test.use({
+    viewport: PHONE,
+    hasTouch: true,
+    permissions: ['accelerometer', 'gyroscope'],
+  })
+  test('the jar leans only after a tap on the button, which needs a sensor', async ({ page }) => {
+    await open(page)
+    await enter(page, 'saldo')
+    const button = page.locator('.saldo [data-miring]')
+    const lean = (beta: number | null, gamma: number | null) =>
+      page.evaluate(
+        (angles) => {
+          dispatchEvent(new DeviceOrientationEvent('deviceorientation', angles))
+        },
+        { beta, gamma },
+      )
+    /** Middle of all balls across the window. */
+    const middle = () =>
+      page.locator('.saldo [data-isi]').evaluateAll((balls) => {
+        const boxes = balls.map((ball) => ball.getBoundingClientRect()).filter((box) => box.width)
+        return boxes.reduce((sum, { x, width }) => sum + x + width / 2, 0) / boxes.length
+      })
+    await expect(button).toBeHidden()
+    await lean(60, 0)
+    await expect(button).toBeVisible()
+    const rest = await middle()
+    await lean(20, 70)
+    await page.waitForTimeout(400)
+    expect(await middle()).toBeCloseTo(rest, 0)
+
+    await button.tap()
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await lean(20, 70)
+    await expect.poll(middle).toBeGreaterThan(rest + 8)
+    await lean(20, -70)
+    await expect.poll(middle).toBeLessThan(rest - 8)
+    await button.tap()
+    await expect(button).toHaveAttribute('aria-pressed', 'false')
+    await becomesStill(page)
+  })
+})
+
 test.describe('a finger on the ball that moves along the page', () => {
   test.use({ viewport: PHONE, hasTouch: true })
   for (const scene of ['saldo', 'berkas', 'pairdraw', 'awet'] as const) {

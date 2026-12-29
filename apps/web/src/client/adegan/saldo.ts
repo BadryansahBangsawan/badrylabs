@@ -198,14 +198,26 @@ export function saldo(mesin: () => Mesin): Adegan {
   }
   const sensor = window.DeviceOrientationEvent as Sensor | undefined
   const hand = matchMedia('(pointer: coarse)').matches
-  if (hand && sensor?.requestPermission) tilt.hidden = false
-  else if (hand && sensor) {
+  if (hand && sensor) {
     // A tablet without the sensor has the event too, but it never tells an angle.
     const once = ({ beta }: DeviceOrientationEvent) => {
+      if (beta === null) return
       removeEventListener('deviceorientation', once)
-      if (beta !== null) tilt.hidden = false
+      tilt.hidden = false
     }
     addEventListener('deviceorientation', once)
+    // Where the visitor is asked first, no event comes before the tap. Safari cannot tell; it asks.
+    if (sensor.requestPermission) {
+      navigator.permissions
+        .query({ name: 'accelerometer' as PermissionName })
+        .then(
+          ({ state }) => state,
+          () => 'prompt',
+        )
+        .then((state) => {
+          if (state === 'prompt') tilt.hidden = false
+        })
+    }
   }
   tilt.addEventListener('click', async () => {
     const on = tilt.getAttribute('aria-pressed') !== 'true'
