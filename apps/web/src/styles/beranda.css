@@ -181,3 +181,9 @@
     transform: none;
   }
 }
+
+/* Letters that can hop, see `prepareLetters` in client/adegan/beranda.ts. */
+.lepas [data-huruf] {
+  position: relative;
+  display: inline-block;
+}

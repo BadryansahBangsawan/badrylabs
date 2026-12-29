@@ -5,3 +5,33 @@
 import { followWorlds } from './top-bar'
 
 followWorlds()
+
+const root = document.documentElement
+
+/** Runs once the page has been painted; a browser that does not tell gets two seconds. */
+function afterFirstPaint(run: () => void) {
+  let ran = false
+  const once = () => {
+    if (ran) return
+    ran = true
+    observer.disconnect()
+    run()
+  }
+  const observer = new PerformanceObserver((list) => {
+    if (list.getEntriesByName('first-contentful-paint').length > 0) once()
+  })
+  observer.observe({ type: 'paint', buffered: true })
+  setTimeout(once, 2000)
+}
+
+if (root.classList.contains('gerak')) {
+  afterFirstPaint(async () => {
+    try {
+      const motion = await import('./motion')
+      motion.start()
+    } catch {
+      // No motion code: the page stands as it does without script.
+      root.classList.remove('buka', 'siaga')
+    }
+  })
+}
