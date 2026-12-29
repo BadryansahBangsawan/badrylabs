@@ -6,8 +6,8 @@ type Fetch = (request: Request) => Response | Promise<Response>
 export interface EdgeOptions {
   kv: KVNamespace
   cache: Cache
-  /** A deploy changes the HTML too, so it is part of the key. */
-  commit: string
+  /** A deploy changes the HTML too, so what names it is part of the key. */
+  build: string
   keep: (work: Promise<unknown>) => void
 }
 
@@ -35,7 +35,7 @@ export function withEdgeCache(app: Fetch, options: EdgeOptions) {
       : '0'
     // The visitor's query string is dropped: no page depends on it.
     const key = new Request(
-      `${url.origin}${url.pathname}?snapshot=${version}&build=${options.commit}`,
+      `${url.origin}${url.pathname}?snapshot=${version}&build=${options.build}`,
     )
     const hit = await options.cache.match(key)
     if (hit) return forBrowser(hit)

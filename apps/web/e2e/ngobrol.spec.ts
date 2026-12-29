@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, type Page, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
+import { stubTurnstile } from './turnstile-stub'
 
 const story = {
   text: 'Aplikasi stok buat toko bangunan, tiga cabang.',
@@ -11,6 +13,9 @@ const text = (page: Page) => page.getByLabel('Mau bikin apa?')
 const name = (page: Page) => page.getByLabel('Nama')
 const contact = (page: Page) => page.getByLabel('WhatsApp atau email')
 const submit = (page: Page) => page.getByRole('button', { name: 'Kirim cerita' })
+
+// The real widget has tests of its own, see turnstile.spec.ts.
+test.beforeEach(({ page }) => stubTurnstile(page))
 
 async function open(page: Page, path = '/ngobrol') {
   await page.goto(path, { waitUntil: 'networkidle' })

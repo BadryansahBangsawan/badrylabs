@@ -8,12 +8,14 @@ import { talkPath, words } from './words'
 interface Props {
   locale: Locale
   contacts: Contacts | null
+  /** The public key of the Turnstile widget. */
+  siteKey: string
   /** Set when a story sent without JavaScript did not go through. */
   attempt: Attempt | null
 }
 
 /** Server-rendered only; `client/ngobrol.ts` adds the behaviour to this markup. */
-export function Ngobrol({ locale, contacts, attempt }: Props) {
+export function Ngobrol({ locale, contacts, siteKey, attempt }: Props) {
   const t = words[locale].talk
   const errorOf = (field: StoryField) => {
     const error = attempt?.errors[field]
@@ -68,8 +70,8 @@ export function Ngobrol({ locale, contacts, attempt }: Props) {
           <label htmlFor="website">{t.trap}</label>
           <input id="website" name="website" tabIndex={-1} autoComplete="off" />
         </div>
-        {/* Turnstile draws itself here and adds its `cf-turnstile-response` field to the form. */}
-        <div className="talk-check" data-turnstile />
+        {/* `client/turnstile.ts` draws the widget here once the visitor starts on the form. */}
+        <div className="talk-check" data-turnstile={siteKey} />
         <div className="talk-alert" role="alert">
           <ErrorLine id="form-error" text={failure} />
         </div>

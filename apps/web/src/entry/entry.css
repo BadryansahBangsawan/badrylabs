@@ -222,8 +222,8 @@
     display: none;
   }
 
-  /* Out of the grid while empty, so they add no gap. */
-  .talk-form > :is(.talk-alert:has(> [hidden]), .talk-check:empty) {
+  /* Out of the grid while there is nothing to see, so they add no gap. */
+  .talk-form > :is(.talk-alert:has(> [hidden]), .talk-check:not([data-open])) {
     position: absolute;
   }
 

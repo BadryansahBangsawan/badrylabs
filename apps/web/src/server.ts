@@ -17,7 +17,8 @@ const pages = import.meta.env.DEV
   : withEdgeCache(render, {
       kv: env.SNAPSHOT,
       cache: (caches as unknown as { default: Cache }).default,
-      commit: __APP_COMMIT__,
+      // The form carries the site key, so another key is another page.
+      build: `${__APP_COMMIT__}-${env.TURNSTILE_SITE_KEY}`,
       keep: waitUntil,
     })
 

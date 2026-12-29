@@ -4,7 +4,7 @@ import { Ngobrol } from '../entry/ngobrol'
 import { storyFrom } from '../entry/source'
 import { type Attempt, receiveStory } from '../entry/story'
 import { words } from '../entry/words'
-import { publishedSite } from '../published'
+import { publishedSite, turnstileSiteKey } from '../published'
 
 export const Route = createFileRoute('/ngobrol')({
   server: {
@@ -17,6 +17,7 @@ export const Route = createFileRoute('/ngobrol')({
   },
   loader: async ({ serverContext }) => ({
     contacts: (await publishedSite()).contacts,
+    siteKey: turnstileSiteKey(),
     attempt: (serverContext as { attempt?: Attempt } | undefined)?.attempt ?? null,
   }),
   head: () => ({
@@ -24,7 +25,7 @@ export const Route = createFileRoute('/ngobrol')({
     links: [{ rel: 'stylesheet', href: entryCss }],
   }),
   component: () => {
-    const { contacts, attempt } = Route.useLoaderData()
-    return <Ngobrol locale="id" contacts={contacts} attempt={attempt} />
+    const { contacts, siteKey, attempt } = Route.useLoaderData()
+    return <Ngobrol locale="id" contacts={contacts} siteKey={siteKey} attempt={attempt} />
   },
 })
