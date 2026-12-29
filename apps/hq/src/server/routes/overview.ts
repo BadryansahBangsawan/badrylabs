@@ -139,6 +139,7 @@ async function overview(db: Db, days: number, app: AppSlug | undefined, now: Dat
           newAccounts: latest(app, 'new_7d'),
           organizationsTotal: latest(app, 'organizations_total'),
           ...outside(stored, app),
+          inPlay: false,
           installs: null,
           topCrashes: [],
           reviews: null,

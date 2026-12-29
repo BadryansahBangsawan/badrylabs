@@ -23,6 +23,7 @@ export const OverviewEvent = named(
 export type OverviewEvent = z.infer<typeof OverviewEvent>
 
 /** One row of `aktivitas`. `null` means there is no such number for this app, never zero. */
+/** Store fields are optional, left out without a value, so an app built before them still reads. */
 export const OverviewApp = named(
   'OverviewApp',
   z.object({
@@ -33,10 +34,14 @@ export const OverviewApp = named(
     activeThisWeek: count.nullable(),
     /** Active people per day, oldest first; `null` is a day without data. */
     bars: z.array(count.nullable()),
+    /** Share of daily users who saw a crash, weighted over seven days (Play). */
     crashRate: ratio.nullable(),
+    /** The day Google says `crashRate` runs to. */
+    crashDate: day.optional(),
     responseMs: count.nullable(),
     /** Play rating. */
     rating: z.number().min(1).max(5).nullable(),
+    ratingDate: day.optional(),
     stars: count.nullable(),
     downloads: count.nullable(),
     checkedAt: instant.nullable(),
@@ -61,7 +66,14 @@ export const OverviewDetail = named(
     newAccounts: count.nullable(),
     organizationsTotal: count.nullable(),
     serverErrorRate: ratio.nullable(),
+    /** Whether the app is in Google Play; without it there are no store numbers. */
+    inPlay: z.boolean().optional(),
+    /** Devices that have the app installed. */
     installs: count.nullable(),
+    installsDate: day.optional(),
+    /** Share of daily users who saw an ANR, weighted over seven days. */
+    anrRate: ratio.optional(),
+    anrDate: day.optional(),
     builds: z.array(
       z.object({ name: z.string(), ok: z.boolean(), at: instant, url: z.url().nullable() }),
     ),
@@ -118,7 +130,7 @@ export const Overview = named(
     detail: OverviewDetail.nullable(),
     openAlerts: count,
     /** Sources that have no key yet: their numbers stay empty. */
-    sourcesOff: z.array(z.enum(['cloudflare', 'github'])),
+    sourcesOff: z.array(z.enum(['cloudflare', 'github', 'play'])),
   }),
 )
 export type Overview = z.infer<typeof Overview>

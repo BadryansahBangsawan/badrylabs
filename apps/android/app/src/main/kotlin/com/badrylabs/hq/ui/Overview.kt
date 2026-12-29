@@ -197,6 +197,7 @@ private fun sources(off: List<Overview.Source>): String {
 fun nameOf(source: Overview.Source) = when (source) {
     Overview.Source.cloudflare -> "Cloudflare"
     Overview.Source.github -> "GitHub"
+    Overview.Source.play -> "Play"
 }
 
 @Composable

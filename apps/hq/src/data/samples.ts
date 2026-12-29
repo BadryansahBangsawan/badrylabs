@@ -55,7 +55,13 @@ export function sampleOverview(
         activeThisWeek: first ? 0 : 41 * size,
         bars: series(kerja).map((day) => day.value),
         ...(down && { responseMs: null }),
-        ...(first && { responseMs: null, crashRate: null, rating: null }),
+        ...(first && {
+          responseMs: null,
+          crashRate: null,
+          crashDate: undefined,
+          rating: null,
+          ratingDate: undefined,
+        }),
         checkedAt,
       }
     }
@@ -139,6 +145,7 @@ function detailOf(
       newAccounts: null,
       organizationsTotal: null,
       serverErrorRate: null,
+      inPlay: app === 'catatkerja' || app === 'catatsaldo',
       installs: null,
       builds: [],
       topCrashes: [],
