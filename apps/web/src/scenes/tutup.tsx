@@ -83,6 +83,7 @@ export function Tutup({ contacts, lang }: { contacts: Contacts; lang: Bahasa }) 
           data-suara
         >
           <Ikon nama="volume-x" />
+          <Ikon nama="volume-2" />
         </button>
       </footer>
     </Adegan>

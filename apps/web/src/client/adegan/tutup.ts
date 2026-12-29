@@ -1,6 +1,8 @@
 /** Scene 10: the ball hits the y and becomes the dot of badry.labs. */
 import gsap from 'gsap'
-import type { Adegan, Point } from '../bola/scene'
+import type { Adegan, Bola, Point, Ukuran } from '../bola/scene'
+import { belah } from '../bola/warna'
+import { bunyi } from '../bunyi'
 
 export function tutup(): Adegan {
   const english = document.documentElement.lang === 'en'
@@ -10,9 +12,26 @@ export function tutup(): Adegan {
   const middle = letters.indexOf(y)
   const bar = document.querySelector<HTMLElement>('.bar')
   const spot = bar?.querySelector('[data-utuh]')
+  const element = document.querySelector('#bola') as HTMLElement
+  const contact = document.querySelector('.tutup .kontak') as HTMLElement
+  const buttons = [...contact.querySelectorAll<HTMLElement>('.tombol')]
+  const ember = buttons.findIndex((button) => button.classList.contains('tombol-ember'))
+  const labels = labelsAbove(contact)
+  let places: ReturnType<Ukuran['kotak']>[] = []
   let fallen = false
   let wide = true
   gsap.set(letters, { transformOrigin: '50% 100%' })
+
+  /** Ember on ember cannot be seen: the ball is white exactly where it covers that button. */
+  function cross({ x, y, r }: Bola) {
+    const beside = (box: (typeof places)[number]) => x + r < box.x || x - r > box.x + box.w
+    const meets = places.some((box) => !beside(box) && y + r > box.y && y - r < box.y + box.h)
+    labels.style.visibility = meets ? 'visible' : 'hidden'
+    const box = places[ember]
+    if (!box) return
+    const part = (at: number) => Math.min(Math.max((at - (y - r)) / (2 * r), 0), 1)
+    belah(element, '#ffffff', part(box.y), beside(box) ? 0 : part(box.y + box.h))
+  }
 
   /** The one hit of this scene: like pins, the nearest letter the most, each a little later. */
   function rock(speed: number, from: number) {
@@ -64,6 +83,7 @@ export function tutup(): Adegan {
     stasiun(ukuran) {
       const { istirahat, lebar, tinggi, tahan, kotak } = ukuran
       const { r } = istirahat
+      places = buttons.map(kotak)
       wide = lebar > tinggi
       const arm = kotak(y)
       const edge = arm.x + arm.w
@@ -110,7 +130,10 @@ export function tutup(): Adegan {
     sentuh: ({ lebar, tinggi }) =>
       lebar > tinggi ? { vx: -520, vy: -1650 } : { vx: 430, vy: -1500 },
 
-    tiap({ bebas, keadaan }) {
+    dekat: cross,
+    tiap(ball) {
+      cross(ball)
+      const { bebas, keadaan } = ball
       if (bebas && keadaan === 'dilempar' && !fallen) fall()
     },
     mendarat(speed) {
@@ -119,6 +142,7 @@ export function tutup(): Adegan {
       if (!bar) return
       bar.dataset.pulih = ''
       if (speed > 0 && spot) {
+        bunyi('sakelar', 300)
         gsap.fromTo(
           spot,
           { scale: 0, transformOrigin: '50% 50%' },
@@ -130,6 +154,19 @@ export function tutup(): Adegan {
       if (bar) delete bar.dataset.pulih
     },
   }
+}
+
+/**
+ * The words of the buttons once more, on a stage above the ball, so that it never hides them. They
+ * are laid out by the same styles, so they lie exactly on the real ones.
+ */
+function labelsAbove(contact: HTMLElement): HTMLElement {
+  const stage = document.createElement('div')
+  stage.className = 'panggung lembar lembar-atas tulisan-tombol'
+  stage.inert = true
+  stage.appendChild(contact.cloneNode(true))
+  contact.closest('.adegan')?.appendChild(stage)
+  return stage
 }
 
 const curve = (a: Point, b: Point, c: Point, d: Point, t: number): Point => {

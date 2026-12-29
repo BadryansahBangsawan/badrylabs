@@ -39,9 +39,7 @@ export function Berkas({ app, lang }: PropProduk) {
       </div>
       <div className="teks">
         <Merek nama="CatatBerkas">
-          <span className="folder">
-            <Ikon nama="folder" />
-          </span>
+          <Logo />
         </Merek>
         <Judul app={app} lang={lang} nama="CatatBerkas" bawaan={t.judul} />
         <TombolApp app={app} lang={lang} ikon="googleplay" />
@@ -64,6 +62,26 @@ export function Berkas({ app, lang }: PropProduk) {
       <span className="kilat" data-kilat />
       <output className="hanya-suara" data-kabar />
     </Adegan>
+  )
+}
+
+/** `catatberkas-ikon.svg` of the product, for the large sizes. */
+function Logo() {
+  return (
+    <svg className="logo-produk" viewBox="0 0 256 256" aria-hidden="true">
+      <path fill="#161617" d="M0 0h256v256H0z" />
+      <g transform="translate(17.92 17.92) scale(.86)">
+        <path
+          fill="#F5F5F7"
+          fillRule="evenodd"
+          d="M52 60A30 30 0 0 1 82 30H174A30 30 0 0 1 204 60V139H184C136 139 148 105 100 105H52ZM93 71A12 17 0 0 0 117 71A12 17 0 0 0 93 71ZM139 71A12 17 0 0 0 163 71A12 17 0 0 0 139 71Z"
+        />
+        <path
+          fill="#0071E3"
+          d="M32 146A26 26 0 0 1 58 120H92C140 120 128 154 176 154H198A26 26 0 0 1 224 180V194A32 32 0 0 1 192 226H64A32 32 0 0 1 32 194Z"
+        />
+      </g>
+    </svg>
   )
 }
 

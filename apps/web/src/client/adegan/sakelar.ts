@@ -1,6 +1,7 @@
 /** Scene 9: the ball is the knob of a switch with three stops. */
 import gsap from 'gsap'
 import type { Adegan, Bola, Point, Ukuran } from '../bola/scene'
+import { bunyi } from '../bunyi'
 
 /** How sticky a stop is: 0 not at all, 1 the ball does not leave it at first. */
 const STICK = 0.8
@@ -75,6 +76,7 @@ export function sakelar(): Adegan {
     const spring = { duration: 0.7, ease: 'elastic.out(1.1, 0.42)', overwrite: true }
     gsap.fromTo(step.words, { y: -10 }, { y: 0, ...spring })
     gsap.fromTo('.sakelar .judul', { y: -8 }, { y: 0, ...spring })
+    bunyi('sakelar')
     if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(12)
   }
 

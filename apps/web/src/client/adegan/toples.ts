@@ -292,7 +292,7 @@ export class Toples {
     this.hit = undefined
     this.slow = this.stir <= 0 && !this.moves() && !ember.isAwake() ? this.slow + dt : 0
     // A pile can tremble for long without going anywhere.
-    const selesai = this.slow > 0 || (this.clock > 5 && Math.hypot(x, y) < 0.5)
+    const selesai = this.slow > 0 || (this.clock > 3 && Math.hypot(x, y) < 0.5)
     if (selesai) this.mendarat()
     this.bangun()
     return { benturan, selesai }

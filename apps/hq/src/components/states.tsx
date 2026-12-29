@@ -1,15 +1,6 @@
 import type { AppSlug } from '@badrylabs/contract'
 import { Link } from '@tanstack/react-router'
-import {
-  CircleCheck,
-  CloudOff,
-  Folder,
-  History,
-  Megaphone,
-  RefreshCw,
-  SearchX,
-  Users,
-} from 'lucide-react'
+import { CircleCheck, CloudOff, History, Megaphone, RefreshCw, SearchX, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { APPS } from '../lib/apps'
 import { AppLogo } from './app-logo'
@@ -86,15 +77,7 @@ export function LoadFailed({
 export function NotReleased({ app }: { app: AppSlug }) {
   return (
     <Message
-      icon={
-        app === 'catatberkas' ? (
-          <Tile>
-            <Folder />
-          </Tile>
-        ) : (
-          <AppLogo app={app} className="size-[72px] rounded-field-large" />
-        )
-      }
+      icon={<AppLogo app={app} className="size-[72px] rounded-field-large" />}
       title={`${APPS[app].name} belum rilis`}
       text="Angkanya muncul di sini begitu servernya jalan."
     />
@@ -156,15 +139,7 @@ export function NoHistory() {
 export function NoAccounts({ app }: { app: AppSlug }) {
   return (
     <Message
-      icon={
-        app === 'catatberkas' ? (
-          <Tile>
-            <Folder />
-          </Tile>
-        ) : (
-          <AppLogo app={app} className="size-[72px] rounded-field-large" />
-        )
-      }
+      icon={<AppLogo app={app} className="size-[72px] rounded-field-large" />}
       title={`${APPS[app].name} nggak punya akun`}
       text="Jadi nggak ada pengguna yang bisa ditampilkan."
     />

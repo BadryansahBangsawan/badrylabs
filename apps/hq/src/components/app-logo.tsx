@@ -1,9 +1,8 @@
 import type { AppSlug } from '@badrylabs/contract'
-import { Folder } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-/** The products' own marks, exported from design/dasbor.fig. */
-const MARKS: Partial<Record<AppSlug, ReactNode>> = {
+/** The products' own marks, exported from design/dasbor.fig; CatatBerkas from its own logo files. */
+const MARKS: Record<AppSlug, ReactNode> = {
   catatkerja: (
     <>
       <path fill="#fff" d="M0 0h52v52H0z" />
@@ -33,6 +32,21 @@ const MARKS: Partial<Record<AppSlug, ReactNode>> = {
       </g>
     </>
   ),
+  // The cut for small sizes: most tiles here are 24 to 44 px.
+  catatberkas: (
+    <g transform="scale(.203125)">
+      <path fill="#161617" d="M0 0h256v256H0z" />
+      <path
+        fill="#F5F5F7"
+        fillRule="evenodd"
+        d="M48 58A32 32 0 0 1 80 26H176A32 32 0 0 1 208 58V136H186C138 136 150 102 102 102H48ZM87 66A15 20 0 0 0 117 66A15 20 0 0 0 87 66ZM139 66A15 20 0 0 0 169 66A15 20 0 0 0 139 66Z"
+      />
+      <path
+        fill="#0071E3"
+        d="M28 150A26 26 0 0 1 54 124H90C138 124 126 158 174 158H202A26 26 0 0 1 228 184V198A32 32 0 0 1 196 230H60A32 32 0 0 1 28 198Z"
+      />
+    </g>
+  ),
   pairdraw: (
     <>
       <path fill="#FF5B2E" d="M0 0h52v52H0z" />
@@ -59,21 +73,16 @@ const MARKS: Partial<Record<AppSlug, ReactNode>> = {
   ),
 }
 
-/** Size and rounding come from the caller. CatatBerkas has no mark yet: a neutral folder. */
+/** Size and rounding come from the caller. */
 export function AppLogo({ app, className }: { app: AppSlug; className: string }) {
-  const mark = MARKS[app]
   return (
     <span
       aria-hidden="true"
-      className={`grid shrink-0 place-items-center overflow-hidden ${mark ? '' : 'bg-neutral'} ${className}`}
+      className={`grid shrink-0 place-items-center overflow-hidden ${className}`}
     >
-      {mark ? (
-        <svg viewBox="0 0 52 52" className="size-full" aria-hidden="true">
-          {mark}
-        </svg>
-      ) : (
-        <Folder className="size-[46%]" strokeWidth={2} />
-      )}
+      <svg viewBox="0 0 52 52" className="size-full" aria-hidden="true">
+        {MARKS[app]}
+      </svg>
     </span>
   )
 }

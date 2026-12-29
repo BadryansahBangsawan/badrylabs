@@ -28,6 +28,28 @@ export function celup(ball: HTMLElement, { dasar, warna, share, dari }: Celup) {
   style.setProperty('--isi', part)
 }
 
+const SPLIT = 'belah'
+
+/**
+ * The part of the ball between two heights, from 0 at its top to 1 at its foot, has another colour,
+ * with a sharp edge: where it lies on something of its own colour.
+ */
+export function belah(ball: HTMLElement, warna: string, dari: number, sampai: number) {
+  const { style } = ball
+  if (sampai <= dari) {
+    if (now !== SPLIT) return
+    now = ''
+    style.setProperty('--bola-warna', '')
+    return
+  }
+  pouring?.cancel()
+  now = SPLIT
+  const [a, b] = [dari, sampai].map((part) => `${(part * 100).toFixed(1)}%`)
+  const own = 'var(--color-ember)'
+  style.setProperty('--isi', '0')
+  style.setProperty('--bola-warna', `linear-gradient(${own} ${a}, ${warna} ${a} ${b}, ${own} ${b})`)
+}
+
 export function tuang(ball: HTMLElement, warna: string, dari = '50% 100%') {
   if (warna === now) return
   now = warna

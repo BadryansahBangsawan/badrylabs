@@ -1,7 +1,7 @@
 import type { AppSlug } from '@badrylabs/contract'
 import type { ReactNode } from 'react'
 
-/** The real marks of the products on a 30 px tile, as in the drawing. CatatBerkas has none yet. */
+/** The real marks of the products on a 30 px tile, as in the drawing. */
 const marks: Record<AppSlug, { tile: string; mark: ReactNode }> = {
   catatkerja: {
     tile: '#FFFFFF',
@@ -57,20 +57,21 @@ const marks: Record<AppSlug, { tile: string; mark: ReactNode }> = {
       </>
     ),
   },
+  // Its cut for small sizes, `catatberkas-kecil.svg` of the product; the scene has the full one.
   catatberkas: {
-    tile: '#D9DADD',
+    tile: '#161617',
     mark: (
-      <>
+      <g transform="scale(.1171875)">
         <path
-          transform="translate(8 8)"
-          d="M11.67 11.67C11.98 11.67 12.27 11.54 12.49 11.32C12.71 11.11 12.83 10.81 12.83 10.5L12.83 4.67C12.83 4.02 12.31 3.5 11.67 3.5L7.06 3.5C6.66 3.5 6.29 3.31 6.07 2.98L5.6 2.27C5.38 1.95 5.02 1.75 4.63 1.75L2.33 1.75C2.02 1.75 1.73 1.87 1.51 2.09C1.29 2.31 1.17 2.61 1.17 2.92L1.17 10.5C1.17 10.81 1.29 11.11 1.51 11.32C1.73 11.54 2.02 11.67 2.33 11.67L11.67 11.67Z"
-          fill="none"
-          stroke="#0A0A0B"
-          strokeWidth="1.17"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          d="M48 58A32 32 0 0 1 80 26H176A32 32 0 0 1 208 58V136H186C138 136 150 102 102 102H48ZM87 66A15 20 0 0 0 117 66A15 20 0 0 0 87 66ZM139 66A15 20 0 0 0 169 66A15 20 0 0 0 139 66Z"
+          fill="#F5F5F7"
+          fillRule="evenodd"
         />
-      </>
+        <path
+          d="M28 150A26 26 0 0 1 54 124H90C138 124 126 158 174 158H202A26 26 0 0 1 228 184V198A32 32 0 0 1 196 230H60A32 32 0 0 1 28 198Z"
+          fill="#0071E3"
+        />
+      </g>
     ),
   },
   pairdraw: {

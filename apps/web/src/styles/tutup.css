@@ -23,6 +23,18 @@
     font-size: max(16px, 18 * var(--u));
   }
 
+  /* A copy for the words of the buttons only, above the ball; the script shows it when they meet. */
+  .tulisan-tombol {
+    visibility: hidden;
+
+    .judul {
+      visibility: hidden;
+    }
+    .tombol {
+      background: none;
+    }
+  }
+
   /* One word is one outline drawing, 300 high for letters of 296. */
   .wordmark {
     --f: calc(144 / 296 * var(--w));
@@ -120,6 +132,15 @@
     background: #1c1c1f;
     color: #fff;
     font-size: 18px;
+
+    &[aria-pressed="false"] .ikon + .ikon,
+    &[aria-pressed="true"] .ikon:first-child {
+      display: none;
+    }
+    /* Without script there is no sound to turn on. */
+    @media (scripting: none) {
+      display: none;
+    }
   }
 
   @media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {

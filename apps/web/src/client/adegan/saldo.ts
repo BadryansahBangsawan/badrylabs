@@ -1,6 +1,7 @@
 /** Scene 3: the ball falls into the jar as one more expense, and the jar can be stirred. */
 import gsap from 'gsap'
 import type { Adegan, Ukuran } from '../bola/scene'
+import { bunyi } from '../bunyi'
 import { BOLA, bolaBaru, cari, isiToples, KELUAR, kabari, penulis, rupiah } from './saldo-isi'
 import type { Toples } from './toples'
 
@@ -160,6 +161,7 @@ export function saldo(mesin: () => Mesin): Adegan {
       more += jumlah
       kabari(count(0.5))
       impact(Math.max(speed, 700))
+      bunyi('koin', Math.max(speed, 700))
       const tag = document.createElement('span')
       tag.className = 'jumlah'
       tag.textContent = `+${rupiah(jumlah)}`
@@ -235,6 +237,7 @@ export function saldo(mesin: () => Mesin): Adegan {
 
   const adegan: Adegan = {
     id: 'saldo',
+    bunyi: 'koin',
     cincin: '#ffffff',
     kendali: {
       peran: 'button',

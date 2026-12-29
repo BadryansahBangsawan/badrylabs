@@ -138,6 +138,12 @@
   height: 52px;
   font: 800 22px / 21px var(--font-heading);
   letter-spacing: -0.6px;
+  opacity: var(--tampak, 1);
+}
+
+/* Reached with the keyboard it is there, also when the script has it make room for a title. */
+.bar-merek:focus-visible {
+  opacity: 1;
 }
 
 .b-kecil {
