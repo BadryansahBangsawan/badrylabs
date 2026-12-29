@@ -1,6 +1,9 @@
 @import "tailwindcss" source("..");
 @import "@badrylabs/ui/tokens.css";
 @import "@badrylabs/ui/fonts.css";
+@import "./shell.css" layer(components);
+@import "./beranda.css" layer(components);
+@import "./kerja.css" layer(components);
 
 /*
  * Classes the scripts put on <html>:
