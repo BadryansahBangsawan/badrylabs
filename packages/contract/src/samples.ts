@@ -11,7 +11,7 @@ import type {
   OpsTotals,
 } from './ops'
 import type { Overview, OverviewApp, OverviewDetail } from './overview'
-import type { Alert, Alerts, Settings } from './owner'
+import type { Alert, Alerts, Settings, SignedInDevice, SignedInDevices } from './owner'
 import type { DayValue, Site, SiteApp, SiteSnapshot } from './site'
 import type { PublicStoryReceipt, StoriesPage, Story } from './stories'
 
@@ -268,6 +268,18 @@ const settings: Settings = {
   telegramConnected: true,
 }
 
+const signedIn: SignedInDevice = {
+  id: 'ses_1',
+  current: true,
+  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15',
+  signedInAt: '2026-12-20T02:00:00Z',
+  lastSeenAt: '2026-12-29T01:12:00Z',
+  expiresAt: '2027-01-28T01:12:00Z',
+}
+const signedInDevices: SignedInDevices = {
+  items: [signedIn, { ...signedIn, id: 'ses_2', current: false, userAgent: 'badrylabs-hq/1.0' }],
+}
+
 const account: OpsAccount = {
   id: 'usr_1',
   name: 'Rina Lestari',
@@ -491,6 +503,16 @@ export const samples = {
   },
   addDevice: { normal: ok, error: errors.signedOut },
   removeDevice: { normal: ok, error: errors.signedOut },
+  listSessions: {
+    normal: signedInDevices,
+    empty: { items: [] } satisfies SignedInDevices,
+    long: {
+      items: [{ ...signedIn, userAgent: longBusiness.repeat(4) }],
+    } satisfies SignedInDevices,
+    error: errors.signedOut,
+  },
+  signOutSession: { normal: ok, error: fail('not_found', 'Perangkat ini sudah keluar.') },
+  signOutAll: { normal: ok, error: errors.signedOut },
   listAccounts,
   listOrganizations,
   runAction: {

@@ -11,7 +11,14 @@ import {
   OpsTotals,
 } from './ops'
 import { Overview, OverviewQuery } from './overview'
-import { Alerts, DeviceRegistration, DeviceRemoval, Settings, SettingsInput } from './owner'
+import {
+  Alerts,
+  DeviceRegistration,
+  DeviceRemoval,
+  Settings,
+  SettingsInput,
+  SignedInDevices,
+} from './owner'
 import { Site, SiteDraft, SiteSnapshot } from './site'
 import {
   PublicStory,
@@ -143,6 +150,28 @@ export const endpoints = {
     auth: 'owner',
     status: 200,
     body: DeviceRemoval,
+    response: Ok,
+  },
+  listSessions: {
+    method: 'get',
+    path: '/api/v1/sessions',
+    auth: 'owner',
+    status: 200,
+    response: SignedInDevices,
+  },
+  signOutSession: {
+    method: 'delete',
+    path: '/api/v1/sessions/{id}',
+    auth: 'owner',
+    status: 200,
+    params: id,
+    response: Ok,
+  },
+  signOutAll: {
+    method: 'delete',
+    path: '/api/v1/sessions',
+    auth: 'owner',
+    status: 200,
     response: Ok,
   },
   listAccounts: {
