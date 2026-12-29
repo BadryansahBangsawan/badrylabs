@@ -1387,3 +1387,394 @@
     }
   }
 }
+
+/* 9 Sakelar */
+.sakelar {
+  --huruf: 62;
+  background: var(--color-switch);
+
+  .judul {
+    padding: calc(92 * var(--u)) var(--tepi) 0;
+  }
+  .ajak span {
+    display: block;
+  }
+  .beres,
+  &:has(.ke-3 :checked) .ajak {
+    display: none;
+  }
+  &:has(.ke-3 :checked) .beres {
+    display: block;
+  }
+
+  /* The knob stands in the middle; the first and last step put it at the ends. */
+  .jalur {
+    --bola: calc(114 * var(--u));
+    --jarak: calc(184 * var(--u));
+    position: absolute;
+    top: calc(244 * var(--u));
+    right: calc(16 * var(--u));
+    left: var(--tepi);
+    height: calc(500 * var(--u));
+
+    &::before,
+    .banjir {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: calc(132 * var(--u));
+      border-radius: calc(66 * var(--u));
+      background: var(--color-switch-track);
+      content: "";
+    }
+    .banjir {
+      background: var(--color-ember);
+      visibility: hidden;
+    }
+    &:has(.ke-3 :checked) .banjir {
+      visibility: visible;
+    }
+    .stasiun {
+      position: absolute;
+      top: calc(50% - var(--bola) / 2);
+      left: calc(9 * var(--u));
+      width: var(--bola);
+      height: var(--bola);
+    }
+    &:has(.ke-1 :checked) .stasiun {
+      top: calc(50% - var(--jarak) - var(--bola) / 2);
+    }
+    &:has(.ke-3 :checked) .stasiun {
+      top: calc(50% + var(--jarak) - var(--bola) / 2);
+      background: #fff;
+    }
+    &:has(:focus-visible) .stasiun {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+    &:has(.ke-3 :focus-visible) .stasiun {
+      outline-color: var(--k);
+    }
+  }
+
+  .tahap {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+
+    &.ke-1 {
+      top: calc(50% - var(--jarak));
+    }
+    &.ke-3 {
+      top: calc(50% + var(--jarak));
+    }
+  }
+  .titik {
+    position: absolute;
+    top: calc(var(--bola) / -2);
+    left: calc(9 * var(--u));
+    display: grid;
+    place-items: center;
+    width: var(--bola);
+    height: var(--bola);
+    border-radius: 50%;
+    color: #8b8b93;
+    font-size: calc(32 * var(--u));
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      opacity: 0;
+    }
+    &:has(:checked) {
+      color: var(--k);
+      font-size: calc(38 * var(--u));
+    }
+  }
+  .jalur:has(.ke-3 :checked) .titik {
+    color: var(--k);
+  }
+  .arti {
+    position: absolute;
+    top: calc(-42 * var(--u));
+    left: calc(156 * var(--u));
+    right: 0;
+    color: #6b6e76;
+    line-height: 1.44;
+  }
+  h3 {
+    margin-bottom: calc(6 * var(--u));
+    font: 800 calc(27 * var(--u)) / 0.94 var(--font-heading);
+    letter-spacing: -0.028em;
+  }
+  .tahap:has(:checked) {
+    h3 {
+      color: var(--k);
+    }
+    p {
+      color: #33353b;
+    }
+  }
+
+  @media (min-width: 900px) {
+    --huruf: 110;
+
+    .judul {
+      position: absolute;
+      top: calc(50% - 318 * var(--u));
+      padding-top: 0;
+    }
+    .ajak span {
+      display: inline;
+    }
+    .jalur {
+      --bola: calc(252 * var(--u));
+      --jarak: calc(50% - 150 * var(--u));
+      top: calc(50% - 142 * var(--u));
+      right: var(--tepi);
+      height: calc(300 * var(--u));
+
+      &::before,
+      .banjir {
+        width: 100%;
+        border-radius: calc(150 * var(--u));
+      }
+      .stasiun,
+      &:has(:checked) .stasiun {
+        top: calc(24 * var(--u));
+        left: calc(50% - var(--bola) / 2);
+      }
+      &:has(.ke-1 :checked) .stasiun {
+        left: calc(24 * var(--u));
+      }
+      &:has(.ke-3 :checked) .stasiun {
+        left: calc(100% - var(--bola) - 24 * var(--u));
+      }
+    }
+    .tahap,
+    .tahap.ke-1,
+    .tahap.ke-3 {
+      top: 0;
+      bottom: 0;
+    }
+    .titik {
+      top: calc(24 * var(--u));
+      left: calc(50% - var(--bola) / 2);
+      font-size: calc(44 * var(--u));
+
+      &:has(:checked) {
+        font-size: calc(60 * var(--u));
+      }
+    }
+    .ke-1 .titik {
+      left: calc(24 * var(--u));
+    }
+    .ke-3 .titik {
+      left: calc(100% - var(--bola) - 24 * var(--u));
+    }
+    .arti {
+      top: calc(348 * var(--u));
+      right: auto;
+      left: 0;
+      width: calc(330 * var(--u));
+      font-size: max(15px, 19 * var(--u));
+    }
+    .ke-2 .arti {
+      left: calc(50% - 190 * var(--u));
+      width: calc(380 * var(--u));
+      text-align: center;
+    }
+    .ke-3 .arti {
+      right: 0;
+      left: auto;
+    }
+    h3 {
+      margin-bottom: calc(10 * var(--u));
+      font-size: calc(36 * var(--u));
+    }
+  }
+}
+
+/* 10 Penutup */
+.tutup {
+  --huruf: 58;
+  --k: var(--color-wordmark);
+  --w: min(100vw / 390, 1.25 * var(--u));
+  background: var(--color-opening);
+
+  .kontak {
+    display: flex;
+    flex-direction: column;
+    gap: calc(26 * var(--u));
+    padding: calc(92 * var(--u)) var(--tepi) 0;
+  }
+  .judul {
+    max-width: calc(300 * var(--u));
+  }
+  .tombol {
+    flex: 1 0 100%;
+    justify-content: center;
+    min-height: calc(62 * var(--u));
+    border-radius: calc(31 * var(--u));
+    font-size: max(16px, 18 * var(--u));
+  }
+
+  /* One word is one outline drawing, 300 high for letters of 296. */
+  .wordmark {
+    --f: calc(144 / 296 * var(--w));
+    position: absolute;
+    bottom: calc(80 * var(--u));
+    left: 0;
+    width: calc(390 * var(--w));
+    height: calc(258 * var(--w));
+
+    svg {
+      position: absolute;
+      top: 0;
+      left: calc(14 * var(--w));
+      height: calc(300 * var(--f));
+    }
+    .labs {
+      top: calc(116 * var(--w));
+      left: calc(74 * var(--w));
+    }
+    .stasiun {
+      position: absolute;
+      top: calc(197 * var(--w));
+      left: calc(20 * var(--w));
+      width: calc(46 * var(--w));
+      height: calc(46 * var(--w));
+    }
+  }
+
+  footer {
+    position: absolute;
+    right: var(--tepi);
+    bottom: calc(20 * var(--u));
+    left: var(--tepi);
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--u));
+    color: #a3a3aa;
+    font-size: max(13px, 14 * var(--u));
+  }
+  .tempat {
+    display: flex;
+    align-items: center;
+    gap: calc(6 * var(--u));
+    margin-right: auto;
+    white-space: nowrap;
+
+    .ikon {
+      font-size: 1.1em;
+    }
+  }
+  nav {
+    display: flex;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+  .bahasa {
+    padding: 4px;
+    border-radius: 22px;
+    background: #1c1c1f;
+    font-weight: 600;
+    font-size: max(13px, 13 * var(--u));
+
+    a {
+      position: relative;
+      justify-content: center;
+      width: 44px;
+      min-height: 36px;
+      border-radius: 18px;
+
+      /* The touch area is as high as the whole switch. */
+      &::after {
+        position: absolute;
+        inset: -4px 0;
+        content: "";
+      }
+      &[aria-current] {
+        background: #3a3a40;
+        color: #fff;
+      }
+    }
+  }
+  .suara {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #1c1c1f;
+    color: #fff;
+    font-size: 18px;
+  }
+
+  @media (min-width: 900px) {
+    --huruf: 84;
+    --w: min(100vw / 1440, 100svh / 800);
+
+    .judul span {
+      display: block;
+    }
+    .kontak {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-top: calc(150 * var(--u));
+    }
+    .judul {
+      max-width: calc(860 * var(--u));
+    }
+    .tombol-baris {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: calc(14 * var(--u));
+    }
+    .tombol {
+      flex: none;
+      min-height: max(52px, 68 * var(--u));
+      border-radius: max(26px, 34 * var(--u));
+      font-size: max(16px, 19 * var(--u));
+    }
+    .wordmark {
+      --f: var(--w);
+      bottom: calc(68 * var(--u));
+      width: calc(1440 * var(--w));
+      height: calc(300 * var(--w));
+
+      svg {
+        left: calc(66 * var(--w));
+      }
+      .labs {
+        top: 0;
+        left: calc(866 * var(--w));
+      }
+      .stasiun {
+        top: calc(176 * var(--w));
+        left: calc(784 * var(--w));
+        width: calc(76 * var(--w));
+        height: calc(76 * var(--w));
+      }
+    }
+    footer {
+      bottom: calc(24 * var(--u));
+      gap: calc(28 * var(--u));
+      font-size: max(14px, 16 * var(--u));
+    }
+    .tempat {
+      gap: calc(10 * var(--u));
+    }
+    nav {
+      gap: calc(28 * var(--u));
+    }
+    .bahasa {
+      gap: 2px;
+    }
+  }
+}
