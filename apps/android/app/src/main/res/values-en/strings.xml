@@ -174,7 +174,6 @@
     <string name="unfinished">not finished</string>
     <string name="more_failed">The rest could not be loaded</string>
     <string name="loading_more">Loading more</string>
-    <string name="notify">Notifications</string>
     <string name="telegram">Telegram</string>
     <string name="connected">Connected</string>
     <string name="not_connected">Not connected</string>
