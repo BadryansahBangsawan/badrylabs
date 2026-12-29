@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { Bell, ChevronDown } from 'lucide-react'
+import { useCallback, useEffect, useRef } from 'react'
 import { overviewQuery } from '../data/overview'
 import { APP_SLUGS, APPS, isAppSlug } from '../lib/apps'
 import { formatCount } from '../lib/format'
@@ -71,18 +72,33 @@ function Switcher() {
 function PeriodPicker() {
   const { days = DEFAULT_PERIOD } = useSearch({ from: '/_dasbor' })
   const navigate = useNavigate()
+  const select = useRef<HTMLSelectElement>(null)
+
+  const choose = useCallback(
+    (value: string) =>
+      navigate({
+        to: '.',
+        search: (prev) => readSearch({ ...prev, days: value }),
+        replace: true,
+      }),
+    [navigate],
+  )
+
+  // A choice made before React listens is in the browser only: take it over once.
+  const shown = useRef(String(days))
+  useEffect(() => {
+    const early = select.current?.value
+    if (early && early !== shown.current) choose(early)
+  }, [choose])
+
   return (
     <div className="relative hidden md:block">
       <select
+        ref={select}
+        autoComplete="off"
         aria-label="Rentang waktu"
         value={days}
-        onChange={(event) =>
-          navigate({
-            to: '.',
-            search: (prev) => readSearch({ ...prev, days: event.target.value }),
-            replace: true,
-          })
-        }
+        onChange={(event) => choose(event.target.value)}
         className="h-11 cursor-pointer appearance-none rounded-full bg-soft pr-10 pl-4 font-semibold text-sm"
       >
         {PERIODS.map((period) => (
