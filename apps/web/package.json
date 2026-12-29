@@ -22,6 +22,7 @@
     "@badrylabs/db": "workspace:*",
     "@cloudflare/vite-plugin": "2.2.3",
     "@cloudflare/vitest-plugin": "1.13.2",
+    "@resvg/resvg-js": "2.6.2",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.1.1",
     "@types/react": "19.3.4",
@@ -29,6 +30,7 @@
     "@vitejs/plugin-react": "6.4.0",
     "cf": "1.4.0",
     "tailwindcss": "4.3.5",
-    "vite": "8.4.6"
+    "vite": "8.4.6",
+    "wawoff2": "2.0.1"
   }
 }

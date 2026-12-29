@@ -3,9 +3,10 @@ import handler from '@tanstack/react-start/server-entry'
 import { withEdgeCache } from './server/edge'
 import { withHealth } from './server/health'
 import { withErrorShape } from './server/not-found'
+import { withSeo } from './server/seo'
 import { withVisits } from './server/visits'
 
-const render = (request: Request) => handler.fetch(request)
+const render = withSeo((request) => handler.fetch(request), env.SNAPSHOT)
 
 // `vite dev` renders every time, or an edited component would not show.
 const pages = import.meta.env.DEV
