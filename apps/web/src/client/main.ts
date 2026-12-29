@@ -7,9 +7,10 @@ import './clicks'
 import './hari'
 import './jam'
 import './ngobrol'
-import { followWorlds } from './top-bar'
+import { followWorlds, makeRoom } from './top-bar'
 
 followWorlds()
+makeRoom()
 
 const root = document.documentElement
 
