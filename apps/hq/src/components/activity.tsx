@@ -1,9 +1,9 @@
 import type { AppSlug } from '@badrylabs/contract'
-import { onlineManager, useQuery } from '@tanstack/react-query'
-import { useMemo, useSyncExternalStore } from 'react'
-import { ApiFailure } from '../data/answer'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { overviewQuery } from '../data/overview'
 import { APPS } from '../lib/apps'
+import { useOnline, whyNothingCame } from '../lib/connection'
 import type { Period } from '../lib/search'
 import { lineOf } from '../lib/timeline'
 import { AppDetail } from './app-detail'
@@ -11,20 +11,6 @@ import { AppRows } from './app-rows'
 import { Headline } from './headline'
 import { LoadFailed, Loading, NotReleased } from './states'
 import { Timeline } from './timeline'
-
-export const useOnline = () =>
-  useSyncExternalStore(
-    (listener) => onlineManager.subscribe(listener),
-    () => onlineManager.isOnline(),
-    () => true,
-  )
-
-export function whyNothingCame(online: boolean, error: Error | null): string {
-  if (!online) return 'Kamu lagi offline.'
-  // Below 500 the API knows what is wrong and says it in plain words.
-  if (error instanceof ApiFailure && error.code && error.status < 500) return error.message
-  return 'Server badry.labs belum menjawab.'
-}
 
 /** `aktivitas` for all apps, `satu-app` for one: the same frame and one request. */
 export function Activity({ app, days }: { app?: AppSlug; days?: Period }) {

@@ -6,6 +6,8 @@ export class ApiFailure extends Error {
     readonly status: number,
     readonly code: ErrorCode | null,
     message: string,
+    /** The field of the request that was refused. */
+    readonly field?: string,
   ) {
     super(message)
     this.name = 'ApiFailure'
@@ -16,5 +18,10 @@ export async function readAnswer<T>(response: Response): Promise<T> {
   const body: unknown = await response.json().catch(() => null)
   if (response.ok && body !== null) return body as T
   const error = (body as Partial<ApiError> | null)?.error
-  throw new ApiFailure(response.status, error?.code ?? null, error?.message ?? response.statusText)
+  throw new ApiFailure(
+    response.status,
+    error?.code ?? null,
+    error?.message ?? response.statusText,
+    error?.field,
+  )
 }

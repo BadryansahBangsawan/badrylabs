@@ -1,15 +1,20 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { PageTitle, pageHead } from '../../components/page-title'
-import { ThemePicker } from '../../components/theme-picker'
+import { SettingsScreen } from '../../components/settings'
+import { settingsQuery } from '../../data/care'
 
 export const Route = createFileRoute('/_dasbor/pengaturan')({
+  loader: async ({ context }) => {
+    const ready = context.queryClient.prefetchQuery(settingsQuery)
+    if (import.meta.env.SSR) await ready
+  },
   head: pageHead('Pengaturan'),
   component: () => (
     <>
-      <PageTitle>Pengaturan</PageTitle>
-      <div className="wide px-5 pt-6 md:px-0">
-        <ThemePicker />
+      <div className="max-md:sr-only">
+        <PageTitle>Pengaturan</PageTitle>
       </div>
+      <SettingsScreen />
     </>
   ),
 })

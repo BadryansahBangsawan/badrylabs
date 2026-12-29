@@ -104,6 +104,7 @@ export function Change({ delta }: { delta: number | null }) {
   )
 }
 
+/** Says that what is on screen is old, and from when. */
 export function Staleness({ reason, at }: { reason: 'offline' | 'failed'; at: string }) {
   return (
     <span role="status" className="flex items-center gap-1.5 font-semibold text-danger">

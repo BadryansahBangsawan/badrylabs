@@ -1,5 +1,6 @@
 import { Link, useLocation } from '@tanstack/react-router'
 import { Activity, Globe, History, Megaphone, Users } from 'lucide-react'
+import { readSearch } from '../lib/search'
 import { Marker, useMarkerMemory } from './marker'
 
 const PLACES = [
@@ -10,14 +11,14 @@ const PLACES = [
   { to: '/situs', label: 'Situs', Icon: Globe },
 ] as const
 
-export function Dock() {
+export function Dock({ onPhone }: { onPhone: boolean }) {
   const path = useLocation({ select: (location) => location.pathname })
   const last = useMarkerMemory()
   const none = !PLACES.some((place) => place.to === path)
   return (
     <nav
       aria-label="Menu utama"
-      className="pointer-events-none fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-10 flex justify-center px-4 md:bottom-4"
+      className={`pointer-events-none fixed inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-10 flex justify-center px-4 md:bottom-4 ${onPhone ? '' : 'max-md:hidden'}`}
     >
       <ul
         className={`pointer-events-auto relative isolate flex rounded-full bg-dock p-[9px] text-white ${none ? 'w-[300px] justify-between' : 'gap-[4.5px]'}`}
@@ -28,7 +29,7 @@ export function Dock() {
             <li key={to}>
               <Link
                 to={to}
-                search={(prev) => prev}
+                search={readSearch}
                 aria-current={here ? 'page' : undefined}
                 aria-label={label}
                 title={here ? undefined : label}

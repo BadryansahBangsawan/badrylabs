@@ -1,6 +1,20 @@
 const DAY_MS = 86_400_000
 const WIB_MS = 7 * 3_600_000
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+export const MONTH_NAMES = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+]
 
 const whole = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 })
 const one = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 })
@@ -45,6 +59,9 @@ export function formatDay(date: string): string {
 
 /** The calendar day in WIB, which is how every number is counted. */
 export const wibDay = (ms: number) => new Date(ms + WIB_MS).toISOString().slice(0, 10)
+
+/** For a sentence that goes on: `Kemarin` becomes `kemarin`, `9 Des` stays. */
+export const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
 
 export function formatAgo(at: string, now: number): string {
   const then = Date.parse(at)
