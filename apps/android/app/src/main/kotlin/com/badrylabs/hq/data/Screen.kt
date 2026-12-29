@@ -30,8 +30,14 @@ object Screens {
     fun overview(app: AppSlug? = null, days: Int = 30) =
         Screen("overview:${app?.name.orEmpty()}:$days", Overview.serializer(), { it.overview(days, app) })
 
-    fun stories(state: StoryState? = null) =
-        Screen("stories:${state?.name.orEmpty()}", StoriesPage.serializer(), { it.stories(state) })
+    /** As many stories as there are apps beside them. */
+    const val STORIES_PER_PAGE = 5
+
+    fun stories(state: StoryState? = null, page: Int = 1) = Screen(
+        "stories:${state?.name.orEmpty()}:$page",
+        StoriesPage.serializer(),
+        { it.stories(state, page, STORIES_PER_PAGE) },
+    )
 
     fun story(id: String) = Screen("story:$id", Story.serializer(), { it.story(id) })
 

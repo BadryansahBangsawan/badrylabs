@@ -23,6 +23,9 @@ interface AnswerDao {
     @Query("SELECT * FROM answers WHERE `key` = :key")
     fun observe(key: String): Flow<Answer?>
 
+    @Query("SELECT * FROM answers WHERE `key` IN (:keys) OR `key` LIKE :prefix || '%' ORDER BY at DESC LIMIT 6")
+    fun newest(keys: List<String>, prefix: String): Flow<List<Answer>>
+
     @Upsert
     suspend fun put(answer: Answer)
 

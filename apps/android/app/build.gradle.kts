@@ -22,6 +22,7 @@ android {
         targetSdk = 37
         versionCode = providers.gradleProperty("hq.versionCode").get().toInt()
         versionName = providers.gradleProperty("hq.versionName").get()
+        testInstrumentationRunner = "com.badrylabs.hq.HqRunner"
     }
 
     buildTypes {
@@ -68,7 +69,12 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.core.ktx)
     implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.lifecycle.viewmodel.navigation3)
     implementation(libs.navigation3.runtime)
+    implementation(libs.navigation3.ui)
+    implementation(libs.core.splashscreen)
+    implementation(libs.profileinstaller)
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
     implementation(libs.work.runtime)
@@ -89,4 +95,10 @@ dependencies {
     testImplementation(libs.coroutines.test)
     testImplementation(libs.ktor.client.mock)
     testImplementation(libs.work.testing)
+
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.ktor.client.mock)
 }
