@@ -127,4 +127,71 @@ describe('GET /api/v1/overview', () => {
       expect(plan, sql).not.toMatch(/SCAN \w+(?! USING)$/)
     }
   })
+
+  it('answers errors, limits and the last build of an app', async () => {
+    await seed()
+    const used = { requests: 1000, errors: 2 }
+    const setting = (key: string, value: object) => ({ key, value, updatedAt: NOW })
+    await createDb(env.DB)
+      .insert(schema.settings)
+      .values([
+        setting('cloudflare', {
+          workers: {
+            day: { 'catatkerja-api': used, 'catatsaldo-api': { requests: 5, errors: 5 } },
+            month: { 'catatkerja-api': { requests: 400_000, errors: 9 } },
+          },
+          d1: { bytes: { '13257602-996e-48d1-bde4-702a66607dd6': 12_000_000 } },
+          r2: { bytes: { 'catatkerja-media': 8_400_000_000, 'catatsaldo-backup': 5 } },
+        }),
+        setting('github', {
+          repos: {},
+          builds: {
+            catatkerja: {
+              name: 'Checks',
+              ok: false,
+              at: '2026-12-28T09:00:00Z',
+              url: 'https://github.com/owner/repo/actions/runs/1',
+              readAt: NOW.toISOString(),
+            },
+          },
+        }),
+      ])
+    const body = await read('?app=catatkerja')
+    expect(body.detail).toMatchObject({
+      serverErrorRate: 0.002,
+      quotas: [
+        { key: 'requests', used: 400_000, limit: 10_000_000 },
+        { key: 'photos', used: 8_400_000_000, limit: 10_000_000_000 },
+        { key: 'database', used: 12_000_000, limit: 5_000_000_000 },
+      ],
+      builds: [
+        {
+          name: 'Checks',
+          ok: false,
+          at: '2026-12-28T09:00:00Z',
+          url: 'https://github.com/owner/repo/actions/runs/1',
+        },
+      ],
+    })
+    // An app without anything at Cloudflare or GitHub has no numbers, not zeroes.
+    expect((await read('?app=catatberkas')).detail).toMatchObject({
+      serverErrorRate: null,
+      quotas: [],
+      builds: [],
+    })
+  })
+
+  it('says when Telegram took the message of a running outage', async () => {
+    await seed()
+    const kerja = async () => (await read()).apps.find((app) => app.slug === 'catatkerja')
+    expect((await kerja())?.alertedAt).toBeNull()
+    await createDb(env.DB)
+      .update(schema.alerts)
+      .set({ alertedAt: at(-4) })
+    expect((await kerja())?.alertedAt).toBe(at(-4).toISOString())
+  })
+
+  it('names the sources that have no key', async () => {
+    expect((await read()).sourcesOff).toEqual(['cloudflare', 'github'])
+  })
 })

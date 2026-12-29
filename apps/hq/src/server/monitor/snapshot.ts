@@ -21,18 +21,21 @@ const metricsOf = ({ accounts, organizations }: OpsTotals) => ({
   }),
 })
 
-/** Keeps today's totals per app; the last run of a WIB day is the one that stays. */
+/**
+ * Keeps today's totals per app; the last run of a WIB day is the one that stays. `false` when an
+ * app gave none, `undefined` without an app to ask.
+ */
 export async function snapshotTotals(env: Env, now: Date) {
   const db = createDb(env.DB)
   const day = wibDay(now)
-  await Promise.all(
+  const read = await Promise.all(
     targets(env).map(async (target) => {
       let answer = await getOps(target, 'totals')
       if (answer.error) answer = await getOps(target, 'totals')
       const totals = OpsTotals.safeParse(answer.body)
       if (answer.error || !totals.success) {
         console.warn(JSON.stringify({ job: 'snapshot', app: target.slug, error: answer.error }))
-        return
+        return false
       }
       const rows = Object.entries(metricsOf(totals.data)).map(([metric, value]) => ({
         app: target.slug,
@@ -47,6 +50,8 @@ export async function snapshotTotals(env: Env, now: Date) {
           target: [schema.dailyMetrics.app, schema.dailyMetrics.day, schema.dailyMetrics.metric],
           set: { value: sql`excluded.value` },
         })
+      return true
     }),
   )
+  return read.length > 0 ? read.every(Boolean) : undefined
 }

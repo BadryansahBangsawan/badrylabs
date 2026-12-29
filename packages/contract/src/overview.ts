@@ -40,6 +40,8 @@ export const OverviewApp = named(
     stars: count.nullable(),
     downloads: count.nullable(),
     checkedAt: instant.nullable(),
+    /** When Telegram took the message about the running outage; `null` while nothing is down or sent. */
+    alertedAt: instant.nullable(),
   }),
 )
 export type OverviewApp = z.infer<typeof OverviewApp>
@@ -108,6 +110,8 @@ export const Overview = named(
     /** `null` without the `app` filter. */
     detail: OverviewDetail.nullable(),
     openAlerts: count,
+    /** Sources that have no key yet: their numbers stay empty. */
+    sourcesOff: z.array(z.enum(['cloudflare', 'github'])),
   }),
 )
 export type Overview = z.infer<typeof Overview>

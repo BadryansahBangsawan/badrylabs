@@ -2,21 +2,29 @@ import { syncGithub } from '../github'
 import { forgetVisitors } from '../record-visit'
 import { copyToKv } from '../site'
 import { backUpIfDue } from './backup'
+import { syncCloudflare } from './cloudflare'
 import { queuePending } from './deliver'
 import { checkHealth } from './health'
 import { beat } from './heartbeat'
+import { isWatched, settleJob } from './job-alerts'
 import { snapshotTotals } from './snapshot'
 
 /** Everything hq does by itself, from one cron trigger every five minutes. */
 export async function runTick(env: Env, now: Date) {
   const failed: unknown[] = []
-  // One job that fails must not keep the others from running.
+  // One job that fails must not keep the others from running. `false` is a job that failed and
+  // logged why itself; `undefined` is one that had nothing to do.
   const run = async (job: string, work: () => Promise<unknown>) => {
+    let result: unknown
     try {
-      await work()
+      result = await work()
     } catch (error) {
       console.error(JSON.stringify({ job, error: (error as Error).name }))
       failed.push(error)
+      result = false
+    }
+    if (isWatched(job) && typeof result === 'boolean') {
+      await settleJob(env, job, result, now).catch((error) => failed.push(error))
     }
   }
   await run('health', () => checkHealth(env, now))
@@ -27,6 +35,7 @@ export async function runTick(env: Env, now: Date) {
     // The first of these runs in a WIB day is at midnight.
     await run('visitors', () => forgetVisitors(env, now.getTime()))
     await run('github', () => syncGithub(env, now.getTime()))
+    await run('cloudflare', () => syncCloudflare(env, now))
     // Puts the new changes line on the site, and repairs a publication whose copy failed.
     await run('site', () => copyToKv(env))
   }

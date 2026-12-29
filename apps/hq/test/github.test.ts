@@ -12,6 +12,15 @@ const withToken = { ...env, GITHUB_TOKEN: 'test-token' }
 const now = Date.parse('2026-12-29T05:00:00Z')
 const commit = (date: string) => ({ commit: { committer: { date } } })
 
+const run = (conclusion: string, name: string, updated_at: string) => ({
+  id: 41,
+  name,
+  status: 'completed',
+  conclusion,
+  updated_at,
+  html_url: 'https://github.com/owner/repo/actions/runs/41',
+})
+
 const github = async (input: RequestInfo | URL) => {
   const url = new URL(String(input))
   if (url.pathname === '/user/repos') {
@@ -34,6 +43,15 @@ const github = async (input: RequestInfo | URL) => {
         assets: [{ download_count: 40 }, { download_count: 2 }],
       },
     ])
+  }
+  if (url.pathname.endsWith('/actions/runs')) {
+    return Response.json({
+      total_count: 2,
+      workflow_runs: [
+        run('skipped', 'PR title', '2026-12-29T02:00:00Z'),
+        run('failure', 'Checks', '2026-12-28T09:00:00Z'),
+      ],
+    })
   }
   return Response.json({ stargazers_count: 7 })
 }
@@ -65,7 +83,15 @@ describe('GitHub', () => {
       release: { version: 'v0.22.5', at: '2026-12-20T00:00:00Z' },
       at: new Date(now).toISOString(),
     })
-    expect(await db().select().from(schema.events)).toHaveLength(2)
+    // Two releases and one failed build per repository that has runs.
+    expect((await db().select().from(schema.events)).map((e) => e.kind).sort()).toEqual([
+      'build_failed',
+      'build_failed',
+      'build_failed',
+      'build_failed',
+      'release',
+      'release',
+    ])
   })
 
   it('never stores or logs the name of a private repository', async () => {
@@ -85,12 +111,30 @@ describe('GitHub', () => {
     expect(everything).not.toContain('rahasia')
   })
 
+  it('keeps the last completed build of each app, leaving skipped runs out', async () => {
+    expect(await syncGithub(withToken, now)).toBe(true)
+    const { builds } = await stored()
+    expect(Object.keys(builds ?? {}).sort()).toEqual([
+      'awet',
+      'catatkerja',
+      'catatsaldo',
+      'pairdraw',
+    ])
+    expect(builds?.catatkerja).toEqual({
+      name: 'Checks',
+      ok: false,
+      at: '2026-12-28T09:00:00Z',
+      url: 'https://github.com/owner/repo/actions/runs/41',
+      readAt: new Date(now).toISOString(),
+    })
+  })
+
   it('keeps the old value and its time when GitHub fails', async () => {
     await syncGithub(withToken, now)
     const good = await stored()
     vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.mocked(fetch).mockResolvedValue(new Response('', { status: 502 }))
-    await syncGithub(withToken, now + 3_600_000)
+    expect(await syncGithub(withToken, now + 3_600_000)).toBe(false)
     expect(await stored()).toEqual(good)
   })
 

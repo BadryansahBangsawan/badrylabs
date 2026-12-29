@@ -14,12 +14,14 @@ TELEGRAM_CHAT_ID=
 # Checks the bot challenge of the site's contact form. Without it no story is taken; locally use
 # Cloudflare's published test secret.
 TURNSTILE_SECRET_KEY=
-# Reads releases, stars, downloads and changes from GitHub: a fine-grained token with read access
-# to the contents and metadata of the owner's repositories.
+# Reads releases, stars, downloads, changes and builds from GitHub: a fine-grained token with read
+# access to the contents, metadata and actions of the owner's repositories.
 GITHUB_TOKEN=
 # Service account JSON that sends push messages through FCM.
 FCM_SERVICE_ACCOUNT=
 # Service account JSON that reads crash, install and rating reports from Play.
 PLAY_SERVICE_ACCOUNT=
-# Reads Cloudflare usage for the plan limits.
+# Reads Cloudflare usage for the plan limits: an API token with Account Analytics Read, and the id
+# of the account that holds the apps. Without both the source stays off.
 CLOUDFLARE_ANALYTICS_TOKEN=
+CLOUDFLARE_ACCOUNT_ID=

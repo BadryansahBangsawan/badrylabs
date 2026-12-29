@@ -114,6 +114,7 @@ export function sampleOverview(
     apps,
     detail: app && detailOf(app, first, at, date),
     openAlerts: first ? 0 : name === 'panjang' ? 120 : 3,
+    sourcesOff: [],
   }
 }
 

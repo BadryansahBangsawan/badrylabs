@@ -142,7 +142,10 @@ export const events = sqliteTable(
   ],
 )
 
-/** An alert row is its own outbox: a message is due while its `sent` time is empty. */
+/**
+ * An alert row is its own outbox: a message is due while a channel's `sent` time is empty.
+ * `sent` and `closedSent` are Telegram's marks, the `push` pair is the Android app's.
+ */
 export const alerts = sqliteTable(
   'alerts',
   {
@@ -156,6 +159,10 @@ export const alerts = sqliteTable(
     closedAt: time('closed_at'),
     sentAt: time('sent_at'),
     closedSentAt: time('closed_sent_at'),
+    pushSentAt: time('push_sent_at'),
+    pushClosedSentAt: time('push_closed_sent_at'),
+    /** When Telegram really took the opening message; a skipped one has a mark but no time here. */
+    alertedAt: time('alerted_at'),
   },
   (t) => [
     uniqueIndex('alerts_open_key').on(t.key).where(sql`closed_at is null`),

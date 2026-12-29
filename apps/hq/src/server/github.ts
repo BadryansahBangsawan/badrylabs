@@ -1,6 +1,7 @@
 /**
- * What the site and the dashboard show from GitHub. Private repositories only ever add to the
- * daily totals: no repository name is stored, returned or logged.
+ * What the site and the dashboard show from GitHub. Private repositories only add to the daily
+ * totals, except the build of an app: its link holds the name, so it is answered to the owner only
+ * and is never logged, published or sent in a message.
  */
 import type { AppSlug, DayValue } from '@badrylabs/contract'
 import { z } from 'zod'
@@ -11,6 +12,13 @@ import { lastDays, wibDay } from './wib'
 export const APP_REPOS = {
   pairdraw: 'BadryansahBangsawan/pairdraw',
   awet: 'BadryansahBangsawan/Awet',
+} as const satisfies Partial<Record<AppSlug, string>>
+
+/** Where each app is built. CatatBerkas has no repository on GitHub yet. */
+const BUILD_REPOS = {
+  catatkerja: 'BadryansahBangsawan/CatatKerja',
+  catatsaldo: 'BadryansahBangsawan/CatatSaldo',
+  ...APP_REPOS,
 } as const satisfies Partial<Record<AppSlug, string>>
 
 const DAYS = 30
@@ -32,6 +40,28 @@ const Releases = z.array(
   }),
 )
 
+// https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-repository
+const Runs = z.object({
+  workflow_runs: z.array(
+    z.object({
+      id: z.int(),
+      name: z.string(),
+      conclusion: z.string().nullable(),
+      updated_at: z.string(),
+      html_url: z.url(),
+    }),
+  ),
+})
+/** A run that built nothing says nothing about the app. */
+const NOT_A_BUILD = new Set(['skipped', 'cancelled', 'neutral', 'action_required', 'stale'])
+
+export interface Build {
+  name: string
+  ok: boolean
+  at: string
+  url: string
+  readAt: string
+}
 export interface AppStats {
   stars: number
   downloads: number
@@ -42,6 +72,7 @@ export interface GithubStats {
   /** Each part keeps its last good value and the time it was read. */
   changes?: { days: DayValue[]; at: string }
   repos: Partial<Record<keyof typeof APP_REPOS, AppStats>>
+  builds?: Partial<Record<keyof typeof BUILD_REPOS, Build>>
 }
 
 async function get(env: Env, path: string): Promise<unknown> {
@@ -146,15 +177,52 @@ async function record(env: Env, app: string, stats: AppStats, day: string) {
   ])
 }
 
-export async function syncGithub(env: Env, now = Date.now()) {
-  if (!env.GITHUB_TOKEN) return
+/** The last completed run that built something, and an event the first time a failed one is seen. */
+async function lastBuild(env: Env, app: string, repository: string, readAt: string) {
+  // A repository without commits answers 409, which `get` turns into an empty list.
+  const answer = await get(
+    env,
+    `/repos/${repository}/actions/runs?status=completed&exclude_pull_requests=true&per_page=20`,
+  )
+  const run = Runs.parse(answer).workflow_runs.find(
+    (each) => each.conclusion && !NOT_A_BUILD.has(each.conclusion),
+  )
+  if (!run) return undefined
+  const ok = run.conclusion === 'success'
+  if (!ok) {
+    await env.DB.prepare(
+      `insert or ignore into events (id, kind, app, at, detail, dedup_key)
+       values (?, 'build_failed', ?, ?, ?, ?)`,
+    )
+      .bind(
+        crypto.randomUUID(),
+        app,
+        Date.parse(run.updated_at),
+        JSON.stringify({ label: 'Build gagal' }),
+        `build:${app}:${run.id}`,
+      )
+      .run()
+  }
+  return { name: run.name, ok, at: run.updated_at, url: run.html_url, readAt }
+}
+
+/** `undefined` without a token, `false` when a part could not be read. */
+export async function syncGithub(env: Env, now = Date.now()): Promise<boolean | undefined> {
+  if (!env.GITHUB_TOKEN) return undefined
   const at = new Date(now).toISOString()
   const before = (await readSetting(env, 'github')) as GithubStats | undefined
-  const stats: GithubStats = { ...before, repos: { ...before?.repos } }
-  const failed = (part: string) => (error: unknown) =>
+  const stats: GithubStats = {
+    ...before,
+    repos: { ...before?.repos },
+    builds: { ...before?.builds },
+  }
+  let ok = true
+  const failed = (part: string) => (error: unknown) => {
+    ok = false
     console.error(
       JSON.stringify({ message: 'github_failed', part, error: (error as Error).message }),
     )
+  }
 
   await changesPerDay(env, now)
     .then((days) => {
@@ -169,5 +237,13 @@ export async function syncGithub(env: Env, now = Date.now()) {
       })
       .catch(failed(app))
   }
+  for (const [app, repository] of Object.entries(BUILD_REPOS)) {
+    await lastBuild(env, app, repository, at)
+      .then((build) => {
+        if (build && stats.builds) stats.builds[app as keyof typeof BUILD_REPOS] = build
+      })
+      .catch(failed(`build ${app}`))
+  }
   await writeSetting(env, 'github', stats)
+  return ok
 }

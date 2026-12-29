@@ -13,6 +13,8 @@ export const Alert = named(
       'errors_up',
       'quota',
       'build_failed',
+      /** A job of hq itself keeps failing: backup, snapshot or a source it reads. */
+      'job_failed',
       'quiet_organizations',
       'low_review',
     ]),
