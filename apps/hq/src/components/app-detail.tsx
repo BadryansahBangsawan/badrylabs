@@ -25,6 +25,7 @@ import {
   formatPercent,
   formatRequests,
   formatShort,
+  olderDay,
 } from '../lib/format'
 import { RowChevron, RowIcon, type RowLook, RowText } from './row'
 
@@ -45,9 +46,11 @@ export function AppDetail({
 }) {
   const now = useServerNow(overview.generatedAt, receivedAt, 30_000)
   const { builds, topCrashes, quotas, reviews } = detail
+  // An app outside Play has nothing to wait for, so the missing key is not its reason.
+  const noStore = detail.inPlay === false ? 'Nggak ada di Play.' : noKey(overview, 'play')
   return (
     <>
-      <Measures app={app} detail={detail} />
+      <Measures app={app} detail={detail} generatedAt={overview.generatedAt} />
       <div className="wide grid gap-x-16 gap-y-[22px] px-5 pt-[22px] md:grid-cols-2 md:gap-y-7 md:px-0 md:pt-9">
         <Section
           title="Build"
@@ -69,13 +72,19 @@ export function AppDetail({
             />
           ))}
         </Section>
-        <Section title="Crash terbanyak" empty={topCrashes.length === 0 && 'Belum ada crash.'}>
-          {topCrashes.map((crash) => (
+        <Section
+          title="Crash terbanyak"
+          empty={topCrashes.length === 0 && (noStore ?? 'Belum ada crash.')}
+        >
+          {topCrashes.map((crash, i) => (
             <Row
-              key={`${crash.title} ${crash.androidVersion} ${crash.appVersion}`}
+              // biome-ignore lint/suspicious/noArrayIndexKey: two strangers can write the same, and rows hold no state
+              key={`${i} ${crash.title}`}
               Icon={crashIcon(crash.title)}
               title={crash.title}
-              note={`Android ${crash.androidVersion} · ${crash.appVersion}`}
+              note={[crash.androidVersion && `Android ${crash.androidVersion}`, crash.appVersion]
+                .filter(Boolean)
+                .join(' · ')}
               side={`${formatShort(crash.people)} orang`}
             />
           ))}
@@ -91,10 +100,14 @@ export function AppDetail({
         <Section
           title="Ulasan"
           side={reviews && `${formatDecimal(reviews.average)} dari ${formatCount(reviews.count)}`}
-          empty={!reviews?.items.length && 'Belum ada ulasan.'}
+          empty={!reviews?.items.length && (noStore ?? 'Belum ada ulasan.')}
         >
-          {reviews?.items.map((review) => (
-            <Review key={`${review.date} ${review.text}`} {...review} />
+          {reviews?.items.map((review, i) => (
+            <Review
+              // biome-ignore lint/suspicious/noArrayIndexKey: two strangers can write the same, and rows hold no state
+              key={`${i} ${review.date}`}
+              {...review}
+            />
           ))}
         </Section>
       </div>
@@ -102,10 +115,26 @@ export function AppDetail({
   )
 }
 
-function Measures({ app, detail }: { app: OverviewApp; detail: OverviewDetail }) {
+function Measures({
+  app,
+  detail,
+  generatedAt,
+}: {
+  app: OverviewApp
+  detail: OverviewDetail
+  generatedAt: string
+}) {
   const show = (value: number | null, format: (value: number) => string) =>
     value === null ? '–' : format(value)
-  const measures: [name: string, Icon: LucideIcon, value: string][] =
+  const until = (date: string | undefined) => {
+    const day = olderDay(date, generatedAt)
+    return day ? `sampai ${day}` : null
+  }
+  // ANR has no place of its own in the drawing, so it shares the one of the crashes. Both usually
+  // run to the same day, which is then said once.
+  const anr = detail.anrRate === undefined ? '' : ` · ANR ${formatPercent(detail.anrRate)}`
+  const anrUntil = detail.anrDate === app.crashDate ? null : until(detail.anrDate)
+  const measures: [name: string, Icon: LucideIcon, value: string, note?: string | null][] =
     app.activeThisWeek === null
       ? [
           ['Bintang', Star, show(app.stars, formatShort)],
@@ -116,14 +145,19 @@ function Measures({ app, detail }: { app: OverviewApp; detail: OverviewDetail })
           ['Akun baru', UserPlus, show(detail.newAccounts, formatShort)],
           ['Respons', Zap, show(app.responseMs, (ms) => `${formatCount(ms)} ms`)],
           ['Error server', ServerCrash, show(detail.serverErrorRate, formatPercent)],
-          ['Crash', Bug, show(app.crashRate, formatPercent)],
-          ['Install', Download, show(detail.installs, formatShort)],
+          [
+            `Crash${anr}`,
+            Bug,
+            show(app.crashRate, formatPercent),
+            [until(app.crashDate), anrUntil && `ANR ${anrUntil}`].filter(Boolean).join(', '),
+          ],
+          ['Install', Download, show(detail.installs, formatShort), until(detail.installsDate)],
         ]
   // The first day: a row of dashes says nothing the headline does not say.
   if (measures.every(([, , value]) => value === '–')) return null
   return (
     <dl className="wide grid grid-cols-3 gap-1.5 px-4 pt-[18px] md:gap-2 md:px-0 md:pt-[22px] lg:grid-cols-6">
-      {measures.map(([name, Icon, value], i) => (
+      {measures.map(([name, Icon, value, note], i) => (
         // The first one is what the hero and the line show.
         <div
           key={name}
@@ -131,6 +165,7 @@ function Measures({ app, detail }: { app: OverviewApp; detail: OverviewDetail })
         >
           <dt className="pt-1.5 text-ink-second text-xs leading-4 md:pt-2 md:text-[13px] md:leading-[17px]">
             {name}
+            {note && <span className="block">{note}</span>}
           </dt>
           <dd className="flex items-center gap-2 whitespace-nowrap font-semibold text-[19px] leading-[25px] md:text-[22px] md:leading-[29px]">
             <Icon
@@ -260,7 +295,7 @@ function Review({
       <div className="min-w-0">
         <p className="wrap-anywhere text-body leading-[19px]">{text}</p>
         <p className="pt-1 text-[13px] text-ink-second leading-[17px]">
-          {formatDay(date)} · {version}
+          {[formatDay(date), version].filter(Boolean).join(' · ')}
         </p>
       </div>
     </li>

@@ -60,6 +60,10 @@ export function formatDay(date: string): string {
 /** The calendar day in WIB, which is how every number is counted. */
 export const wibDay = (ms: number) => new Date(ms + WIB_MS).toISOString().slice(0, 10)
 
+/** The day a number runs to, told only when that is not today. */
+export const olderDay = (date: string | undefined, generatedAt: string) =>
+  date && date < wibDay(Date.parse(generatedAt)) ? formatDay(date) : null
+
 /** For a sentence that goes on: `Kemarin` becomes `kemarin`, `9 Des` stays. */
 export const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
 

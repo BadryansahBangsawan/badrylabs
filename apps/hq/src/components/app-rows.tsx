@@ -9,10 +9,13 @@ import {
   formatDuration,
   formatPercent,
   formatShort,
+  olderDay,
   wibDay,
 } from '../lib/format'
 import { downSince, outageDays } from '../lib/timeline'
 import { AppLogo } from './app-logo'
+
+const LIST = new Intl.ListFormat('id-ID')
 
 /** Every app with its state, its month and its number. A row opens the app. */
 export function AppRows({ overview, receivedAt }: { overview: Overview; receivedAt: number }) {
@@ -39,7 +42,7 @@ export function AppRows({ overview, receivedAt }: { overview: Overview; received
               </span>
               <Bars app={app} overview={overview} />
               <span className="flex min-w-0 items-center justify-end gap-[26px]">
-                <Facts app={app} />
+                <Facts app={app} generatedAt={overview.generatedAt} />
                 <ActivePeople count={app.activeThisWeek} />
               </span>
             </Link>
@@ -48,7 +51,7 @@ export function AppRows({ overview, receivedAt }: { overview: Overview; received
       </ul>
       {overview.sourcesOff.length > 0 && (
         <p className="wide px-5 pt-5 text-ink-second text-sm md:px-0">
-          Kunci {overview.sourcesOff.map((source) => SOURCES[source]).join(' dan ')} belum dipasang,
+          Kunci {LIST.format(overview.sourcesOff.map((source) => SOURCES[source]))} belum dipasang,
           jadi angkanya masih kosong.
         </p>
       )}
@@ -102,7 +105,7 @@ function statusText({ status, activeThisWeek, version }: OverviewApp): string {
   return activeThisWeek === null && version ? version : 'Jalan'
 }
 
-function Facts({ app }: { app: OverviewApp }) {
+function Facts({ app, generatedAt }: { app: OverviewApp; generatedAt: string }) {
   // A server that is down has no answer time, and that is worth showing.
   const response =
     app.responseMs !== null
@@ -113,11 +116,21 @@ function Facts({ app }: { app: OverviewApp }) {
   return (
     <span className="hidden items-center gap-[26px] lg:flex">
       {app.crashRate !== null && (
-        <Fact Icon={Bug} name="Crash" value={formatPercent(app.crashRate)} />
+        <Fact
+          Icon={Bug}
+          name="Crash"
+          value={formatPercent(app.crashRate)}
+          until={olderDay(app.crashDate, generatedAt)}
+        />
       )}
       {response && <Fact Icon={Zap} name="Respons" value={response} />}
       {app.rating !== null && (
-        <Fact Icon={Star} name="Nilai di Play" value={formatDecimal(app.rating)} />
+        <Fact
+          Icon={Star}
+          name="Nilai di Play"
+          value={formatDecimal(app.rating)}
+          until={olderDay(app.ratingDate, generatedAt)}
+        />
       )}
       {app.stars !== null && (
         <Fact Icon={Star} name="Bintang di GitHub" value={formatShort(app.stars)} />
@@ -126,12 +139,32 @@ function Facts({ app }: { app: OverviewApp }) {
   )
 }
 
-function Fact({ Icon, name, value }: { Icon: LucideIcon; name: string; value: string }) {
+/** `until` is the day an old number runs to; it sits under the value so no column grows. */
+function Fact({
+  Icon,
+  name,
+  value,
+  until,
+}: {
+  Icon: LucideIcon
+  name: string
+  value: string
+  until?: string | null
+}) {
   return (
-    <span title={name} className="flex items-center gap-[7px] whitespace-nowrap text-body">
+    <span
+      title={until ? `${name}, sampai ${until}` : name}
+      className="relative flex items-center gap-[7px] whitespace-nowrap text-body"
+    >
       <Icon aria-hidden="true" className="size-4 text-ink-second" />
       <span className="sr-only">{name} </span>
       {value}
+      {until && (
+        <span className="absolute top-full right-0 text-[11px] text-ink-second leading-[15px]">
+          <span className="sr-only">sampai </span>
+          {until}
+        </span>
+      )}
     </span>
   )
 }
