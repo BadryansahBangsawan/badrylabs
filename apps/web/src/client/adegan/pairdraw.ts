@@ -7,10 +7,8 @@ import { putar } from '../bola/putar'
 import type { Adegan, Bola, Point, Ukuran } from '../bola/scene'
 import { FOLLOW, isStill, LAND, type Moving, pull, type Spring } from '../bola/spring'
 import { celup, warnaBola } from '../bola/warna'
-import { garisKurva, kurva, titikKurva, UJUNG } from './pairdraw-kurva'
-
-const cari = <T extends Element>(selector: string) =>
-  document.querySelector<T>(`.pairdraw ${selector}`) as T
+import { arti, denganTombol, Gambar } from './pairdraw-gambar'
+import { kurva, titikKurva, UJUNG } from './pairdraw-kurva'
 
 const PUTIH = '#ffffff'
 /** Where on the curve the ball touches down, and its radius there, in units of the drawing. */
@@ -74,13 +72,9 @@ class Kursor {
 export function pairdraw(): Adegan {
   const section = document.querySelector('.pairdraw') as HTMLElement
   const ball = document.querySelector('#bola') as HTMLElement
+  const gambar = new Gambar()
+  const cari = <T extends Element>(selector: string) => gambar.find<T>(selector)
   const board = cari<HTMLElement>('[data-bidang]')
-  const curve = cari<SVGPathElement>('[data-kurva]')
-  const handles = cari<SVGGElement>('[data-handel]')
-  const arms = [...handles.querySelectorAll('line')]
-  const knobs = [...handles.querySelectorAll('rect')]
-  const ring = cari<HTMLElement>('[data-seleksi]')
-  const label = cari<HTMLElement>('[data-xy]')
   const end = cari<HTMLButtonElement>('[data-ujung]')
   const you = cari<HTMLElement>('[data-kursor="kamu"]')
   const agent = new Kursor(cari('[data-kursor="agen"]'), AGENT)
@@ -100,7 +94,6 @@ export function pairdraw(): Adegan {
   let done = false
   /** The visitor moved the ball, not the page. */
   let played = false
-  let seen = ''
   let touched = false
   let height = 0
   /** It is in the hand or on its way back from it. */
@@ -115,52 +108,11 @@ export function pairdraw(): Adegan {
   const units = ({ x, y }: Point): Point => ({ x: (x - corner.x) / k, y: (y - corner.y) / k })
   const pixels = ({ x, y }: Point): Point => ({ x: corner.x + x * k, y: corner.y + y * k })
 
-  function draw(at: Point, share: number) {
-    const shape = kurva(at)
-    const text = share < 1 ? garisKurva(still) : garisKurva(shape)
-    const key = `${text}${share.toFixed(3)}`
-    if (key === seen) return
-    seen = key
-    curve.setAttribute('d', text)
-    curve.style.strokeDasharray = share < 1 ? `${share.toFixed(3)} 2` : ''
-    curve.style.visibility = share > 0 ? '' : 'hidden'
-    if (!played) return
-    const { a, p, q, b } = shape
-    const size = 13 / k
-    for (const [i, [from, to]] of [
-      [a, p],
-      [b, q],
-    ].entries() as IterableIterator<[number, [Point, Point]]>) {
-      const arm = arms[i] as SVGLineElement
-      arm.setAttribute('x1', from.x.toFixed(1))
-      arm.setAttribute('y1', from.y.toFixed(1))
-      arm.setAttribute('x2', to.x.toFixed(1))
-      arm.setAttribute('y2', to.y.toFixed(1))
-      const knob = knobs[i] as SVGRectElement
-      knob.setAttribute('x', (to.x - size / 2).toFixed(1))
-      knob.setAttribute('y', (to.y - size / 2).toFixed(1))
-      knob.setAttribute('width', size.toFixed(1))
-      knob.setAttribute('height', size.toFixed(1))
-    }
-    label.textContent = `${Math.round(at.x)}, ${Math.round(at.y)}`
-  }
-
-  /** Everything that hangs on the end of the curve. */
-  function atEnd(at: Point, share: number, size = 1) {
-    draw(at, share)
-    const move = `translate3d(${((at.x - UJUNG.x) * k).toFixed(1)}px,${((at.y - UJUNG.y) * k).toFixed(1)}px,0)`
-    const turn = (at.x - UJUNG.x + at.y - UJUNG.y) / 300
-    ring.style.transform = `${move} rotate(${turn.toFixed(3)}rad) scale(${size.toFixed(3)})`
-    ring.style.opacity = share > 0 ? '1' : '0'
-    label.style.transform = move
-  }
-
   function play(on: boolean) {
     if (played === on) return
     played = on
     if (on) done = true
-    seen = ''
-    section.toggleAttribute('data-tarik', on)
+    gambar.tarik(on)
   }
 
   /** How much of the curve lies behind a ball that is pulled along it. */
@@ -205,10 +157,7 @@ export function pairdraw(): Adegan {
   /** The ball touches the square: every impact here comes through this. */
   function touchDown() {
     touched = true
-    ring.firstElementChild?.animate(
-      { transform: ['scale(0.6)', 'scale(1.08)', 'scale(1)'] },
-      { duration: 340, easing: 'ease-out' },
-    )
+    gambar.tangkap()
   }
 
   /** On this page the ember would not be seen: the ball is white as far as it is on it. */
@@ -233,10 +182,9 @@ export function pairdraw(): Adegan {
       nama: end.getAttribute('aria-label') ?? '',
       titik(value) {
         if (value > 0) play(true)
-        return pixels({ x: UJUNG.x - 70 * value, y: UJUNG.y + 330 * value })
+        return pixels(denganTombol(value))
       },
-      arti: (value) =>
-        `x ${Math.round(UJUNG.x - 70 * value)}, y ${Math.round(UJUNG.y + 330 * value)}`,
+      arti: (value) => arti(denganTombol(value)),
     },
 
     stasiun(ukuran: Ukuran) {
@@ -244,13 +192,13 @@ export function pairdraw(): Adegan {
       height = ukuran.tinggi
       const box = ukuran.kotak(board)
       k = box.w / 624
+      gambar.skala = k
       corner = { x: box.x, y: box.y }
       home = { x: istirahat.x, y: istirahat.y }
       const frame = ukuran.kotak(bed)
       const u = you.offsetWidth === 0 ? 0 : box.w / 624
       guestHome = { x: frame.x + frame.w - 8 * u, y: frame.y + frame.h + 3 * u }
       guest.put(guestHome)
-      seen = ''
       const down = { ...pixels(onTheWay(0)), r: SMALL * k }
       const up = { x: 0, y: -1 }
       return [
@@ -271,7 +219,7 @@ export function pairdraw(): Adegan {
     keluar() {
       ball.removeEventListener('pointermove', overBall)
       play(false)
-      if (done) atEnd(UJUNG, 1)
+      if (done) gambar.ujung(UJUNG)
     },
 
     pegang: () => play(true),
@@ -300,7 +248,7 @@ export function pairdraw(): Adegan {
       touched = begun
       // When the page takes the ball on, the end of the curve stays behind.
       const at = done && !played ? UJUNG : units(bola)
-      atEnd(at, done ? 1 : drawn(at), Math.min(bola.r / (120 * k), 1))
+      gambar.ujung(at, done ? 1 : drawn(at), Math.min(bola.r / (120 * k), 1))
       const dx = (at.x - UJUNG.x) * k
       const dy = (at.y - UJUNG.y) * k
 
@@ -320,12 +268,12 @@ export function pairdraw(): Adegan {
       done = true
       if (flying) return
       play(false)
-      if (speed === 0) atEnd(UJUNG, 1)
+      if (speed === 0) gambar.ujung(UJUNG)
     },
     pergi() {
       if (played) return
       done = false
-      atEnd(onTheWay(0), 0)
+      gambar.ujung(onTheWay(0), 0)
       const wait = onTheWay(0)
       agent.put({ x: (wait.x - UJUNG.x) * k, y: (wait.y - UJUNG.y) * k })
     },
