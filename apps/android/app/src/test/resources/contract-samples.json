@@ -1,0 +1,3871 @@
+{
+  "createStory": {
+    "normal": {
+      "id": "sty_1"
+    },
+    "error": {
+      "error": {
+        "code": "invalid_request",
+        "message": "Isi nomor WhatsApp atau email yang benar.",
+        "field": "contact"
+      }
+    }
+  },
+  "recordVisit": {
+    "error": {
+      "error": {
+        "code": "rate_limited",
+        "message": "Terlalu sering. Coba lagi sebentar."
+      }
+    }
+  },
+  "getOverview": {
+    "normal": {
+      "generatedAt": "2026-12-29T12:40:00Z",
+      "days": 30,
+      "app": null,
+      "headline": {
+        "activeThisWeek": 42,
+        "deltaFromLastWeek": 5,
+        "accountsTotal": 60
+      },
+      "line": [
+        {
+          "date": "2026-11-30",
+          "value": 30
+        },
+        {
+          "date": "2026-12-01",
+          "value": 37
+        },
+        {
+          "date": "2026-12-02",
+          "value": 33
+        },
+        {
+          "date": "2026-12-03",
+          "value": 40
+        },
+        {
+          "date": "2026-12-04",
+          "value": 36
+        },
+        {
+          "date": "2026-12-05",
+          "value": 32
+        },
+        {
+          "date": "2026-12-06",
+          "value": 30
+        },
+        {
+          "date": "2026-12-07",
+          "value": 35
+        },
+        {
+          "date": "2026-12-08",
+          "value": 31
+        },
+        {
+          "date": "2026-12-09",
+          "value": 38
+        },
+        {
+          "date": "2026-12-10",
+          "value": 34
+        },
+        {
+          "date": "2026-12-11",
+          "value": 30
+        },
+        {
+          "date": "2026-12-12",
+          "value": 37
+        },
+        {
+          "date": "2026-12-13",
+          "value": 24
+        },
+        {
+          "date": "2026-12-14",
+          "value": 40
+        },
+        {
+          "date": "2026-12-15",
+          "value": 36
+        },
+        {
+          "date": "2026-12-16",
+          "value": 32
+        },
+        {
+          "date": "2026-12-17",
+          "value": 39
+        },
+        {
+          "date": "2026-12-18",
+          "value": 35
+        },
+        {
+          "date": "2026-12-19",
+          "value": 31
+        },
+        {
+          "date": "2026-12-20",
+          "value": 29
+        },
+        {
+          "date": "2026-12-21",
+          "value": 34
+        },
+        {
+          "date": "2026-12-22",
+          "value": 30
+        },
+        {
+          "date": "2026-12-23",
+          "value": 37
+        },
+        {
+          "date": "2026-12-24",
+          "value": 33
+        },
+        {
+          "date": "2026-12-25",
+          "value": 40
+        },
+        {
+          "date": "2026-12-26",
+          "value": 36
+        },
+        {
+          "date": "2026-12-27",
+          "value": 23
+        },
+        {
+          "date": "2026-12-28",
+          "value": 39
+        },
+        {
+          "date": "2026-12-29",
+          "value": 35
+        }
+      ],
+      "events": [
+        {
+          "id": "evt_down",
+          "app": "catatkerja",
+          "kind": "down",
+          "at": "2026-12-08T20:12:00Z",
+          "date": "2026-12-09",
+          "label": "Server mati"
+        },
+        {
+          "id": "evt_release",
+          "app": "catatkerja",
+          "kind": "release",
+          "at": "2026-12-16T03:00:00Z",
+          "date": "2026-12-16",
+          "label": "Rilis 0.3.0"
+        },
+        {
+          "id": "evt_build",
+          "app": "catatkerja",
+          "kind": "build_failed",
+          "at": "2026-12-29T12:05:00Z",
+          "date": "2026-12-29",
+          "label": "Build gagal"
+        }
+      ],
+      "apps": [
+        {
+          "slug": "catatkerja",
+          "name": "CatatKerja",
+          "status": "up",
+          "version": "0.3.0",
+          "activeThisWeek": 41,
+          "bars": [
+            26,
+            33,
+            29,
+            36,
+            32,
+            28,
+            26,
+            31,
+            27,
+            34,
+            30,
+            26,
+            33,
+            20,
+            36,
+            32,
+            28,
+            35,
+            31,
+            27,
+            25,
+            30,
+            26,
+            33,
+            29,
+            36,
+            32,
+            19,
+            35,
+            31
+          ],
+          "crashRate": 0.004,
+          "responseMs": 212,
+          "rating": 4.6,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
+        },
+        {
+          "slug": "catatsaldo",
+          "name": "CatatSaldo",
+          "status": "up",
+          "version": "0.1.0",
+          "activeThisWeek": 1,
+          "bars": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          "crashRate": null,
+          "responseMs": 148,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
+        },
+        {
+          "slug": "pairdraw",
+          "name": "Pairdraw",
+          "status": "up",
+          "version": "0.22.5",
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": 5,
+          "downloads": 64,
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
+        },
+        {
+          "slug": "awet",
+          "name": "Awet",
+          "status": "unreleased",
+          "version": null,
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": null,
+          "alertedAt": null
+        },
+        {
+          "slug": "catatberkas",
+          "name": "CatatBerkas",
+          "status": "unreleased",
+          "version": null,
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": null,
+          "alertedAt": null
+        }
+      ],
+      "detail": null,
+      "openAlerts": 3,
+      "sourcesOff": []
+    },
+    "app": {
+      "generatedAt": "2026-12-29T12:40:00Z",
+      "days": 30,
+      "app": "catatkerja",
+      "headline": {
+        "activeThisWeek": 41,
+        "deltaFromLastWeek": 4,
+        "accountsTotal": 59
+      },
+      "line": [
+        {
+          "date": "2026-11-30",
+          "value": 30
+        },
+        {
+          "date": "2026-12-01",
+          "value": 37
+        },
+        {
+          "date": "2026-12-02",
+          "value": 33
+        },
+        {
+          "date": "2026-12-03",
+          "value": 40
+        },
+        {
+          "date": "2026-12-04",
+          "value": 36
+        },
+        {
+          "date": "2026-12-05",
+          "value": 32
+        },
+        {
+          "date": "2026-12-06",
+          "value": 30
+        },
+        {
+          "date": "2026-12-07",
+          "value": 35
+        },
+        {
+          "date": "2026-12-08",
+          "value": 31
+        },
+        {
+          "date": "2026-12-09",
+          "value": 38
+        },
+        {
+          "date": "2026-12-10",
+          "value": 34
+        },
+        {
+          "date": "2026-12-11",
+          "value": 30
+        },
+        {
+          "date": "2026-12-12",
+          "value": 37
+        },
+        {
+          "date": "2026-12-13",
+          "value": 24
+        },
+        {
+          "date": "2026-12-14",
+          "value": 40
+        },
+        {
+          "date": "2026-12-15",
+          "value": 36
+        },
+        {
+          "date": "2026-12-16",
+          "value": 32
+        },
+        {
+          "date": "2026-12-17",
+          "value": 39
+        },
+        {
+          "date": "2026-12-18",
+          "value": 35
+        },
+        {
+          "date": "2026-12-19",
+          "value": 31
+        },
+        {
+          "date": "2026-12-20",
+          "value": 29
+        },
+        {
+          "date": "2026-12-21",
+          "value": 34
+        },
+        {
+          "date": "2026-12-22",
+          "value": 30
+        },
+        {
+          "date": "2026-12-23",
+          "value": 37
+        },
+        {
+          "date": "2026-12-24",
+          "value": 33
+        },
+        {
+          "date": "2026-12-25",
+          "value": 40
+        },
+        {
+          "date": "2026-12-26",
+          "value": 36
+        },
+        {
+          "date": "2026-12-27",
+          "value": 23
+        },
+        {
+          "date": "2026-12-28",
+          "value": 39
+        },
+        {
+          "date": "2026-12-29",
+          "value": 35
+        }
+      ],
+      "events": [
+        {
+          "id": "evt_down",
+          "app": "catatkerja",
+          "kind": "down",
+          "at": "2026-12-08T20:12:00Z",
+          "date": "2026-12-09",
+          "label": "Server mati"
+        },
+        {
+          "id": "evt_release",
+          "app": "catatkerja",
+          "kind": "release",
+          "at": "2026-12-16T03:00:00Z",
+          "date": "2026-12-16",
+          "label": "Rilis 0.3.0"
+        },
+        {
+          "id": "evt_build",
+          "app": "catatkerja",
+          "kind": "build_failed",
+          "at": "2026-12-29T12:05:00Z",
+          "date": "2026-12-29",
+          "label": "Build gagal"
+        }
+      ],
+      "apps": [
+        {
+          "slug": "catatkerja",
+          "name": "CatatKerja",
+          "status": "up",
+          "version": "0.3.0",
+          "activeThisWeek": 41,
+          "bars": [
+            26,
+            33,
+            29,
+            36,
+            32,
+            28,
+            26,
+            31,
+            27,
+            34,
+            30,
+            26,
+            33,
+            20,
+            36,
+            32,
+            28,
+            35,
+            31,
+            27,
+            25,
+            30,
+            26,
+            33,
+            29,
+            36,
+            32,
+            19,
+            35,
+            31
+          ],
+          "crashRate": 0.004,
+          "responseMs": 212,
+          "rating": 4.6,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
+        },
+        {
+          "slug": "catatsaldo",
+          "name": "CatatSaldo",
+          "status": "up",
+          "version": "0.1.0",
+          "activeThisWeek": 1,
+          "bars": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          "crashRate": null,
+          "responseMs": 148,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
+        },
+        {
+          "slug": "pairdraw",
+          "name": "Pairdraw",
+          "status": "up",
+          "version": "0.22.5",
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": 5,
+          "downloads": 64,
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
+        },
+        {
+          "slug": "awet",
+          "name": "Awet",
+          "status": "unreleased",
+          "version": null,
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": null,
+          "alertedAt": null
+        },
+        {
+          "slug": "catatberkas",
+          "name": "CatatBerkas",
+          "status": "unreleased",
+          "version": null,
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": null,
+          "alertedAt": null
+        }
+      ],
+      "detail": {
+        "accountsTotal": 59,
+        "newAccounts": 6,
+        "organizationsTotal": 35,
+        "serverErrorRate": 0.0002,
+        "installs": 142,
+        "builds": [
+          {
+            "name": "Uji aplikasi",
+            "ok": false,
+            "at": "2026-12-29T12:05:00Z",
+            "url": null
+          },
+          {
+            "name": "Deploy server",
+            "ok": true,
+            "at": "2026-12-28T09:00:00Z",
+            "url": null
+          }
+        ],
+        "topCrashes": [
+          {
+            "title": "Kamera gagal dibuka saat absen",
+            "androidVersion": "9",
+            "appVersion": "0.3.0",
+            "people": 5
+          }
+        ],
+        "quotas": [
+          {
+            "key": "requests",
+            "used": 400000,
+            "limit": 10000000
+          },
+          {
+            "key": "photos",
+            "used": 8400000000,
+            "limit": 10000000000
+          },
+          {
+            "key": "database",
+            "used": 12000000,
+            "limit": 5000000000
+          }
+        ],
+        "reviews": {
+          "average": 4.6,
+          "count": 23,
+          "items": [
+            {
+              "stars": 5,
+              "text": "Bagus, absen jadi nggak ribet.",
+              "date": "2026-12-28",
+              "version": "0.3.0"
+            }
+          ]
+        }
+      },
+      "openAlerts": 3,
+      "sourcesOff": []
+    },
+    "empty": {
+      "generatedAt": "2026-12-29T12:40:00Z",
+      "days": 30,
+      "app": null,
+      "headline": {
+        "activeThisWeek": null,
+        "deltaFromLastWeek": null,
+        "accountsTotal": null
+      },
+      "line": [],
+      "events": [],
+      "apps": [
+        {
+          "slug": "catatkerja",
+          "name": "CatatKerja",
+          "status": "unknown",
+          "version": null,
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": null,
+          "alertedAt": null
+        },
+        {
+          "slug": "catatsaldo",
+          "name": "CatatSaldo",
+          "status": "unknown",
+          "version": null,
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": null,
+          "alertedAt": null
+        },
+        {
+          "slug": "pairdraw",
+          "name": "Pairdraw",
+          "status": "unknown",
+          "version": null,
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": null,
+          "alertedAt": null
+        },
+        {
+          "slug": "awet",
+          "name": "Awet",
+          "status": "unknown",
+          "version": null,
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": null,
+          "alertedAt": null
+        },
+        {
+          "slug": "catatberkas",
+          "name": "CatatBerkas",
+          "status": "unknown",
+          "version": null,
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": null,
+          "alertedAt": null
+        }
+      ],
+      "detail": null,
+      "openAlerts": 0,
+      "sourcesOff": []
+    },
+    "long": {
+      "generatedAt": "2026-12-29T12:40:00Z",
+      "days": 30,
+      "app": null,
+      "headline": {
+        "activeThisWeek": 128450,
+        "deltaFromLastWeek": -12300,
+        "accountsTotal": 1204000
+      },
+      "line": [
+        {
+          "date": "2026-11-30",
+          "value": 128000
+        },
+        {
+          "date": "2026-12-01",
+          "value": 128007
+        },
+        {
+          "date": "2026-12-02",
+          "value": 128003
+        },
+        {
+          "date": "2026-12-03",
+          "value": 128010
+        },
+        {
+          "date": "2026-12-04",
+          "value": 128006
+        },
+        {
+          "date": "2026-12-05",
+          "value": 128002
+        },
+        {
+          "date": "2026-12-06",
+          "value": 128000
+        },
+        {
+          "date": "2026-12-07",
+          "value": 128005
+        },
+        {
+          "date": "2026-12-08",
+          "value": 128001
+        },
+        {
+          "date": "2026-12-09",
+          "value": 128008
+        },
+        {
+          "date": "2026-12-10",
+          "value": 128004
+        },
+        {
+          "date": "2026-12-11",
+          "value": 128000
+        },
+        {
+          "date": "2026-12-12",
+          "value": 128007
+        },
+        {
+          "date": "2026-12-13",
+          "value": 127994
+        },
+        {
+          "date": "2026-12-14",
+          "value": 128010
+        },
+        {
+          "date": "2026-12-15",
+          "value": 128006
+        },
+        {
+          "date": "2026-12-16",
+          "value": 128002
+        },
+        {
+          "date": "2026-12-17",
+          "value": 128009
+        },
+        {
+          "date": "2026-12-18",
+          "value": 128005
+        },
+        {
+          "date": "2026-12-19",
+          "value": 128001
+        },
+        {
+          "date": "2026-12-20",
+          "value": 127999
+        },
+        {
+          "date": "2026-12-21",
+          "value": 128004
+        },
+        {
+          "date": "2026-12-22",
+          "value": 128000
+        },
+        {
+          "date": "2026-12-23",
+          "value": 128007
+        },
+        {
+          "date": "2026-12-24",
+          "value": 128003
+        },
+        {
+          "date": "2026-12-25",
+          "value": 128010
+        },
+        {
+          "date": "2026-12-26",
+          "value": 128006
+        },
+        {
+          "date": "2026-12-27",
+          "value": 127993
+        },
+        {
+          "date": "2026-12-28",
+          "value": 128009
+        },
+        {
+          "date": "2026-12-29",
+          "value": 128005
+        }
+      ],
+      "events": [
+        {
+          "id": "evt_down",
+          "app": "catatkerja",
+          "kind": "down",
+          "at": "2026-12-08T20:12:00Z",
+          "date": "2026-12-09",
+          "label": "Server mati"
+        },
+        {
+          "id": "evt_release",
+          "app": "catatkerja",
+          "kind": "release",
+          "at": "2026-12-16T03:00:00Z",
+          "date": "2026-12-16",
+          "label": "Rilis 0.3.0"
+        },
+        {
+          "id": "evt_build",
+          "app": "catatkerja",
+          "kind": "build_failed",
+          "at": "2026-12-29T12:05:00Z",
+          "date": "2026-12-29",
+          "label": "Build gagal"
+        }
+      ],
+      "apps": [
+        {
+          "slug": "catatkerja",
+          "name": "CatatKerja untuk CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "status": "up",
+          "version": "0.3.0",
+          "activeThisWeek": 41,
+          "bars": [
+            26,
+            33,
+            29,
+            36,
+            32,
+            28,
+            26,
+            31,
+            27,
+            34,
+            30,
+            26,
+            33,
+            20,
+            36,
+            32,
+            28,
+            35,
+            31,
+            27,
+            25,
+            30,
+            26,
+            33,
+            29,
+            36,
+            32,
+            19,
+            35,
+            31
+          ],
+          "crashRate": 0.004,
+          "responseMs": 212,
+          "rating": 4.6,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
+        },
+        {
+          "slug": "catatsaldo",
+          "name": "CatatSaldo untuk CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "status": "up",
+          "version": "0.1.0",
+          "activeThisWeek": 1,
+          "bars": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            1
+          ],
+          "crashRate": null,
+          "responseMs": 148,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
+        },
+        {
+          "slug": "pairdraw",
+          "name": "Pairdraw untuk CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "status": "up",
+          "version": "0.22.5",
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": 5,
+          "downloads": 64,
+          "checkedAt": "2026-12-29T12:40:00Z",
+          "alertedAt": null
+        },
+        {
+          "slug": "awet",
+          "name": "Awet untuk CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "status": "unreleased",
+          "version": null,
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": null,
+          "alertedAt": null
+        },
+        {
+          "slug": "catatberkas",
+          "name": "CatatBerkas untuk CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "status": "unreleased",
+          "version": null,
+          "activeThisWeek": null,
+          "bars": [],
+          "crashRate": null,
+          "responseMs": null,
+          "rating": null,
+          "stars": null,
+          "downloads": null,
+          "checkedAt": null,
+          "alertedAt": null
+        }
+      ],
+      "detail": null,
+      "openAlerts": 120,
+      "sourcesOff": []
+    },
+    "error": {
+      "error": {
+        "code": "internal",
+        "message": "Ada yang rusak di server. Coba lagi."
+      }
+    }
+  },
+  "listStories": {
+    "normal": {
+      "items": [
+        {
+          "id": "sty_1",
+          "text": "Toko bangunan, 3 cabang. Butuh stok yang nyambung antar cabang.",
+          "name": "Rina Lestari",
+          "contact": "rina@contoh.id",
+          "state": "new",
+          "createdAt": "2026-12-29T07:20:00Z"
+        },
+        {
+          "id": "sty_2",
+          "text": "Klinik gigi, mau booking online sama pengingat WA.",
+          "name": "Andi Wijaya",
+          "contact": "0812 0000 0000",
+          "state": "read",
+          "createdAt": "2026-12-28T04:00:00Z"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 2,
+      "newCount": 1
+    },
+    "empty": {
+      "items": [],
+      "page": 1,
+      "pageSize": 20,
+      "total": 0,
+      "newCount": 0
+    },
+    "long": {
+      "items": [
+        {
+          "id": "sty_1",
+          "text": "Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. Aplikasi stok yang nyambung. ",
+          "name": "Siti Nurhaliza Rahmawati Putri Kusumaningtyas Wulandari",
+          "contact": "rina@contoh.id",
+          "state": "new",
+          "createdAt": "2026-12-29T07:20:00Z"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 2,
+      "newCount": 1
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Sesi kamu habis. Masuk lagi."
+      }
+    }
+  },
+  "getStory": {
+    "normal": {
+      "id": "sty_1",
+      "text": "Toko bangunan, 3 cabang. Butuh stok yang nyambung antar cabang.",
+      "name": "Rina Lestari",
+      "contact": "rina@contoh.id",
+      "state": "new",
+      "createdAt": "2026-12-29T07:20:00Z"
+    },
+    "error": {
+      "error": {
+        "code": "not_found",
+        "message": "Cerita ini sudah dihapus."
+      }
+    }
+  },
+  "updateStory": {
+    "normal": {
+      "id": "sty_1",
+      "text": "Toko bangunan, 3 cabang. Butuh stok yang nyambung antar cabang.",
+      "name": "Rina Lestari",
+      "contact": "rina@contoh.id",
+      "state": "answered",
+      "createdAt": "2026-12-29T07:20:00Z"
+    },
+    "error": {
+      "error": {
+        "code": "not_found",
+        "message": "Cerita ini sudah dihapus."
+      }
+    }
+  },
+  "deleteStory": {
+    "normal": {
+      "ok": true
+    },
+    "error": {
+      "error": {
+        "code": "not_found",
+        "message": "Cerita ini sudah dihapus."
+      }
+    }
+  },
+  "getSite": {
+    "normal": {
+      "draft": {
+        "apps": [
+          {
+            "slug": "catatkerja",
+            "order": 0,
+            "status": "shown",
+            "title": {
+              "id": "CatatKerja",
+              "en": "CatatKerja"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "catatsaldo",
+            "order": 1,
+            "status": "soon",
+            "title": {
+              "id": "Satu bola, satu transaksi",
+              "en": "Satu bola, satu transaksi"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "catatberkas",
+            "order": 2,
+            "status": "building",
+            "title": {
+              "id": "CatatBerkas",
+              "en": "CatatBerkas"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "pairdraw",
+            "order": 3,
+            "status": "shown",
+            "title": {
+              "id": "Pairdraw",
+              "en": "Pairdraw"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "awet",
+            "order": 4,
+            "status": "soon",
+            "title": {
+              "id": "Awet",
+              "en": "Awet"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          }
+        ]
+      },
+      "published": {
+        "version": 4,
+        "publishedAt": "2026-12-27T10:00:00Z",
+        "apps": [
+          {
+            "slug": "catatkerja",
+            "order": 0,
+            "status": "shown",
+            "title": {
+              "id": "CatatKerja",
+              "en": "CatatKerja"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "catatsaldo",
+            "order": 1,
+            "status": "soon",
+            "title": {
+              "id": "Satu bola, satu transaksi",
+              "en": "Satu bola, satu transaksi"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "catatberkas",
+            "order": 2,
+            "status": "building",
+            "title": {
+              "id": "CatatBerkas",
+              "en": "CatatBerkas"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "pairdraw",
+            "order": 3,
+            "status": "shown",
+            "title": {
+              "id": "Pairdraw",
+              "en": "Pairdraw"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "awet",
+            "order": 4,
+            "status": "soon",
+            "title": {
+              "id": "Awet",
+              "en": "Awet"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          }
+        ],
+        "contacts": {
+          "instagram": "badry.labs",
+          "whatsapp": "6281200000000"
+        },
+        "changes": [
+          {
+            "date": "2026-11-30",
+            "value": 8
+          },
+          {
+            "date": "2026-12-01",
+            "value": 15
+          },
+          {
+            "date": "2026-12-02",
+            "value": 11
+          },
+          {
+            "date": "2026-12-03",
+            "value": 18
+          },
+          {
+            "date": "2026-12-04",
+            "value": 14
+          },
+          {
+            "date": "2026-12-05",
+            "value": 10
+          },
+          {
+            "date": "2026-12-06",
+            "value": 8
+          },
+          {
+            "date": "2026-12-07",
+            "value": 13
+          },
+          {
+            "date": "2026-12-08",
+            "value": 9
+          },
+          {
+            "date": "2026-12-09",
+            "value": 16
+          },
+          {
+            "date": "2026-12-10",
+            "value": 12
+          },
+          {
+            "date": "2026-12-11",
+            "value": 8
+          },
+          {
+            "date": "2026-12-12",
+            "value": 15
+          },
+          {
+            "date": "2026-12-13",
+            "value": 2
+          },
+          {
+            "date": "2026-12-14",
+            "value": 18
+          },
+          {
+            "date": "2026-12-15",
+            "value": 14
+          },
+          {
+            "date": "2026-12-16",
+            "value": 10
+          },
+          {
+            "date": "2026-12-17",
+            "value": 17
+          },
+          {
+            "date": "2026-12-18",
+            "value": 13
+          },
+          {
+            "date": "2026-12-19",
+            "value": 9
+          },
+          {
+            "date": "2026-12-20",
+            "value": 7
+          },
+          {
+            "date": "2026-12-21",
+            "value": 12
+          },
+          {
+            "date": "2026-12-22",
+            "value": 8
+          },
+          {
+            "date": "2026-12-23",
+            "value": 15
+          },
+          {
+            "date": "2026-12-24",
+            "value": 11
+          },
+          {
+            "date": "2026-12-25",
+            "value": 18
+          },
+          {
+            "date": "2026-12-26",
+            "value": 14
+          },
+          {
+            "date": "2026-12-27",
+            "value": 1
+          },
+          {
+            "date": "2026-12-28",
+            "value": 17
+          },
+          {
+            "date": "2026-12-29",
+            "value": 13
+          }
+        ]
+      },
+      "previousVersion": 3,
+      "hasChanges": false,
+      "openAlerts": 3,
+      "visits": {
+        "thisWeek": 318,
+        "deltaFromLastWeek": 41,
+        "line": [
+          {
+            "date": "2026-11-30",
+            "value": 40
+          },
+          {
+            "date": "2026-12-01",
+            "value": 47
+          },
+          {
+            "date": "2026-12-02",
+            "value": 43
+          },
+          {
+            "date": "2026-12-03",
+            "value": 50
+          },
+          {
+            "date": "2026-12-04",
+            "value": 46
+          },
+          {
+            "date": "2026-12-05",
+            "value": 42
+          },
+          {
+            "date": "2026-12-06",
+            "value": 40
+          },
+          {
+            "date": "2026-12-07",
+            "value": 45
+          },
+          {
+            "date": "2026-12-08",
+            "value": 41
+          },
+          {
+            "date": "2026-12-09",
+            "value": 48
+          },
+          {
+            "date": "2026-12-10",
+            "value": 44
+          },
+          {
+            "date": "2026-12-11",
+            "value": 40
+          },
+          {
+            "date": "2026-12-12",
+            "value": 47
+          },
+          {
+            "date": "2026-12-13",
+            "value": 34
+          },
+          {
+            "date": "2026-12-14",
+            "value": 50
+          },
+          {
+            "date": "2026-12-15",
+            "value": 46
+          },
+          {
+            "date": "2026-12-16",
+            "value": 42
+          },
+          {
+            "date": "2026-12-17",
+            "value": 49
+          },
+          {
+            "date": "2026-12-18",
+            "value": 45
+          },
+          {
+            "date": "2026-12-19",
+            "value": 41
+          },
+          {
+            "date": "2026-12-20",
+            "value": 39
+          },
+          {
+            "date": "2026-12-21",
+            "value": 44
+          },
+          {
+            "date": "2026-12-22",
+            "value": 40
+          },
+          {
+            "date": "2026-12-23",
+            "value": 47
+          },
+          {
+            "date": "2026-12-24",
+            "value": 43
+          },
+          {
+            "date": "2026-12-25",
+            "value": 50
+          },
+          {
+            "date": "2026-12-26",
+            "value": 46
+          },
+          {
+            "date": "2026-12-27",
+            "value": 33
+          },
+          {
+            "date": "2026-12-28",
+            "value": 49
+          },
+          {
+            "date": "2026-12-29",
+            "value": 45
+          }
+        ],
+        "markers": [
+          {
+            "date": "2026-12-20",
+            "source": "instagram"
+          }
+        ],
+        "clicks": [
+          {
+            "app": "catatkerja",
+            "count": 96
+          },
+          {
+            "app": "pairdraw",
+            "count": 74
+          }
+        ]
+      }
+    },
+    "empty": {
+      "draft": {
+        "apps": []
+      },
+      "published": null,
+      "previousVersion": null,
+      "hasChanges": false,
+      "openAlerts": 0,
+      "visits": {
+        "thisWeek": 0,
+        "deltaFromLastWeek": 0,
+        "line": [],
+        "markers": [],
+        "clicks": []
+      }
+    },
+    "long": {
+      "draft": {
+        "apps": [
+          {
+            "slug": "catatkerja",
+            "order": 0,
+            "status": "shown",
+            "title": {
+              "id": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+              "en": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": "https://example.com/a/very/long/address/that/has/to/be/cut/somewhere?ref=badrylabs"
+          },
+          {
+            "slug": "catatsaldo",
+            "order": 1,
+            "status": "soon",
+            "title": {
+              "id": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+              "en": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": "https://example.com/a/very/long/address/that/has/to/be/cut/somewhere?ref=badrylabs"
+          },
+          {
+            "slug": "catatberkas",
+            "order": 2,
+            "status": "building",
+            "title": {
+              "id": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+              "en": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": "https://example.com/a/very/long/address/that/has/to/be/cut/somewhere?ref=badrylabs"
+          },
+          {
+            "slug": "pairdraw",
+            "order": 3,
+            "status": "shown",
+            "title": {
+              "id": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+              "en": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": "https://example.com/a/very/long/address/that/has/to/be/cut/somewhere?ref=badrylabs"
+          },
+          {
+            "slug": "awet",
+            "order": 4,
+            "status": "soon",
+            "title": {
+              "id": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+              "en": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": "https://example.com/a/very/long/address/that/has/to/be/cut/somewhere?ref=badrylabs"
+          }
+        ]
+      },
+      "published": {
+        "version": 4,
+        "publishedAt": "2026-12-27T10:00:00Z",
+        "apps": [
+          {
+            "slug": "catatkerja",
+            "order": 0,
+            "status": "shown",
+            "title": {
+              "id": "CatatKerja",
+              "en": "CatatKerja"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "catatsaldo",
+            "order": 1,
+            "status": "soon",
+            "title": {
+              "id": "Satu bola, satu transaksi",
+              "en": "Satu bola, satu transaksi"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "catatberkas",
+            "order": 2,
+            "status": "building",
+            "title": {
+              "id": "CatatBerkas",
+              "en": "CatatBerkas"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "pairdraw",
+            "order": 3,
+            "status": "shown",
+            "title": {
+              "id": "Pairdraw",
+              "en": "Pairdraw"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "awet",
+            "order": 4,
+            "status": "soon",
+            "title": {
+              "id": "Awet",
+              "en": "Awet"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          }
+        ],
+        "contacts": {
+          "instagram": "badry.labs",
+          "whatsapp": "6281200000000"
+        },
+        "changes": [
+          {
+            "date": "2026-11-30",
+            "value": 8
+          },
+          {
+            "date": "2026-12-01",
+            "value": 15
+          },
+          {
+            "date": "2026-12-02",
+            "value": 11
+          },
+          {
+            "date": "2026-12-03",
+            "value": 18
+          },
+          {
+            "date": "2026-12-04",
+            "value": 14
+          },
+          {
+            "date": "2026-12-05",
+            "value": 10
+          },
+          {
+            "date": "2026-12-06",
+            "value": 8
+          },
+          {
+            "date": "2026-12-07",
+            "value": 13
+          },
+          {
+            "date": "2026-12-08",
+            "value": 9
+          },
+          {
+            "date": "2026-12-09",
+            "value": 16
+          },
+          {
+            "date": "2026-12-10",
+            "value": 12
+          },
+          {
+            "date": "2026-12-11",
+            "value": 8
+          },
+          {
+            "date": "2026-12-12",
+            "value": 15
+          },
+          {
+            "date": "2026-12-13",
+            "value": 2
+          },
+          {
+            "date": "2026-12-14",
+            "value": 18
+          },
+          {
+            "date": "2026-12-15",
+            "value": 14
+          },
+          {
+            "date": "2026-12-16",
+            "value": 10
+          },
+          {
+            "date": "2026-12-17",
+            "value": 17
+          },
+          {
+            "date": "2026-12-18",
+            "value": 13
+          },
+          {
+            "date": "2026-12-19",
+            "value": 9
+          },
+          {
+            "date": "2026-12-20",
+            "value": 7
+          },
+          {
+            "date": "2026-12-21",
+            "value": 12
+          },
+          {
+            "date": "2026-12-22",
+            "value": 8
+          },
+          {
+            "date": "2026-12-23",
+            "value": 15
+          },
+          {
+            "date": "2026-12-24",
+            "value": 11
+          },
+          {
+            "date": "2026-12-25",
+            "value": 18
+          },
+          {
+            "date": "2026-12-26",
+            "value": 14
+          },
+          {
+            "date": "2026-12-27",
+            "value": 1
+          },
+          {
+            "date": "2026-12-28",
+            "value": 17
+          },
+          {
+            "date": "2026-12-29",
+            "value": 13
+          }
+        ]
+      },
+      "previousVersion": 3,
+      "hasChanges": true,
+      "openAlerts": 3,
+      "visits": {
+        "thisWeek": 318,
+        "deltaFromLastWeek": 41,
+        "line": [
+          {
+            "date": "2026-11-30",
+            "value": 40
+          },
+          {
+            "date": "2026-12-01",
+            "value": 47
+          },
+          {
+            "date": "2026-12-02",
+            "value": 43
+          },
+          {
+            "date": "2026-12-03",
+            "value": 50
+          },
+          {
+            "date": "2026-12-04",
+            "value": 46
+          },
+          {
+            "date": "2026-12-05",
+            "value": 42
+          },
+          {
+            "date": "2026-12-06",
+            "value": 40
+          },
+          {
+            "date": "2026-12-07",
+            "value": 45
+          },
+          {
+            "date": "2026-12-08",
+            "value": 41
+          },
+          {
+            "date": "2026-12-09",
+            "value": 48
+          },
+          {
+            "date": "2026-12-10",
+            "value": 44
+          },
+          {
+            "date": "2026-12-11",
+            "value": 40
+          },
+          {
+            "date": "2026-12-12",
+            "value": 47
+          },
+          {
+            "date": "2026-12-13",
+            "value": 34
+          },
+          {
+            "date": "2026-12-14",
+            "value": 50
+          },
+          {
+            "date": "2026-12-15",
+            "value": 46
+          },
+          {
+            "date": "2026-12-16",
+            "value": 42
+          },
+          {
+            "date": "2026-12-17",
+            "value": 49
+          },
+          {
+            "date": "2026-12-18",
+            "value": 45
+          },
+          {
+            "date": "2026-12-19",
+            "value": 41
+          },
+          {
+            "date": "2026-12-20",
+            "value": 39
+          },
+          {
+            "date": "2026-12-21",
+            "value": 44
+          },
+          {
+            "date": "2026-12-22",
+            "value": 40
+          },
+          {
+            "date": "2026-12-23",
+            "value": 47
+          },
+          {
+            "date": "2026-12-24",
+            "value": 43
+          },
+          {
+            "date": "2026-12-25",
+            "value": 50
+          },
+          {
+            "date": "2026-12-26",
+            "value": 46
+          },
+          {
+            "date": "2026-12-27",
+            "value": 33
+          },
+          {
+            "date": "2026-12-28",
+            "value": 49
+          },
+          {
+            "date": "2026-12-29",
+            "value": 45
+          }
+        ],
+        "markers": [
+          {
+            "date": "2026-12-20",
+            "source": "instagram"
+          }
+        ],
+        "clicks": [
+          {
+            "app": "catatkerja",
+            "count": 96
+          },
+          {
+            "app": "pairdraw",
+            "count": 74
+          }
+        ]
+      }
+    },
+    "error": {
+      "error": {
+        "code": "internal",
+        "message": "Ada yang rusak di server. Coba lagi."
+      }
+    }
+  },
+  "saveSite": {
+    "normal": {
+      "draft": {
+        "apps": [
+          {
+            "slug": "catatkerja",
+            "order": 0,
+            "status": "shown",
+            "title": {
+              "id": "CatatKerja",
+              "en": "CatatKerja"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "catatsaldo",
+            "order": 1,
+            "status": "soon",
+            "title": {
+              "id": "Satu bola, satu transaksi",
+              "en": "Satu bola, satu transaksi"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "catatberkas",
+            "order": 2,
+            "status": "building",
+            "title": {
+              "id": "CatatBerkas",
+              "en": "CatatBerkas"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "pairdraw",
+            "order": 3,
+            "status": "shown",
+            "title": {
+              "id": "Pairdraw",
+              "en": "Pairdraw"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "awet",
+            "order": 4,
+            "status": "soon",
+            "title": {
+              "id": "Awet",
+              "en": "Awet"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          }
+        ]
+      },
+      "published": {
+        "version": 4,
+        "publishedAt": "2026-12-27T10:00:00Z",
+        "apps": [
+          {
+            "slug": "catatkerja",
+            "order": 0,
+            "status": "shown",
+            "title": {
+              "id": "CatatKerja",
+              "en": "CatatKerja"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "catatsaldo",
+            "order": 1,
+            "status": "soon",
+            "title": {
+              "id": "Satu bola, satu transaksi",
+              "en": "Satu bola, satu transaksi"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "catatberkas",
+            "order": 2,
+            "status": "building",
+            "title": {
+              "id": "CatatBerkas",
+              "en": "CatatBerkas"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "pairdraw",
+            "order": 3,
+            "status": "shown",
+            "title": {
+              "id": "Pairdraw",
+              "en": "Pairdraw"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          },
+          {
+            "slug": "awet",
+            "order": 4,
+            "status": "soon",
+            "title": {
+              "id": "Awet",
+              "en": "Awet"
+            },
+            "button": {
+              "id": "Segera",
+              "en": "Coming soon"
+            },
+            "link": null
+          }
+        ],
+        "contacts": {
+          "instagram": "badry.labs",
+          "whatsapp": "6281200000000"
+        },
+        "changes": [
+          {
+            "date": "2026-11-30",
+            "value": 8
+          },
+          {
+            "date": "2026-12-01",
+            "value": 15
+          },
+          {
+            "date": "2026-12-02",
+            "value": 11
+          },
+          {
+            "date": "2026-12-03",
+            "value": 18
+          },
+          {
+            "date": "2026-12-04",
+            "value": 14
+          },
+          {
+            "date": "2026-12-05",
+            "value": 10
+          },
+          {
+            "date": "2026-12-06",
+            "value": 8
+          },
+          {
+            "date": "2026-12-07",
+            "value": 13
+          },
+          {
+            "date": "2026-12-08",
+            "value": 9
+          },
+          {
+            "date": "2026-12-09",
+            "value": 16
+          },
+          {
+            "date": "2026-12-10",
+            "value": 12
+          },
+          {
+            "date": "2026-12-11",
+            "value": 8
+          },
+          {
+            "date": "2026-12-12",
+            "value": 15
+          },
+          {
+            "date": "2026-12-13",
+            "value": 2
+          },
+          {
+            "date": "2026-12-14",
+            "value": 18
+          },
+          {
+            "date": "2026-12-15",
+            "value": 14
+          },
+          {
+            "date": "2026-12-16",
+            "value": 10
+          },
+          {
+            "date": "2026-12-17",
+            "value": 17
+          },
+          {
+            "date": "2026-12-18",
+            "value": 13
+          },
+          {
+            "date": "2026-12-19",
+            "value": 9
+          },
+          {
+            "date": "2026-12-20",
+            "value": 7
+          },
+          {
+            "date": "2026-12-21",
+            "value": 12
+          },
+          {
+            "date": "2026-12-22",
+            "value": 8
+          },
+          {
+            "date": "2026-12-23",
+            "value": 15
+          },
+          {
+            "date": "2026-12-24",
+            "value": 11
+          },
+          {
+            "date": "2026-12-25",
+            "value": 18
+          },
+          {
+            "date": "2026-12-26",
+            "value": 14
+          },
+          {
+            "date": "2026-12-27",
+            "value": 1
+          },
+          {
+            "date": "2026-12-28",
+            "value": 17
+          },
+          {
+            "date": "2026-12-29",
+            "value": 13
+          }
+        ]
+      },
+      "previousVersion": 3,
+      "hasChanges": true,
+      "openAlerts": 3,
+      "visits": {
+        "thisWeek": 318,
+        "deltaFromLastWeek": 41,
+        "line": [
+          {
+            "date": "2026-11-30",
+            "value": 40
+          },
+          {
+            "date": "2026-12-01",
+            "value": 47
+          },
+          {
+            "date": "2026-12-02",
+            "value": 43
+          },
+          {
+            "date": "2026-12-03",
+            "value": 50
+          },
+          {
+            "date": "2026-12-04",
+            "value": 46
+          },
+          {
+            "date": "2026-12-05",
+            "value": 42
+          },
+          {
+            "date": "2026-12-06",
+            "value": 40
+          },
+          {
+            "date": "2026-12-07",
+            "value": 45
+          },
+          {
+            "date": "2026-12-08",
+            "value": 41
+          },
+          {
+            "date": "2026-12-09",
+            "value": 48
+          },
+          {
+            "date": "2026-12-10",
+            "value": 44
+          },
+          {
+            "date": "2026-12-11",
+            "value": 40
+          },
+          {
+            "date": "2026-12-12",
+            "value": 47
+          },
+          {
+            "date": "2026-12-13",
+            "value": 34
+          },
+          {
+            "date": "2026-12-14",
+            "value": 50
+          },
+          {
+            "date": "2026-12-15",
+            "value": 46
+          },
+          {
+            "date": "2026-12-16",
+            "value": 42
+          },
+          {
+            "date": "2026-12-17",
+            "value": 49
+          },
+          {
+            "date": "2026-12-18",
+            "value": 45
+          },
+          {
+            "date": "2026-12-19",
+            "value": 41
+          },
+          {
+            "date": "2026-12-20",
+            "value": 39
+          },
+          {
+            "date": "2026-12-21",
+            "value": 44
+          },
+          {
+            "date": "2026-12-22",
+            "value": 40
+          },
+          {
+            "date": "2026-12-23",
+            "value": 47
+          },
+          {
+            "date": "2026-12-24",
+            "value": 43
+          },
+          {
+            "date": "2026-12-25",
+            "value": 50
+          },
+          {
+            "date": "2026-12-26",
+            "value": 46
+          },
+          {
+            "date": "2026-12-27",
+            "value": 33
+          },
+          {
+            "date": "2026-12-28",
+            "value": 49
+          },
+          {
+            "date": "2026-12-29",
+            "value": 45
+          }
+        ],
+        "markers": [
+          {
+            "date": "2026-12-20",
+            "source": "instagram"
+          }
+        ],
+        "clicks": [
+          {
+            "app": "catatkerja",
+            "count": 96
+          },
+          {
+            "app": "pairdraw",
+            "count": 74
+          }
+        ]
+      }
+    },
+    "error": {
+      "error": {
+        "code": "invalid_request",
+        "message": "Tautannya harus diawali https://",
+        "field": "apps.0.link"
+      }
+    }
+  },
+  "publishSite": {
+    "normal": {
+      "version": 4,
+      "publishedAt": "2026-12-27T10:00:00Z",
+      "apps": [
+        {
+          "slug": "catatkerja",
+          "order": 0,
+          "status": "shown",
+          "title": {
+            "id": "CatatKerja",
+            "en": "CatatKerja"
+          },
+          "button": {
+            "id": "Segera",
+            "en": "Coming soon"
+          },
+          "link": null
+        },
+        {
+          "slug": "catatsaldo",
+          "order": 1,
+          "status": "soon",
+          "title": {
+            "id": "Satu bola, satu transaksi",
+            "en": "Satu bola, satu transaksi"
+          },
+          "button": {
+            "id": "Segera",
+            "en": "Coming soon"
+          },
+          "link": null
+        },
+        {
+          "slug": "catatberkas",
+          "order": 2,
+          "status": "building",
+          "title": {
+            "id": "CatatBerkas",
+            "en": "CatatBerkas"
+          },
+          "button": {
+            "id": "Segera",
+            "en": "Coming soon"
+          },
+          "link": null
+        },
+        {
+          "slug": "pairdraw",
+          "order": 3,
+          "status": "shown",
+          "title": {
+            "id": "Pairdraw",
+            "en": "Pairdraw"
+          },
+          "button": {
+            "id": "Segera",
+            "en": "Coming soon"
+          },
+          "link": null
+        },
+        {
+          "slug": "awet",
+          "order": 4,
+          "status": "soon",
+          "title": {
+            "id": "Awet",
+            "en": "Awet"
+          },
+          "button": {
+            "id": "Segera",
+            "en": "Coming soon"
+          },
+          "link": null
+        }
+      ],
+      "contacts": {
+        "instagram": "badry.labs",
+        "whatsapp": "6281200000000"
+      },
+      "changes": [
+        {
+          "date": "2026-11-30",
+          "value": 8
+        },
+        {
+          "date": "2026-12-01",
+          "value": 15
+        },
+        {
+          "date": "2026-12-02",
+          "value": 11
+        },
+        {
+          "date": "2026-12-03",
+          "value": 18
+        },
+        {
+          "date": "2026-12-04",
+          "value": 14
+        },
+        {
+          "date": "2026-12-05",
+          "value": 10
+        },
+        {
+          "date": "2026-12-06",
+          "value": 8
+        },
+        {
+          "date": "2026-12-07",
+          "value": 13
+        },
+        {
+          "date": "2026-12-08",
+          "value": 9
+        },
+        {
+          "date": "2026-12-09",
+          "value": 16
+        },
+        {
+          "date": "2026-12-10",
+          "value": 12
+        },
+        {
+          "date": "2026-12-11",
+          "value": 8
+        },
+        {
+          "date": "2026-12-12",
+          "value": 15
+        },
+        {
+          "date": "2026-12-13",
+          "value": 2
+        },
+        {
+          "date": "2026-12-14",
+          "value": 18
+        },
+        {
+          "date": "2026-12-15",
+          "value": 14
+        },
+        {
+          "date": "2026-12-16",
+          "value": 10
+        },
+        {
+          "date": "2026-12-17",
+          "value": 17
+        },
+        {
+          "date": "2026-12-18",
+          "value": 13
+        },
+        {
+          "date": "2026-12-19",
+          "value": 9
+        },
+        {
+          "date": "2026-12-20",
+          "value": 7
+        },
+        {
+          "date": "2026-12-21",
+          "value": 12
+        },
+        {
+          "date": "2026-12-22",
+          "value": 8
+        },
+        {
+          "date": "2026-12-23",
+          "value": 15
+        },
+        {
+          "date": "2026-12-24",
+          "value": 11
+        },
+        {
+          "date": "2026-12-25",
+          "value": 18
+        },
+        {
+          "date": "2026-12-26",
+          "value": 14
+        },
+        {
+          "date": "2026-12-27",
+          "value": 1
+        },
+        {
+          "date": "2026-12-28",
+          "value": 17
+        },
+        {
+          "date": "2026-12-29",
+          "value": 13
+        }
+      ]
+    },
+    "error": {
+      "error": {
+        "code": "internal",
+        "message": "Ada yang rusak di server. Coba lagi."
+      }
+    }
+  },
+  "revertSite": {
+    "normal": {
+      "version": 4,
+      "publishedAt": "2026-12-27T10:00:00Z",
+      "apps": [
+        {
+          "slug": "catatkerja",
+          "order": 0,
+          "status": "shown",
+          "title": {
+            "id": "CatatKerja",
+            "en": "CatatKerja"
+          },
+          "button": {
+            "id": "Segera",
+            "en": "Coming soon"
+          },
+          "link": null
+        },
+        {
+          "slug": "catatsaldo",
+          "order": 1,
+          "status": "soon",
+          "title": {
+            "id": "Satu bola, satu transaksi",
+            "en": "Satu bola, satu transaksi"
+          },
+          "button": {
+            "id": "Segera",
+            "en": "Coming soon"
+          },
+          "link": null
+        },
+        {
+          "slug": "catatberkas",
+          "order": 2,
+          "status": "building",
+          "title": {
+            "id": "CatatBerkas",
+            "en": "CatatBerkas"
+          },
+          "button": {
+            "id": "Segera",
+            "en": "Coming soon"
+          },
+          "link": null
+        },
+        {
+          "slug": "pairdraw",
+          "order": 3,
+          "status": "shown",
+          "title": {
+            "id": "Pairdraw",
+            "en": "Pairdraw"
+          },
+          "button": {
+            "id": "Segera",
+            "en": "Coming soon"
+          },
+          "link": null
+        },
+        {
+          "slug": "awet",
+          "order": 4,
+          "status": "soon",
+          "title": {
+            "id": "Awet",
+            "en": "Awet"
+          },
+          "button": {
+            "id": "Segera",
+            "en": "Coming soon"
+          },
+          "link": null
+        }
+      ],
+      "contacts": {
+        "instagram": "badry.labs",
+        "whatsapp": "6281200000000"
+      },
+      "changes": [
+        {
+          "date": "2026-11-30",
+          "value": 8
+        },
+        {
+          "date": "2026-12-01",
+          "value": 15
+        },
+        {
+          "date": "2026-12-02",
+          "value": 11
+        },
+        {
+          "date": "2026-12-03",
+          "value": 18
+        },
+        {
+          "date": "2026-12-04",
+          "value": 14
+        },
+        {
+          "date": "2026-12-05",
+          "value": 10
+        },
+        {
+          "date": "2026-12-06",
+          "value": 8
+        },
+        {
+          "date": "2026-12-07",
+          "value": 13
+        },
+        {
+          "date": "2026-12-08",
+          "value": 9
+        },
+        {
+          "date": "2026-12-09",
+          "value": 16
+        },
+        {
+          "date": "2026-12-10",
+          "value": 12
+        },
+        {
+          "date": "2026-12-11",
+          "value": 8
+        },
+        {
+          "date": "2026-12-12",
+          "value": 15
+        },
+        {
+          "date": "2026-12-13",
+          "value": 2
+        },
+        {
+          "date": "2026-12-14",
+          "value": 18
+        },
+        {
+          "date": "2026-12-15",
+          "value": 14
+        },
+        {
+          "date": "2026-12-16",
+          "value": 10
+        },
+        {
+          "date": "2026-12-17",
+          "value": 17
+        },
+        {
+          "date": "2026-12-18",
+          "value": 13
+        },
+        {
+          "date": "2026-12-19",
+          "value": 9
+        },
+        {
+          "date": "2026-12-20",
+          "value": 7
+        },
+        {
+          "date": "2026-12-21",
+          "value": 12
+        },
+        {
+          "date": "2026-12-22",
+          "value": 8
+        },
+        {
+          "date": "2026-12-23",
+          "value": 15
+        },
+        {
+          "date": "2026-12-24",
+          "value": 11
+        },
+        {
+          "date": "2026-12-25",
+          "value": 18
+        },
+        {
+          "date": "2026-12-26",
+          "value": 14
+        },
+        {
+          "date": "2026-12-27",
+          "value": 1
+        },
+        {
+          "date": "2026-12-28",
+          "value": 17
+        },
+        {
+          "date": "2026-12-29",
+          "value": 13
+        }
+      ]
+    },
+    "error": {
+      "error": {
+        "code": "conflict",
+        "message": "Belum ada versi sebelumnya."
+      }
+    }
+  },
+  "getAlerts": {
+    "normal": {
+      "open": [
+        {
+          "id": "alr_1",
+          "key": "quota:catatkerja:photos",
+          "kind": "quota",
+          "level": "danger",
+          "app": "catatkerja",
+          "title": "Tempat foto terisi 84%",
+          "detail": "8,4 dari 10 GB",
+          "openedAt": "2026-12-29T01:00:00Z",
+          "closedAt": null
+        }
+      ],
+      "closed": [
+        {
+          "id": "alr_0",
+          "key": "down:catatkerja",
+          "kind": "server_down",
+          "level": "info",
+          "app": "catatkerja",
+          "title": "Server hidup lagi",
+          "detail": "Mati 6 menit",
+          "openedAt": "2026-12-08T20:12:00Z",
+          "closedAt": "2026-12-08T20:18:00Z"
+        }
+      ]
+    },
+    "empty": {
+      "open": [],
+      "closed": []
+    },
+    "long": {
+      "open": [
+        {
+          "id": "alr_1",
+          "key": "quota:catatkerja:photos",
+          "kind": "quota",
+          "level": "danger",
+          "app": "catatkerja",
+          "title": "Tempat foto CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa hampir penuh",
+          "detail": "8,4 dari 10 GB",
+          "openedAt": "2026-12-29T01:00:00Z",
+          "closedAt": null
+        }
+      ],
+      "closed": []
+    },
+    "error": {
+      "error": {
+        "code": "internal",
+        "message": "Ada yang rusak di server. Coba lagi."
+      }
+    }
+  },
+  "getHistory": {
+    "normal": {
+      "items": [
+        {
+          "id": "aud_1",
+          "source": "audit",
+          "at": "2026-12-29T02:00:00Z",
+          "actor": "owner",
+          "action": "settings.save",
+          "app": null,
+          "target": null,
+          "result": "ok",
+          "label": null
+        },
+        {
+          "id": "evt_down",
+          "source": "event",
+          "at": "2026-12-08T20:12:00Z",
+          "actor": "system",
+          "action": "down",
+          "app": "catatkerja",
+          "target": null,
+          "result": null,
+          "label": "Server mati"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 2,
+      "thisMonth": 2,
+      "openAlerts": 3
+    },
+    "empty": {
+      "items": [],
+      "page": 1,
+      "pageSize": 20,
+      "total": 0,
+      "thisMonth": 0,
+      "openAlerts": 0
+    },
+    "long": {
+      "items": [
+        {
+          "id": "aud_1",
+          "source": "audit",
+          "at": "2026-12-29T02:00:00Z",
+          "actor": "owner",
+          "action": "organization.freeze",
+          "app": null,
+          "target": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "result": "ok",
+          "label": null
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 12480,
+      "thisMonth": 1204,
+      "openAlerts": 3
+    },
+    "announcements": {
+      "items": [
+        {
+          "id": "aud_1",
+          "source": "audit",
+          "at": "2026-12-29T02:00:00Z",
+          "actor": "owner",
+          "action": "announcement.send",
+          "app": "catatkerja",
+          "target": null,
+          "result": "ok",
+          "label": null,
+          "announcement": {
+            "title": "Versi 0.3.0 sudah bisa diunduh",
+            "recipients": 57
+          }
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 1,
+      "thisMonth": 1,
+      "openAlerts": 3
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Sesi kamu habis. Masuk lagi."
+      }
+    }
+  },
+  "getSettings": {
+    "normal": {
+      "notifications": {
+        "serverDown": true,
+        "errorsUp": true,
+        "quota": true,
+        "lowReview": false,
+        "newStory": true,
+        "quietHours": {
+          "from": "22:00",
+          "to": "06:00"
+        }
+      },
+      "contacts": {
+        "instagram": "badry.labs",
+        "whatsapp": "6281200000000"
+      },
+      "telegramConnected": true,
+      "apps": [
+        {
+          "slug": "catatkerja",
+          "status": "up",
+          "checkedAt": "2026-12-29T02:55:00Z"
+        },
+        {
+          "slug": "catatsaldo",
+          "status": "up",
+          "checkedAt": "2026-12-29T02:55:00Z"
+        },
+        {
+          "slug": "pairdraw",
+          "status": "up",
+          "checkedAt": "2026-12-29T02:00:00Z"
+        },
+        {
+          "slug": "awet",
+          "status": "unreleased",
+          "checkedAt": null
+        },
+        {
+          "slug": "catatberkas",
+          "status": "unreleased",
+          "checkedAt": null
+        }
+      ],
+      "security": {
+        "totpEnabled": true,
+        "recoveryCodesLeft": 8,
+        "devices": 2
+      },
+      "openAlerts": 3
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Sesi kamu habis. Masuk lagi."
+      }
+    }
+  },
+  "saveSettings": {
+    "normal": {
+      "notifications": {
+        "serverDown": true,
+        "errorsUp": true,
+        "quota": true,
+        "lowReview": false,
+        "newStory": true,
+        "quietHours": {
+          "from": "22:00",
+          "to": "06:00"
+        }
+      },
+      "contacts": {
+        "instagram": "badry.labs",
+        "whatsapp": "6281200000000"
+      },
+      "telegramConnected": true,
+      "apps": [
+        {
+          "slug": "catatkerja",
+          "status": "up",
+          "checkedAt": "2026-12-29T02:55:00Z"
+        },
+        {
+          "slug": "catatsaldo",
+          "status": "up",
+          "checkedAt": "2026-12-29T02:55:00Z"
+        },
+        {
+          "slug": "pairdraw",
+          "status": "up",
+          "checkedAt": "2026-12-29T02:00:00Z"
+        },
+        {
+          "slug": "awet",
+          "status": "unreleased",
+          "checkedAt": null
+        },
+        {
+          "slug": "catatberkas",
+          "status": "unreleased",
+          "checkedAt": null
+        }
+      ],
+      "security": {
+        "totpEnabled": true,
+        "recoveryCodesLeft": 8,
+        "devices": 2
+      },
+      "openAlerts": 3
+    },
+    "error": {
+      "error": {
+        "code": "invalid_request",
+        "message": "Nomor WhatsApp pakai kode negara.",
+        "field": "contacts.whatsapp"
+      }
+    }
+  },
+  "addDevice": {
+    "normal": {
+      "ok": true
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Sesi kamu habis. Masuk lagi."
+      }
+    }
+  },
+  "removeDevice": {
+    "normal": {
+      "ok": true
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Sesi kamu habis. Masuk lagi."
+      }
+    }
+  },
+  "listSessions": {
+    "normal": {
+      "items": [
+        {
+          "id": "ses_1",
+          "current": true,
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15",
+          "signedInAt": "2026-12-20T02:00:00Z",
+          "lastSeenAt": "2026-12-29T01:12:00Z",
+          "expiresAt": "2027-01-28T01:12:00Z"
+        },
+        {
+          "id": "ses_2",
+          "current": false,
+          "userAgent": "badrylabs-hq/1.0",
+          "signedInAt": "2026-12-20T02:00:00Z",
+          "lastSeenAt": "2026-12-29T01:12:00Z",
+          "expiresAt": "2027-01-28T01:12:00Z"
+        }
+      ]
+    },
+    "empty": {
+      "items": []
+    },
+    "long": {
+      "items": [
+        {
+          "id": "ses_1",
+          "current": true,
+          "userAgent": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya SentosaCV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya SentosaCV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya SentosaCV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "signedInAt": "2026-12-20T02:00:00Z",
+          "lastSeenAt": "2026-12-29T01:12:00Z",
+          "expiresAt": "2027-01-28T01:12:00Z"
+        }
+      ]
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Sesi kamu habis. Masuk lagi."
+      }
+    }
+  },
+  "signOutSession": {
+    "normal": {
+      "ok": true
+    },
+    "error": {
+      "error": {
+        "code": "not_found",
+        "message": "Perangkat ini sudah keluar."
+      }
+    }
+  },
+  "signOutAll": {
+    "normal": {
+      "ok": true
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Sesi kamu habis. Masuk lagi."
+      }
+    }
+  },
+  "getSecurity": {
+    "normal": {
+      "totpEnabled": true,
+      "recoveryCodesLeft": 8
+    },
+    "empty": {
+      "totpEnabled": true,
+      "recoveryCodesLeft": 0
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Sesi kamu habis. Masuk lagi."
+      }
+    }
+  },
+  "changePassword": {
+    "normal": {
+      "ok": true
+    },
+    "error": {
+      "error": {
+        "code": "forbidden",
+        "message": "Kata sandinya salah.",
+        "field": "currentPassword"
+      }
+    }
+  },
+  "startAuthenticator": {
+    "normal": {
+      "totpUri": "otpauth://totp/badry.labs:owner%40contoh.id?secret=CONTOHKUNCIBUKANASLI&issuer=badry.labs&digits=6&period=30"
+    },
+    "error": {
+      "error": {
+        "code": "forbidden",
+        "message": "Kata sandinya salah.",
+        "field": "password"
+      }
+    }
+  },
+  "confirmAuthenticator": {
+    "normal": {
+      "recoveryCodes": [
+        "aaaaa-11111",
+        "bbbbb-22222"
+      ]
+    },
+    "error": {
+      "error": {
+        "code": "conflict",
+        "message": "Penyiapan sudah kedaluwarsa. Mulai lagi."
+      }
+    }
+  },
+  "createRecoveryCodes": {
+    "normal": {
+      "recoveryCodes": [
+        "aaaaa-11111",
+        "bbbbb-22222"
+      ]
+    },
+    "error": {
+      "error": {
+        "code": "totp_required",
+        "message": "Kodenya salah atau sudah lewat.",
+        "field": "totp"
+      }
+    }
+  },
+  "listAccounts": {
+    "normal": {
+      "items": [
+        {
+          "id": "usr_1",
+          "name": "Rina Lestari",
+          "email": "rina@contoh.id",
+          "role": "owner",
+          "organizationId": "org_1",
+          "organizationName": "Toko Sinar Pagi",
+          "status": "active",
+          "createdAt": "2026-08-12T02:00:00Z",
+          "lastSignInAt": "2026-12-29T01:12:00Z",
+          "devices": 2
+        },
+        {
+          "id": "usr_2",
+          "name": "Bayu Saputra",
+          "email": null,
+          "role": "employee",
+          "organizationId": "org_1",
+          "organizationName": "Toko Sinar Pagi",
+          "status": "active",
+          "createdAt": "2026-08-12T02:00:00Z",
+          "lastSignInAt": null,
+          "devices": 0
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 59,
+      "counts": {
+        "all": 59,
+        "active": 41,
+        "never": 7,
+        "disabled": 2
+      }
+    },
+    "empty": {
+      "items": [],
+      "page": 1,
+      "pageSize": 20,
+      "total": 0,
+      "counts": {
+        "all": 0,
+        "active": 0,
+        "never": 0,
+        "disabled": 0
+      }
+    },
+    "long": {
+      "items": [
+        {
+          "id": "usr_1",
+          "name": "Siti Nurhaliza Rahmawati Putri Kusumaningtyas Wulandari",
+          "email": "siti.nurhaliza.rahmawati.putri.kusumaningtyas@perusahaan-contoh.co.id",
+          "role": "owner",
+          "organizationId": "org_1",
+          "organizationName": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "status": "active",
+          "createdAt": "2026-08-12T02:00:00Z",
+          "lastSignInAt": "2026-12-29T01:12:00Z",
+          "devices": 2
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 12480,
+      "counts": {
+        "all": 12480,
+        "active": 9999,
+        "never": 1204,
+        "disabled": 310
+      }
+    },
+    "error": {
+      "error": {
+        "code": "app_unavailable",
+        "message": "CatatKerja belum bisa dihubungi."
+      }
+    }
+  },
+  "listOrganizations": {
+    "normal": {
+      "items": [
+        {
+          "id": "org_1",
+          "name": "Toko Sinar Pagi",
+          "ownerName": "Rina Lestari",
+          "employees": 6,
+          "branches": 2,
+          "status": "active",
+          "createdAt": "2026-08-12T02:00:00Z",
+          "lastActiveAt": "2026-12-29T01:12:00Z",
+          "activity": [
+            6,
+            13,
+            9,
+            16,
+            12,
+            8,
+            6,
+            11,
+            7,
+            14,
+            10,
+            6,
+            13,
+            0,
+            16,
+            12,
+            8,
+            15,
+            11,
+            7,
+            5,
+            10,
+            6,
+            13,
+            9,
+            16,
+            12,
+            0,
+            15,
+            11
+          ]
+        },
+        {
+          "id": "org_2",
+          "name": "Laundry Kilat",
+          "ownerName": "Rina Lestari",
+          "employees": 3,
+          "branches": 1,
+          "status": "frozen",
+          "createdAt": "2026-08-12T02:00:00Z",
+          "lastActiveAt": null,
+          "activity": []
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 35,
+      "counts": {
+        "all": 35,
+        "active": 18,
+        "quiet": 4,
+        "frozen": 1
+      }
+    },
+    "empty": {
+      "items": [],
+      "page": 1,
+      "pageSize": 20,
+      "total": 0,
+      "counts": {
+        "all": 0,
+        "active": 0,
+        "quiet": 0,
+        "frozen": 0
+      }
+    },
+    "long": {
+      "items": [
+        {
+          "id": "org_1",
+          "name": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "ownerName": "Siti Nurhaliza Rahmawati Putri Kusumaningtyas Wulandari",
+          "employees": 1250,
+          "branches": 2,
+          "status": "active",
+          "createdAt": "2026-08-12T02:00:00Z",
+          "lastActiveAt": "2026-12-29T01:12:00Z",
+          "activity": [
+            6,
+            13,
+            9,
+            16,
+            12,
+            8,
+            6,
+            11,
+            7,
+            14,
+            10,
+            6,
+            13,
+            0,
+            16,
+            12,
+            8,
+            15,
+            11,
+            7,
+            5,
+            10,
+            6,
+            13,
+            9,
+            16,
+            12,
+            0,
+            15,
+            11
+          ]
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 4200,
+      "counts": {
+        "all": 4200,
+        "active": 3100,
+        "quiet": 900,
+        "frozen": 12
+      }
+    },
+    "error": {
+      "error": {
+        "code": "app_unavailable",
+        "message": "CatatKerja belum bisa dihubungi."
+      }
+    }
+  },
+  "getAudience": {
+    "normal": {
+      "recipients": 59
+    },
+    "empty": {
+      "recipients": 0
+    },
+    "error": {
+      "error": {
+        "code": "app_unavailable",
+        "message": "CatatKerja belum bisa dihubungi."
+      }
+    }
+  },
+  "runAction": {
+    "normal": {
+      "ok": true,
+      "recipients": null
+    },
+    "error": {
+      "error": {
+        "code": "totp_required",
+        "message": "Kodenya salah atau sudah lewat.",
+        "field": "totp"
+      }
+    }
+  },
+  "getHeartbeat": {
+    "normal": {
+      "lastRunAt": "2026-12-29T12:40:00Z",
+      "ageSeconds": 120
+    },
+    "error": {
+      "error": {
+        "code": "internal",
+        "message": "Ada yang rusak di server. Coba lagi."
+      }
+    }
+  },
+  "opsHealth": {
+    "normal": {
+      "status": "ok",
+      "version": "0.3.0",
+      "time": "2026-12-29T12:40:00Z"
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Tidak diizinkan."
+      }
+    }
+  },
+  "opsTotals": {
+    "normal": {
+      "date": "2026-12-29",
+      "accounts": {
+        "total": 59,
+        "newToday": 1,
+        "new7d": 6,
+        "activeToday": 30,
+        "active7d": 41,
+        "neverSignedIn": 7,
+        "disabled": 2
+      },
+      "organizations": {
+        "total": 35,
+        "active7d": 18,
+        "quiet14d": 4,
+        "frozen": 1
+      }
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Tidak diizinkan."
+      }
+    }
+  },
+  "opsAccounts": {
+    "normal": {
+      "items": [
+        {
+          "id": "usr_1",
+          "name": "Rina Lestari",
+          "email": "rina@contoh.id",
+          "role": "owner",
+          "organizationId": "org_1",
+          "organizationName": "Toko Sinar Pagi",
+          "status": "active",
+          "createdAt": "2026-08-12T02:00:00Z",
+          "lastSignInAt": "2026-12-29T01:12:00Z",
+          "devices": 2
+        },
+        {
+          "id": "usr_2",
+          "name": "Bayu Saputra",
+          "email": null,
+          "role": "employee",
+          "organizationId": "org_1",
+          "organizationName": "Toko Sinar Pagi",
+          "status": "active",
+          "createdAt": "2026-08-12T02:00:00Z",
+          "lastSignInAt": null,
+          "devices": 0
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 59,
+      "counts": {
+        "all": 59,
+        "active": 41,
+        "never": 7,
+        "disabled": 2
+      }
+    },
+    "empty": {
+      "items": [],
+      "page": 1,
+      "pageSize": 20,
+      "total": 0,
+      "counts": {
+        "all": 0,
+        "active": 0,
+        "never": 0,
+        "disabled": 0
+      }
+    },
+    "long": {
+      "items": [
+        {
+          "id": "usr_1",
+          "name": "Siti Nurhaliza Rahmawati Putri Kusumaningtyas Wulandari",
+          "email": "siti.nurhaliza.rahmawati.putri.kusumaningtyas@perusahaan-contoh.co.id",
+          "role": "owner",
+          "organizationId": "org_1",
+          "organizationName": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "status": "active",
+          "createdAt": "2026-08-12T02:00:00Z",
+          "lastSignInAt": "2026-12-29T01:12:00Z",
+          "devices": 2
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 12480,
+      "counts": {
+        "all": 12480,
+        "active": 9999,
+        "never": 1204,
+        "disabled": 310
+      }
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Tidak diizinkan."
+      }
+    }
+  },
+  "opsOrganizations": {
+    "normal": {
+      "items": [
+        {
+          "id": "org_1",
+          "name": "Toko Sinar Pagi",
+          "ownerName": "Rina Lestari",
+          "employees": 6,
+          "branches": 2,
+          "status": "active",
+          "createdAt": "2026-08-12T02:00:00Z",
+          "lastActiveAt": "2026-12-29T01:12:00Z",
+          "activity": [
+            6,
+            13,
+            9,
+            16,
+            12,
+            8,
+            6,
+            11,
+            7,
+            14,
+            10,
+            6,
+            13,
+            0,
+            16,
+            12,
+            8,
+            15,
+            11,
+            7,
+            5,
+            10,
+            6,
+            13,
+            9,
+            16,
+            12,
+            0,
+            15,
+            11
+          ]
+        },
+        {
+          "id": "org_2",
+          "name": "Laundry Kilat",
+          "ownerName": "Rina Lestari",
+          "employees": 3,
+          "branches": 1,
+          "status": "frozen",
+          "createdAt": "2026-08-12T02:00:00Z",
+          "lastActiveAt": null,
+          "activity": []
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 35,
+      "counts": {
+        "all": 35,
+        "active": 18,
+        "quiet": 4,
+        "frozen": 1
+      }
+    },
+    "empty": {
+      "items": [],
+      "page": 1,
+      "pageSize": 20,
+      "total": 0,
+      "counts": {
+        "all": 0,
+        "active": 0,
+        "quiet": 0,
+        "frozen": 0
+      }
+    },
+    "long": {
+      "items": [
+        {
+          "id": "org_1",
+          "name": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "ownerName": "Siti Nurhaliza Rahmawati Putri Kusumaningtyas Wulandari",
+          "employees": 1250,
+          "branches": 2,
+          "status": "active",
+          "createdAt": "2026-08-12T02:00:00Z",
+          "lastActiveAt": "2026-12-29T01:12:00Z",
+          "activity": [
+            6,
+            13,
+            9,
+            16,
+            12,
+            8,
+            6,
+            11,
+            7,
+            14,
+            10,
+            6,
+            13,
+            0,
+            16,
+            12,
+            8,
+            15,
+            11,
+            7,
+            5,
+            10,
+            6,
+            13,
+            9,
+            16,
+            12,
+            0,
+            15,
+            11
+          ]
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 4200,
+      "counts": {
+        "all": 4200,
+        "active": 3100,
+        "quiet": 900,
+        "frozen": 12
+      }
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Tidak diizinkan."
+      }
+    }
+  },
+  "opsAudience": {
+    "normal": {
+      "recipients": 59
+    },
+    "empty": {
+      "recipients": 0
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Tidak diizinkan."
+      }
+    }
+  },
+  "opsAction": {
+    "normal": {
+      "ok": true,
+      "recipients": null
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Tidak diizinkan."
+      }
+    }
+  }
+}

@@ -1,0 +1,1399 @@
+{
+  "businesses": [
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "org-1",
+        "name": "Toko Contoh",
+        "ownerName": "Rina",
+        "employees": 1234,
+        "branches": 2,
+        "status": "active",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastActiveAt": "2026-08-12T03:00:00Z",
+        "activity": []
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "organization.freeze",
+            "organizationId": "org-1"
+          },
+          "label": "Bekukan usaha",
+          "title": "Bekukan Toko Contoh?",
+          "text": "1.234 karyawan nggak bisa masuk sampai kamu aktifkan lagi. Data absen dan gaji tetap ada.",
+          "busy": "Lagi dibekukan",
+          "danger": true,
+          "typed": {
+            "label": "Ketik nama usahanya",
+            "name": "Toko Contoh"
+          },
+          "done": "Usahanya dibekukan"
+        },
+        {
+          "action": {
+            "action": "organization.delete",
+            "organizationId": "org-1"
+          },
+          "label": "Hapus usaha",
+          "title": "Hapus Toko Contoh?",
+          "text": "Data absen, gaji, dan akun karyawannya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik nama usahanya",
+            "name": "Toko Contoh"
+          },
+          "done": "Toko Contoh dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "org-1",
+        "name": "Toko Contoh",
+        "ownerName": "Rina",
+        "employees": 1234,
+        "branches": 2,
+        "status": "frozen",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastActiveAt": "2026-08-12T03:00:00Z",
+        "activity": []
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "organization.activate",
+            "organizationId": "org-1"
+          },
+          "label": "Aktifkan usaha",
+          "title": "Aktifkan Toko Contoh?",
+          "text": "1.234 karyawan bisa masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Usahanya aktif lagi"
+        },
+        {
+          "action": {
+            "action": "organization.delete",
+            "organizationId": "org-1"
+          },
+          "label": "Hapus usaha",
+          "title": "Hapus Toko Contoh?",
+          "text": "Data absen, gaji, dan akun karyawannya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik nama usahanya",
+            "name": "Toko Contoh"
+          },
+          "done": "Toko Contoh dihapus"
+        }
+      ]
+    }
+  ],
+  "people": [
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": "rina@contoh.id",
+        "status": "active",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan Rina dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        },
+        {
+          "action": {
+            "action": "account.sendPasswordReset",
+            "accountId": "acc-1"
+          },
+          "label": "Kirim tautan ganti sandi",
+          "title": "Kirim tautan ganti sandi ke Rina?",
+          "text": "Tautannya dikirim ke rina@contoh.id.",
+          "busy": "Lagi dikirim",
+          "danger": false,
+          "typed": null,
+          "done": "Tautan ganti sandi dikirim"
+        },
+        {
+          "action": {
+            "action": "account.disable",
+            "accountId": "acc-1"
+          },
+          "label": "Nonaktifkan akun",
+          "title": "Nonaktifkan akun Rina?",
+          "text": "Langsung keluar dan nggak bisa masuk sampai kamu aktifkan lagi. Datanya tetap ada.",
+          "busy": "Lagi dinonaktifkan",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akunnya dinonaktifkan"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": "rina@contoh.id",
+        "status": "active",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan Rina dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        },
+        {
+          "action": {
+            "action": "account.sendPasswordReset",
+            "accountId": "acc-1"
+          },
+          "label": "Kirim tautan ganti sandi",
+          "title": "Kirim tautan ganti sandi ke Rina?",
+          "text": "Tautannya dikirim ke rina@contoh.id.",
+          "busy": "Lagi dikirim",
+          "danger": false,
+          "typed": null,
+          "done": "Tautan ganti sandi dikirim"
+        },
+        {
+          "action": {
+            "action": "account.delete",
+            "accountId": "acc-1"
+          },
+          "label": "Hapus akun",
+          "title": "Hapus akun Rina?",
+          "text": "Akunnya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akun Rina dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": null,
+        "status": "active",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan Rina dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        },
+        {
+          "action": {
+            "action": "account.disable",
+            "accountId": "acc-1"
+          },
+          "label": "Nonaktifkan akun",
+          "title": "Nonaktifkan akun Rina?",
+          "text": "Langsung keluar dan nggak bisa masuk sampai kamu aktifkan lagi. Datanya tetap ada.",
+          "busy": "Lagi dinonaktifkan",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akunnya dinonaktifkan"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": null,
+        "status": "active",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan Rina dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        },
+        {
+          "action": {
+            "action": "account.delete",
+            "accountId": "acc-1"
+          },
+          "label": "Hapus akun",
+          "title": "Hapus akun Rina?",
+          "text": "Akunnya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akun Rina dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": "rina@contoh.id",
+        "status": "active",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan rina@contoh.id dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        },
+        {
+          "action": {
+            "action": "account.sendPasswordReset",
+            "accountId": "acc-1"
+          },
+          "label": "Kirim tautan ganti sandi",
+          "title": "Kirim tautan ganti sandi ke rina@contoh.id?",
+          "text": "Tautannya dikirim ke rina@contoh.id.",
+          "busy": "Lagi dikirim",
+          "danger": false,
+          "typed": null,
+          "done": "Tautan ganti sandi dikirim"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": "rina@contoh.id",
+        "status": "active",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan rina@contoh.id dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        },
+        {
+          "action": {
+            "action": "account.sendPasswordReset",
+            "accountId": "acc-1"
+          },
+          "label": "Kirim tautan ganti sandi",
+          "title": "Kirim tautan ganti sandi ke rina@contoh.id?",
+          "text": "Tautannya dikirim ke rina@contoh.id.",
+          "busy": "Lagi dikirim",
+          "danger": false,
+          "typed": null,
+          "done": "Tautan ganti sandi dikirim"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": null,
+        "status": "active",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan akun ini dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": null,
+        "status": "active",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan akun ini dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": "rina@contoh.id",
+        "status": "disabled",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun Rina?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": "rina@contoh.id",
+        "status": "disabled",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun Rina?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        },
+        {
+          "action": {
+            "action": "account.delete",
+            "accountId": "acc-1"
+          },
+          "label": "Hapus akun",
+          "title": "Hapus akun Rina?",
+          "text": "Akunnya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akun Rina dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": null,
+        "status": "disabled",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun Rina?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": null,
+        "status": "disabled",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun Rina?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        },
+        {
+          "action": {
+            "action": "account.delete",
+            "accountId": "acc-1"
+          },
+          "label": "Hapus akun",
+          "title": "Hapus akun Rina?",
+          "text": "Akunnya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akun Rina dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": "rina@contoh.id",
+        "status": "disabled",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun rina@contoh.id?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": "rina@contoh.id",
+        "status": "disabled",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun rina@contoh.id?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": null,
+        "status": "disabled",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun akun ini?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": null,
+        "status": "disabled",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun akun ini?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": "rina@contoh.id",
+        "status": "active",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan Rina dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        },
+        {
+          "action": {
+            "action": "account.disable",
+            "accountId": "acc-1"
+          },
+          "label": "Nonaktifkan akun",
+          "title": "Nonaktifkan akun Rina?",
+          "text": "Langsung keluar dan nggak bisa masuk sampai kamu aktifkan lagi. Datanya tetap ada.",
+          "busy": "Lagi dinonaktifkan",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akunnya dinonaktifkan"
+        },
+        {
+          "action": {
+            "action": "account.delete",
+            "accountId": "acc-1"
+          },
+          "label": "Hapus akun",
+          "title": "Hapus akun Rina?",
+          "text": "Akun, cadangan, dan catatan bersamanya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akun Rina dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": "rina@contoh.id",
+        "status": "active",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan Rina dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        },
+        {
+          "action": {
+            "action": "account.disable",
+            "accountId": "acc-1"
+          },
+          "label": "Nonaktifkan akun",
+          "title": "Nonaktifkan akun Rina?",
+          "text": "Langsung keluar dan nggak bisa masuk sampai kamu aktifkan lagi. Datanya tetap ada.",
+          "busy": "Lagi dinonaktifkan",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akunnya dinonaktifkan"
+        },
+        {
+          "action": {
+            "action": "account.delete",
+            "accountId": "acc-1"
+          },
+          "label": "Hapus akun",
+          "title": "Hapus akun Rina?",
+          "text": "Akun, cadangan, dan catatan bersamanya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akun Rina dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": null,
+        "status": "active",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan Rina dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        },
+        {
+          "action": {
+            "action": "account.disable",
+            "accountId": "acc-1"
+          },
+          "label": "Nonaktifkan akun",
+          "title": "Nonaktifkan akun Rina?",
+          "text": "Langsung keluar dan nggak bisa masuk sampai kamu aktifkan lagi. Datanya tetap ada.",
+          "busy": "Lagi dinonaktifkan",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akunnya dinonaktifkan"
+        },
+        {
+          "action": {
+            "action": "account.delete",
+            "accountId": "acc-1"
+          },
+          "label": "Hapus akun",
+          "title": "Hapus akun Rina?",
+          "text": "Akun, cadangan, dan catatan bersamanya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akun Rina dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": null,
+        "status": "active",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan Rina dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        },
+        {
+          "action": {
+            "action": "account.disable",
+            "accountId": "acc-1"
+          },
+          "label": "Nonaktifkan akun",
+          "title": "Nonaktifkan akun Rina?",
+          "text": "Langsung keluar dan nggak bisa masuk sampai kamu aktifkan lagi. Datanya tetap ada.",
+          "busy": "Lagi dinonaktifkan",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akunnya dinonaktifkan"
+        },
+        {
+          "action": {
+            "action": "account.delete",
+            "accountId": "acc-1"
+          },
+          "label": "Hapus akun",
+          "title": "Hapus akun Rina?",
+          "text": "Akun, cadangan, dan catatan bersamanya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akun Rina dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": "rina@contoh.id",
+        "status": "active",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan rina@contoh.id dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": "rina@contoh.id",
+        "status": "active",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan rina@contoh.id dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": null,
+        "status": "active",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan akun ini dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": null,
+        "status": "active",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.signOut",
+            "accountId": "acc-1"
+          },
+          "label": "Keluarkan dari semua perangkat",
+          "title": "Keluarkan akun ini dari semua perangkat?",
+          "text": "Harus masuk lagi di setiap perangkat. Akunnya tetap aktif.",
+          "busy": "Lagi dikeluarkan",
+          "danger": false,
+          "typed": null,
+          "done": "Sudah keluar dari semua perangkat"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": "rina@contoh.id",
+        "status": "disabled",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun Rina?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        },
+        {
+          "action": {
+            "action": "account.delete",
+            "accountId": "acc-1"
+          },
+          "label": "Hapus akun",
+          "title": "Hapus akun Rina?",
+          "text": "Akun, cadangan, dan catatan bersamanya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akun Rina dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": "rina@contoh.id",
+        "status": "disabled",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun Rina?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        },
+        {
+          "action": {
+            "action": "account.delete",
+            "accountId": "acc-1"
+          },
+          "label": "Hapus akun",
+          "title": "Hapus akun Rina?",
+          "text": "Akun, cadangan, dan catatan bersamanya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akun Rina dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": null,
+        "status": "disabled",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun Rina?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        },
+        {
+          "action": {
+            "action": "account.delete",
+            "accountId": "acc-1"
+          },
+          "label": "Hapus akun",
+          "title": "Hapus akun Rina?",
+          "text": "Akun, cadangan, dan catatan bersamanya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akun Rina dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": "Rina",
+        "email": null,
+        "status": "disabled",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun Rina?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        },
+        {
+          "action": {
+            "action": "account.delete",
+            "accountId": "acc-1"
+          },
+          "label": "Hapus akun",
+          "title": "Hapus akun Rina?",
+          "text": "Akun, cadangan, dan catatan bersamanya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik namanya",
+            "name": "Rina"
+          },
+          "done": "Akun Rina dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": "rina@contoh.id",
+        "status": "disabled",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun rina@contoh.id?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": "rina@contoh.id",
+        "status": "disabled",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun rina@contoh.id?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": null,
+        "status": "disabled",
+        "organizationId": "org-1",
+        "role": "user",
+        "organizationName": "Toko Contoh",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun akun ini?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "row": {
+        "id": "acc-1",
+        "name": " ",
+        "email": null,
+        "status": "disabled",
+        "organizationId": null,
+        "role": "user",
+        "organizationName": null,
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastSignInAt": "2026-08-12T03:00:00Z",
+        "devices": 1
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "account.enable",
+            "accountId": "acc-1"
+          },
+          "label": "Aktifkan akun",
+          "title": "Aktifkan akun akun ini?",
+          "text": "Akunnya bisa dipakai masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Akunnya aktif lagi"
+        }
+      ]
+    }
+  ]
+}

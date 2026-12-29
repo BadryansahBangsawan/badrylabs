@@ -1,0 +1,98 @@
+package com.badrylabs.hq
+
+import android.app.Application
+import android.os.Build
+import com.badrylabs.hq.api.ClientInfo
+import com.badrylabs.hq.api.Connections
+import com.badrylabs.hq.api.HqApi
+import com.badrylabs.hq.auth.SessionStore
+import com.badrylabs.hq.auth.SignIn
+import com.badrylabs.hq.auth.TokenCipher
+import com.badrylabs.hq.auth.keystoreKey
+import com.badrylabs.hq.control.Control
+import com.badrylabs.hq.control.Drafts
+import com.badrylabs.hq.data.Cache
+import com.badrylabs.hq.data.Repository
+import com.badrylabs.hq.lock.Biometrics
+import com.badrylabs.hq.lock.Lock
+import com.badrylabs.hq.lock.PhoneBiometrics
+import com.badrylabs.hq.push.FirebasePushTokens
+import com.badrylabs.hq.push.Notifications
+import com.badrylabs.hq.push.PushHost
+import com.badrylabs.hq.push.PushRegistration
+import com.badrylabs.hq.ui.ThemeChoice
+import com.badrylabs.hq.update.VersionCheck
+import com.badrylabs.hq.update.playNewest
+import com.badrylabs.hq.work.RefreshHost
+import com.badrylabs.hq.work.RefreshJob
+import com.badrylabs.hq.work.RefreshSchedule
+import io.ktor.client.engine.HttpClientEngine
+import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+/** Builds the layers once. The screens take what they need from here. Open for the tests. */
+open class HqApp : Application(), RefreshHost, PushHost {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val cache by lazy { Cache.open(this) }
+
+    val versions by lazy { VersionCheck(BuildConfig.VERSION_CODE, playNewest(this, BuildConfig.VERSION_CODE)) }
+    override val session by lazy {
+        SessionStore(File(noBackupFilesDir, "session"), TokenCipher(::keystoreKey), ::wipe)
+    }
+    val api by lazy {
+        // The web dashboard knows this phone by the first word.
+        val userAgent = "badrylabs-hq/${BuildConfig.VERSION_NAME} (Android ${Build.VERSION.RELEASE}; ${Build.MODEL})"
+        HqApi(
+            engine(),
+            BuildConfig.HQ_URL,
+            ClientInfo(userAgent, BuildConfig.VERSION_CODE),
+            session,
+            versions::refusedByServer,
+            onBroken = { connections.drop() },
+        )
+    }
+    val repository by lazy { Repository(api, cache.answers(), session) }
+    /** The people and businesses of the apps, in memory only. */
+    val control by lazy { Control(api) }
+    val drafts by lazy { Drafts(getSharedPreferences("drafts", MODE_PRIVATE)) }
+    override val push by lazy {
+        val store = getSharedPreferences("push", MODE_PRIVATE)
+        PushRegistration(api, FirebasePushTokens(this), store, Build.MODEL, BuildConfig.VERSION_NAME)
+    }
+    val signIn by lazy {
+        SignIn(api, session, beforeSignOut = push::unregister) {
+            lock.signedIn()
+            RefreshSchedule.start(this)
+        }
+    }
+    override val refreshJob by lazy { RefreshJob(session, repository, push::register) }
+
+    /** What belongs to the phone and not to a session. */
+    private val choices by lazy { getSharedPreferences("choices", MODE_PRIVATE) }
+    val theme by lazy { ThemeChoice(choices) }
+    open val biometrics: Biometrics by lazy { PhoneBiometrics(this) }
+    val lock by lazy { Lock(choices, biometrics) }
+
+    private val connections by lazy { Connections() }
+    protected open fun engine(): HttpClientEngine = connections.engine()
+
+    override fun onCreate() {
+        super.onCreate()
+        Notifications.createChannels(this)
+        scope.launch {
+            if (session.token() != null) RefreshSchedule.start(this@HqApp) else session.wipeIfSignedOut()
+        }
+    }
+
+    private suspend fun wipe() {
+        cache.answers().clear()
+        RefreshSchedule.stop(this)
+        Notifications.clear(this)
+        push.forget()
+        control.forget()
+        drafts.clear()
+    }
+}
