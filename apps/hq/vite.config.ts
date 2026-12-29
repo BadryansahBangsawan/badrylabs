@@ -10,7 +10,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   server: { port: 3001, strictPort: true },
   plugins: [
-    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    cloudflare({ viteEnvironment: { name: 'ssr' }, inspectorPort: 9230 }),
     tanstackStart(),
     viteReact(),
     tailwindcss(),
