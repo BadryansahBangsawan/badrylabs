@@ -402,3 +402,28 @@ export async function syncCloudflare(env: Env, now: Date): Promise<boolean | und
   await writeSetting(env, 'cloudflare', use)
   return ok
 }
+
+/** The parts of `satu-app` that come from here; an app without resources has none. */
+export function appUse(use: CloudflareUse | undefined, app: string) {
+  const own = APP_RESOURCES[app as keyof typeof APP_RESOURCES]
+  if (!use || !own) return { serverErrorRate: null, quotas: [] }
+  const { workers, r2, d1 } = use
+  const sumOf = (names: readonly string[], values: Record<string, number>) =>
+    total(names.map((name) => values[name] ?? 0))
+  const column = (traffic: Record<string, Traffic>, key: keyof Traffic) =>
+    total(own.workers.map((script) => traffic[script]?.[key] ?? 0))
+  const lastDay = workers && column(workers.day, 'requests')
+  const quota = (key: 'requests' | 'photos' | 'database', limit: QuotaKey, used: number) => ({
+    key,
+    used,
+    limit: LIMITS[limit].limit,
+  })
+  return {
+    serverErrorRate: lastDay ? column(workers.day, 'errors') / lastDay : null,
+    quotas: [
+      ...(workers ? [quota('requests', 'requests', column(workers.month, 'requests'))] : []),
+      ...(r2 ? [quota('photos', 'photos', sumOf(own.buckets, r2.bytes))] : []),
+      ...(d1 ? [quota('database', 'database', sumOf(own.databases, d1.bytes))] : []),
+    ],
+  }
+}
