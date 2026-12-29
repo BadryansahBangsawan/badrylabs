@@ -26,6 +26,16 @@ const PLAIN: Record<string, [text: string, failed: string]> = {
   'settings.save': ['Pengaturan disimpan', 'Pengaturan gagal disimpan'],
   'announcement.send': ['Pengumuman terkirim', 'Pengumuman gagal terkirim'],
   'story.delete': ['Cerita dihapus', 'Cerita gagal dihapus'],
+  'security.password': ['Kata sandi diganti', 'Kata sandi gagal diganti'],
+  'security.authenticator.start': [
+    'Autentikator baru mulai disiapkan',
+    'Autentikator baru gagal disiapkan',
+  ],
+  'security.authenticator': ['Autentikator diganti', 'Autentikator gagal diganti'],
+  'security.recoveryCodes': ['Kode pemulihan baru dibuat', 'Kode pemulihan gagal dibuat'],
+  'security.reset': ['Akun diatur ulang', 'Akun gagal diatur ulang'],
+  new_story: ['Cerita baru masuk', 'Cerita baru masuk'],
+  job_failed: ['Pekerjaan otomatis gagal', 'Pekerjaan otomatis gagal'],
   down: ['Server mati', 'Server mati'],
   up: ['Server hidup lagi', 'Server hidup lagi'],
   release: ['Rilis baru', 'Rilis baru'],
@@ -33,10 +43,13 @@ const PLAIN: Record<string, [text: string, failed: string]> = {
   review: ['Ulasan baru', 'Ulasan baru'],
 }
 
+const lookUp = <T>(words: Record<string, T>, action: string): T | undefined =>
+  Object.hasOwn(words, action) ? words[action] : undefined
+
 export function sentenceOf({ action, target, label, result }: HistoryItem): string {
   if (label) return label
   const failed = result === 'failed'
-  const plain = PLAIN[action]
+  const plain = lookUp(PLAIN, action)
   if (plain) return plain[failed ? 1 : 0]
   const not = failed ? 'gagal ' : ''
   if (action === 'account.sendPasswordReset') {
@@ -45,13 +58,13 @@ export function sentenceOf({ action, target, label, result }: HistoryItem): stri
   if (action === 'account.signOut') {
     return `Semua perangkat ${target ? `${target} ` : ''}${not}dikeluarkan`
   }
-  const [thing, done] = DONE[action] ?? []
+  const [thing, done] = lookUp(DONE, action) ?? []
   // An action this version does not know yet is still worth a line.
   return thing ? `${target ?? thing} ${not}${done}` : [action, target].filter(Boolean).join(' ')
 }
 
 export const isTrouble = ({ action, result }: HistoryItem) =>
-  result === 'failed' || action === 'down' || action === 'build_failed'
+  result === 'failed' || ['down', 'build_failed', 'job_failed'].includes(action)
 
 const formatters = new Map<string, Intl.DateTimeFormat>()
 

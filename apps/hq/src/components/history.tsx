@@ -6,12 +6,16 @@ import {
   Hammer,
   History,
   KeyRound,
+  LifeBuoy,
+  Lock,
   LogOut,
   type LucideIcon,
   Megaphone,
   MessageCircle,
   Rocket,
+  ServerCrash,
   Settings2,
+  Smartphone,
   Snowflake,
   Star,
   Store,
@@ -42,24 +46,33 @@ import { LocalTime } from './local-time'
 import { RowIcon, RowText } from './row'
 import { BoneRows, LoadFailed, LoadingList, NoHistory, NothingLeft } from './states'
 
-const ICONS: Record<string, LucideIcon> = {
-  'organization.freeze': Snowflake,
-  'organization.activate': Store,
-  'organization.delete': Trash2,
-  'account.signOut': LogOut,
-  'account.sendPasswordReset': KeyRound,
-  'account.disable': UserX,
-  'account.enable': User,
-  'account.delete': Trash2,
-  'announcement.send': Megaphone,
-  'settings.save': Settings2,
-  'story.delete': MessageCircle,
-  down: ZapOff,
-  up: CircleCheck,
-  release: Rocket,
-  build_failed: Hammer,
-  review: Star,
-}
+const ICONS = new Map<string, LucideIcon>(
+  Object.entries({
+    'organization.freeze': Snowflake,
+    'organization.activate': Store,
+    'organization.delete': Trash2,
+    'account.signOut': LogOut,
+    'account.sendPasswordReset': KeyRound,
+    'account.disable': UserX,
+    'account.enable': User,
+    'account.delete': Trash2,
+    'announcement.send': Megaphone,
+    'settings.save': Settings2,
+    'story.delete': MessageCircle,
+    down: ZapOff,
+    up: CircleCheck,
+    release: Rocket,
+    build_failed: Hammer,
+    review: Star,
+    new_story: MessageCircle,
+    job_failed: ServerCrash,
+    'security.password': Lock,
+    'security.authenticator.start': Smartphone,
+    'security.authenticator': Smartphone,
+    'security.recoveryCodes': LifeBuoy,
+    'security.reset': KeyRound,
+  }),
+)
 
 const CHOICES: [name: string, value: ActorName | undefined][] = [
   ['Semua', undefined],
@@ -203,7 +216,10 @@ function HistoryRow({ item }: { item: HistoryItem }) {
   ]
   return (
     <li className="flex h-[66px] items-center gap-3.5 border-line not-first:border-t md:h-18">
-      <RowIcon Icon={ICONS[item.action] ?? History} look={isTrouble(item) ? 'danger' : 'plain'} />
+      <RowIcon
+        Icon={ICONS.get(item.action) ?? History}
+        look={isTrouble(item) ? 'danger' : 'plain'}
+      />
       <RowText title={sentenceOf(item)} note={facts.filter(Boolean).join(' · ')} />
       {item.app && <AppLogo app={item.app} className="size-7 rounded-lg max-md:hidden" />}
       <span className="shrink-0 text-ink-second text-sm">
