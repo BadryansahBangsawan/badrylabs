@@ -16,6 +16,8 @@ import {
   DeviceRegistration,
   DeviceRemoval,
   Heartbeat,
+  HistoryPage,
+  HistoryQuery,
   Settings,
   SettingsInput,
 } from './owner'
@@ -130,6 +132,21 @@ export const endpoints = {
     auth: 'owner',
     status: 200,
     response: Alerts,
+  },
+  getHistory: {
+    method: 'get',
+    path: '/api/v1/history',
+    auth: 'owner',
+    status: 200,
+    query: HistoryQuery,
+    response: HistoryPage,
+  },
+  getSettings: {
+    method: 'get',
+    path: '/api/v1/settings',
+    auth: 'owner',
+    status: 200,
+    response: Settings,
   },
   saveSettings: {
     method: 'put',

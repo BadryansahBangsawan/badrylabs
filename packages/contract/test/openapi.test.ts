@@ -27,6 +27,8 @@ describe('openapi.json', () => {
         'POST /api/v1/site/revert',
         'GET /api/v1/alerts',
         'PUT /api/v1/settings',
+        'GET /api/v1/settings',
+        'GET /api/v1/history',
         'POST /api/v1/devices',
         'DELETE /api/v1/devices',
         'GET /api/v1/apps/{slug}/accounts',

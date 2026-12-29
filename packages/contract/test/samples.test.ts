@@ -12,6 +12,7 @@ const lists: OperationId[] = [
   'listStories',
   'getSite',
   'getAlerts',
+  'getHistory',
   'listAccounts',
   'listOrganizations',
   'opsAccounts',

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AppSlug, count, instant, named } from './common'
+import { AppSlug, count, instant, named, page, pageSize } from './common'
 import { Contacts } from './site'
 
 export const Alert = named(
@@ -70,3 +70,43 @@ export const Heartbeat = named(
   z.object({ lastRunAt: instant.nullable(), ageSeconds: count.nullable() }),
 )
 export type Heartbeat = z.infer<typeof Heartbeat>
+
+export const HistoryActor = named('HistoryActor', z.enum(['owner', 'system']))
+export type HistoryActor = z.infer<typeof HistoryActor>
+
+export const HistoryQuery = z.object({
+  app: AppSlug.optional(),
+  actor: HistoryActor.optional(),
+  page,
+  pageSize,
+})
+export type HistoryQuery = z.infer<typeof HistoryQuery>
+
+/** A row of the audit log, or an event the system noticed. */
+export const HistoryItem = named(
+  'HistoryItem',
+  z.object({
+    id: z.string().min(1),
+    source: z.enum(['audit', 'event']),
+    at: instant,
+    actor: HistoryActor,
+    /** An audit action such as `settings.save`, or the kind of an event. */
+    action: z.string(),
+    app: AppSlug.nullable(),
+    target: z.string().nullable(),
+    result: z.enum(['pending', 'ok', 'failed']).nullable(),
+    label: z.string().nullable(),
+  }),
+)
+export type HistoryItem = z.infer<typeof HistoryItem>
+
+export const HistoryPage = named(
+  'HistoryPage',
+  z.object({
+    items: z.array(HistoryItem),
+    page: z.int().min(1),
+    pageSize: z.int().min(1),
+    total: count,
+  }),
+)
+export type HistoryPage = z.infer<typeof HistoryPage>
