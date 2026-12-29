@@ -37,10 +37,14 @@ for (const viewport of [
     for (const [scene, bar] of SCENES) {
       await show(page, scene)
       await comesToRest(page, scene)
-      const drawn = await page
-        .locator(`[data-adegan="${scene}"] [data-stasiun]`)
-        .evaluate((element) => element.getBoundingClientRect().width / 2)
-      expect(Math.abs((await ball(page)).r - drawn), scene).toBeLessThan(0.5)
+      // The ring of CatatBerkas still springs when the ball already lies in it.
+      const off = async () => {
+        const drawn = await page
+          .locator(`[data-adegan="${scene}"] [data-stasiun]`)
+          .evaluate((element) => element.getBoundingClientRect().width / 2)
+        return Math.abs((await ball(page)).r - drawn)
+      }
+      await expect.poll(off, scene).toBeLessThan(0.5)
       await expect(page.locator('.bar')).toHaveAttribute('data-bar', bar)
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width)
