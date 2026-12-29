@@ -1,10 +1,15 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate, useSearch } from '@tanstack/react-router'
 import { ArrowUpRight, Bell, ChevronDown } from 'lucide-react'
-import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react'
-import { alertsQuery } from '../data/care'
-import { overviewQuery } from '../data/overview'
-import { APP_SLUGS, APPS, isAppSlug } from '../lib/apps'
+import {
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import { APP_SLUGS, APPS } from '../lib/apps'
 import { DEFAULT_PERIOD, PERIODS, readSearch } from '../lib/search'
 import { AlertsPopover } from './alerts'
 import { AppLogo, BrandMark } from './app-logo'
@@ -36,7 +41,7 @@ export function TopBar({
             Buka situs
           </a>
         )}
-        <AlertsLink showsNumbers={showsNumbers} />
+        <AlertsLink />
         <Link
           to="/pengaturan"
           search={readSearch}
@@ -139,27 +144,35 @@ function PeriodPicker() {
   )
 }
 
-/** What is open, by whichever answer is newest: the numbers of the screen or the alerts themselves. */
-function useOpenAlerts(showsNumbers: boolean): number {
-  const { app, days } = useSearch({ from: '/_dasbor' })
-  const overview = useQuery({
-    ...overviewQuery({ app: app && isAppSlug(app) ? app : undefined, days }),
-    enabled: showsNumbers && (app === undefined || isAppSlug(app)),
-    select: (data) => data.openAlerts,
-  })
-  // Never asked for here: a second request only for a badge is not worth it.
-  const alerts = useQuery({
-    ...alertsQuery,
-    enabled: false,
-    select: (data) => data.open.length,
-  })
-  const newest = alerts.dataUpdatedAt > overview.dataUpdatedAt ? alerts : overview
-  return newest.data ?? 0
+/** The answers that carry the number, each under the key of its query. */
+const COUNTED = ['overview', 'site', 'history', 'settings', 'alerts']
+
+function countIn(data: unknown): number | undefined {
+  if (typeof data !== 'object' || data === null) return undefined
+  const { openAlerts, open, pages } = data as {
+    openAlerts?: number
+    open?: unknown[]
+    pages?: { openAlerts: number }[]
+  }
+  return openAlerts ?? open?.length ?? pages?.at(-1)?.openAlerts
+}
+
+/** What is open, by whichever answer is newest, so no screen asks a second time for a badge. */
+function useOpenAlerts(): number {
+  const cache = useQueryClient().getQueryCache()
+  const count = () => {
+    const [newest] = cache
+      .getAll()
+      .filter(({ queryKey, state }) => COUNTED.includes(String(queryKey[0])) && state.data)
+      .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)
+    return countIn(newest?.state.data) ?? 0
+  }
+  return useSyncExternalStore((changed) => cache.subscribe(changed), count, count)
 }
 
 /** Opens the screen on a phone and the open alerts right here on a laptop. */
-function AlertsLink({ showsNumbers }: { showsNumbers: boolean }) {
-  const count = useOpenAlerts(showsNumbers)
+function AlertsLink() {
+  const count = useOpenAlerts()
   const { pathname, href } = useLocation()
   const link = useRef<HTMLAnchorElement>(null)
   // Belongs to the address it was opened on, so going somewhere closes it.
