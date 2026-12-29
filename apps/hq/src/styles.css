@@ -2,11 +2,7 @@
 @import "@badrylabs/ui/tokens.css";
 @import "@badrylabs/ui/fonts.css";
 
-/* Four values of design/dasbor.fig that the shared tokens do not have yet. */
 :root {
-  --review: #ffd54a;
-  --neutral: #d5d8dc;
-  --fresh: #c23a08;
   --spring: linear(
     0,
     0.05 5%,
@@ -22,25 +18,12 @@
   color-scheme: light dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --neutral: #3a3e44;
-  }
-}
-
 :root[data-theme="dark"] {
-  --neutral: #3a3e44;
   color-scheme: dark;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-}
-
-@theme inline {
-  --color-review: var(--review);
-  --color-neutral: var(--neutral);
-  --color-fresh: var(--fresh);
 }
 
 @layer base {

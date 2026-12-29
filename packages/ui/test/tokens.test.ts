@@ -30,6 +30,9 @@ const names: Record<string, string[]> = {
   'CatatKerja / CatatSaldo': ['catatkerja', 'catatsaldo'],
   'dock / its marker': ['dock', 'dock-marker'],
   'today (the ball)': ['today'],
+  'new story': ['fresh'],
+  'review pin': ['review'],
+  neutral: ['neutral'],
 }
 
 const rows = read('../../../docs/design-system.md')

@@ -22,6 +22,9 @@
   --dock: #0c0d0e;
   --dock-marker: #ffffff;
   --today: #ff5a1f;
+  --fresh: #c23a08;
+  --review: #ffd54a;
+  --neutral: #d5d8dc;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -43,6 +46,9 @@
     --dock: #26292d;
     --dock-marker: #f5f6f7;
     --today: #ff5a1f;
+    --fresh: #c23a08;
+    --review: #ffd54a;
+    --neutral: #3a3e44;
   }
 }
 
@@ -64,6 +70,9 @@
   --dock: #26292d;
   --dock-marker: #f5f6f7;
   --today: #ff5a1f;
+  --fresh: #c23a08;
+  --review: #ffd54a;
+  --neutral: #3a3e44;
 }
 
 /* Dashboard colours: bg-page, text-ink-second, border-line, ... */
@@ -85,6 +94,9 @@
   --color-dock: var(--dock);
   --color-dock-marker: var(--dock-marker);
   --color-today: var(--today);
+  --color-fresh: var(--fresh);
+  --color-review: var(--review);
+  --color-neutral: var(--neutral);
 }
 
 @theme {
@@ -116,6 +128,10 @@
   --color-others: #ffffff;
   --color-switch: #f4f4f5;
   --color-switch-track: #0a0a0b;
+  --color-form-field: #f1f1f3;
+  --color-form-hint: #5c5c66;
+  --color-form-reply: #b4b4bd;
+  --color-form-wrong: #b42318;
 
   /* Type. Geist 500 and 600 everywhere, Gabarito 800 for site headings. */
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;

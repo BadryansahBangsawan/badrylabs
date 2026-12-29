@@ -25,10 +25,10 @@
 
   .side {
     --bar-top: 16px;
-    --field: #f1f1f3;
-    --hint: #5c5c66;
-    --reply: #b4b4bd;
-    --wrong: #b42318;
+    --field: var(--color-form-field);
+    --hint: var(--color-form-hint);
+    --reply: var(--color-form-reply);
+    --wrong: var(--color-form-wrong);
 
     position: relative;
     min-height: 100svh;
