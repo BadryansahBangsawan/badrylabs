@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -92,11 +93,11 @@ abstract class HqTest {
         return compose.onNodeWithContentDescription(name)
     }
 
-    /** Taps a button or row by its words. */
-    protected fun tap(text: String) {
+    /** Taps a button or row by its words; [front] when a panel lies over a page that has them too. */
+    protected fun tap(text: String, front: Boolean = false) {
         see(text)
-        val target = compose.onAllNodes(hasText(text) and androidx.compose.ui.test.hasClickAction()).onFirst()
-        target.press()
+        val targets = compose.onAllNodes(hasText(text) and androidx.compose.ui.test.hasClickAction())
+        (if (front) targets.onLast() else targets.onFirst()).press()
     }
 
     /** Taps once it stands still: sheets slide in, and the keyboard pushes the screen up. */

@@ -63,7 +63,7 @@ import kotlinx.coroutines.launch
 /** The 1040 dp column of the drawing on a tablet, 20 dp from the edges on a phone. */
 @Composable
 fun Modifier.column(phone: Dp = 20.dp): Modifier =
-    if (Hq.wide) padding(horizontal = 32.dp).widthIn(max = 1040.dp).fillMaxWidth() else padding(horizontal = phone).fillMaxWidth()
+    if (Hq.wide) sides().padding(horizontal = 32.dp).widthIn(max = 1040.dp).fillMaxWidth() else padding(horizontal = phone).fillMaxWidth()
 
 /** The phone's text is so large that one line no longer holds a name. */
 val largeText: Boolean @Composable get() = LocalDensity.current.fontScale > 1.3f

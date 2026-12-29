@@ -25,6 +25,11 @@ import org.junit.Test
 class Gallery : HqTest() {
     private val folder = InstrumentationRegistry.getArguments().getString("gallery")
 
+    // The wide layout has room for the whole sentence.
+    private val wide get() = app.resources.configuration.screenWidthDp >= 840
+    private val people get() = if (wide) "orang pakai app kamu minggu ini" else "orang minggu ini"
+    private val down get() = if (wide) "menit CatatKerja mati" else "menit mati"
+
     @Before
     fun onlyWhenAsked() = assumeTrue(folder != null)
 
@@ -76,7 +81,7 @@ class Gallery : HqTest() {
         shot("buka-gagal")
     }
 
-    @Test fun activity() = page("aktivitas", null, "orang minggu ini", below = 1)
+    @Test fun activity() = page("aktivitas", null, people, below = 1)
     @Test fun oneApp() = page("satu-app", Destination.App(AppSlug.catatkerja), "Crash terbanyak", below = 2)
     @Test fun gitHubApp() = page("satu-app-github", Destination.App(AppSlug.pairdraw), "bintang di GitHub")
     @Test fun unreleased() = page("belum-rilis", Destination.App(AppSlug.awet), "Awet belum rilis")
@@ -91,14 +96,14 @@ class Gallery : HqTest() {
 
     @Test fun serverDown() {
         server.overview = Sample.down(server.overview)
-        page("server-mati", null, "menit mati")
+        page("server-mati", null, down)
         close()
-        page("server-mati-satu-app", Destination.ServerDown(AppSlug.catatkerja, null), "menit mati")
+        page("server-mati-satu-app", Destination.ServerDown(AppSlug.catatkerja, null), down)
     }
 
     @Test fun firstDay() {
         server.overview = Sample.firstDay(server.overview)
-        page("hari-pertama", null, "orang minggu ini")
+        page("hari-pertama", null, people)
     }
 
     @Test fun waiting() {
@@ -115,7 +120,7 @@ class Gallery : HqTest() {
 
     @Test fun offline() {
         open()
-        see("orang minggu ini")
+        see(people)
         close()
         server.offline = true
         open()
@@ -142,7 +147,7 @@ class Gallery : HqTest() {
     @Test fun publish() {
         open(Destination.EditApp(AppSlug.catatsaldo))
         see("Status")
-        tap("Tampil")
+        tap("Tampil", front = true)
         tap("Terbitkan")
         see("Terbitkan 1 perubahan?")
         shot("terbitkan")

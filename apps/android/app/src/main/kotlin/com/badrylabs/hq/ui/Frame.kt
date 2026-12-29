@@ -212,7 +212,7 @@ private fun Panel(to: Destination, work: Work) {
     val wide = Hq.wide
     val shape = RoundedCornerShape(32.dp)
     Box(
-        if (wide) Modifier.fillMaxSize().padding(24.dp).imePadding() else Modifier.fillMaxSize().background(Hq.colors.page).statusBarsPadding().sides().imePadding(),
+        if (wide) Modifier.fillMaxSize().statusBarsPadding().padding(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 24.dp).imePadding() else Modifier.fillMaxSize().background(Hq.colors.page).statusBarsPadding().sides().imePadding(),
         Alignment.TopEnd,
     ) {
         Column(
@@ -236,8 +236,7 @@ private fun TopBar(nav: Nav, modifier: Modifier) {
             Arrangement.spacedBy(10.dp),
             Alignment.CenterVertically,
         ) {
-            Switcher(nav, Modifier.weight(1f, fill = false))
-            Spacer(Modifier.weight(if (wide) 1f else 0.001f))
+            Box(Modifier.weight(1f)) { Switcher(nav, Modifier) }
             if (wide && nav.asides.isEmpty() && nav.place == Destination.Overview) PeriodPicker(nav)
             if (wide && nav.asides.isEmpty() && nav.place == Destination.Stories) {
                 val web = LocalUriHandler.current

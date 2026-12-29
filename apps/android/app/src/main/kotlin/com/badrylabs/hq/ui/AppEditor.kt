@@ -174,4 +174,4 @@ private fun Words(label: Int, language: String, value: String, checked: Boolean,
     },
     showLabel = false,
     prose = true,
-) { Text(language, Modifier.padding(end = 12.dp).semantics { hideFromAccessibility() }, Hq.colors.inkSecond, style = Type.second) }
+) { Text(language, Modifier.padding(start = 10.dp, end = 12.dp).semantics { hideFromAccessibility() }, Hq.colors.inkSecond, style = Type.second) }

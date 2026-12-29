@@ -306,8 +306,8 @@ fun LockScreen(onCode: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Hq.colors.page).safeDrawingPadding(), Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 420.dp).fillMaxSize().verticalScroll(rememberScrollState(), reverseScrolling = false), horizontalAlignment = Alignment.CenterHorizontally) {
             val height = LocalWindowInfo.current.containerDpSize.height
-            Spacer(Modifier.height((height * 0.24f).coerceIn(24.dp, 220.dp)))
-            BrandMark(120.dp, tile = true)
+            Spacer(Modifier.height(if (height < 480.dp) 8.dp else (height * 0.24f).coerceIn(24.dp, 220.dp)))
+            BrandMark(if (height < 480.dp) 88.dp else 120.dp, tile = true)
             Text(stringResource(R.string.hello), Modifier.padding(top = 26.dp, start = 20.dp, end = 20.dp).semantics { heading() }, style = Type.heading, textAlign = TextAlign.Center)
             Spacer(Modifier.height((height - 683.dp).coerceIn(24.dp, 260.dp)))
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
