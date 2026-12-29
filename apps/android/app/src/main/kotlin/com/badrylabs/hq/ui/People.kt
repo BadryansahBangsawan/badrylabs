@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -153,6 +155,8 @@ private fun People(app: OpsAppSlug?, shelf: Shelf, business: String?) {
                             if (chip) filter = Filter.All
                         }
                     }
+                    // The name of an app brings room of its own.
+                    if (model.alone && top.phase == Phase.Rows && !top.nothing) Spacer(Modifier.height(14.dp))
                 }
             }
             if (top.phase == Phase.Rows && !top.nothing) {
@@ -344,7 +348,7 @@ fun Removable(text: String, name: String, onRemove: () -> Unit) = Row(
     Arrangement.spacedBy(8.dp),
     Alignment.CenterVertically,
 ) {
-    Text(text, Modifier.weight(1f, fill = false).widthIn(max = 240.dp).semantics { hideFromAccessibility() }, style = Type.smallStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, Modifier.widthIn(max = 240.dp).semantics { hideFromAccessibility() }, style = Type.smallStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
     Icon(Icons.X, null, Modifier.size(16.dp))
 }
 

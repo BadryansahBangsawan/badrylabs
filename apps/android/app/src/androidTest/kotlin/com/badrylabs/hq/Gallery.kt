@@ -97,7 +97,8 @@ class Gallery : HqTest() {
         open(Destination.Users)
         named("CatatKerja").performClick()
         tap("Usaha")
-        see("Toko Sinar Pagi")
+        // Lying on its side, the phone has the rows below the fold.
+        see("35")
         shot("usaha")
     }
 
@@ -107,10 +108,10 @@ class Gallery : HqTest() {
 
     @Test fun users() {
         open(Destination.Users)
-        see("Maya Kusuma")
+        see("Lihat semua 59")
         shot("pengguna-semua")
         named("CatatKerja").performClick()
-        seeNot("Maya Kusuma")
+        seeNot("Lihat semua 59")
         see("Rina Lestari")
         shot("pengguna")
         type("Cari nama atau email", "Zzz")
@@ -123,7 +124,8 @@ class Gallery : HqTest() {
         see("Versi 0.3.0 sudah bisa diunduh")
         type("Judul", "Server dirawat Minggu dini hari")
         type("Isi", "Minggu, 3 Januari jam 01.00–02.00 WIB server kami rawat sebentar. Absen tetap tersimpan di HP dan terkirim setelahnya.")
-        back()
+        // The keyboard goes, the page stays.
+        backOnSheet()
         shot("pengumuman")
         tap("Kirim ke 59 orang")
         see("Kode autentikator")

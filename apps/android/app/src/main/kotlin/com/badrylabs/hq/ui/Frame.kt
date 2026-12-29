@@ -195,7 +195,12 @@ private fun Aside(to: Destination, work: Work) {
             Box(Modifier.fillMaxSize().background(Hq.colors.page)) {
                 content()
                 TopBar(nav, Modifier.graphicsLayer { translationY = -bar.scrolled().toFloat() }.background(Hq.colors.page))
-                Dock(nav, null, Modifier.align(Alignment.BottomCenter))
+                val here = when (to) {
+                    is Destination.BusinessPeople -> Destination.Users
+                    is Destination.Announce -> Destination.Announcements
+                    else -> null
+                }
+                Dock(nav, here, Modifier.align(Alignment.BottomCenter))
             }
         }
         return

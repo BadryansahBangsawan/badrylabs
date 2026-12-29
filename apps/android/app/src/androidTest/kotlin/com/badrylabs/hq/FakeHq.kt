@@ -386,7 +386,7 @@ object Sample {
     private fun history(id: Int, minutes: Long, actor: HistoryActor, action: String, app: AppSlug? = null, target: String? = null, label: String? = null) =
         HistoryItem("h$id", if (actor == HistoryActor.owner) HistoryItem.Source.audit else HistoryItem.Source.event, ago(minutes), actor, action, app, target, if (actor == HistoryActor.owner) HistoryItem.Result.ok else null, label)
 
-    fun history() = listOf(
+    fun history() = (listOf(
         history(1, 30, HistoryActor.owner, "settings.save"),
         history(2, 90, HistoryActor.owner, "organization.freeze", AppSlug.catatkerja, "Toko Contoh"),
         history(5, 95, HistoryActor.owner, "account.disable", AppSlug.catatkerja, "Akun Contoh").copy(result = HistoryItem.Result.pending),
@@ -394,7 +394,7 @@ object Sample {
         sent("2", 20 * 1440L, "Libur Natal: absen tetap jalan", 58),
         history(3, 1500, HistoryActor.system, "release", AppSlug.catatkerja, label = "Rilis 0.3.0"),
         history(4, 1700, HistoryActor.system, "build_failed", AppSlug.catatsaldo, label = "Build API gagal"),
-    ) + List(24) { history(10 + it, 4000L + it * 700, HistoryActor.system, "up", AppSlug.catatkerja, label = "Server hidup lagi") }
+    ) + List(24) { history(10 + it, 4000L + it * 700, HistoryActor.system, "up", AppSlug.catatkerja, label = "Server hidup lagi") }).sortedByDescending { it.at }
 
     fun sent(id: String, minutes: Long, title: String, recipients: Long?, result: HistoryItem.Result = HistoryItem.Result.ok) =
         history(0, minutes, HistoryActor.owner, "announcement.send", AppSlug.catatkerja).copy(id = "s$id", result = result, announcement = HistoryItem.Announcement(title, recipients))

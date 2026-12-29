@@ -193,6 +193,8 @@ class ControlTest : HqTest() {
         tap("Toko Sinar Pagi")
         tap("Lihat 6 karyawan")
         see("orang di Toko Sinar Pagi").shown()
+        val chip = named("Semua pengguna, bukan cuma Toko Sinar Pagi").fetchSemanticsNode()
+        assertTrue("room for the name: ${chip.size}", chip.size.width > 120 * app.resources.displayMetrics.density)
         see("Andi Wijaya").shown()
         seeNot("Dewi Anggraini")
         tap("Andi Wijaya")
