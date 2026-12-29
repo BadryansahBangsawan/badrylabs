@@ -43,11 +43,25 @@ const PLAIN: Record<string, [text: string, failed: string]> = {
   review: ['Ulasan baru', 'Ulasan baru'],
 }
 
+/** An app that did not answer: what was tried, never said as done or failed. */
+const TRIED: Record<string, string> = {
+  'organization.freeze': 'Membekukan usaha',
+  'organization.activate': 'Mengaktifkan usaha',
+  'organization.delete': 'Menghapus usaha',
+  'account.signOut': 'Mengeluarkan semua perangkat',
+  'account.sendPasswordReset': 'Mengirim tautan ganti sandi',
+  'account.disable': 'Menonaktifkan akun',
+  'account.enable': 'Mengaktifkan akun',
+  'account.delete': 'Menghapus akun',
+  'announcement.send': 'Mengirim pengumuman',
+}
+
 const lookUp = <T>(words: Record<string, T>, action: string): T | undefined =>
   Object.hasOwn(words, action) ? words[action] : undefined
 
 export function sentenceOf({ action, target, label, result }: HistoryItem): string {
   if (label) return label
+  if (result === 'pending') return `${lookUp(TRIED, action) ?? action}: hasil belum diketahui`
   const failed = result === 'failed'
   const plain = lookUp(PLAIN, action)
   if (plain) return plain[failed ? 1 : 0]

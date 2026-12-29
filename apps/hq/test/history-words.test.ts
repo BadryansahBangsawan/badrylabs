@@ -47,6 +47,14 @@ describe('the words of the history', () => {
     }
   })
 
+  it.each(OpsAction.options.map(({ shape }) => shape.action.value))(
+    'does not call an unanswered %s done or failed',
+    (action) => {
+      const words = sentenceOf({ ...row(action), result: 'pending' })
+      expect(words).toMatch(/^Me.+: hasil belum diketahui$/)
+    },
+  )
+
   it.each(['moon.land', 'constructor', '__proto__', 'toString'])('shows %s as it is', (action) => {
     expect(sentenceOf(row(action))).toBe(action)
   })
