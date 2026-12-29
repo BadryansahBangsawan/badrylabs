@@ -1,31 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
+import { finger, mouse } from './hands'
 import { AT_CHECK, away, ball, card, comesToRest, LAPTOP, open, PHONE, scrollTo } from './page'
-
-type Step = { x: number; y: number }
-
-/** A real finger, through the protocol of the browser. */
-async function finger(page: Page) {
-  const client = await page.context().newCDPSession(page)
-  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: Step[]) =>
-    client.send('Input.dispatchTouchEvent', { type, touchPoints: points })
-  return {
-    down: (at: Step) => send('touchStart', [at]),
-    move: (at: Step) => send('touchMove', [at]),
-    up: () => send('touchEnd', []),
-  }
-}
-
-async function mouse(page: Page) {
-  return {
-    down: async ({ x, y }: Step) => {
-      await page.mouse.move(x, y)
-      await page.mouse.down()
-    },
-    move: ({ x, y }: Step) => page.mouse.move(x, y),
-    up: () => page.mouse.up(),
-  }
-}
 
 /** Follows the ball until it is home and tells the furthest it went and what it bounced off. */
 const flight = (page: Page) =>
