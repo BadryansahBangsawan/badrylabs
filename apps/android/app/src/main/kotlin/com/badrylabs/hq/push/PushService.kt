@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 interface PushHost {
     val session: SessionStore
     val push: PushRegistration
+    val notifications: Notifications
 }
 
 class PushService : FirebaseMessagingService() {
@@ -20,9 +21,9 @@ class PushService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        // A push that was on its way while signing out shows nothing.
         if (runBlocking { host.session.token() } == null) return
-        Notice.from(message.data)?.let { Notifications.show(this, it) }
+        val at = message.sentTime.takeIf { it > 0 } ?: System.currentTimeMillis()
+        runBlocking { host.notifications.arrive(message.data, at) }
         RefreshSchedule.now(this)
     }
 }

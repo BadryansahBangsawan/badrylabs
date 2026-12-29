@@ -4,6 +4,7 @@ import com.badrylabs.hq.api.ErrorCode
 import com.badrylabs.hq.api.HqApi
 import com.badrylabs.hq.api.HqException
 import com.badrylabs.hq.api.HqJson
+import com.badrylabs.hq.api.Story
 import com.badrylabs.hq.auth.SessionStore
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
@@ -92,6 +93,10 @@ class Repository(
             }.getOrNull()
         } ?: 0
     }.distinctUntilChanged().flowOn(Dispatchers.Default)
+
+    /** A story by itself or from the newest list, whichever the phone has. */
+    suspend fun storedStory(id: String): Story? =
+        stored(Screens.story(id))?.value ?: stored(Screens.stories())?.value?.items?.find { it.id == id }
 
     /** How many stories nobody has read, from the newest list, whichever filter it was asked with. */
     val newStories: Flow<Stored<Long>?> = answers.newest(emptyList(), "stories:").map { newest ->

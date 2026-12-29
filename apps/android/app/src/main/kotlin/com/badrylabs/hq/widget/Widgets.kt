@@ -177,7 +177,7 @@ class StatusWidget : HqWidget<Status>() {
             val (title, line) = when {
                 // What was true an hour ago is not claimed now.
                 face.old -> context.getString(R.string.widget_no_news) to dataOf(face, context, say)
-                status is Status.Down -> context.getString(R.string.widget_down, status.name) to since(status.since)
+                status is Status.Down -> context.getString(R.string.app_is_down, status.name) to since(status.since)
                 status is Status.SeveralDown -> context.getString(R.string.widget_apps_down, status.count) to since(status.since)
                 status is Status.Unchecked -> context.getString(R.string.state_unknown) to
                     status.names.joinToString().ifEmpty { context.getString(R.string.widget_no_data_line) }

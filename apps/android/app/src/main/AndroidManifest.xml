@@ -44,6 +44,10 @@
         </service>
 
         <receiver
+            android:name=".push.MuteReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".widget.WeekWidgetReceiver"
             android:exported="false"
             android:label="@string/widget_week">

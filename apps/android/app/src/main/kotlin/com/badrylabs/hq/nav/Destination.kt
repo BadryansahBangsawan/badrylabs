@@ -26,7 +26,8 @@ sealed interface Destination : NavKey {
 
     @Serializable data object Stories : Destination
 
-    @Serializable data class Story(val id: String) : Destination
+    /** [answer] goes on to WhatsApp or the mail app, as its button does. */
+    @Serializable data class Story(val id: String, val answer: Boolean = false) : Destination
 
     /** `ubah-aplikasi-di-situs` */
     @Serializable data class EditApp(val slug: AppSlug) : Destination
@@ -63,7 +64,7 @@ object DeepLink {
             Destination.Alerts -> listOf("alerts")
             is Destination.ServerDown -> listOfNotNull("down", destination.slug.name, destination.alertId)
             Destination.Stories -> listOf("stories")
-            is Destination.Story -> listOf("story", destination.id)
+            is Destination.Story -> listOfNotNull("story", destination.id, "answer".takeIf { destination.answer })
             is Destination.EditApp -> listOf("edit", destination.slug.name)
             Destination.History -> listOf("history")
             Destination.Users -> listOf("users")
@@ -95,7 +96,7 @@ object DeepLink {
             "alerts" -> listOf(Destination.Alerts)
             "down" -> listOfNotNull(Destination.Alerts, slug?.let { Destination.ServerDown(it, segments.getOrNull(2)) })
             "stories" -> listOf(Destination.Stories)
-            "story" -> listOfNotNull(Destination.Stories, value?.let(Destination::Story))
+            "story" -> listOfNotNull(Destination.Stories, value?.let { Destination.Story(it, segments.getOrNull(2) == "answer") })
             "edit" -> listOfNotNull(Destination.Stories, slug?.let(Destination::EditApp))
             "history" -> listOf(Destination.History)
             "users" -> listOf(Destination.Users)

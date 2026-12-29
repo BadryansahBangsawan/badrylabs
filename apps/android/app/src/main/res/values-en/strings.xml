@@ -593,7 +593,7 @@
     <string name="widget_stories_about">How many stories you have not read</string>
     <string name="widget_this_week">this week</string>
     <string name="widget_all_running">All running</string>
-    <string name="widget_down">%1$s is down</string>
+    <string name="app_is_down">%1$s is down</string>
     <string name="widget_apps_down">%1$d apps are down</string>
     <string name="widget_no_news">No news yet</string>
     <string name="widget_data_of">data from %1$s</string>
@@ -608,4 +608,10 @@
         <item quantity="one">%1$s story</item>
         <item quantity="other">%1$s stories</item>
     </plurals>
+    <string name="notice_look">See</string>
+    <string name="notice_mute">Mute for 1 hour</string>
+    <string name="notice_muted_until">Muted until %1$s</string>
+    <string name="notice_answer_whatsapp">Reply on WhatsApp</string>
+    <string name="notice_answer_email">Reply by email</string>
+    <string name="notice_open">Open</string>
 </resources>

@@ -19,6 +19,7 @@ import com.badrylabs.hq.lock.Biometrics
 import com.badrylabs.hq.lock.Lock
 import com.badrylabs.hq.lock.PhoneBiometrics
 import com.badrylabs.hq.push.FirebasePushTokens
+import com.badrylabs.hq.push.Mutes
 import com.badrylabs.hq.push.Notifications
 import com.badrylabs.hq.push.PushHost
 import com.badrylabs.hq.push.PushRegistration
@@ -74,7 +75,14 @@ open class HqApp : Application(), RefreshHost, PushHost {
             RefreshSchedule.start(this)
         }
     }
-    override val refreshJob by lazy { RefreshJob(session, repository, push::register) { Widgets.redraw(this) } }
+    override val refreshJob by lazy { RefreshJob(session, repository, push::register) {
+            Widgets.redraw(this)
+            notifications.fillStories()
+        } }
+
+    override val notifications by lazy {
+        Notifications(this, session, Mutes(getSharedPreferences("mutes", MODE_PRIVATE)), repository::storedStory)
+    }
 
     /** What belongs to the phone and not to a session. */
     private val choices by lazy { getSharedPreferences("choices", MODE_PRIVATE) }
@@ -108,7 +116,8 @@ open class HqApp : Application(), RefreshHost, PushHost {
     private suspend fun wipe() {
         cache.answers().clear()
         RefreshSchedule.stop(this)
-        Notifications.clear(this)
+        notifications.clear()
+        notifications.mutes.forget()
         push.forget()
         control.forget()
         drafts.clear()

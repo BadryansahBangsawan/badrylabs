@@ -589,7 +589,7 @@
     <string name="widget_stories_about">Berapa cerita yang belum kamu baca</string>
     <string name="widget_this_week">minggu ini</string>
     <string name="widget_all_running">Semua jalan</string>
-    <string name="widget_down">%1$s mati</string>
+    <string name="app_is_down">%1$s mati</string>
     <string name="widget_apps_down">%1$d app mati</string>
     <string name="widget_no_news">Belum ada kabar</string>
     <string name="widget_data_of">data %1$s</string>
@@ -603,4 +603,10 @@
     <plurals name="widget_stories_count">
         <item quantity="other">%1$s cerita</item>
     </plurals>
+    <string name="notice_look">Lihat</string>
+    <string name="notice_mute">Diamkan 1 jam</string>
+    <string name="notice_muted_until">Diam sampai %1$s</string>
+    <string name="notice_answer_whatsapp">Balas WhatsApp</string>
+    <string name="notice_answer_email">Balas email</string>
+    <string name="notice_open">Buka</string>
 </resources>
