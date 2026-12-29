@@ -506,10 +506,14 @@ export class Engine {
     return { goal: last?.b, falls: last?.to.lewat === 'jatuh' }
   }
 
-  /** After a leap the ball waits on the lower edge of the window until its place has come up. */
+  /**
+   * After a leap the ball waits on the lower edge of the window until its place has come up. On the
+   * way back the page can be faster than the ball, and then it waits there too.
+   */
   private onFloor(distance: number, y: number, r: number): number {
     const landed = this.flights.some(({ b }) => Math.abs(distance - b) < 1)
-    return landed ? Math.min(y, window.innerHeight - r) : y
+    const back = distanceAt(this.path, this.scroll) < distance - 1
+    return landed || back ? Math.min(y, window.innerHeight - r) : y
   }
 
   private leapTo(goal: number, falls: boolean) {
