@@ -229,3 +229,461 @@
     }
   }
 }
+
+/* 3 CatatSaldo */
+.saldo {
+  --k: var(--color-saldo-jar);
+  --huruf: 56;
+  --s: calc(100vw / 390);
+  padding-bottom: calc(446 * var(--u));
+  background: var(--color-saldo);
+
+  .teks {
+    pointer-events: none;
+  }
+  .tombol {
+    background: var(--k);
+  }
+  .toples {
+    position: absolute;
+    inset: auto 0 0;
+    height: calc(394 * var(--u));
+    border-top-right-radius: calc(34 * var(--u));
+    background: currentColor;
+  }
+  .bibir {
+    position: absolute;
+    bottom: 100%;
+    width: calc(264 * var(--u));
+    height: calc(36 * var(--u));
+
+    &.lebar {
+      display: none;
+    }
+  }
+  .tambah {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+
+    &:focus-visible {
+      outline-color: #fff;
+      outline-offset: -8px;
+    }
+  }
+
+  .tumpukan {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    pointer-events: none;
+  }
+  .isi {
+    --x: calc(var(--hx) - 195);
+    --y: var(--hy);
+    --d: var(--hd);
+    --r: var(--hr);
+    position: absolute;
+    left: calc((var(--x) - var(--d) / 2) * var(--s));
+    bottom: calc((var(--y) - var(--d) / 2) * var(--s));
+    display: grid;
+    place-items: center;
+    width: calc(var(--d) * var(--s));
+    height: calc(var(--d) * var(--s));
+    border-radius: 50%;
+    font-size: calc(var(--d) * 0.39 * var(--s));
+    rotate: var(--r);
+  }
+  .nada-1 {
+    background: var(--color-saldo-ball-1);
+  }
+  .nada-2 {
+    background: var(--color-saldo-ball-2);
+  }
+  .nada-3 {
+    background: var(--color-saldo-ball-3);
+  }
+  .nada-4 {
+    background: var(--color-saldo-ball-4);
+  }
+  .nada-5 {
+    background: var(--color-saldo-ball-5);
+  }
+
+  .keluar {
+    position: absolute;
+    bottom: calc(326 * var(--u));
+    left: calc(24 * var(--u));
+    color: #fff;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .bulan {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nilai {
+    margin-top: calc(12 * var(--u));
+    color: #a79c89;
+    font-weight: 500;
+    font-size: calc(18 * var(--u));
+    line-height: 1.3;
+
+    b {
+      margin-left: calc(2 * var(--u));
+      color: #fff;
+      font-weight: 600;
+      font-size: calc(34 * var(--u));
+      letter-spacing: -0.03em;
+    }
+  }
+  .hp {
+    display: none;
+  }
+
+  .stasiun {
+    position: absolute;
+    bottom: calc(232 * var(--s));
+    left: calc(50% + 73 * var(--s));
+    width: calc(48 * var(--s));
+    height: calc(48 * var(--s));
+  }
+
+  @media (min-width: 600px) {
+    --s: var(--u);
+
+    .isi {
+      --x: calc(var(--lx) - 720);
+      --y: var(--ly);
+      --d: var(--ld);
+      --r: var(--lr);
+    }
+    .isi.laptop-saja {
+      display: grid;
+    }
+    .isi.hp-saja {
+      display: none;
+    }
+    .stasiun {
+      bottom: calc(68 * var(--s));
+      left: calc(50% - 176 * var(--s));
+      width: calc(92 * var(--s));
+      height: calc(92 * var(--s));
+    }
+  }
+  @media (max-width: 599px) {
+    .isi.laptop-saja {
+      display: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    --huruf: 104;
+    --s: calc(100vw / 1440);
+    --atas: calc(128 * var(--u));
+    padding-bottom: calc(385 * var(--u));
+
+    .teks {
+      max-width: calc(900 * var(--u));
+    }
+    .toples {
+      height: calc(323 * var(--u));
+      border-top-right-radius: calc(46 * var(--u));
+    }
+    .bibir {
+      width: calc(714 * var(--u));
+      height: calc(46 * var(--u));
+
+      &.lebar {
+        display: block;
+      }
+      &.sempit {
+        display: none;
+      }
+    }
+    .keluar {
+      display: none;
+    }
+    .hp {
+      position: absolute;
+      bottom: calc(-130 * var(--u));
+      right: calc(110 * var(--u));
+      display: block;
+      width: calc(410 * var(--u));
+      height: calc(854 * var(--u));
+      border: calc(10 * var(--u)) solid var(--k);
+      border-bottom: 0;
+      border-radius: calc(66 * var(--u)) calc(66 * var(--u)) 0 0;
+      background: var(--k);
+
+      img {
+        border-radius: calc(56 * var(--u)) calc(56 * var(--u)) 0 0;
+      }
+    }
+    .angka {
+      position: absolute;
+      top: calc(370 * var(--u));
+      left: calc(43 * var(--u));
+      width: calc(156 * var(--u));
+      background: var(--k);
+      color: #fff;
+      font-weight: 600;
+      font-size: calc(32 * var(--u));
+      line-height: calc(34 * var(--u));
+      letter-spacing: -0.03em;
+    }
+    .maskot {
+      position: absolute;
+      top: calc(493.2 * var(--u));
+      left: calc(112.4 * var(--u));
+      width: calc(104.6 * var(--u));
+      height: calc(104.6 * var(--u));
+    }
+  }
+}
+
+/* 4 CatatBerkas */
+.berkas {
+  --huruf: 54;
+  --biru: var(--color-berkas-blue);
+  padding-bottom: calc(512 * var(--u));
+  background: var(--color-berkas);
+
+  .logo.folder {
+    display: grid;
+    place-items: center;
+    width: calc(48 * var(--u));
+    background: #d9dadd;
+    font-size: calc(23 * var(--u));
+  }
+
+  .kertas {
+    position: absolute;
+    bottom: calc(107 * var(--u));
+    left: calc(50% - 145 * var(--u));
+    width: calc(290 * var(--u));
+    height: calc(385 * var(--u));
+    rotate: -7deg;
+  }
+  .surat {
+    height: 100%;
+    padding: calc(27 * var(--u)) calc(26 * var(--u));
+    background: var(--color-berkas-paper);
+    box-shadow: 0 calc(16 * var(--u)) calc(40 * var(--u)) rgb(0 0 0 / 14%);
+    text-align: center;
+    font-size: calc(12 * var(--u));
+    line-height: calc(19 * var(--u));
+
+    hr {
+      height: 2px;
+      margin: calc(9 * var(--u)) 0 calc(12 * var(--u));
+      border: 0;
+      background: var(--k);
+    }
+  }
+  .kop {
+    font-weight: 600;
+    font-size: calc(17 * var(--u));
+    line-height: 1.3;
+  }
+  .perihal {
+    font-weight: 600;
+    font-size: calc(13 * var(--u));
+    line-height: 1.3;
+  }
+  .kecil {
+    color: #55585e;
+    font-size: calc(14 * var(--u));
+    line-height: 1.3;
+  }
+  .alinea {
+    margin-top: calc(10 * var(--u));
+    color: #22242a;
+    text-align: left;
+  }
+  .lengkap {
+    display: none;
+  }
+
+  .tepi {
+    --d: calc(18 * var(--u));
+    position: absolute;
+    inset: 0;
+    border: calc(3 * var(--u)) solid var(--biru);
+    background: rgb(0 113 227 / 12%);
+  }
+  .sudut {
+    position: absolute;
+    width: var(--d);
+    height: var(--d);
+    margin: calc(var(--d) / -2 - 1.5 * var(--u));
+    border: calc(3 * var(--u)) solid var(--biru);
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .rana {
+    position: absolute;
+    bottom: calc(34 * var(--u));
+    left: calc(50% - 62 * var(--u));
+    display: grid;
+    place-items: center;
+    width: calc(124 * var(--u));
+    height: calc(124 * var(--u));
+    border: calc(6 * var(--u)) solid var(--biru);
+    border-radius: 50%;
+    background: var(--color-berkas);
+
+    .stasiun {
+      width: calc(98 * var(--u));
+      height: calc(98 * var(--u));
+    }
+  }
+  .pdf {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    --huruf: 96;
+    padding-bottom: 0;
+
+    .teks {
+      position: absolute;
+      top: calc(50% - 300 * var(--u));
+      left: 55%;
+      right: calc(40 * var(--u));
+      padding: 0;
+    }
+    .logo.folder {
+      width: calc(72 * var(--u));
+      font-size: calc(35 * var(--u));
+    }
+    .kertas {
+      top: calc(50% - 306 * var(--u));
+      bottom: auto;
+      left: calc(27.36% - 260 * var(--u));
+      width: calc(520 * var(--u));
+      height: calc(690 * var(--u));
+      rotate: 0deg;
+    }
+    .surat {
+      padding: calc(54 * var(--u)) calc(52 * var(--u));
+      box-shadow: 0 calc(24 * var(--u)) calc(60 * var(--u)) rgb(0 0 0 / 14%);
+      font-size: calc(16 * var(--u));
+      line-height: calc(27 * var(--u));
+
+      hr {
+        margin: calc(18 * var(--u)) 0 calc(24 * var(--u));
+      }
+    }
+    .kop {
+      font-size: calc(26 * var(--u));
+    }
+    .kop + .kecil,
+    .perihal + .kecil {
+      margin-top: calc(6 * var(--u));
+    }
+    .perihal {
+      font-size: calc(19 * var(--u));
+    }
+    .alinea {
+      margin-top: calc(18 * var(--u));
+    }
+    .lengkap {
+      display: revert;
+    }
+    .tanda {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      margin-top: calc(36 * var(--u));
+
+      svg {
+        width: calc(120 * var(--u));
+        height: calc(46 * var(--u));
+        margin: calc(6 * var(--u)) 0;
+        color: var(--biru);
+      }
+      .nama {
+        font-weight: 600;
+        font-size: calc(15 * var(--u));
+        line-height: 1.3;
+      }
+    }
+    .tepi {
+      --d: calc(24 * var(--u));
+      opacity: 0;
+    }
+
+    .rana {
+      top: calc(50% + 140 * var(--u));
+      bottom: auto;
+      left: 55%;
+      width: calc(212 * var(--u));
+      height: calc(212 * var(--u));
+      border-width: calc(8 * var(--u));
+
+      .stasiun {
+        width: calc(148 * var(--u));
+        height: calc(148 * var(--u));
+      }
+    }
+    .pdf {
+      position: absolute;
+      top: calc(50% + 194 * var(--u));
+      left: calc(55% + 248 * var(--u));
+      display: flex;
+      align-items: center;
+      gap: calc(16 * var(--u));
+      min-height: calc(104 * var(--u));
+      padding: calc(18 * var(--u));
+      padding-right: calc(28 * var(--u));
+      border-radius: calc(30 * var(--u));
+      background: #fff;
+      line-height: 1.35;
+      white-space: nowrap;
+
+      b {
+        display: block;
+        font-weight: 600;
+        font-size: max(14px, 19 * var(--u));
+      }
+    }
+    .ikon-pdf {
+      display: grid;
+      place-items: center;
+      width: calc(64 * var(--u));
+      height: calc(64 * var(--u));
+      border-radius: calc(20 * var(--u));
+      background: var(--biru);
+      color: #fff;
+      font-size: calc(30 * var(--u));
+    }
+    .kirim {
+      display: flex;
+      align-items: center;
+      gap: calc(8 * var(--u));
+      color: #55585e;
+      font-size: max(13px, 16 * var(--u));
+
+      .ikon {
+        color: #12733a;
+      }
+    }
+  }
+}
+
+/* The four corners of the paper and of the selected headline. */
+.adegan :is(.kiri-atas, .kanan-atas) {
+  top: 0;
+}
+.adegan :is(.kiri-bawah, .kanan-bawah) {
+  bottom: 0;
+}
+.adegan :is(.kiri-atas, .kiri-bawah) {
+  left: 0;
+}
+.adegan :is(.kanan-atas, .kanan-bawah) {
+  right: 0;
+}
