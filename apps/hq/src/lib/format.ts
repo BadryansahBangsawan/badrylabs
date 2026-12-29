@@ -1,0 +1,65 @@
+const DAY_MS = 86_400_000
+const WIB_MS = 7 * 3_600_000
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+
+const whole = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 })
+const one = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 })
+const percent = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 2 })
+
+export const formatCount = (value: number) => whole.format(value)
+export const formatDecimal = (value: number) => one.format(value)
+export const formatPercent = (ratio: number) => percent.format(ratio)
+
+/** For places without room for every digit: 12.480 stays, 128.450 becomes 128 rb. */
+export function formatShort(value: number): string {
+  if (value < 100_000) return whole.format(value)
+  if (value < 1_000_000) return `${whole.format(Math.floor(value / 1000))} rb`
+  if (value < 1_000_000_000) return `${one.format(value / 1_000_000)} jt`
+  return `${one.format(value / 1_000_000_000)} M`
+}
+
+/** A quota speaks one unit on both sides: 0,4 jt dari 10 jt. */
+export function formatRequests(value: number): string {
+  return value < 100_000 ? whole.format(value) : `${one.format(value / 1_000_000)} jt`
+}
+
+const BYTE_UNITS = [
+  ['TB', 1e12],
+  ['GB', 1e9],
+  ['MB', 1e6],
+  ['KB', 1e3],
+] as const
+
+export function formatBytes(bytes: number): string {
+  for (const [unit, size] of BYTE_UNITS) {
+    if (bytes >= size) return `${one.format(bytes / size)} ${unit}`
+  }
+  return `${bytes} B`
+}
+
+/** `2026-12-09` becomes `9 Des`. */
+export function formatDay(date: string): string {
+  const [, month, day] = date.split('-').map(Number) as [number, number, number]
+  return `${day} ${MONTHS[month - 1]}`
+}
+
+/** The calendar day in WIB, which is how every number is counted. */
+export const wibDay = (ms: number) => new Date(ms + WIB_MS).toISOString().slice(0, 10)
+
+export function formatAgo(at: string, now: number): string {
+  const then = Date.parse(at)
+  const minutes = Math.max(0, Math.floor((now - then) / 60_000))
+  if (minutes < 1) return 'Baru saja'
+  if (minutes < 60) return `${minutes} menit lalu`
+  const days = Math.round((Date.parse(wibDay(now)) - Date.parse(wibDay(then))) / DAY_MS)
+  if (days === 0) return `${Math.floor(minutes / 60)} jam lalu`
+  return days === 1 ? 'Kemarin' : formatDay(wibDay(then))
+}
+
+/** How long something has been going on, in the largest unit that says enough. */
+export function formatDuration(ms: number): { value: number; unit: 'menit' | 'jam' | 'hari' } {
+  const minutes = Math.max(0, Math.floor(ms / 60_000))
+  if (minutes < 60) return { value: minutes, unit: 'menit' }
+  if (minutes < 48 * 60) return { value: Math.floor(minutes / 60), unit: 'jam' }
+  return { value: Math.floor(minutes / (24 * 60)), unit: 'hari' }
+}

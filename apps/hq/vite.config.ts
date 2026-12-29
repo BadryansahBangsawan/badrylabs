@@ -5,8 +5,14 @@ import viteReact from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { buildDefines } from '../../scripts/build-info.ts'
 
-export default defineConfig({
-  define: buildDefines(import.meta.dirname),
+export default defineConfig(({ command, isPreview }) => ({
+  define: {
+    ...buildDefines(import.meta.dirname),
+    // `vite dev` shows sample data until the API answers; a build only when asked for by name.
+    __HQ_SAMPLES__: JSON.stringify(
+      (command === 'serve' && !isPreview) || process.env.HQ_SAMPLES === '1',
+    ),
+  },
   resolve: { tsconfigPaths: true },
   server: { port: 3001, strictPort: true },
   plugins: [
@@ -15,4 +21,4 @@ export default defineConfig({
     viteReact(),
     tailwindcss(),
   ],
-})
+}))

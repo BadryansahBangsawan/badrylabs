@@ -15,10 +15,13 @@
     "@badrylabs/db": "workspace:*",
     "@badrylabs/ui": "workspace:*",
     "@hono/zod-openapi": "1.7.3",
+    "@tanstack/react-query": "5.109.0",
     "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-router-ssr-query": "1.167.4",
     "@tanstack/react-start": "1.170.3",
     "drizzle-orm": "0.45.4",
     "hono": "5.0.6",
+    "lucide-react": "1.96.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
