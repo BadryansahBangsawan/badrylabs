@@ -112,8 +112,9 @@ export class Agen {
           fill: 'backwards',
         })
         const { x, y, w, h } = screen[i] as Bagian
-        // Each has a card of its own; the last one they finish together.
-        const who = kursor[stage === 2 ? i % 2 : stage] as Kursor
+        // Each has a card of its own; the last one they finish together where there is room for both.
+        const both = bed.width > 500 ? i % 2 : 0
+        const who = kursor[stage === 2 ? both : stage] as Kursor
         const edge = stage === 2 ? 0.25 : 1
         const to = { x: box.x - bed.x + (x + w * edge) * k, y: box.y - bed.y + (y + h * 0.7) * k }
         steps.push([at, () => who.ke(to)])
