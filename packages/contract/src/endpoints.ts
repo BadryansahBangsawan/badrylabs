@@ -1,13 +1,18 @@
 /** Every row of the API table in `docs/architecture.md`. `openapi.json` is generated from this. */
 import type { z } from 'zod'
 import { ActionRequest, OpsAction, OpsActionResult } from './actions'
-import { Ok, OpsAppSlug } from './common'
+import { AppSlug, Ok, OpsAppSlug } from './common'
+import { AppDetails } from './details'
 import {
   OpsAccountsPage,
   OpsAccountsQuery,
   OpsAudience,
   OpsAudienceQuery,
+  OpsDetails,
+  OpsEventsPage,
+  OpsEventsQuery,
   OpsHealth,
+  OpsOrganizationDetail,
   OpsOrganizationsPage,
   OpsOrganizationsQuery,
   OpsTotals,
@@ -269,6 +274,31 @@ export const endpoints = {
     query: OpsOrganizationsQuery,
     response: OpsOrganizationsPage,
   },
+  getAppDetails: {
+    method: 'get',
+    path: '/api/v1/apps/{slug}/details',
+    auth: 'owner',
+    status: 200,
+    params: { slug: AppSlug },
+    response: AppDetails,
+  },
+  getOrganization: {
+    method: 'get',
+    path: '/api/v1/apps/{slug}/organizations/{id}',
+    auth: 'owner',
+    status: 200,
+    params: { ...slug, ...id },
+    response: OpsOrganizationDetail,
+  },
+  listOrganizationEvents: {
+    method: 'get',
+    path: '/api/v1/apps/{slug}/organizations/{id}/events',
+    auth: 'owner',
+    status: 200,
+    params: { ...slug, ...id },
+    query: OpsEventsQuery,
+    response: OpsEventsPage,
+  },
   getAudience: {
     method: 'get',
     path: '/api/v1/apps/{slug}/audience',
@@ -324,6 +354,30 @@ export const endpoints = {
     status: 200,
     query: OpsOrganizationsQuery,
     response: OpsOrganizationsPage,
+  },
+  opsDetails: {
+    method: 'get',
+    path: '/api/ops/v1/details',
+    auth: 'hq',
+    status: 200,
+    response: OpsDetails,
+  },
+  opsOrganization: {
+    method: 'get',
+    path: '/api/ops/v1/organizations/{id}',
+    auth: 'hq',
+    status: 200,
+    params: id,
+    response: OpsOrganizationDetail,
+  },
+  opsOrganizationEvents: {
+    method: 'get',
+    path: '/api/ops/v1/organizations/{id}/events',
+    auth: 'hq',
+    status: 200,
+    params: id,
+    query: OpsEventsQuery,
+    response: OpsEventsPage,
   },
   opsAudience: {
     method: 'get',

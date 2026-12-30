@@ -1,5 +1,6 @@
 export * from './actions'
 export * from './common'
+export * from './details'
 export * from './endpoints'
 export * from './errors'
 export * from './first-site'
