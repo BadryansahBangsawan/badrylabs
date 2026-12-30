@@ -75,6 +75,10 @@ for (const [i, [slug, name]] of PRODUCTS.entries()) {
 
     for (const width of [320, 390, 768, 1440, 1920]) {
       await page.setViewportSize({ width, height: width < 700 ? 720 : 1000 })
+      // The ball takes its new size in the frame that draws the new window; look after that one.
+      await page.evaluate(
+        () => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))),
+      )
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}`).toBe(
         width,
       )
