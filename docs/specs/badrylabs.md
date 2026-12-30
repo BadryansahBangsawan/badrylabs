@@ -36,10 +36,10 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 ## Milestone 0: foundation
 - [x] Bun workspace with `apps/web`, `apps/hq`, `packages/contract`, `packages/db`, `packages/ui`; both apps start with one
       command and build for Workers
-- [ ] Lint, format, types and tests run in one command and in GitHub Actions on every pull request (open: never ran on GitHub)
-- [ ] D1 `badrylabs` in `apac`, first migration, applied locally and remotely by documented commands (open: remote)
+- [x] Lint, format, types and tests run in one command and in GitHub Actions on every pull request
+- [x] D1 `badrylabs` in `apac`, first migration, applied locally and remotely by documented commands
 - [x] `/health` on both Workers returns version and commit
-- [ ] Deploy workflow: merge to `main` deploys both Workers after the checks; the rollback command was tried once (open: first deploy)
+- [ ] Deploy workflow: merge to `main` deploys both Workers after the checks; the rollback command was tried once (open: the rollback)
 - [x] An open tab notices a new version and reloads at the next navigation
 - [x] Contract package: Zod schemas for every endpoint in `docs/architecture.md`, OpenAPI file generated from them
 - [x] Tokens of `docs/design-system.md` as CSS variables, light and dark; fonts self-hosted, subset, preloaded
@@ -60,8 +60,8 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
       (Organization, SoftwareApplication), favicon set from the final logo
 - [x] Privacy page in both languages that matches what is stored; 404 page
 - [x] Visits counted without cookies and without storing IP addresses; clicks per app
-- [ ] LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1 on a phone, server time p95 <= 200 ms, measured and written down (open: production
-      and a real phone; local numbers in `docs/architecture.md`)
+- [ ] LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1 on a phone, server time p95 <= 200 ms, measured and written down (open: a real
+      phone; numbers in `docs/architecture.md`)
 - [x] Keyboard: every action of the ball also works with Enter, Space and arrow keys; visible focus
 
 ## Milestone 2: dashboard, watching
