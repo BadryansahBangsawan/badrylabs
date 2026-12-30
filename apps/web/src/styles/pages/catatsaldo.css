@@ -318,7 +318,7 @@
   }
   .pesanan {
     position: relative;
-    margin-top: calc(48 * var(--u));
+    margin-top: max(48 * var(--u), 48px);
   }
   ul {
     position: relative;
@@ -409,7 +409,8 @@
 
   .lantai {
     min-height: calc(760 * var(--u));
-    padding: calc(60 * var(--u)) var(--tepi) calc(286 * var(--u));
+    /* The heap is as wide as the window, so its height follows that too. */
+    padding: calc(60 * var(--u)) var(--tepi) calc(286 * var(--s));
   }
   .kata {
     position: relative;
@@ -443,7 +444,7 @@
     position: absolute;
     inset: auto 0 0;
     width: 100%;
-    height: calc(290 * var(--u));
+    height: calc(290 * var(--s));
     cursor: pointer;
     touch-action: pan-y;
   }
@@ -483,7 +484,7 @@
   .miring {
     position: absolute;
     right: var(--tepi);
-    bottom: calc(292 * var(--u));
+    bottom: calc(292 * var(--s));
     width: 48px;
     height: 48px;
     place-items: center;
