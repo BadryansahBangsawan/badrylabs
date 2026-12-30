@@ -104,11 +104,11 @@ export function ukuran(engine: () => Engine): Adegan {
     return !still
   })
 
-  /** What the ball leaves of the file: only a ball over it, that comes down or is held, presses. */
+  /** What the ball leaves of the file while it is over it: on its way in only when it comes down. */
   function touch({ x, y, r, vy, bebas, keadaan }: Bola) {
     const gap = floor - y - r
     const over = Math.abs(x - home.x) < box.w / 2 + r * 0.25
-    const down = keadaan === 'dipegang' || (keadaan === 'dilempar' ? pressing : vy > 0)
+    const down = keadaan === 'dipegang' || keadaan === 'dilempar' || vy > 0
     const presses = over && gap > flat[200] * 0.7 && down
     const next = presses && gap < tall ? gap : undefined
     if (next === room && bebas === free) return
@@ -245,7 +245,11 @@ export function ukuran(engine: () => Engine): Adegan {
         return { selesai: true, benturan: { speed, normal: UP } }
       }
       const lid = floor - height.value
-      if (over && bola.vy >= 0 && bola.y + r * 0.6 < lid + 1) pressing = true
+      if (over && bola.vy >= 0 && bola.y + r * 0.6 < lid + 1) {
+        // A ball that is on its way over the edge skids off the file, it is not pulled back.
+        const drop = Math.sqrt((2 * Math.max(lid - r - bola.y, 0)) / GRAVITY)
+        pressing = Math.abs(bola.x + bola.vx * (drop + 0.2) - home.x) < box.w / 2
+      }
       if (pressing) {
         // Down onto the file, and the file gives way until it has the chosen size.
         const x = { value: bola.x, speed: bola.vx }
@@ -260,7 +264,7 @@ export function ukuran(engine: () => Engine): Adegan {
         return { selesai: true, benturan: { speed, normal: UP } }
       }
       const side: Solid = { jenis: 'kotak', x: box.x, y: lid, w: box.w, h: height.value }
-      const world: World = { width, height: floor, solids: over && bola.y < lid ? [] : [side] }
+      const world: World = { width, height: floor, solids: [side] }
       const benturan = fly(bola, world, dt)
       slow = Math.hypot(bola.vx, bola.vy) < 140 ? slow + dt : 0
       if (slow > 0.12 || clock > 1.5) {
