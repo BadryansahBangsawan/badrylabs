@@ -445,6 +445,100 @@ data class OpsOrganizationsPage(
     data class Counts(val all: Long, val active: Long, val quiet: Long, val frozen: Long)
 }
 
+/** One number of an app's details; `null` is a number it does not have, never zero. */
+@Serializable
+data class OpsMetric(
+    val key: String,
+    val label: String,
+    val value: Double?,
+    val unit: Unit,
+    /** The last 30 WIB days, oldest first. */
+    val series: List<Day>? = null,
+) {
+    @Serializable
+    enum class Unit { count, percent, bytes, days }
+
+    @Serializable
+    data class Day(val date: String, val value: Double?)
+}
+
+@Serializable
+data class OpsSection(val key: String, val title: String, val metrics: List<OpsMetric>)
+
+@Serializable
+data class OpsOrganizationDetail(
+    val id: String,
+    val name: String,
+    val ownerName: String,
+    val employees: Long,
+    val branches: Long,
+    val status: OpsOrganization.Status,
+    val createdAt: String,
+    val lastActiveAt: String?,
+    val activity: List<Long>,
+    val sections: List<OpsSection>,
+    val setup: List<Step>,
+    val storageBytes: Long?,
+    val notes: List<Note>,
+) {
+    @Serializable
+    data class Step(val key: String, val label: String, val done: Boolean)
+
+    @Serializable
+    data class Note(val id: String, val text: String, val createdAt: String)
+}
+
+/** What happened in a business, newest first. */
+@Serializable
+data class OpsEventsPage(val items: List<Event>, val page: Int, val pageSize: Int, val total: Long) {
+    @Serializable
+    data class Event(val id: String, val at: String, val actorName: String, val label: String)
+}
+
+/** The parts of the page of an app that take a second read. */
+@Serializable
+data class AppDetails(
+    val slug: AppSlug,
+    val generatedAt: String,
+    val sections: List<OpsSection>?,
+    /** The app has a server that gave no answer now. */
+    val silent: Boolean,
+    val repo: Repo?,
+    val site: SiteVisits,
+) {
+    @Serializable
+    data class SiteVisits(val opened: Long, val pressed: Long, val pressedRepo: Long)
+
+    @Serializable
+    data class Counted(val name: String, val count: Long)
+
+    @Serializable
+    data class Repo(
+        val url: String,
+        val readAt: String,
+        val downloadsThisWeek: Long?,
+        val downloadsDelta: Long?,
+        val downloadsPerDay: List<Day>,
+        val downloadsTotal: Long,
+        val stars: Long,
+        val versions: List<Version>,
+        val files: List<Counted>,
+        val views: Long?,
+        val clones: Long?,
+        val referrers: List<Counted>,
+        val issues: Issues,
+    ) {
+        @Serializable
+        data class Day(val date: String, val value: Long?)
+
+        @Serializable
+        data class Version(val version: String, val downloads: Long)
+
+        @Serializable
+        data class Issues(val open: Long, val unanswered: Long, val pulls: Long)
+    }
+}
+
 /** The number of people an announcement would reach now. */
 @Serializable
 data class OpsAudience(val recipients: Long)

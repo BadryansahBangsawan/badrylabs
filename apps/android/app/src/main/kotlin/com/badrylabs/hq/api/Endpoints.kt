@@ -66,6 +66,14 @@ object Endpoints {
         "$V1/apps/{slug}/organizations",
         query = listOf("q", "filter") + paged,
     )
+    val getOrganization = endpoint<OpsOrganizationDetail>("getOrganization", "GET", "$V1/apps/{slug}/organizations/{id}")
+    val listOrganizationEvents = endpoint<OpsEventsPage>(
+        "listOrganizationEvents",
+        "GET",
+        "$V1/apps/{slug}/organizations/{id}/events",
+        query = paged,
+    )
+    val getAppDetails = endpoint<AppDetails>("getAppDetails", "GET", "$V1/apps/{slug}/details")
     val getAudience = endpoint<OpsAudience>(
         "getAudience",
         "GET",
@@ -78,7 +86,7 @@ object Endpoints {
         getOverview, listStories, getStory, updateStory, deleteStory, getSite, saveSite, publishSite,
         revertSite, getAlerts, getHistory, getSettings, saveSettings, addDevice, removeDevice,
         listSessions, signOutSession, signOutAll, getSecurity, changePassword, startAuthenticator,
-        confirmAuthenticator, createRecoveryCodes, listAccounts, listOrganizations, getAudience,
-        runAction,
+        confirmAuthenticator, createRecoveryCodes, listAccounts, listOrganizations, getOrganization,
+        listOrganizationEvents, getAppDetails, getAudience, runAction,
     )
 }
