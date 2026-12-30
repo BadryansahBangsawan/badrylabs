@@ -4,15 +4,18 @@ import {
   OpsAppSlug,
   OpsAudience,
   OpsAudienceQuery,
+  OpsEventsPage,
+  OpsEventsQuery,
+  OpsOrganizationDetail,
   OpsOrganizationsPage,
   OpsOrganizationsQuery,
 } from '@badrylabs/contract'
 import { type Context, Hono } from 'hono'
-import type { z } from 'zod'
+import { z } from 'zod'
 import { APPS } from '../apps'
 import type { OwnerEnv } from '../auth/guard'
 import { runAction } from '../control/actions'
-import { readOps } from '../control/read'
+import { askOps } from '../control/read'
 import { fail } from '../http'
 import { type Target, targets } from '../monitor/targets'
 import { invalid } from './reply'
@@ -27,6 +30,9 @@ export function targetOf(c: Context<OwnerEnv>): Target | Response {
   return fail(c, 503, 'app_unavailable', `${name} belum disambungkan.`)
 }
 
+/** The app refused what was asked of it; anything else it says is a fault of the connection. */
+const REFUSED = new Set([400, 422])
+
 /** Passes one read of an app through to the owner. */
 function passThrough<Q extends z.ZodObject, A>(path: string, query: Q, answer: z.ZodType<A>) {
   return async (c: Context<OwnerEnv>) => {
@@ -34,26 +40,46 @@ function passThrough<Q extends z.ZodObject, A>(path: string, query: Q, answer: z
     c.header('cache-control', 'no-store')
     const target = targetOf(c)
     if (target instanceof Response) return target
-    const asked = query.safeParse(c.req.query())
-    if (!asked.success) return invalid(c, asked.error)
-    const given = asked.data as Record<string, string | number | undefined>
-    const read = await readOps(target, path, given, answer)
-    if (read === null) {
-      return fail(c, 503, 'app_unavailable', `${target.name} belum bisa dihubungi.`)
+    const parsed = query.safeParse(c.req.query())
+    if (!parsed.success) return invalid(c, parsed.error)
+    const given = parsed.data as Record<string, string | number | undefined>
+    // `:id` in the path is one business. A URL resolves dot segments before the router, so it
+    // is never `.` or `..`, and encoded it cannot leave its place.
+    const id = c.req.param('id')
+    const asked = await askOps(
+      target,
+      path.replace(':id', encodeURIComponent(id ?? '')),
+      given,
+      answer,
+      path,
+    )
+    if ('data' in asked) return c.json(asked.data as object)
+    if (id && asked.status === 404) return unknown(c)
+    if (asked.status !== null && REFUSED.has(asked.status)) {
+      return fail(c, 400, 'invalid_request', `${target.name} belum bisa menjawab pilihan ini.`)
     }
-    return c.json(read as object)
+    return fail(c, 503, 'app_unavailable', `${target.name} belum bisa dihubungi.`)
   }
 }
 
+const unknown = (c: Context) => fail(c, 404, 'not_found', 'Usaha ini tidak ada.')
+
+/** CatatSaldo has families, not businesses. */
+const ofBusinesses =
+  (read: (c: Context<OwnerEnv>) => Promise<Response>) => (c: Context<OwnerEnv>) =>
+    c.req.param('slug') === 'catatsaldo'
+      ? fail(c, 404, 'not_found', 'CatatSaldo tidak punya usaha.')
+      : read(c)
+
 const organizations = passThrough('organizations', OpsOrganizationsQuery, OpsOrganizationsPage)
+const organization = passThrough('organizations/:id', z.object({}), OpsOrganizationDetail)
+const events = passThrough('organizations/:id/events', OpsEventsQuery, OpsEventsPage)
 
 export const appRoutes = new Hono<OwnerEnv>()
   .get('/:slug/accounts', passThrough('accounts', OpsAccountsQuery, OpsAccountsPage))
-  .get('/:slug/organizations', (c) =>
-    c.req.param('slug') === 'catatsaldo'
-      ? fail(c, 404, 'not_found', 'CatatSaldo tidak punya usaha.')
-      : organizations(c),
-  )
+  .get('/:slug/organizations', ofBusinesses(organizations))
+  .get('/:slug/organizations/:id', ofBusinesses(organization))
+  .get('/:slug/organizations/:id/events', ofBusinesses(events))
   .get('/:slug/audience', passThrough('audience', OpsAudienceQuery, OpsAudience))
   .post('/:slug/actions', (c) => {
     const target = targetOf(c)
