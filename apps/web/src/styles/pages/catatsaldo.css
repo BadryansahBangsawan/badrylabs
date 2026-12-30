@@ -1,36 +1,668 @@
 /* /catatsaldo: only loaded on this page. */
 .halaman-catatsaldo {
   --k: var(--color-saldo-jar);
-  --lanjut: #1c1c1f;
-  --lanjut-ink: #ffffff;
-}
-
-.catatsaldo-mula {
-  background: var(--color-saldo);
-  color: var(--k);
+  /* On the dark sections: second text, quiet buttons, quiet links. */
+  --saldo-redup: #b8ad9a;
+  --saldo-tenang: #2e2920;
+  --saldo-tautan: #d9cdb9;
+  /* On the gold section. */
+  --saldo-emas: var(--color-saldo-ball-5);
+  --saldo-emas-ink: #4a3a1c;
+  --lanjut: var(--saldo-tenang);
+  --lanjut-ink: #f4f4f5;
 
   .lantai {
+    color: var(--k);
+  }
+  :is(h1, h2) > span {
+    display: block;
+  }
+  h2 {
+    font-size: calc(var(--besar) * var(--u));
+  }
+}
+
+.bar[data-bar="catatsaldo-gelap"] {
+  --ink: #f4f4f5;
+  --dok: #2e2920;
+  --penanda: #4d4536;
+  --tombol: #f5efe4;
+  --tombol-ink: #17140f;
+}
+
+.bar[data-bar="catatsaldo-emas"] {
+  --ink: #17140f;
+  --dok: #dca95f;
+  --penanda: #fff3df;
+  --tombol: #17140f;
+  --tombol-ink: #f5efe4;
+}
+
+/* What the ball carries: the way down first, then the transaction it is. */
+#bola[data-di="catatsaldo-mula"] .bola-ikon-catatsaldo-mula,
+#bola[data-isi="utensils"] [data-isi="utensils"],
+#bola[data-isi="car"] [data-isi="car"],
+#bola[data-isi="shopping-bag"] [data-isi="shopping-bag"],
+#bola[data-isi="zap"] [data-isi="zap"],
+#bola[data-isi="clapperboard"] [data-isi="clapperboard"],
+#bola[data-isi="coffee"] [data-isi="coffee"],
+#bola[data-isi="masuk"] [data-isi="masuk"],
+#bola[data-isi="lain"] [data-isi="lain"] {
+  opacity: 1;
+}
+
+#bola[data-di="catatsaldo-mula"] .bola-ikon[data-isi] {
+  opacity: 0;
+}
+
+.halaman-catatsaldo :is(.bola-ikon, [data-stasiun]) .ikon {
+  width: 41.4%;
+  height: 41.4%;
+}
+
+.halaman-catatsaldo [data-stasiun] {
+  display: grid;
+  place-items: center;
+  color: var(--color-brand-ink);
+}
+
+.halaman-catatsaldo :is(.bola-ikon-catatsaldo-mula, .catatsaldo-mula [data-stasiun]) .ikon {
+  width: 22.5%;
+  height: 22.5%;
+}
+
+/* 1. The first screen */
+.catatsaldo-mula {
+  background: var(--color-saldo);
+
+  .lantai {
+    height: clamp(620 * var(--u), 100svh, 980 * var(--u));
+    padding: max(84px, 90 * var(--u)) var(--tepi) 0;
+  }
+  .kata {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: calc(24 * var(--u));
-    min-height: 100svh;
-    padding: max(88px, 124 * var(--u)) var(--tepi) calc(40 * var(--u));
+    gap: calc(16 * var(--u));
   }
   h1 {
-    font-size: calc(58 * var(--u));
+    font-size: calc(78 * var(--u));
   }
-  .kaki {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: calc(24 * var(--u));
-    margin-top: auto;
+  .tombol {
+    background: var(--k);
+  }
+  .ponsel {
+    position: relative;
+    width: calc(286 * var(--u));
+    height: calc(600 * var(--u));
+    margin: calc(38 * var(--u)) auto 0;
+    overflow: hidden;
+    border: calc(8 * var(--u)) solid var(--k);
+    border-radius: calc(50 * var(--u));
+    background: var(--k);
+  }
+  img {
+    width: 100%;
+  }
+  .maskot {
+    position: absolute;
+    top: 58.4%;
+    left: 28.8%;
+    width: 26.8%;
+    overflow: visible;
   }
   [data-stasiun] {
+    right: calc(74 * var(--u));
+    bottom: 0;
+    width: calc(76 * var(--u));
+    height: calc(76 * var(--u));
+  }
+  [data-stasiun] .ikon,
+  .bola-ikon .ikon {
+    width: 36%;
+    height: 36%;
+  }
+}
+
+/* 2. Type it like a chat */
+.catatsaldo-ketik {
+  --k: #f4f4f5;
+  --besar: 64;
+  background: var(--color-saldo-jar);
+
+  .lantai {
+    min-height: calc(560 * var(--u));
+    padding: calc(64 * var(--u)) var(--tepi) calc(90 * var(--u));
+  }
+  .kolom {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--u));
+    height: calc(92 * var(--u));
+    margin-top: calc(42 * var(--u));
+    padding: 0 calc(22 * var(--u));
+    border-radius: calc(34 * var(--u));
+    background: #ffffff;
+    color: var(--color-saldo-jar);
+  }
+  .kolom:focus-within {
+    outline: 3px solid var(--saldo-emas);
+    outline-offset: 4px;
+  }
+  .tulis {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    font-weight: 600;
+    font-size: calc(26 * var(--u));
+    letter-spacing: -0.02em;
+  }
+  .cermin,
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    line-height: calc(92 * var(--u));
+    white-space: pre;
+  }
+  /* The script draws the words: the amount has a ground of its own. The caret is the real one. */
+  input {
+    color: transparent;
+    caret-color: var(--color-saldo-jar);
+    font: inherit;
+    line-height: normal;
+    letter-spacing: inherit;
+    outline: none;
+  }
+  input::placeholder {
+    color: #6b6455;
+    opacity: 1;
+  }
+  input::selection {
+    background: #efc27e88;
+  }
+  /* While someone types, the drawn words stand exactly on those of the field under them. */
+  .nominal {
+    --napas: 0.46em;
+    position: relative;
+    z-index: 0;
+    margin: 0 0.36em 0 0.57em;
+  }
+  .kolom:has(input:focus) .nominal {
+    --napas: 0.13em;
+    margin: 0;
+  }
+  .nominal::before {
+    position: absolute;
+    z-index: -1;
+    inset: -0.1em calc(-1 * var(--napas)) -0.08em;
+    border-radius: 0.5em;
+    background: var(--saldo-emas);
+    content: "";
+    transition: scale 260ms cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+  .nominal.belum::before {
+    scale: 0;
+  }
+  .karet {
+    position: absolute;
+    top: 50%;
+    width: max(2px, 4 * var(--u) * 0.6);
+    height: 1.2em;
+    margin-left: 0.46em;
+    background: currentColor;
+    translate: 0 -50%;
+  }
+  .kolom:has(input:focus) .karet,
+  .sembunyi {
+    visibility: hidden;
+  }
+  .catat {
+    display: grid;
+    flex: none;
+    width: calc(52 * var(--u));
+    height: calc(52 * var(--u));
+    min-width: 44px;
+    min-height: 44px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-saldo-jar);
+    color: var(--saldo-emas);
+    transition: scale 120ms ease-out;
+  }
+  .catat svg {
+    width: 44%;
+  }
+  .catat:active {
+    scale: 0.94;
+  }
+  .catat[aria-disabled="true"] {
+    background: #e7e2d8;
+    color: #6b6455;
+  }
+  .catat:focus-visible {
+    outline-color: var(--color-saldo-jar);
+  }
+  .hasil {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: calc(92 * var(--u));
+    margin-top: calc(48 * var(--u));
+    padding-left: calc(108 * var(--u));
+  }
+  .hasil p {
+    display: grid;
+    gap: calc(4 * var(--u));
+    color: var(--saldo-redup);
+    font-size: max(15px, 16 * var(--u));
+    line-height: 1.3;
+  }
+  .hasil b {
+    color: #f4f4f5;
+    font: 800 calc(38 * var(--u)) / 0.95 var(--font-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+  [data-stasiun] {
+    top: 0;
+    left: 0;
+    width: calc(92 * var(--u));
+    height: calc(92 * var(--u));
+  }
+}
+
+/* 3. It logs itself */
+.catatsaldo-sendiri {
+  --besar: 68;
+  background: var(--saldo-emas);
+
+  .lantai {
+    min-height: calc(720 * var(--u));
+    padding: calc(60 * var(--u)) var(--tepi) calc(60 * var(--u));
+  }
+  .kata p {
+    max-width: calc(330 * var(--u));
+    margin-top: calc(14 * var(--u));
+    color: var(--saldo-emas-ink);
+    line-height: 1.47;
+  }
+  .pesanan {
+    position: relative;
+    margin-top: calc(48 * var(--u));
+  }
+  ul {
+    position: relative;
+    display: grid;
+    gap: calc(12 * var(--u));
+    align-content: start;
+    min-height: calc(297 * var(--u));
+  }
+  .pesan {
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+    min-height: calc(78 * var(--u));
+    padding: calc(14 * var(--u)) calc(16 * var(--u));
+    border-radius: calc(24 * var(--u));
+    background: #ffffff;
+    color: #5a5448;
+    font-size: max(14px, 14 * var(--u));
+    line-height: 1.3;
+  }
+  .pesan p {
+    display: grid;
+    flex: 1;
+    gap: calc(4 * var(--u));
+    min-width: 0;
+  }
+  .pesan b {
+    color: var(--color-saldo-jar);
+    font-weight: 600;
+    font-size: max(15px, 15 * var(--u));
+  }
+  .pesan-ikon {
+    display: grid;
+    flex: none;
+    width: calc(46 * var(--u));
+    height: calc(46 * var(--u));
+    place-items: center;
+    border-radius: calc(14 * var(--u));
+    color: #ffffff;
+  }
+  .pesan-ikon svg {
+    width: 47%;
+  }
+  .pesan-jam {
+    color: #6b6455;
+    font-size: max(13px, 13 * var(--u));
+  }
+  [data-stasiun] {
+    right: calc(22 * var(--u));
+    bottom: 100%;
+    width: calc(56 * var(--u));
+    height: calc(56 * var(--u));
+  }
+}
+
+/* A transaction, in the pit and on its way there. */
+.butir {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--color-saldo-jar);
+  pointer-events: none;
+}
+
+.butir .ikon {
+  width: 39%;
+  height: 39%;
+}
+
+.butir.nada-1 {
+  background: var(--color-saldo-ball-1);
+}
+.butir.nada-2 {
+  background: var(--color-saldo-ball-2);
+}
+.butir.nada-3 {
+  background: var(--color-saldo-ball-3);
+}
+.butir.nada-4 {
+  background: var(--color-saldo-ball-4);
+}
+.butir.nada-5 {
+  background: var(--color-saldo-ball-5);
+}
+
+/* 4. The pit */
+.catatsaldo-lubang {
+  --k: #f4f4f5;
+  --besar: 62;
+  background: var(--color-saldo-jar);
+
+  .lantai {
+    min-height: calc(760 * var(--u));
+    padding: calc(60 * var(--u)) var(--tepi) calc(286 * var(--u));
+  }
+  .kata {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(16 * var(--u));
+    pointer-events: none;
+  }
+  .kata > a {
+    pointer-events: auto;
+  }
+  .kata .tombol {
+    width: 100%;
+  }
+  .privasi {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 calc(26 * var(--u));
+    border-radius: 999px;
+    color: var(--saldo-tautan);
+    font-weight: 600;
+    font-size: max(16px, 16 * var(--u));
+  }
+  .privasi:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .tambah {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: calc(290 * var(--u));
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .tambah:focus-visible {
+    outline-offset: -8px;
+  }
+  .butiran {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    pointer-events: none;
+  }
+  .butir[style*="--x"] {
+    left: calc((var(--x) - var(--tengah)) * var(--s) - var(--d) * var(--s) / 2);
+    bottom: calc((var(--y) - var(--d) / 2) * var(--s));
+    width: calc(var(--d) * var(--s));
+    height: calc(var(--d) * var(--s));
+    rotate: var(--r);
+  }
+  .butiran.laptop-saja {
+    display: none;
+  }
+  .lantai {
+    --s: calc(100vw / 390);
+    --tengah: 195;
+  }
+  .jumlah {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: max(17px, 20 * var(--u));
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .miring {
+    position: absolute;
     right: var(--tepi);
-    bottom: calc(180 * var(--u));
-    width: calc(120 * var(--u));
-    height: calc(120 * var(--u));
+    bottom: calc(292 * var(--u));
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--saldo-tenang);
+    color: #f5efe4;
+    font-size: 20px;
+  }
+  .miring:not([hidden]) {
+    display: grid;
+  }
+  .miring[aria-pressed="true"] {
+    background: #f5efe4;
+    color: var(--color-saldo-jar);
+  }
+  [data-stasiun] {
+    left: calc(50% + (201 - 195 - 26) * var(--s));
+    bottom: calc((272 - 26) * var(--s));
+    width: calc(52 * var(--s));
+    height: calc(52 * var(--s));
+  }
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+  .catatsaldo-mula {
+    .lantai {
+      height: clamp(760 * var(--u), 100svh, 1040 * var(--u));
+      padding: calc(168 * var(--u)) var(--tepi) 0;
+    }
+    .kata {
+      gap: calc(26 * var(--u));
+      max-width: calc(800 * var(--u));
+    }
+    h1 {
+      font-size: calc(150 * var(--u));
+    }
+    .ponsel {
+      position: absolute;
+      top: calc(120 * var(--u));
+      right: calc(90 * var(--u));
+      width: calc(460 * var(--u));
+      height: calc(972 * var(--u));
+      margin: 0;
+      border-width: calc(10 * var(--u));
+      border-radius: calc(72 * var(--u));
+    }
+    [data-stasiun] {
+      right: auto;
+      left: calc(560 * var(--u));
+      width: calc(160 * var(--u));
+      height: calc(160 * var(--u));
+    }
+  }
+
+  .catatsaldo-ketik {
+    --besar: 110;
+
+    .lantai {
+      min-height: calc(820 * var(--u));
+      padding: calc(110 * var(--u)) calc(50% - 500 * var(--u)) calc(110 * var(--u));
+    }
+    h2 {
+      text-align: center;
+      white-space: nowrap;
+    }
+    h2 > span {
+      display: inline;
+    }
+    .kolom {
+      height: calc(172 * var(--u));
+      margin-top: calc(103 * var(--u));
+      padding: 0 calc(52 * var(--u));
+      border-radius: calc(64 * var(--u));
+    }
+    .tulis {
+      font-size: calc(56 * var(--u));
+    }
+    .cermin {
+      line-height: calc(172 * var(--u));
+    }
+    .catat {
+      width: calc(96 * var(--u));
+      height: calc(96 * var(--u));
+    }
+    .hasil {
+      min-height: calc(150 * var(--u));
+      margin-top: calc(72 * var(--u));
+      padding-left: calc(174 * var(--u));
+    }
+    .hasil p {
+      gap: calc(6 * var(--u));
+      font-size: max(16px, 22 * var(--u));
+    }
+    .hasil b {
+      font-size: calc(64 * var(--u));
+    }
+    [data-stasiun] {
+      width: calc(150 * var(--u));
+      height: calc(150 * var(--u));
+    }
+  }
+
+  .catatsaldo-sendiri {
+    --besar: 124;
+
+    .lantai {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) calc(620 * var(--u));
+      column-gap: calc(40 * var(--u));
+      align-items: start;
+      min-height: calc(760 * var(--u));
+      padding: calc(176 * var(--u)) calc(100 * var(--u)) calc(131 * var(--u)) var(--tepi);
+    }
+    .kata {
+      padding-top: calc(14 * var(--u));
+    }
+    .kata p {
+      max-width: calc(460 * var(--u));
+      margin-top: calc(24 * var(--u));
+      font-size: max(16px, 21 * var(--u));
+      line-height: 1.52;
+    }
+    .pesanan {
+      margin: 0;
+    }
+    ul {
+      gap: calc(18 * var(--u));
+      min-height: calc(372 * var(--u));
+    }
+    .pesan {
+      gap: calc(20 * var(--u));
+      min-height: calc(112 * var(--u));
+      padding: calc(20 * var(--u)) calc(24 * var(--u));
+      border-radius: calc(32 * var(--u));
+      font-size: max(14px, 18 * var(--u));
+    }
+    .pesan b {
+      font-size: max(15px, 19 * var(--u));
+    }
+    .pesan-ikon {
+      width: calc(64 * var(--u));
+      height: calc(64 * var(--u));
+      border-radius: calc(20 * var(--u));
+    }
+    .pesan-jam {
+      font-size: max(14px, 16 * var(--u));
+    }
+    [data-stasiun] {
+      right: calc(44 * var(--u));
+      width: calc(96 * var(--u));
+      height: calc(96 * var(--u));
+    }
+  }
+
+  .catatsaldo-lubang {
+    --besar: 110;
+
+    .lantai {
+      --s: calc(100vw / 1440);
+      --tengah: 720;
+      min-height: max(860 * var(--u), 470 * var(--u) + 360 * var(--s));
+      padding: calc(110 * var(--u)) var(--tepi) 0;
+    }
+    .kata {
+      display: grid;
+      grid-template-columns: auto auto 1fr;
+      gap: calc(28 * var(--u)) calc(14 * var(--u));
+      justify-items: start;
+    }
+    .kata h2 {
+      grid-column: 1 / -1;
+    }
+    .kata .tombol {
+      width: auto;
+    }
+    .kata .lanjut {
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+    .privasi {
+      min-height: max(52px, 66 * var(--u));
+      background: var(--saldo-tenang);
+      color: #ffffff;
+      font-size: max(16px, 18 * var(--u));
+    }
+    .tambah {
+      height: calc(350 * var(--s));
+    }
+    .miring {
+      bottom: calc(370 * var(--s));
+    }
+    .butiran.laptop-saja {
+      display: block;
+    }
+    .butiran.hp-saja {
+      display: none;
+    }
+    [data-stasiun] {
+      left: calc(50% + (805 - 720 - 48) * var(--s));
+      bottom: calc((266 - 48) * var(--s));
+      width: calc(96 * var(--s));
+      height: calc(96 * var(--s));
+    }
   }
 }
