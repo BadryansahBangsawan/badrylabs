@@ -159,9 +159,20 @@ for (const viewport of [PHONE, LAPTOP]) {
       const eye = inside(page, 'akhir', '[data-mata]').first()
       const look = () =>
         eye.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).e)
-      expect(await look()).toBeGreaterThan(2)
+      const rest = await look()
+      expect(rest).toBeGreaterThan(2)
+      // The ball is over the face for a moment only: every frame counts, not a look now and then. How
+      // far it gets before it bounces off the brow is different every time.
+      await eye.evaluate((element) => {
+        const watch = () => {
+          const { e } = new DOMMatrix(getComputedStyle(element).transform)
+          if (e < Number(element.dataset.kiri ?? 99)) element.dataset.kiri = String(e)
+          requestAnimationFrame(watch)
+        }
+        watch()
+      })
       await fling(page, { x: phone ? -180 : -900, y: phone ? -120 : -600 })
-      await expect.poll(look).toBeLessThan(-1)
+      await expect.poll(async () => Number((await eye.getAttribute('data-kiri')) ?? 99)).toBeLessThan(rest / 2)
       await comesToRest(page, id('akhir'))
       await expect.poll(look).toBeGreaterThan(2)
     })
