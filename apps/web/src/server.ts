@@ -8,6 +8,7 @@ import { renderDocument } from './server/render'
 import { withSecurityHeaders } from './server/security'
 import { withSeo } from './server/seo'
 import { withVisits } from './server/visits'
+import { withoutWww } from './server/www'
 
 const app = createStartHandler(renderDocument)
 const render = withSeo((request) => app(request), env.SNAPSHOT)
@@ -27,7 +28,10 @@ const pages =
 
 const counted = withVisits(pages, { hq: env.HQ, keep: waitUntil })
 
-const answers = withErrors(withHealth(withErrorShape(counted)), { hq: env.HQ, keep: waitUntil })
+const answers = withErrors(withoutWww(withHealth(withErrorShape(counted))), {
+  hq: env.HQ,
+  keep: waitUntil,
+})
 
 // `vite dev` adds inline scripts of its own, which the policy would refuse.
 export default { fetch: import.meta.env.DEV ? answers : withSecurityHeaders(answers) }

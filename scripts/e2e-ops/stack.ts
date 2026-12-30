@@ -206,7 +206,7 @@ export async function startHq(dir: string, secrets: Secrets) {
     d1Databases: { DB: DATABASE.id },
     resourcePersistencePath: join(dir, 'hq/state/v3'),
     r2Buckets: { BACKUPS: 'badrylabs-backup' },
-    kvNamespaces: { SNAPSHOT: 'badrylabs-site-snapshot' },
+    kvNamespaces: { SNAPSHOT: 'c3f65eefcfb14704882892059549ac73' },
     queueProducers: { ALERTS: 'badrylabs-alerts' },
     queueConsumers: { 'badrylabs-alerts': { maxBatchTimeout: 1 } },
     serviceBindings: {

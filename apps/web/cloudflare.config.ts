@@ -4,6 +4,8 @@ import * as entrypoint from './src/server.ts' with { type: 'cf-worker' }
 export default defineConfig({
   worker: {
     name: 'badrylabs-web',
+    // `www` only leads to the plain name, see src/server/www.ts. No workers.dev address.
+    domains: ['badrylabs.com', 'www.badrylabs.com'],
     compatibilityDate: '2026-08-15',
     compatibilityFlags: ['nodejs_compat'],
     // Without the log of each request: it would hold the visitor's address and browser.
@@ -18,7 +20,7 @@ export default defineConfig({
         process.env.TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
       ),
       // Written by hq, only read here. Same namespace as in apps/hq/cloudflare.config.ts.
-      SNAPSHOT: bindings.kv({ id: 'badrylabs-site-snapshot' }),
+      SNAPSHOT: bindings.kv({ id: 'c3f65eefcfb14704882892059549ac73' }),
     },
   },
 })
