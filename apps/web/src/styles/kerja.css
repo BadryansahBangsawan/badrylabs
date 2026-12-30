@@ -13,16 +13,19 @@
   color: #ffffff;
 }
 
+/* Its box has the shape of the numerals of /catatkerja, which it grows into. */
 .centang {
   position: absolute;
   left: var(--sudut-x);
   bottom: var(--sudut-y);
+  width: calc(165 * var(--u));
+  height: calc(70 * var(--u));
 }
 
 .centang > span {
   position: absolute;
   left: calc(var(--tebal) / -2);
-  top: calc(var(--tebal) / -2);
+  top: calc(100% - var(--tebal) / 2);
   width: calc(var(--panjang) + var(--tebal));
   height: var(--tebal);
   border-radius: 999px;
@@ -188,6 +191,10 @@
     --sudut-y: calc(120 * var(--u));
     --tebal: calc(130 * var(--u));
     --pendek: calc(277.2 * var(--u));
+  }
+  .centang {
+    width: calc(412 * var(--u));
+    height: calc(175 * var(--u));
   }
   .kerja-teks {
     top: 15.11svh;

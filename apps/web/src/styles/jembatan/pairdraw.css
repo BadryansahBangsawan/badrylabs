@@ -1,0 +1,29 @@
+/*
+ * Between the home page and /pairdraw: the curve becomes the window with the canvas, the ball its
+ * ball, and the two cursors go along.
+ */
+html.ke-pairdraw :is(.pairdraw [data-bidang] svg:first-child, .halaman [data-jembatan]) {
+  view-transition-name: benda;
+}
+
+html.ke-pairdraw.datang .pairdraw [data-stasiun] {
+  view-transition-name: bola;
+}
+
+/* Its name and logo. */
+html.ke-pairdraw :is(.pairdraw, .halaman) .merek {
+  view-transition-name: merek;
+}
+
+html.ke-pairdraw :is(.pairdraw, .halaman-pairdraw) [data-kursor="agen"] {
+  view-transition-name: agen;
+}
+
+html.ke-pairdraw :is(.pairdraw, .halaman-pairdraw) [data-kursor="kamu"] {
+  view-transition-name: kamu;
+}
+
+html.ke-pairdraw::view-transition-group(agen),
+html.ke-pairdraw::view-transition-group(kamu) {
+  z-index: 2;
+}

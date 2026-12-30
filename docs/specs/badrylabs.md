@@ -3,8 +3,8 @@
 **Goal:** people who land on badrylabs.com understand in five seconds what badry.labs makes, play with it, and write to
 Badry. The owner runs the site and all apps from one dashboard, on the web and in an Android app.
 **Status:** approved 2026-12-29 (site, dashboard, contact form, 404, all pictures in `design/`). Built and tested locally on
-2026-12-30 except the product pages and milestone 6; nothing is deployed. A ticked box was checked by the lead on
-`m1/integration`; an open one says what is missing.
+2026-12-30 except milestone 6; site and dashboard are live since that day. A ticked box was checked by the lead; an open one
+says what is missing.
 
 A box is about the code and a local run unless it says otherwise.
 
@@ -39,16 +39,16 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 - [x] Lint, format, types and tests run in one command and in GitHub Actions on every pull request
 - [x] D1 `badrylabs` in `apac`, first migration, applied locally and remotely by documented commands
 - [x] `/health` on both Workers returns version and commit
-- [ ] Deploy workflow: merge to `main` deploys both Workers after the checks; the rollback command was tried once (open: the rollback)
+- [x] Deploy workflow: merge to `main` deploys both Workers after the checks; the rollback was tried once
 - [x] An open tab notices a new version and reloads at the next navigation
 - [x] Contract package: Zod schemas for every endpoint in `docs/architecture.md`, OpenAPI file generated from them
 - [x] Tokens of `docs/design-system.md` as CSS variables, light and dark; fonts self-hosted, subset, preloaded
 
 ## Milestone 1: public site
 - [x] All scenes of `design/situs/laptop` and `design/situs/hp`, at 390, 768, 1440 and 1920 wide
-- [ ] The motion of `docs/motion.md`, every row of its table, with its budgets measured on a throttled phone (open: product page
-      transitions; the budgets hold in a throttled browser, a real phone is not measured)
-- [ ] Product pages `/catatkerja`, `/catatsaldo`, `/catatberkas`, `/pairdraw`, `/awet`; the CatatSaldo page follows its
+- [ ] The motion of `docs/motion.md`, every row of its table, with its budgets measured on a throttled phone (open: the
+      budgets hold in a throttled browser, a real phone is not measured)
+- [x] Product pages `/catatkerja`, `/catatsaldo`, `/catatberkas`, `/pairdraw`, `/awet`; the CatatSaldo page follows its
       picture; the lead draws the other four in `design/situs.fig` and shows them to the owner before they are built, each
       with its own idea and no shared template
 - [x] Without JavaScript every word, picture and link is there; with reduced motion nothing travels
@@ -119,7 +119,7 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 | Silence of the monitor | must-have | M2 | 2026-12-30, locally: `bun run e2e:ops` stops the schedule and hq, one message each, one when it is back |
 | Errors of site and hq reach the owner | must-have | M0 | 2026-12-30: `apps/hq/test/errors.test.ts`, `server-errors.test.ts`, up to the outbox |
 | Errors of Android reach the owner | must-have | M3 (Crashlytics) | parked: the owner lets site and dashboard go live before the Android app (2026-12-30) |
-| Rollback | must-have | M0, tried right after the first deploy | parked: tried right after the first deploy, agreed with the owner (2026-12-30) |
+| Rollback | must-have | M0, tried right after the first deploy | 2026-12-30, live: both Workers back to the version before and forward again; `/health` answered all the time, pages 200 on the old version, both versions mixed for about 35 s |
 | Access, recovery, lost phone | must-have | M2, M3 | 2026-12-30: revoked device gets 401, recovery code and `owner:create --reset` tested |
 | Spam in the contact form | must-have | M1 | 2026-12-30: 100 posts in a row, 5 stored (`apps/hq/test/site-api.test.ts`) |
 | Privacy page, deletion of a story on request | must-have | M1, M2 | 2026-12-30: `apps/web/e2e/privasi.spec.ts`; deleted for good, only its id in the history |

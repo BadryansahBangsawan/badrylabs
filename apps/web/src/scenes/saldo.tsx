@@ -61,7 +61,7 @@ export function Saldo({ app, lang }: PropProduk) {
         ))}
       </div>
       <div className="teks">
-        <Merek nama="CatatSaldo">
+        <Merek nama="CatatSaldo" slug="catatsaldo" lang={lang}>
           <ProductLogo slug="catatsaldo" />
         </Merek>
         <Judul app={app} lang={lang} nama="CatatSaldo" bawaan={t.judul} />
@@ -110,7 +110,7 @@ const letak = (awalan: 'l' | 'h', nilai: readonly number[] | null) => {
 }
 
 /** The app's own mascot in its happy mood, lifted out of the screen so that it can move. */
-function Maskot() {
+export function Maskot() {
   return (
     <svg className="maskot" viewBox="0 0 160 160" aria-hidden="true" data-maskot>
       <g fill="none" stroke="#efc27e" strokeLinecap="round">

@@ -23,6 +23,13 @@ dashboard's is ink on ember; `apps/web/scripts/icons.ts` draws both.
 | Other projects | `#FFFFFF` | list |
 | Switch | `#F4F4F5` | ink track |
 
+Pages of the products add shades of their own world, as tokens in `packages/ui/tokens.css` or in the CSS of the page:
+
+| Page | Colours |
+|---|---|
+| `/catatkerja` | navy `#0B1F5C`, pale `#DCE8FF`, its dock `#C3D6FB`, slate `#33415F`, slip `#4A5570`, dusk `#1B3FA8`, sea `#102A75`, bar `#2B4699`, mist `#C9D6FA`, night `#081230`, soft night `#1D2B57` |
+| `/catatberkas`, `/catatsaldo`, `/pairdraw`, `/awet` | named at the top of `apps/web/src/styles/pages/<slug>.css`; nothing else uses them |
+
 - Buttons: pills, 52 to 68 high, icon 18 to 20. No shadows, no gradients, no glass, no cards in cards.
 - Logos are the real files of each product, also CatatBerkas (the drawings still show a folder there).
 - Form: field `#F1F1F3`, hint `#5C5C66`, text on dark `#B4B4BD`, error `#B42318`.

@@ -50,7 +50,7 @@ export function Awet({ app, lang }: PropProduk) {
       </div>
       <span className="tali" data-tali />
       <div className="teks">
-        <Merek nama="Awet">
+        <Merek nama="Awet" slug="awet" lang={lang}>
           <ProductLogo slug="awet" polos />
         </Merek>
         <Judul app={app} lang={lang} nama="Awet" bawaan={t.judul} />

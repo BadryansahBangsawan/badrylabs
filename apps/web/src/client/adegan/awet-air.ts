@@ -1,8 +1,10 @@
 /** The surface of the water of scene 6: a row of columns that pull at each other, as numbers. */
 import type { Moving } from '../bola/spring'
 
-/** The still surface as it is drawn, 1440 wide: four corners and their handles. */
-const DRAWN: [number, number][] = [
+/** A still surface as it is drawn, 1440 wide: three corners and the handles between them. */
+export type Diam = [number, number][]
+
+const DRAWN: Diam = [
   [0, 14],
   [240, -8],
   [420, 34],
@@ -22,9 +24,9 @@ const TENSION = 420
 const MOST = 30
 const STEP = 1 / 120
 
-function drawnAt(x: number): number {
-  const from = x < 720 ? 0 : 3
-  const part = DRAWN.slice(from, from + 4) as [number, number][]
+function drawnAt(drawn: Diam, x: number): number {
+  const from = x < (drawn[3]?.[0] ?? 720) ? 0 : 3
+  const part = drawn.slice(from, from + 4)
   const at = (t: number, i: 0 | 1) => {
     const [a, b, c, d] = part.map((point) => point[i]) as [number, number, number, number]
     const s = 1 - t
@@ -40,7 +42,8 @@ function drawnAt(x: number): number {
   return at(low, 1)
 }
 
-const REST = Array.from({ length: COLUMNS + 1 }, (_, i) => drawnAt(i * WIDE))
+const heights = (drawn: Diam) =>
+  Array.from({ length: COLUMNS + 1 }, (_, i) => drawnAt(drawn, i * WIDE))
 
 /** A smooth line through the columns. */
 function line(heights: number[], wide: number, unit: number): string {
@@ -55,8 +58,14 @@ function line(heights: number[], wide: number, unit: number): string {
 }
 
 export class Permukaan {
-  private readonly columns: Moving[] = REST.map(() => ({ value: 0, speed: 0 }))
+  private readonly rest: number[]
+  private readonly columns: Moving[]
   private left = 0
+
+  constructor(drawn: Diam = DRAWN) {
+    this.rest = heights(drawn)
+    this.columns = this.rest.map(() => ({ value: 0, speed: 0 }))
+  }
 
   /** Something moves the water at `x` (0 to 1 across) with `speed` units a second, down is more. */
   tarik(x: number, speed: number, dt: number) {
@@ -88,7 +97,7 @@ export class Permukaan {
   /** The water itself, in the units of its drawing. */
   ombak(): string {
     return `${line(
-      this.columns.map(({ value }, i) => value + (REST[i] as number)),
+      this.columns.map(({ value }, i) => value + (this.rest[i] as number)),
       WIDE,
       1,
     )}V54H0Z`

@@ -37,7 +37,23 @@ the same place. On sending, the page shrinks to the ball and the check is drawn 
 and keeps every word.
 
 **To a product page:** the tapped object is the bridge (jar, check, paper, curve, water) and grows into the first screen of
-that page with a view transition; Back puts it down exactly where it was.
+that page with a view transition; Back puts it down exactly where it was. Object, ball and logo travel in 520 ms, the words
+change in 220 ms. The ball in the picture is the one the new page painted; the engine takes over when it has arrived. What
+else goes along: the ring and the papers of CatatBerkas, both cursors of Pairdraw, the cord of Awet. The jar of CatatSaldo
+becomes the phone, at 390 the drawer in it. Without motion, or without view transitions, the page changes with a plain cut.
+
+**On a product page** the ball is the control of every section, by tap, throw and keyboard, as at home:
+
+| Page | Section 1 | Section 2 | Section 3 | Section 4 |
+|---|---|---|---|---|
+| CatatKerja | The sun behind the phone: pushed up, it comes down on "Hadir" | The sun crosses the sky and sets; the bars of the people run with it | Knocks the advances off the balance, the oldest first | Lands on the payslip as its check; the slip adds up |
+| CatatSaldo | The way down; the phone gives way when it is hit | Each landing lets the next notification in, which drops its transaction | Falls into the chat field, leaves the words behind and comes out as that transaction | A pit with every transaction of the visit, to stir and to tilt |
+| CatatBerkas | The shutter: every paper snaps straight | The handle of the divider: photo with a shadow, clean page | Presses a file of 2,4 MB flat, down to the chosen size | Beside the face of the logo, whose eyes follow it |
+| Pairdraw | The corner of the frame the "Agen AI" cursor holds | The dot of `.fig`; a tap on a format shows it | The send button: the agents draw the screen that was asked for | The end of the curve; pulled, the curve bends |
+| Awet | Sets the limit, 50 to 100; the water cuts the title there | Knocks on a bubble of junk to look into it, then throws it away | An eye on the notch: the panel comes out and fills | The floor, where the cord ends; a tap pulls it back up |
+
+Over ember the ball of Pairdraw is white. The brand fades aside for words by itself; anything else that wants to pass without
+it says `data-minggir`.
 
 **404:** the ball is the zero. Throw it away and the two fours lean over to look.
 

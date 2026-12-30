@@ -10,34 +10,28 @@ import { pairdraw } from './adegan/pairdraw'
 import { sakelar } from './adegan/sakelar'
 import { saldo } from './adegan/saldo'
 import { tutup } from './adegan/tutup'
-import { Engine } from './bola/engine'
+import type { Engine } from './bola/engine'
+import { pasangBola } from './bola/pasang'
 
 /** Time the finished B stands still before the ball gets restless. */
 const CALM = 500
 
 export function start() {
   const root = document.documentElement
-  const element = document.querySelector<HTMLElement>('#bola')
-  if (!element) return
-
-  const scenes = {
-    beranda: () => beranda(() => engine.hemat),
+  const engine: Engine | undefined = pasangBola({
+    beranda: (engine) => beranda(() => engine().hemat),
     kerja,
-    saldo: () => saldo(() => engine),
+    saldo,
     berkas,
     pairdraw,
     awet,
-    lain: () => lain(() => engine.pindah()),
-    garis: () => garis((nilai) => engine.pasang(nilai)),
+    lain: (engine) => lain(() => engine().pindah()),
+    garis: (engine) => garis((nilai) => engine().pasang(nilai)),
     sakelar,
     tutup,
     hilang,
-  }
-  // The owner can hide a product, and then its scene is not on the page.
-  const here = Object.entries(scenes)
-    .filter(([id]) => document.querySelector(`[data-adegan="${id}"]`))
-    .map(([, make]) => make())
-  const engine: Engine = new Engine(element, here)
+  })
+  if (!engine) return
   const run = () => {
     const script = root.classList.contains('buka') && window.scrollY < 4 ? buka() : undefined
     root.classList.remove('buka', 'siaga')

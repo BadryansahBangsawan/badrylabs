@@ -1,0 +1,124 @@
+/*
+ * Between the home page and /catatsaldo. On a phone the jar with all it holds shrinks into the drawer
+ * of the drawn phone, `data-jembatan`; on a wide window the phone itself is on both pages and the jar
+ * sinks below the edge.
+ */
+/* The heap has no width of its own, and a picture without width cannot travel. */
+html.ke-catatsaldo {
+  .saldo .tumpukan {
+    width: 50%;
+    height: calc(394 * var(--u));
+  }
+  .saldo .keluar {
+    width: calc(200 * var(--u));
+    height: calc(84 * var(--u));
+  }
+  :is(.saldo .tumpukan, .halaman [data-jembatan] :first-child) {
+    view-transition-name: butiran;
+  }
+  :is(.saldo .keluar, .halaman [data-jembatan] :last-child) {
+    view-transition-name: keluar;
+  }
+  .halaman .ponsel {
+    view-transition-name: telepon;
+  }
+
+  /* The phone stands whole behind the jar; the jar gives way only once it lies on the drawer. */
+  &::view-transition-group(root) {
+    z-index: -2;
+  }
+  &::view-transition-group(telepon) {
+    z-index: -1;
+  }
+  &::view-transition-group(butiran) {
+    clip-path: inset(-50% 0 0 -100%);
+  }
+  &::view-transition-new(telepon) {
+    animation: 520ms cubic-bezier(0.6, 0, 0.15, 1) both saldo-berdiri;
+  }
+  &::view-transition-old(telepon) {
+    animation: 520ms cubic-bezier(0.6, 0, 0.15, 1) both reverse saldo-berdiri;
+  }
+  &::view-transition-old(benda),
+  &::view-transition-old(butiran),
+  &::view-transition-old(keluar) {
+    animation: 520ms linear both saldo-lenyap;
+    mix-blend-mode: normal;
+  }
+  &::view-transition-new(benda),
+  &::view-transition-new(butiran),
+  &::view-transition-new(keluar) {
+    animation: 520ms linear both reverse saldo-lenyap;
+    mix-blend-mode: normal;
+  }
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+  html.ke-catatsaldo {
+    &.jembatan .saldo .toples {
+      view-transition-name: toples;
+    }
+    &.jembatan .halaman :is([data-jembatan], [data-jembatan] *) {
+      view-transition-name: none;
+    }
+    :is(.saldo .layar, .halaman .ponsel) {
+      view-transition-name: benda;
+    }
+
+    &::view-transition-group(toples),
+    &::view-transition-group(butiran) {
+      z-index: -1;
+      clip-path: none;
+    }
+    &::view-transition-old(benda),
+    &::view-transition-new(benda) {
+      animation: none;
+    }
+    &::view-transition-old(benda) {
+      display: none;
+    }
+    &::view-transition-old(toples),
+    &::view-transition-old(butiran) {
+      animation: 520ms cubic-bezier(0.6, 0, 0.15, 1) both saldo-turun;
+    }
+    &::view-transition-new(toples),
+    &::view-transition-new(butiran) {
+      animation: 520ms cubic-bezier(0.6, 0, 0.15, 1) both reverse saldo-turun;
+    }
+  }
+}
+
+@keyframes saldo-berdiri {
+  from {
+    transform: translateY(18vw);
+  }
+}
+
+/* The page change sets one length for all, so the pause is in here. */
+@keyframes saldo-lenyap {
+  78% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes saldo-turun {
+  to {
+    transform: translateY(32vw);
+  }
+}
+
+html.ke-catatsaldo :is(.saldo .toples, .halaman [data-jembatan]) {
+  view-transition-name: benda;
+}
+
+html.ke-catatsaldo.datang .saldo [data-stasiun] {
+  view-transition-name: bola;
+}
+
+/* Its name and logo. */
+html.ke-catatsaldo :is(.saldo, .halaman) .merek {
+  view-transition-name: merek;
+}

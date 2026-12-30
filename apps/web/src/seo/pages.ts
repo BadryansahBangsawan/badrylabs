@@ -10,8 +10,6 @@ export interface SitePage {
   text: Record<Locale, { title: string; description: string }>
 }
 
-const none = { id: false, en: false }
-
 /** Titles are the headlines of `design/situs.fig`. */
 export const PAGES: SitePage[] = [
   {
@@ -31,7 +29,7 @@ export const PAGES: SitePage[] = [
   {
     path: '/catatkerja',
     app: 'catatkerja',
-    live: none,
+    live: { id: true, en: true },
     text: {
       id: {
         title: 'CatatKerja: Absen masuk, gaji beres',
@@ -46,7 +44,7 @@ export const PAGES: SitePage[] = [
   {
     path: '/catatsaldo',
     app: 'catatsaldo',
-    live: none,
+    live: { id: true, en: true },
     text: {
       id: {
         title: 'CatatSaldo: Satu bola, satu transaksi',
@@ -61,7 +59,7 @@ export const PAGES: SitePage[] = [
   {
     path: '/catatberkas',
     app: 'catatberkas',
-    live: none,
+    live: { id: true, en: true },
     text: {
       id: {
         title: 'CatatBerkas: Kertas masuk, PDF keluar',
@@ -76,7 +74,7 @@ export const PAGES: SitePage[] = [
   {
     path: '/pairdraw',
     app: 'pairdraw',
-    live: none,
+    live: { id: true, en: true },
     text: {
       id: {
         title: 'Pairdraw: Gambar bareng agen AI',
@@ -91,7 +89,7 @@ export const PAGES: SitePage[] = [
   {
     path: '/awet',
     app: 'awet',
-    live: none,
+    live: { id: true, en: true },
     text: {
       id: {
         title: 'Awet: Batas ngecas, kamu yang tarik',

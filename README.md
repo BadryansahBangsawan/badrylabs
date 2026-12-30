@@ -15,7 +15,7 @@ Awet.
 | `design` | drawings: `situs.fig`, `dasbor.fig`, pictures of every screen |
 | `docs` | plan, spec, architecture, motion, design system, decisions |
 
-Status: built, not deployed yet. What is open is in `docs/plan.md`.
+Status: site and dashboard are live, the Android app is not released. What is open is in `docs/plan.md`.
 
 ## Start
 Needs Bun and Node 24.
@@ -69,6 +69,13 @@ Cloudflare's test key it stops before anything changes. First deploy: `docs/plan
 
 A release stops when a Worker was changed outside this repository. Look at that change first; to replace it, run the workflow by
 hand with `gh workflow run deploy.yml -f force=true`. The secrets of the Workers stay.
+
+**Roll back:** put the version before the last one back on 100%, for each Worker on its own (`badrylabs-web`, `badrylabs-hq`): in the
+Cloudflare dashboard under Workers, Deployments, or with
+`POST /accounts/<account>/workers/scripts/<worker>/deployments` and the body
+`{"strategy":"percentage","versions":[{"version_id":"<id>","percentage":100}]}`; `GET` on the same address lists the ids. Both
+versions answer for about half a minute; `/health` shows the commit. The database stays as it is, so a migration must work with
+the version before it. After a rollback through the API the next release can stop as above.
 
 Lost the phone or the password: `BETTER_AUTH_SECRET=<the secret of production> bun run --cwd apps/hq owner:create --remote
 --reset`. It asks for the email first.

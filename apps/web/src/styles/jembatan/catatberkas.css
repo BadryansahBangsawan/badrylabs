@@ -1,0 +1,27 @@
+/* Between the home page and /catatberkas: the paper becomes `data-jembatan` of the page, the ball its ball. */
+html.ke-catatberkas :is(.berkas [data-kertas], .halaman [data-jembatan]) {
+  view-transition-name: benda;
+}
+
+html.ke-catatberkas.datang .berkas [data-stasiun] {
+  view-transition-name: bola;
+}
+
+/* Its name and logo. */
+html.ke-catatberkas :is(.berkas, .halaman) .merek {
+  view-transition-name: merek;
+}
+
+/* What lies on the paper stays on it, also while the paper travels. */
+html.ke-catatberkas .halaman [data-kertas="struk"] {
+  view-transition-name: berkas-struk;
+}
+
+html.ke-catatberkas .halaman [data-kertas="ktp"] {
+  view-transition-name: berkas-ktp;
+}
+
+/* The ring of the shutter is over the paper on both pages, and goes along with the ball. */
+html.ke-catatberkas :is(.berkas, .halaman) [data-rana] {
+  view-transition-name: berkas-rana;
+}

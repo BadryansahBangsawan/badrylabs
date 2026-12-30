@@ -2,7 +2,7 @@
  * What search engines and link previews read. It is added to the finished HTML, so pages carry it
  * without any markup of their own.
  */
-import type { Locale, SiteSnapshot } from '@badrylabs/contract'
+import { firstSite, type Locale, type SiteSnapshot } from '@badrylabs/contract'
 import { findPage, localePath, PAGES, type SitePage } from '../seo/pages'
 import { readSnapshot } from './snapshot'
 
@@ -16,8 +16,11 @@ export const ogImage = (page: SitePage, locale: Locale) =>
   `/og/${page.path.slice(1) || 'home'}-${locale}.png`
 
 /** Every page that exists, with its other language. */
-export function sitemap(origin: string, pages = PAGES): string {
-  const urls = pages.flatMap((page) => {
+export function sitemap(origin: string, pages = PAGES, apps: SiteSnapshot['apps'] = []): string {
+  // The page of a hidden product is a 404.
+  const hidden = new Set(apps.filter(({ status }) => status === 'hidden').map(({ slug }) => slug))
+  const shown = pages.filter(({ app }) => !app || !hidden.has(app))
+  const urls = shown.flatMap((page) => {
     const live = LOCALES.filter((locale) => page.live[locale])
     const alternates = live.map(
       (locale) =>
@@ -98,6 +101,9 @@ export function headTags(
   ].join('')
 }
 
+/** What the pages show too: the first content until the first Terbitkan. */
+const published = async (kv: KVNamespace) => (await readSnapshot(kv))?.snapshot ?? firstSite
+
 const file = (body: string, type: string) =>
   new Response(body, {
     headers: { 'content-type': type, 'cache-control': 'public, max-age=3600' },
@@ -106,7 +112,10 @@ const file = (body: string, type: string) =>
 export function withSeo(app: Fetch, kv: KVNamespace) {
   return async (request: Request): Promise<Response> => {
     const { origin, pathname } = new URL(request.url)
-    if (pathname === '/sitemap.xml') return file(sitemap(origin), 'application/xml')
+    if (pathname === '/sitemap.xml') {
+      const apps = (await published(kv)).apps
+      return file(sitemap(origin, PAGES, apps), 'application/xml')
+    }
     if (pathname === '/robots.txt') return file(robots(origin), 'text/plain; charset=utf-8')
 
     const response = await app(request)
@@ -115,7 +124,7 @@ export function withSeo(app: Fetch, kv: KVNamespace) {
     if (response.status !== 200) return response
 
     const { page, locale } = found
-    const snapshot = (await readSnapshot(kv))?.snapshot ?? null
+    const snapshot = await published(kv)
     return (
       new HTMLRewriter()
         .on('head > title', {
