@@ -236,6 +236,9 @@ function Content({
             onClose={() => onAsk(null)}
             onDone={() => {
               if (/\.delete$/.test(spec.action.action)) return onDeleted(spec.done)
+              // Its button becomes the opposite one, a moment after this.
+              if (/\.(freeze|activate|disable|enable)$/.test(spec.action.action))
+                opener.current = null
               setNotice(spec.done)
               onAsk(null)
             }}
