@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { open, serveApi } from './api'
+import { detailsShown, open, serveApi } from './api'
 import { expect, test } from './fixtures'
 
 const APP = '/?app=catatkerja'
@@ -29,6 +29,8 @@ test('says that Play is not connected, and shows no zero for it', async ({ page 
 
 test('says that an app is not in Play', async ({ page }) => {
   await serveApi(page)
+  // Its own page has no part for the store; the one without GitHub's numbers does.
+  await page.route('**/api/v1/apps/pairdraw/details', (route) => route.fulfill({ status: 503 }))
   await open(page, '/?app=pairdraw')
   await expect(page.getByText('Nggak ada di Play.')).toHaveCount(2)
 })
@@ -54,6 +56,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       ] as const) {
         api.day = day
         await open(page, path)
+        await detailsShown(page)
         expect((await new AxeBuilder({ page }).analyze()).violations, name).toEqual([])
         expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBe(width)
         const pictures = process.env.PICTURES

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { serveApi } from './api'
+import { detailsShown, serveApi } from './api'
 import { checkViews, dialog, hero, openAt, refusal, row, SIZES, serveControl } from './control'
 import { expect, test } from './fixtures'
 
@@ -160,7 +160,7 @@ for (const width of SIZES) {
         /^Hari ini, 10 unduhan/,
       )
       await expect(section(page, 'Per file')).toContainText('Mac, Apple Silicon297')
-      await expect(section(page, 'Per file')).toContainText('Pembaruan otomatis31')
+      await expect(section(page, 'Per file')).toContainText('Linux31')
       await expect(section(page, 'Dari badrylabs.com')).toContainText('Pencet Unduh untuk Mac96')
       const issues = section(page, 'Issue dan PR').getByRole('link')
       await expect(issues).toHaveCount(3)
@@ -273,7 +273,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await serveControl(page, 'panjang')
     for (const path of [KERJA, '/?app=catatsaldo', '/?app=pairdraw', PANEL]) {
       await openAt(page, 768, path)
-      await expect(page.getByRole('status', { name: 'Memuat rincian' })).toHaveCount(0)
+      await detailsShown(page)
       expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(768)
     }

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Locator, Page } from '@playwright/test'
 import { SampleControl } from '../../src/data/samples-control'
-import { open, serveApi } from './api'
+import { detailsShown, open, serveApi } from './api'
 import { expect, test } from './fixtures'
 
 export const SIZES = [390, 1440]
@@ -134,6 +134,7 @@ export function checkViews(day: string, views: View[]) {
         await serveControl(page, day)
         for (const [name, path, press] of views) {
           await openAt(page, width, path)
+          await detailsShown(page)
           if (press) await page.getByRole('button', { name: press }).click()
           expect((await new AxeBuilder({ page }).analyze()).violations, name).toEqual([])
           expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBe(width)
@@ -150,6 +151,7 @@ export function checkViews(day: string, views: View[]) {
       await serveControl(page)
       for (const [name, path, press] of views) {
         await openAt(page, width, path)
+        await detailsShown(page)
         if (press) await page.getByRole('button', { name: press }).click()
         const count = (await page.evaluate(reachable)).length
         const reached = new Set<string>()
