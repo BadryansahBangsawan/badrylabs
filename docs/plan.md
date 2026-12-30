@@ -2,7 +2,8 @@
 
 **Now (2026-12-30):** site, dashboard, Android app and the operations APIs of CatatKerja and CatatSaldo are built and tested
 locally on `m1/integration`. The database, KV, bucket, queue and Turnstile widget exist and are empty; nothing is deployed.
-**Next:** the product pages, then the first deploy. What each open box still needs is in `docs/specs/badrylabs.md`.
+**Next:** the first deploy of site and hq,
+without the Android app (the owner's choice), then the product pages. What each open box still needs is in `docs/specs/badrylabs.md`.
 
 ## Open pieces
 | Piece | Who | Needs |
@@ -15,26 +16,29 @@ locally on `m1/integration`. The database, KV, bucket, queue and Turnstile widge
 | Anonymous count in CatatSaldo (milestone 6) | Sonnet | after the first deploy |
 
 ## Waiting for the owner
-1. The GitHub secret `CLOUDFLARE_API_TOKEN`.
-2. Telegram bot, GitHub token, Cloudflare analytics token. Later: Firebase project, Play app and upload key, Play service
+1. Telegram bot, GitHub token, Cloudflare analytics token. Later: Firebase project, Play app and upload key, Play service
    account.
-3. A yes to release CatatKerja and CatatSaldo with their operations API: both hold real people's data.
-4. Listening to the six sounds, reading the privacy page.
+2. A yes to release CatatKerja and CatatSaldo with their operations API: both hold real people's data.
+3. Listening to the six sounds, reading the privacy page.
 
 ## First deploy, in this order
+1. Resources: made on 2026-12-30 in the account that holds the apps, all in APAC. Their ids are in
+   `packages/db/src/database.ts` and both `cloudflare.config.ts`; `scripts/database.test.ts` checks that they agree.
+2. GitHub: secrets and variable are set. The token is `badrylabs-deploy (GitHub Actions)` in the Cloudflare account.
+3. Secrets of hq, before its first deploy, because it does not start without `BETTER_AUTH_SECRET`. That one is also in the
+   Keychain of the owner's Mac (`badrylabs-hq`): `owner:create` needs it.
+4. Pull request, all checks green, merge. The workflow migrates, deploys hq, then web.
+5. `owner:create --remote`, by the owner. Then publish the site once from hq, so the snapshot exists.
+6. Prove it live: `/health` on both, a story, an alert, sign-in, the first backup restored into an empty database, a rollback
+   and back. Write it in the completeness table.
+7. HSTS. Repository private again: Actions runs only while it is public (billing).
+
+After that, with the owner's yes, the two apps:
 1. CatatKerja (`feat/ops-actions`): secret `OPS_API_SECRET`, migrations `0040` and `0041` **before** the merge to `main`,
    because its CI deploys on `main`.
 2. CatatSaldo (`feat/ops-actions`): secret `OPS_SECRET`, migrations `0006` and `0007`, then deploy. The privacy policy
    changes when accounts are switched on in the app (`server/README.md` there says what it must name).
-3. Resources: made on 2026-12-30 in the account that holds the apps, all in APAC. Their ids are in
-   `packages/db/src/database.ts` and both `cloudflare.config.ts`; `scripts/database.test.ts` checks that they agree.
-4. GitHub: secret `CLOUDFLARE_API_TOKEN`. `CLOUDFLARE_ACCOUNT_ID` and the variable `TURNSTILE_SITE_KEY` are set.
-5. Pull request, all checks green, merge. The workflow migrates, deploys hq, then web.
-6. Secrets of hq (`apps/hq/.dev.vars.example`), then `owner:create --remote`.
-7. Publish the site once from hq, so the snapshot exists.
-8. Prove it live: `/health` on both, a story, an alert, sign-in, both apps in Aktivitas, the first backup restored into an
-   empty database, a rollback and back. Write it in the completeness table.
-9. HSTS. Repository private again: Actions runs only while it is public (billing).
+3. The same secrets in hq; both apps show in Aktivitas.
 
 ## Known limits
 - hq cannot tell "not connected" from "does not answer" apart: one error code.

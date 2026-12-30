@@ -114,19 +114,19 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 | Part | Verdict | Where | Proven |
 |---|---|---|---|
 | Updates: hq reaches open tabs | must-have | M0 | 2026-12-30: `apps/hq/test/e2e/versi.spec.ts` |
-| Updates: Android through Play | must-have | M3 | |
+| Updates: Android through Play | must-have | M3 | parked: the owner lets site and dashboard go live before the Android app (2026-12-30) |
 | Backup and restore | must-have | M2 | 2026-12-30, locally: `bun run e2e:ops` fills every table, exports, restores into an empty database, compares row by row |
 | Silence of the monitor | must-have | M2 | 2026-12-30, locally: `bun run e2e:ops` stops the schedule and hq, one message each, one when it is back |
 | Errors of site and hq reach the owner | must-have | M0 | 2026-12-30: `apps/hq/test/errors.test.ts`, `server-errors.test.ts`, up to the outbox |
-| Errors of Android reach the owner | must-have | M3 (Crashlytics) | |
-| Rollback | must-have | M0, tried right after the first deploy | |
+| Errors of Android reach the owner | must-have | M3 (Crashlytics) | parked: the owner lets site and dashboard go live before the Android app (2026-12-30) |
+| Rollback | must-have | M0, tried right after the first deploy | parked: tried right after the first deploy, agreed with the owner (2026-12-30) |
 | Access, recovery, lost phone | must-have | M2, M3 | 2026-12-30: revoked device gets 401, recovery code and `owner:create --reset` tested |
 | Spam in the contact form | must-have | M1 | 2026-12-30: 100 posts in a row, 5 stored (`apps/hq/test/site-api.test.ts`) |
 | Privacy page, deletion of a story on request | must-have | M1, M2 | 2026-12-30: `apps/web/e2e/privasi.spec.ts`; deleted for good, only its id in the history |
 | Change history | must-have | M4 | 2026-12-30: every action leaves a row in hq and in the app (`bun run e2e:ops`) |
 | English, sound | proposal, approved | M1 | 2026-12-30: `apps/web/e2e/scenes.spec.ts`, `poles.spec.ts`; nobody has listened to the sound yet |
-| Push, widgets | proposal, approved | M3 | |
-| Crash, installs, reviews, cost, builds, anonymous count | proposal, approved | M5, M6 | |
+| Push, widgets | proposal, approved | M3 | parked: the owner lets site and dashboard go live before the Android app (2026-12-30) |
+| Crash, installs, reviews, cost, builds, anonymous count | proposal, approved | M5, M6 | parked: the keys and milestone 6 come after the first release, agreed with the owner (2026-12-30) |
 | Roles | not needed: one person | | |
 | Payments | not needed: nothing is sold on the site | | |
 
