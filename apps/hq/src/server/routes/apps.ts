@@ -1,4 +1,5 @@
 import {
+  AppSlug,
   OpsAccountsPage,
   OpsAccountsQuery,
   OpsAppSlug,
@@ -12,6 +13,7 @@ import {
 } from '@badrylabs/contract'
 import { type Context, Hono } from 'hono'
 import { z } from 'zod'
+import { appDetails } from '../app-details'
 import { APPS } from '../apps'
 import type { OwnerEnv } from '../auth/guard'
 import { runAction } from '../control/actions'
@@ -76,6 +78,12 @@ const organization = passThrough('organizations/:id', z.object({}), OpsOrganizat
 const events = passThrough('organizations/:id/events', OpsEventsQuery, OpsEventsPage)
 
 export const appRoutes = new Hono<OwnerEnv>()
+  .get('/:slug/details', async (c) => {
+    c.header('cache-control', 'no-store')
+    const slug = AppSlug.safeParse(c.req.param('slug'))
+    if (!slug.success) return fail(c, 404, 'not_found', 'App ini tidak ada.')
+    return c.json(await appDetails(c.env, slug.data))
+  })
   .get('/:slug/accounts', passThrough('accounts', OpsAccountsQuery, OpsAccountsPage))
   .get('/:slug/organizations', ofBusinesses(organizations))
   .get('/:slug/organizations/:id', ofBusinesses(organization))
