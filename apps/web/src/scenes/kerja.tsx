@@ -37,10 +37,13 @@ function CardFace({ done }: { done: boolean }) {
   )
 }
 
-/** The phone of Yoga with the card that turns; also on the page of CatatKerja. */
-export function Telepon({ lang }: { lang: Bahasa }) {
+/**
+ * The phone of Yoga with the card that turns; also on the page of CatatKerja. There it is `utama`:
+ * it stands in the first screen, so it loads at once, and the brand in the bar clears it.
+ */
+export function Telepon({ lang, utama = false }: { lang: Bahasa; utama?: boolean }) {
   return (
-    <div className="hp">
+    <div className="hp" data-minggir={utama ? '' : undefined}>
       <picture>
         <source srcSet={screenAvif} type="image/avif" />
         <img
@@ -48,7 +51,7 @@ export function Telepon({ lang }: { lang: Bahasa }) {
           width="1020"
           height="2160"
           alt={text[lang].screen}
-          loading="lazy"
+          loading={utama ? 'eager' : 'lazy'}
           decoding="async"
         />
       </picture>

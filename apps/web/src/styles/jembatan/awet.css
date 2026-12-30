@@ -3,6 +3,11 @@ html.ke-awet :is(.awet [data-air], .halaman [data-jembatan]) {
   view-transition-name: benda;
 }
 
-html.ke-awet:not(.hidup) .awet [data-stasiun] {
+html.ke-awet.datang .awet [data-stasiun] {
   view-transition-name: bola;
+}
+
+/* Its name and logo. */
+html.ke-awet :is(.awet, .halaman) .merek {
+  view-transition-name: merek;
 }

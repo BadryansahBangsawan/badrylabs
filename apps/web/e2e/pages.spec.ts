@@ -136,7 +136,22 @@ const watchChanges = (page: Page) =>
         .getAnimations()
         .map(({ effect }) => (effect as KeyframeEffect).pseudoElement ?? '')
         .filter((name) => name.includes('group'))
-      store([...new Set(names)])
+      // The engine of this page starts meanwhile; the ball that travels must stay the same one.
+      const carrier = () =>
+        [...document.querySelectorAll('#bola, [data-stasiun]')].find(
+          (element) => getComputedStyle(element).viewTransitionName === 'bola',
+        )
+      const first = carrier()
+      let same = first !== undefined
+      let running = true
+      change.finished.finally(() => {
+        running = false
+      })
+      while (running) {
+        same &&= carrier() === first
+        await new Promise(requestAnimationFrame)
+      }
+      store([...new Set(names), same ? 'one ball' : 'another ball'])
     })
   })
 
@@ -163,12 +178,14 @@ for (const viewport of [PHONE, LAPTOP]) {
       await expect(page).toHaveURL(new RegExp(`/${slug}$`))
       await expect.poll(() => changed(page)).toContain('::view-transition-group(benda)')
       expect(await changed(page)).toContain('::view-transition-group(bola)')
+      expect(await changed(page)).toContain('one ball')
       await comesToRest(page, await first(page))
       await expect(page.locator('html')).not.toHaveClass(/jembatan|ke-/)
 
       await page.goBack()
       await expect(page).toHaveURL(/:\d+\/$/)
       await expect.poll(() => changed(page)).toContain('::view-transition-group(benda)')
+      expect(await changed(page)).toContain('one ball')
       await comesToRest(page, scene)
       expect(await page.evaluate(() => scrollY)).toBeCloseTo(before.scroll, 0)
       const after = await ball(page)

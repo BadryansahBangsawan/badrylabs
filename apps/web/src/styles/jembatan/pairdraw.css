@@ -3,6 +3,11 @@ html.ke-pairdraw :is(.pairdraw [data-bidang] svg:first-child, .halaman [data-jem
   view-transition-name: benda;
 }
 
-html.ke-pairdraw:not(.hidup) .pairdraw [data-stasiun] {
+html.ke-pairdraw.datang .pairdraw [data-stasiun] {
   view-transition-name: bola;
+}
+
+/* Its name and logo. */
+html.ke-pairdraw :is(.pairdraw, .halaman) .merek {
+  view-transition-name: merek;
 }

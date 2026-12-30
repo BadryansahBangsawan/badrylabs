@@ -102,7 +102,7 @@ export function HalamanCatatkerja({ app, apps, lang }: PropHalaman) {
             </span>
           </div>
           <Istirahat />
-          <Telepon lang={lang} />
+          <Telepon lang={lang} utama />
           <output className="hanya-suara" data-kabar="" />
         </div>
       </section>
@@ -113,7 +113,7 @@ export function HalamanCatatkerja({ app, apps, lang }: PropHalaman) {
             <Baris kata={t.kasbon} />
           </h2>
           <Istirahat />
-          <div className="tiket">
+          <div className="tiket" data-minggir="">
             <p className="sisa">
               <span>{t.sisa}</span>
               <b data-sisa="">{rupiah(KASBON.jumlah * KASBON.hari.length)}</b>
@@ -145,6 +145,7 @@ export function HalamanCatatkerja({ app, apps, lang }: PropHalaman) {
                 <li
                   key={nama}
                   data-orang=""
+                  data-minggir=""
                   data-dari={dari}
                   data-sampai={sampai}
                   style={gaya({ '--dari': (dari - 360) / 720, '--lama': (sampai - dari) / 720 })}
@@ -172,7 +173,7 @@ export function HalamanCatatkerja({ app, apps, lang }: PropHalaman) {
               <TautanPrivasi lang={lang} kelas="tombol gajian-privasi" />
             </div>
           </div>
-          <div className="slip" data-slip="">
+          <div className="slip" data-slip="" data-minggir="">
             <p className="slip-kepala">
               <b>Yoga Saputra</b>
               <span>{t.bulan}</span>

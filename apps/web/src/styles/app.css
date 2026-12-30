@@ -28,6 +28,7 @@
  *   tumbuh  the ball grows until it is the ngobrol page
  *   susut   that page shrinks back to the ball
  *   jembatan, ke-<slug>  the page changes to or from the page of a product
+ *   datang  with `jembatan`: this page began the change before its engine ran
  * Without any of them (no script, reduced motion) each scene shows its result and its own ball.
  */
 
@@ -76,11 +77,20 @@ html.susut::view-transition-old(root) {
 
 /*
  * To and from the page of a product: its object (`benda`) and the ball travel, the rest fades. The
- * names are given only while the page changes, in `jembatan/<slug>.css`.
+ * names are given only while the page changes, in `jembatan/<slug>.css`. The engine starts while the
+ * page still changes: the ball that travels stays the one it began with.
  */
-html.jembatan.hidup #bola,
-html.jembatan:not(.hidup) #layar-pertama [data-stasiun] {
+html.jembatan.datang [data-stasiun] {
+  background: var(--bola-warna, var(--color-ember));
+}
+
+html.jembatan:not(.datang) #bola,
+html.jembatan.datang #layar-pertama [data-stasiun] {
   view-transition-name: bola;
+}
+
+html.jembatan.datang #bola {
+  opacity: 0;
 }
 
 html.jembatan::view-transition-group(*) {
@@ -88,8 +98,24 @@ html.jembatan::view-transition-group(*) {
   animation-timing-function: cubic-bezier(0.6, 0, 0.15, 1);
 }
 
-html.jembatan:is(::view-transition-old(*), ::view-transition-new(*)) {
+html.jembatan::view-transition-old(*),
+html.jembatan::view-transition-new(*) {
   animation-duration: 520ms;
+}
+
+/* The words of the two pages share a place: they change quickly, while the object is under way. */
+html.jembatan::view-transition-old(root),
+html.jembatan::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-delay: 90ms;
+  animation-fill-mode: both;
+}
+
+/* The same name and logo in a box of another width. */
+html.jembatan::view-transition-old(merek),
+html.jembatan::view-transition-new(merek) {
+  width: auto;
+  height: 100%;
 }
 
 /* One ball: the new one stands in for the old one at once. */
