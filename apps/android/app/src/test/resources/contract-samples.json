@@ -3551,6 +3551,2161 @@
       }
     }
   },
+  "getAppDetails": {
+    "normal": {
+      "slug": "catatkerja",
+      "generatedAt": "2026-12-29T13:43:00Z",
+      "sections": [
+        {
+          "key": "attendance",
+          "title": "Absensi",
+          "metrics": [
+            {
+              "key": "clock_in",
+              "label": "Absen masuk hari ini",
+              "value": 31,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 22
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 24
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 25
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 23
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 20
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 9
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 24
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 26
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 27
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 25
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 22
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 11
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 27
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 26
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 28
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 27
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 24
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 12
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 28
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 29
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 27
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 20
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 10
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 29
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 31
+                }
+              ]
+            },
+            {
+              "key": "clock_out",
+              "label": "Absen pulang hari ini",
+              "value": 10,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 20
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 22
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 23
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 21
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 18
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 7
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 22
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 24
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 25
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 23
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 20
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 9
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 25
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 24
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 26
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 25
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 22
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 10
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 26
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 27
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 25
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 18
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 8
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 27
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 29
+                }
+              ]
+            },
+            {
+              "key": "sent_late",
+              "label": "Absen terkirim belakangan, 30 hari",
+              "value": 1,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "key": "corrections",
+              "label": "Koreksi absen, 30 hari",
+              "value": 4,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "key": "stopped_7d",
+              "label": "Usaha berhenti absen 7 hari",
+              "value": 2,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur yang dipakai, 30 hari",
+          "metrics": [
+            {
+              "key": "kasbon",
+              "label": "Usaha memakai kasbon",
+              "value": 14,
+              "unit": "count"
+            },
+            {
+              "key": "jobs",
+              "label": "Usaha memakai pekerjaan",
+              "value": 11,
+              "unit": "count"
+            },
+            {
+              "key": "payroll",
+              "label": "Usaha memakai gajian",
+              "value": 9,
+              "unit": "count"
+            },
+            {
+              "key": "transactions",
+              "label": "Usaha memakai transaksi",
+              "value": 5,
+              "unit": "count"
+            },
+            {
+              "key": "mcp",
+              "label": "Usaha memakai asisten AI (MCP)",
+              "value": 2,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "health",
+          "title": "Kesehatan usaha",
+          "metrics": [
+            {
+              "key": "setup_incomplete",
+              "label": "Usaha yang setup-nya belum selesai",
+              "value": 9,
+              "unit": "count"
+            },
+            {
+              "key": "new_without_attendance",
+              "label": "Usaha baru (30 hari) yang belum pernah absen",
+              "value": 6,
+              "unit": "count"
+            },
+            {
+              "key": "quiet_14d",
+              "label": "Usaha tanpa aktivitas 14 hari",
+              "value": 4,
+              "unit": "count"
+            }
+          ]
+        }
+      ],
+      "silent": false,
+      "repo": null,
+      "site": {
+        "opened": 240,
+        "pressed": 96,
+        "pressedRepo": 38
+      }
+    },
+    "empty": {
+      "slug": "catatkerja",
+      "generatedAt": "2026-12-29T13:43:00Z",
+      "sections": null,
+      "silent": true,
+      "repo": null,
+      "site": {
+        "opened": 240,
+        "pressed": 96,
+        "pressedRepo": 38
+      }
+    },
+    "long": {
+      "slug": "pairdraw",
+      "generatedAt": "2026-12-29T13:43:00Z",
+      "sections": null,
+      "silent": false,
+      "repo": {
+        "url": "https://github.com/contoh/pairdraw",
+        "readAt": "2026-12-29T13:43:00Z",
+        "downloadsThisWeek": 1284000,
+        "downloadsDelta": 12,
+        "downloadsPerDay": [
+          {
+            "date": "2026-11-30",
+            "value": null
+          },
+          {
+            "date": "2026-12-01",
+            "value": null
+          },
+          {
+            "date": "2026-12-02",
+            "value": null
+          },
+          {
+            "date": "2026-12-03",
+            "value": 8
+          },
+          {
+            "date": "2026-12-04",
+            "value": 7
+          },
+          {
+            "date": "2026-12-05",
+            "value": 3
+          },
+          {
+            "date": "2026-12-06",
+            "value": 0
+          },
+          {
+            "date": "2026-12-07",
+            "value": 8
+          },
+          {
+            "date": "2026-12-08",
+            "value": 9
+          },
+          {
+            "date": "2026-12-09",
+            "value": 9
+          },
+          {
+            "date": "2026-12-10",
+            "value": 8
+          },
+          {
+            "date": "2026-12-11",
+            "value": 7
+          },
+          {
+            "date": "2026-12-12",
+            "value": 4
+          },
+          {
+            "date": "2026-12-13",
+            "value": 0
+          },
+          {
+            "date": "2026-12-14",
+            "value": 9
+          },
+          {
+            "date": "2026-12-15",
+            "value": 9
+          },
+          {
+            "date": "2026-12-16",
+            "value": 9
+          },
+          {
+            "date": "2026-12-17",
+            "value": 9
+          },
+          {
+            "date": "2026-12-18",
+            "value": 8
+          },
+          {
+            "date": "2026-12-19",
+            "value": 4
+          },
+          {
+            "date": "2026-12-20",
+            "value": 0
+          },
+          {
+            "date": "2026-12-21",
+            "value": 9
+          },
+          {
+            "date": "2026-12-22",
+            "value": 10
+          },
+          {
+            "date": "2026-12-23",
+            "value": 9
+          },
+          {
+            "date": "2026-12-24",
+            "value": 7
+          },
+          {
+            "date": "2026-12-25",
+            "value": 0
+          },
+          {
+            "date": "2026-12-26",
+            "value": 3
+          },
+          {
+            "date": "2026-12-27",
+            "value": 0
+          },
+          {
+            "date": "2026-12-28",
+            "value": 10
+          },
+          {
+            "date": "2026-12-29",
+            "value": 10
+          }
+        ],
+        "downloadsTotal": 2041,
+        "stars": 5,
+        "versions": [
+          {
+            "version": "0.22.5",
+            "downloads": 412
+          },
+          {
+            "version": "0.22.4",
+            "downloads": 268
+          },
+          {
+            "version": "0.22.0",
+            "downloads": 341
+          },
+          {
+            "version": "0.21.3",
+            "downloads": 187
+          }
+        ],
+        "files": [
+          {
+            "name": "Pairdraw_0.22.5_universal-with-a-very-long-name-for-one-file.dmg",
+            "count": 987654
+          }
+        ],
+        "views": 182,
+        "clones": 41,
+        "referrers": [
+          {
+            "name": "forum.sangat-panjang-sekali.contoh.co.id",
+            "count": 88000
+          }
+        ],
+        "issues": {
+          "open": 7,
+          "unanswered": 2,
+          "pulls": 1
+        }
+      },
+      "site": {
+        "opened": 240,
+        "pressed": 96,
+        "pressedRepo": 38
+      }
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Sesi kamu habis. Masuk lagi."
+      }
+    }
+  },
+  "getOrganization": {
+    "normal": {
+      "id": "org_1",
+      "name": "Toko Sinar Pagi",
+      "ownerName": "Rina Lestari",
+      "employees": 6,
+      "branches": 2,
+      "status": "active",
+      "createdAt": "2026-08-12T02:00:00Z",
+      "lastActiveAt": "2026-12-29T01:12:00Z",
+      "activity": [
+        6,
+        13,
+        9,
+        16,
+        12,
+        8,
+        6,
+        11,
+        7,
+        14,
+        10,
+        6,
+        13,
+        0,
+        16,
+        12,
+        8,
+        15,
+        11,
+        7,
+        5,
+        10,
+        6,
+        13,
+        9,
+        16,
+        12,
+        0,
+        15,
+        11
+      ],
+      "sections": [
+        {
+          "key": "attendance",
+          "title": "Absensi",
+          "metrics": [
+            {
+              "key": "clock_in",
+              "label": "Absen masuk hari ini",
+              "value": 6,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "key": "clock_out",
+              "label": "Absen pulang hari ini",
+              "value": 2,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "key": "sent_late",
+              "label": "Absen terkirim belakangan, 30 hari",
+              "value": 1,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "key": "corrections",
+              "label": "Koreksi absen, 30 hari",
+              "value": 4,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "key": "days_since_attendance",
+              "label": "Hari sejak absen terakhir",
+              "value": 0,
+              "unit": "days"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur yang dipakai, 30 hari",
+          "metrics": [
+            {
+              "key": "kasbon",
+              "label": "Kasbon",
+              "value": 4,
+              "unit": "count"
+            },
+            {
+              "key": "jobs",
+              "label": "Pekerjaan",
+              "value": 25,
+              "unit": "count"
+            },
+            {
+              "key": "payroll",
+              "label": "Bulan gaji yang dikunci atau dibayar",
+              "value": 1,
+              "unit": "count"
+            },
+            {
+              "key": "transactions",
+              "label": "Transaksi toko",
+              "value": 0,
+              "unit": "count"
+            },
+            {
+              "key": "mcp",
+              "label": "Panggilan asisten AI (MCP)",
+              "value": 0,
+              "unit": "count"
+            }
+          ]
+        }
+      ],
+      "setup": [
+        {
+          "key": "branch_location",
+          "label": "Lokasi cabang diisi",
+          "done": true
+        },
+        {
+          "key": "employees",
+          "label": "Karyawan ditambahkan",
+          "done": true
+        },
+        {
+          "key": "employee_logins",
+          "label": "Karyawan punya akun masuk",
+          "done": false
+        }
+      ],
+      "storageBytes": 12582912,
+      "notes": []
+    },
+    "empty": {
+      "id": "org_1",
+      "name": "Toko Sinar Pagi",
+      "ownerName": "Rina Lestari",
+      "employees": 6,
+      "branches": 2,
+      "status": "active",
+      "createdAt": "2026-08-12T02:00:00Z",
+      "lastActiveAt": null,
+      "activity": [],
+      "sections": [],
+      "setup": [
+        {
+          "key": "branch_location",
+          "label": "Lokasi cabang diisi",
+          "done": true
+        },
+        {
+          "key": "employees",
+          "label": "Karyawan ditambahkan",
+          "done": true
+        },
+        {
+          "key": "employee_logins",
+          "label": "Karyawan punya akun masuk",
+          "done": false
+        }
+      ],
+      "storageBytes": null,
+      "notes": []
+    },
+    "long": {
+      "id": "org_1",
+      "name": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+      "ownerName": "Siti Nurhaliza Rahmawati Putri Kusumaningtyas Wulandari",
+      "employees": 6,
+      "branches": 2,
+      "status": "active",
+      "createdAt": "2026-08-12T02:00:00Z",
+      "lastActiveAt": "2026-12-29T01:12:00Z",
+      "activity": [
+        6,
+        13,
+        9,
+        16,
+        12,
+        8,
+        6,
+        11,
+        7,
+        14,
+        10,
+        6,
+        13,
+        0,
+        16,
+        12,
+        8,
+        15,
+        11,
+        7,
+        5,
+        10,
+        6,
+        13,
+        9,
+        16,
+        12,
+        0,
+        15,
+        11
+      ],
+      "sections": [
+        {
+          "key": "attendance",
+          "title": "Absensi",
+          "metrics": [
+            {
+              "key": "clock_in",
+              "label": "Absen masuk hari ini",
+              "value": 6,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "key": "clock_out",
+              "label": "Absen pulang hari ini",
+              "value": 2,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "key": "sent_late",
+              "label": "Absen terkirim belakangan, 30 hari",
+              "value": 1,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "key": "corrections",
+              "label": "Koreksi absen, 30 hari",
+              "value": 4,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "key": "days_since_attendance",
+              "label": "Hari sejak absen terakhir",
+              "value": 0,
+              "unit": "days"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur yang dipakai, 30 hari",
+          "metrics": [
+            {
+              "key": "kasbon",
+              "label": "Kasbon",
+              "value": 4,
+              "unit": "count"
+            },
+            {
+              "key": "jobs",
+              "label": "Pekerjaan",
+              "value": 25,
+              "unit": "count"
+            },
+            {
+              "key": "payroll",
+              "label": "Bulan gaji yang dikunci atau dibayar",
+              "value": 1,
+              "unit": "count"
+            },
+            {
+              "key": "transactions",
+              "label": "Transaksi toko",
+              "value": 0,
+              "unit": "count"
+            },
+            {
+              "key": "mcp",
+              "label": "Panggilan asisten AI (MCP)",
+              "value": 0,
+              "unit": "count"
+            }
+          ]
+        }
+      ],
+      "setup": [
+        {
+          "key": "branch_location",
+          "label": "Lokasi cabang diisi",
+          "done": true
+        },
+        {
+          "key": "employees",
+          "label": "Karyawan ditambahkan",
+          "done": true
+        },
+        {
+          "key": "employee_logins",
+          "label": "Karyawan punya akun masuk",
+          "done": false
+        }
+      ],
+      "storageBytes": 12582912,
+      "notes": [
+        {
+          "id": "catatan_1",
+          "text": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya SentosaCV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya SentosaCV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "createdAt": "2026-12-29T12:40:00Z"
+        }
+      ]
+    },
+    "error": {
+      "error": {
+        "code": "not_found",
+        "message": "Usaha ini tidak ada."
+      }
+    }
+  },
+  "listOrganizationEvents": {
+    "normal": {
+      "items": [
+        {
+          "id": "kejadian_1",
+          "at": "2026-12-29T05:20:00Z",
+          "actorName": "Rina Lestari",
+          "label": "Mengoreksi absen"
+        },
+        {
+          "id": "kejadian_2",
+          "at": "2026-12-29T02:05:00Z",
+          "actorName": "Rina Lestari",
+          "label": "Menyetujui kasbon"
+        },
+        {
+          "id": "kejadian_3",
+          "at": "2026-12-29T00:41:00Z",
+          "actorName": "Dimas Pratama",
+          "label": "Menolak pekerjaan"
+        },
+        {
+          "id": "kejadian_4",
+          "at": "2026-12-28T07:32:00Z",
+          "actorName": "Rina Lestari",
+          "label": "Mencairkan kasbon"
+        },
+        {
+          "id": "kejadian_5",
+          "at": "2026-12-28T04:10:00Z",
+          "actorName": "Dimas Pratama",
+          "label": "Mengubah ongkos pekerjaan"
+        },
+        {
+          "id": "kejadian_6",
+          "at": "2026-12-27T23:02:00Z",
+          "actorName": "Rina Lestari",
+          "label": "Menandai telat sudah dicek"
+        },
+        {
+          "id": "kejadian_7",
+          "at": "2026-12-27T01:15:00Z",
+          "actorName": "Rina Lestari",
+          "label": "Menambah karyawan"
+        },
+        {
+          "id": "kejadian_8",
+          "at": "2026-12-27T01:02:00Z",
+          "actorName": "Rina Lestari",
+          "label": "Mengubah lokasi cabang"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 124
+    },
+    "empty": {
+      "items": [],
+      "page": 1,
+      "pageSize": 20,
+      "total": 0
+    },
+    "error": {
+      "error": {
+        "code": "not_found",
+        "message": "Usaha ini tidak ada."
+      }
+    }
+  },
   "getAudience": {
     "normal": {
       "recipients": 59
@@ -3849,6 +6004,1963 @@
       "error": {
         "code": "unauthorized",
         "message": "Tidak diizinkan."
+      }
+    }
+  },
+  "opsDetails": {
+    "normal": {
+      "generatedAt": "2026-12-29T12:40:00Z",
+      "sections": [
+        {
+          "key": "attendance",
+          "title": "Absensi",
+          "metrics": [
+            {
+              "key": "clock_in",
+              "label": "Absen masuk hari ini",
+              "value": 31,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 22
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 24
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 25
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 23
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 20
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 9
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 24
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 26
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 27
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 25
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 22
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 11
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 27
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 26
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 28
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 27
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 24
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 12
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 28
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 29
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 27
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 20
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 10
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 29
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 31
+                }
+              ]
+            },
+            {
+              "key": "clock_out",
+              "label": "Absen pulang hari ini",
+              "value": 10,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 20
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 22
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 23
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 21
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 18
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 7
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 22
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 24
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 25
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 23
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 20
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 9
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 25
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 24
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 26
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 25
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 22
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 10
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 26
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 27
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 25
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 18
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 8
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 27
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 29
+                }
+              ]
+            },
+            {
+              "key": "sent_late",
+              "label": "Absen terkirim belakangan, 30 hari",
+              "value": 1,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "key": "corrections",
+              "label": "Koreksi absen, 30 hari",
+              "value": 4,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "key": "stopped_7d",
+              "label": "Usaha berhenti absen 7 hari",
+              "value": 2,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur yang dipakai, 30 hari",
+          "metrics": [
+            {
+              "key": "kasbon",
+              "label": "Usaha memakai kasbon",
+              "value": 14,
+              "unit": "count"
+            },
+            {
+              "key": "jobs",
+              "label": "Usaha memakai pekerjaan",
+              "value": 11,
+              "unit": "count"
+            },
+            {
+              "key": "payroll",
+              "label": "Usaha memakai gajian",
+              "value": 9,
+              "unit": "count"
+            },
+            {
+              "key": "transactions",
+              "label": "Usaha memakai transaksi",
+              "value": 5,
+              "unit": "count"
+            },
+            {
+              "key": "mcp",
+              "label": "Usaha memakai asisten AI (MCP)",
+              "value": 2,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "health",
+          "title": "Kesehatan usaha",
+          "metrics": [
+            {
+              "key": "setup_incomplete",
+              "label": "Usaha yang setup-nya belum selesai",
+              "value": 9,
+              "unit": "count"
+            },
+            {
+              "key": "new_without_attendance",
+              "label": "Usaha baru (30 hari) yang belum pernah absen",
+              "value": 6,
+              "unit": "count"
+            },
+            {
+              "key": "quiet_14d",
+              "label": "Usaha tanpa aktivitas 14 hari",
+              "value": 4,
+              "unit": "count"
+            }
+          ]
+        }
+      ]
+    },
+    "error": {
+      "error": {
+        "code": "unauthorized",
+        "message": "Tidak diizinkan."
+      }
+    }
+  },
+  "opsOrganization": {
+    "normal": {
+      "id": "org_1",
+      "name": "Toko Sinar Pagi",
+      "ownerName": "Rina Lestari",
+      "employees": 6,
+      "branches": 2,
+      "status": "active",
+      "createdAt": "2026-08-12T02:00:00Z",
+      "lastActiveAt": "2026-12-29T01:12:00Z",
+      "activity": [
+        6,
+        13,
+        9,
+        16,
+        12,
+        8,
+        6,
+        11,
+        7,
+        14,
+        10,
+        6,
+        13,
+        0,
+        16,
+        12,
+        8,
+        15,
+        11,
+        7,
+        5,
+        10,
+        6,
+        13,
+        9,
+        16,
+        12,
+        0,
+        15,
+        11
+      ],
+      "sections": [
+        {
+          "key": "attendance",
+          "title": "Absensi",
+          "metrics": [
+            {
+              "key": "clock_in",
+              "label": "Absen masuk hari ini",
+              "value": 6,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "key": "clock_out",
+              "label": "Absen pulang hari ini",
+              "value": 2,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "key": "sent_late",
+              "label": "Absen terkirim belakangan, 30 hari",
+              "value": 1,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "key": "corrections",
+              "label": "Koreksi absen, 30 hari",
+              "value": 4,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "key": "days_since_attendance",
+              "label": "Hari sejak absen terakhir",
+              "value": 0,
+              "unit": "days"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur yang dipakai, 30 hari",
+          "metrics": [
+            {
+              "key": "kasbon",
+              "label": "Kasbon",
+              "value": 4,
+              "unit": "count"
+            },
+            {
+              "key": "jobs",
+              "label": "Pekerjaan",
+              "value": 25,
+              "unit": "count"
+            },
+            {
+              "key": "payroll",
+              "label": "Bulan gaji yang dikunci atau dibayar",
+              "value": 1,
+              "unit": "count"
+            },
+            {
+              "key": "transactions",
+              "label": "Transaksi toko",
+              "value": 0,
+              "unit": "count"
+            },
+            {
+              "key": "mcp",
+              "label": "Panggilan asisten AI (MCP)",
+              "value": 0,
+              "unit": "count"
+            }
+          ]
+        }
+      ],
+      "setup": [
+        {
+          "key": "branch_location",
+          "label": "Lokasi cabang diisi",
+          "done": true
+        },
+        {
+          "key": "employees",
+          "label": "Karyawan ditambahkan",
+          "done": true
+        },
+        {
+          "key": "employee_logins",
+          "label": "Karyawan punya akun masuk",
+          "done": false
+        }
+      ],
+      "storageBytes": 12582912,
+      "notes": []
+    },
+    "empty": {
+      "id": "org_1",
+      "name": "Toko Sinar Pagi",
+      "ownerName": "Rina Lestari",
+      "employees": 6,
+      "branches": 2,
+      "status": "active",
+      "createdAt": "2026-08-12T02:00:00Z",
+      "lastActiveAt": null,
+      "activity": [],
+      "sections": [],
+      "setup": [
+        {
+          "key": "branch_location",
+          "label": "Lokasi cabang diisi",
+          "done": true
+        },
+        {
+          "key": "employees",
+          "label": "Karyawan ditambahkan",
+          "done": true
+        },
+        {
+          "key": "employee_logins",
+          "label": "Karyawan punya akun masuk",
+          "done": false
+        }
+      ],
+      "storageBytes": null,
+      "notes": []
+    },
+    "long": {
+      "id": "org_1",
+      "name": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+      "ownerName": "Siti Nurhaliza Rahmawati Putri Kusumaningtyas Wulandari",
+      "employees": 6,
+      "branches": 2,
+      "status": "active",
+      "createdAt": "2026-08-12T02:00:00Z",
+      "lastActiveAt": "2026-12-29T01:12:00Z",
+      "activity": [
+        6,
+        13,
+        9,
+        16,
+        12,
+        8,
+        6,
+        11,
+        7,
+        14,
+        10,
+        6,
+        13,
+        0,
+        16,
+        12,
+        8,
+        15,
+        11,
+        7,
+        5,
+        10,
+        6,
+        13,
+        9,
+        16,
+        12,
+        0,
+        15,
+        11
+      ],
+      "sections": [
+        {
+          "key": "attendance",
+          "title": "Absensi",
+          "metrics": [
+            {
+              "key": "clock_in",
+              "label": "Absen masuk hari ini",
+              "value": 6,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 5
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 6
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 6
+                }
+              ]
+            },
+            {
+              "key": "clock_out",
+              "label": "Absen pulang hari ini",
+              "value": 2,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 3
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 2
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 4
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 4
+                }
+              ]
+            },
+            {
+              "key": "sent_late",
+              "label": "Absen terkirim belakangan, 30 hari",
+              "value": 1,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "key": "corrections",
+              "label": "Koreksi absen, 30 hari",
+              "value": 4,
+              "unit": "count",
+              "series": [
+                {
+                  "date": "2026-11-30",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-12",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-13",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-14",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-15",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-16",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-17",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-18",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-19",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-20",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-21",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-22",
+                  "value": 1
+                },
+                {
+                  "date": "2026-12-23",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-24",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-25",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-26",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-27",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-28",
+                  "value": 0
+                },
+                {
+                  "date": "2026-12-29",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "key": "days_since_attendance",
+              "label": "Hari sejak absen terakhir",
+              "value": 0,
+              "unit": "days"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur yang dipakai, 30 hari",
+          "metrics": [
+            {
+              "key": "kasbon",
+              "label": "Kasbon",
+              "value": 4,
+              "unit": "count"
+            },
+            {
+              "key": "jobs",
+              "label": "Pekerjaan",
+              "value": 25,
+              "unit": "count"
+            },
+            {
+              "key": "payroll",
+              "label": "Bulan gaji yang dikunci atau dibayar",
+              "value": 1,
+              "unit": "count"
+            },
+            {
+              "key": "transactions",
+              "label": "Transaksi toko",
+              "value": 0,
+              "unit": "count"
+            },
+            {
+              "key": "mcp",
+              "label": "Panggilan asisten AI (MCP)",
+              "value": 0,
+              "unit": "count"
+            }
+          ]
+        }
+      ],
+      "setup": [
+        {
+          "key": "branch_location",
+          "label": "Lokasi cabang diisi",
+          "done": true
+        },
+        {
+          "key": "employees",
+          "label": "Karyawan ditambahkan",
+          "done": true
+        },
+        {
+          "key": "employee_logins",
+          "label": "Karyawan punya akun masuk",
+          "done": false
+        }
+      ],
+      "storageBytes": 12582912,
+      "notes": [
+        {
+          "id": "catatan_1",
+          "text": "CV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya SentosaCV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya SentosaCV Karya Bersama Nusantara Timur Sejahtera Abadi Makmur Jaya Sentosa",
+          "createdAt": "2026-12-29T12:40:00Z"
+        }
+      ]
+    },
+    "error": {
+      "error": {
+        "code": "not_found",
+        "message": "Usaha ini tidak ada."
+      }
+    }
+  },
+  "opsOrganizationEvents": {
+    "normal": {
+      "items": [
+        {
+          "id": "kejadian_1",
+          "at": "2026-12-29T05:20:00Z",
+          "actorName": "Rina Lestari",
+          "label": "Mengoreksi absen"
+        },
+        {
+          "id": "kejadian_2",
+          "at": "2026-12-29T02:05:00Z",
+          "actorName": "Rina Lestari",
+          "label": "Menyetujui kasbon"
+        },
+        {
+          "id": "kejadian_3",
+          "at": "2026-12-29T00:41:00Z",
+          "actorName": "Dimas Pratama",
+          "label": "Menolak pekerjaan"
+        },
+        {
+          "id": "kejadian_4",
+          "at": "2026-12-28T07:32:00Z",
+          "actorName": "Rina Lestari",
+          "label": "Mencairkan kasbon"
+        },
+        {
+          "id": "kejadian_5",
+          "at": "2026-12-28T04:10:00Z",
+          "actorName": "Dimas Pratama",
+          "label": "Mengubah ongkos pekerjaan"
+        },
+        {
+          "id": "kejadian_6",
+          "at": "2026-12-27T23:02:00Z",
+          "actorName": "Rina Lestari",
+          "label": "Menandai telat sudah dicek"
+        },
+        {
+          "id": "kejadian_7",
+          "at": "2026-12-27T01:15:00Z",
+          "actorName": "Rina Lestari",
+          "label": "Menambah karyawan"
+        },
+        {
+          "id": "kejadian_8",
+          "at": "2026-12-27T01:02:00Z",
+          "actorName": "Rina Lestari",
+          "label": "Mengubah lokasi cabang"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "total": 124
+    },
+    "empty": {
+      "items": [],
+      "page": 1,
+      "pageSize": 20,
+      "total": 0
+    },
+    "error": {
+      "error": {
+        "code": "not_found",
+        "message": "Usaha ini tidak ada."
       }
     }
   },

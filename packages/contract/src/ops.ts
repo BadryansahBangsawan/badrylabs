@@ -95,7 +95,8 @@ export type OpsOrganization = z.infer<typeof OpsOrganization>
 
 export const OpsOrganizationsQuery = z.object({
   q: z.string().max(100).optional(),
-  filter: z.enum(['all', 'active', 'quiet', 'frozen']).default('all'),
+  /** `setup`: not finished; `unused`: new, never clocked in; `stopped`: no clock-in for 7 days. */
+  filter: z.enum(['all', 'active', 'quiet', 'frozen', 'setup', 'unused', 'stopped']).default('all'),
   page,
   pageSize,
 })
@@ -123,3 +124,64 @@ export type OpsAudienceQuery = z.infer<typeof OpsAudienceQuery>
 /** The number of people an announcement would reach now. */
 export const OpsAudience = named('OpsAudience', z.object({ recipients: count }))
 export type OpsAudience = z.infer<typeof OpsAudience>
+
+/** One number of an app's details. `null` is a number the app does not have, never zero. */
+export const OpsMetric = named(
+  'OpsMetric',
+  z.object({
+    key: z.string().min(1),
+    label: z.string().min(1),
+    value: z.number().nullable(),
+    unit: z.enum(['count', 'percent', 'bytes', 'days']),
+    /** The last 30 WIB days, oldest first. */
+    series: z
+      .array(z.object({ date: day, value: z.number().nullable() }))
+      .max(30)
+      .optional(),
+  }),
+)
+export type OpsMetric = z.infer<typeof OpsMetric>
+
+/** A group of numbers. The app chooses keys and labels, so a new one needs no release of hq. */
+export const OpsSection = named(
+  'OpsSection',
+  z.object({ key: z.string().min(1), title: z.string().min(1), metrics: z.array(OpsMetric) }),
+)
+export type OpsSection = z.infer<typeof OpsSection>
+
+export const OpsDetails = named(
+  'OpsDetails',
+  z.object({ generatedAt: instant, sections: z.array(OpsSection) }),
+)
+export type OpsDetails = z.infer<typeof OpsDetails>
+
+export const OpsOrganizationDetail = named(
+  'OpsOrganizationDetail',
+  z.object({
+    ...OpsOrganization.shape,
+    sections: z.array(OpsSection),
+    setup: z.array(
+      z.object({ key: z.string().min(1), label: z.string().min(1), done: z.boolean() }),
+    ),
+    storageBytes: count.nullable(),
+    notes: z.array(z.object({ id: z.string().min(1), text: z.string(), createdAt: instant })),
+  }),
+)
+export type OpsOrganizationDetail = z.infer<typeof OpsOrganizationDetail>
+
+export const OpsEventsQuery = z.object({ page, pageSize })
+export type OpsEventsQuery = z.infer<typeof OpsEventsQuery>
+
+/** What happened in a business, newest first. A label holds no amount. */
+export const OpsEventsPage = named(
+  'OpsEventsPage',
+  z.object({
+    items: z.array(
+      z.object({ id: z.string().min(1), at: instant, actorName: z.string(), label: z.string() }),
+    ),
+    page: z.int().min(1),
+    pageSize: z.int().min(1),
+    total: count,
+  }),
+)
+export type OpsEventsPage = z.infer<typeof OpsEventsPage>

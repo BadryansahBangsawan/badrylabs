@@ -6,8 +6,11 @@ import type {
   OpsAccount,
   OpsAccountsPage,
   OpsAudience,
+  OpsDetails,
+  OpsEventsPage,
   OpsHealth,
   OpsOrganization,
+  OpsOrganizationDetail,
   OpsOrganizationsPage,
   OpsTotals,
 } from './ops'
@@ -21,6 +24,13 @@ import type {
   SignedInDevice,
   SignedInDevices,
 } from './owner'
+import {
+  detailSamples,
+  longDetails,
+  organizationDetail,
+  organizationEvents,
+  silentDetails,
+} from './samples-details'
 import type { DayValue, Site, SiteApp, SiteSnapshot } from './site'
 import type { PublicStoryReceipt, StoriesPage, Story } from './stories'
 
@@ -454,6 +464,32 @@ const listOrganizations = {
   long: longOrganizations,
   error: errors.app,
 }
+const oneOrganization = { ...organization, ...organizationDetail } satisfies OpsOrganizationDetail
+const getOrganization = {
+  normal: oneOrganization,
+  empty: {
+    ...oneOrganization,
+    lastActiveAt: null,
+    activity: [],
+    sections: [],
+    storageBytes: null,
+  } satisfies OpsOrganizationDetail,
+  long: {
+    ...oneOrganization,
+    name: longBusiness,
+    ownerName: longPerson,
+    notes: [{ id: 'catatan_1', text: longBusiness.repeat(3), createdAt: checkedAt }],
+  } satisfies OpsOrganizationDetail,
+}
+const listOrganizationEvents = {
+  normal: organizationEvents,
+  empty: { items: [], page: 1, pageSize: 20, total: 0 } satisfies OpsEventsPage,
+}
+const opsDetails = {
+  generatedAt: checkedAt,
+  sections: detailSamples.catatkerja.sections ?? [],
+} satisfies OpsDetails
+const noBusiness = fail('not_found', 'Usaha ini tidak ada.')
 const audience = { recipients: 59 } satisfies OpsAudience
 const nobody = { recipients: 0 } satisfies OpsAudience
 const done: OpsActionResult = { ok: true, recipients: null }
@@ -640,6 +676,14 @@ export const samples = {
   },
   listAccounts,
   listOrganizations,
+  getAppDetails: {
+    normal: detailSamples.catatkerja,
+    empty: silentDetails,
+    long: longDetails,
+    error: errors.signedOut,
+  },
+  getOrganization: { ...getOrganization, error: noBusiness },
+  listOrganizationEvents: { ...listOrganizationEvents, error: noBusiness },
   getAudience: { normal: audience, empty: nobody, error: errors.app },
   runAction: {
     normal: done,
@@ -653,6 +697,11 @@ export const samples = {
   opsTotals: { normal: totals, error: errors.secret },
   opsAccounts: { ...listAccounts, error: errors.secret },
   opsOrganizations: { ...listOrganizations, error: errors.secret },
+  opsDetails: { normal: opsDetails, error: errors.secret },
+  opsOrganization: { ...getOrganization, error: noBusiness },
+  opsOrganizationEvents: { ...listOrganizationEvents, error: noBusiness },
   opsAudience: { normal: audience, empty: nobody, error: errors.secret },
   opsAction: { normal: done, error: errors.secret },
 } satisfies Record<OperationId, object>
+
+export { detailSamples, longDetails, silentDetails } from './samples-details'

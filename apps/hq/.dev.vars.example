@@ -15,7 +15,8 @@ TELEGRAM_CHAT_ID=
 # Cloudflare's published test secret already, see vite.config.ts.
 TURNSTILE_SECRET_KEY=
 # Reads releases, stars, downloads, changes and builds from GitHub: a fine-grained token with read
-# access to the contents, metadata and actions of the owner's repositories.
+# access to the contents, metadata, actions, issues, pull requests and administration (that one is
+# for visits and clones) of the owner's repositories.
 GITHUB_TOKEN=
 # Service account JSON that sends push messages through FCM.
 FCM_SERVICE_ACCOUNT=

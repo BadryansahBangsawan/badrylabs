@@ -9,6 +9,10 @@ export const APPS: Record<AppSlug, { name: string; color: string }> = {
   awet: { name: 'Awet', color: 'var(--ink)' },
 }
 
+/** Released on GitHub, without a server or accounts: their numbers come from there. */
+const REPO_APPS: AppSlug[] = ['pairdraw', 'awet']
+export const isRepoApp = (app: AppSlug) => REPO_APPS.includes(app)
+
 /** Where numbers come from that need a key. */
 export const SOURCES: Record<Overview['sourcesOff'][number], string> = {
   cloudflare: 'Cloudflare',

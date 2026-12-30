@@ -30,7 +30,13 @@ export const PublicVisit = named(
   'PublicVisit',
   z.discriminatedUnion('type', [
     z.object({ type: z.literal('view'), path }),
-    z.object({ type: z.literal('click'), path, app: AppSlug }),
+    z.object({
+      type: z.literal('click'),
+      path,
+      app: AppSlug,
+      /** `repo`: the link to its code. Without it the main link of the app. */
+      target: z.enum(['main', 'repo']).optional(),
+    }),
   ]),
 )
 export type PublicVisit = z.infer<typeof PublicVisit>

@@ -52,7 +52,9 @@ writeFileSync(
 )
 
 if (kind === 'screens') {
-  for (const table of ['alerts', 'stories']) sql(`alter table ${table} rename to ${table}_away`)
+  for (const table of ['alerts', 'stories', 'site_visits_daily']) {
+    sql(`alter table ${table} rename to ${table}_away`)
+  }
 }
 
 if (kind === 'server') {

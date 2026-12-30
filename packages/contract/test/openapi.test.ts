@@ -15,6 +15,12 @@ describe('openapi.json', () => {
     )
     expect(rows.sort()).toEqual(
       [
+        'GET /api/v1/apps/{slug}/details',
+        'GET /api/v1/apps/{slug}/organizations/{id}',
+        'GET /api/v1/apps/{slug}/organizations/{id}/events',
+        'GET /api/ops/v1/details',
+        'GET /api/ops/v1/organizations/{id}',
+        'GET /api/ops/v1/organizations/{id}/events',
         'POST /api/public/stories',
         'POST /api/public/visits',
         'GET /api/v1/overview',

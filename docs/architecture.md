@@ -44,11 +44,16 @@ release when a package is added, and read its docs first (`bunx @tanstack/intent
 6. Budgets (gzip): first load JS 90 KB, motion 75 KB, physics 60 KB, CSS 20 KB, fonts 60 KB. CI fails above them.
 
 Measured on 2026-12-30 with a local build, 390 px, 4x slower CPU, 150 ms and 1.6 Mbit/s: LCP of `/` 1.93 to 1.96 s, CLS 0,
-slowest reaction 72 ms, no dropped frame over the whole page. Not measured yet: a real phone and production.
+slowest reaction 72 ms, no dropped frame over the whole page.
 
 Live on the same day, from Indonesia with the same slow phone: LCP of `/` 2.24 to 2.44 s, `/ngobrol` 0.84 to 0.90 s, sign-in of
 hq 0.83 to 0.95 s, CLS 0, a tap 32 ms at most. Answers after the TLS handshake, twelve each: `/` median 83 ms and at most
 266 ms, `/health` 77 and 123 ms, an hq API call without a session 133 and 188 ms.
+
+On the owner's POCO F6 (Brave 159, empty cache, its own connection), one run on 2026-12-30: LCP of `/` 1.98 s, of the product
+pages 0.47 to 0.57 s, `/ngobrol` 0.72 s; CLS 0; a tap 72 ms at most. While flicking through a page the median frame took
+16.6 ms and the 95th percentile 25 ms (16.7 on two pages), so the frame budget is not met everywhere; one frame in all was
+above 50 ms. Safari and Firefox are not measured.
 
 ## The site's code
 - `src/scenes/` draws the scenes as HTML and SVG, measured in `--u`, one unit of the drawings; `scenes/home.tsx` joins them
@@ -89,7 +94,7 @@ hold for every page alone. Measured on 2026-12-30 on a local build, headless Chr
 | `stories` | text, name, contact, state, idempotency key |
 | `site_visits_daily`, `visit_seen` | visitors and clicks per WIB day; salted hashes, emptied every night |
 | `health_checks` | one row per app and check, kept 90 days |
-| `daily_metrics` | app, WIB day, metric, value: totals of the apps, GitHub, Play |
+| `daily_metrics` | app, WIB day, metric, value: totals of the apps, GitHub (`repo_views` and `repo_clones` in UTC days), Play |
 | `events` | what is pinned to the line: releases, outages, builds, reviews |
 | `alerts` | opened, closed, and when each channel was told; this row is the outbox |
 | `app_errors` | errors of site and hq, cleaned of personal data, kept 30 days |
@@ -119,12 +124,25 @@ The full contract is `packages/contract/openapi.json`, written from the Zod sche
 | `/api/v1/sessions`, `/api/v1/security/*` | owner | devices, password, authenticator, recovery codes |
 | `POST/DELETE /api/v1/devices` | owner's phone | push address |
 | `GET /api/v1/apps/:slug/accounts`, `/organizations`, `/audience` | owner | passed through, never stored |
+| `GET /api/v1/apps/:slug/organizations/:id`, `/events` | owner | one business and what happened in it; passed through, never stored |
+| `GET /api/v1/apps/:slug/details` | owner | second read of the page of an app: the app's own numbers, GitHub, visits on the site |
 | `POST /api/v1/apps/:slug/actions` | owner, fresh code | idempotency key |
-| `GET /api/ops/v1/health`, `/totals`, `/accounts`, `/organizations`, `/audience`, `POST /actions` | lives in CatatKerja and CatatSaldo | secret per app, compared in constant time |
+| `GET /api/ops/v1/health`, `/totals`, `/details`, `/accounts`, `/organizations`, `/organizations/:id`, `/organizations/:id/events`, `/audience`, `POST /actions` | lives in CatatKerja and CatatSaldo | secret per app, compared in constant time |
 
 Errors have one shape: `{ "error": { "code", "message", "field?" } }`, message in plain Indonesian. The Android app sends
 `X-App-Version`; below `MIN_APP_VERSION` it gets `426` with a link to Play. Answers carry `x-build`, so an open tab loads the
 new version at its next navigation, but not over unsaved words.
+
+### Details of an app
+- The app sends sections of numbers with its own keys and labels. hq draws the keys it knows and shows any other plainly, so
+  an app can add a number without a release of hq. `null` is "no such number"; it is shown as `–`, never as 0. No amount,
+  salary, selfie, place or wallet is ever in them, nor in the labels of the history.
+- hq asks for them beside the overview, never after it, and the first HTML does not wait for them.
+- An app that does not answer leaves `sections` empty and `silent: true`; the rest of the page still comes.
+- What GitHub knows is read by the hourly job, never during a request. Downloads count the files people install, per system
+  (`server/download-files.ts`); signatures, checksums and update lists are left out. Views and clones are kept per day,
+  because GitHub forgets them after 14. New downloads are the difference of two stored days, so a week has to pass first.
+- A click on a link to an app's code is stored under `<path>#repo` in `site_visits_daily`.
 
 ### Actions on people and businesses
 1. The screen makes one `Idempotency-Key` when its dialog opens and keeps it for every retry. Freezing, disabling and deleting

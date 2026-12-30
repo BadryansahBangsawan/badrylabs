@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "deploy": "cf deploy --prebuilt --no-provision",
     "cf-typegen": "cf workers types",
-    "e2e": "vite build && playwright test && E2E=server playwright test",
+    "e2e": "bun run e2e:screens && E2E=server playwright test",
+    "e2e:screens": "vite build && playwright test",
+    "e2e:server": "vite build && E2E=server playwright test",
     "owner:create": "bun scripts/create-owner.ts"
   },
   "dependencies": {

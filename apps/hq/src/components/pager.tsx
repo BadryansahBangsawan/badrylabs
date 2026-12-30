@@ -13,7 +13,7 @@ export function Pager({
   page: number
   size: number
   total: number
-  param: 'page' | 'hal'
+  param: 'page' | 'hal' | 'lembar'
   /** Another page is asked for. */
   onTurn?: () => void
 }) {

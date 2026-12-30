@@ -38,6 +38,10 @@ export async function serveApi(page: Page, day?: string) {
   return api
 }
 
+/** The second read of a page has come, or has said that it does not. */
+export const detailsShown = (page: Page) =>
+  expect(page.getByRole('status', { name: /^Memuat (rincian|riwayat)$/ })).toHaveCount(0)
+
 /** Opens a page and waits until it answers to touches. */
 export async function open(page: Page, path: string) {
   await page.goto(path)
