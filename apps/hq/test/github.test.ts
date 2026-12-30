@@ -224,9 +224,7 @@ describe('GitHub', () => {
         { version: '3', downloads: 3 },
         { version: '2', downloads: 2 },
       ],
-      files: [
-        { name: 'Mac', count: 30 },
-      ],
+      files: [{ name: 'Mac', count: 30 }],
       issues: { open: 3, unanswered: 1, pulls: 1 },
       traffic: {
         views: 12,
