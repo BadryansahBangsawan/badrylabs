@@ -11,3 +11,44 @@ html.ke-awet.datang .awet [data-stasiun] {
 html.ke-awet :is(.awet, .halaman) .merek {
   view-transition-name: merek;
 }
+
+/* One cord: that of the scene becomes that of the page, see the end of `pages/awet.css`. */
+html.ke-awet .awet [data-tali],
+html.ke-awet:is(.datang, :has(#bola[data-di="awet-mula"])) #layar-pertama .awet-tali {
+  view-transition-name: tali;
+}
+
+/* It hangs behind the button of the bar, also while both are pictures. */
+html.ke-awet .bar-ngobrol {
+  view-transition-name: ngobrol;
+}
+
+html.ke-awet::view-transition-group(ngobrol) {
+  z-index: 2;
+}
+
+html.ke-awet::view-transition-old(tali) {
+  display: none;
+}
+
+html.ke-awet::view-transition-new(tali) {
+  width: 100%;
+  height: 100%;
+  animation: none;
+}
+
+/*
+ * The words change at once above and under the water. Important, because the length for all pairs
+ * in `app.css` stands outside the layer of this file.
+ */
+html.ke-awet::view-transition-old(benda),
+html.ke-awet::view-transition-new(benda) {
+  animation-duration: 220ms !important;
+  animation-delay: 90ms;
+  animation-fill-mode: both;
+}
+
+/* The ball keeps its arrows on the way. */
+html.ke-awet.datang .halaman-awet #layar-pertama [data-stasiun] > * {
+  visibility: visible;
+}

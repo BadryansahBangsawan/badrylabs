@@ -134,6 +134,19 @@
   display: none;
 }
 
+/*
+ * While the page changes from or to home, it shows the piece of its first section, which has the
+ * shape of the cord at home, instead of the line of the script.
+ */
+html.ke-awet:is(.datang, :has(#bola[data-di="awet-mula"])) {
+  #layar-pertama .awet-tali {
+    display: block;
+  }
+  .awet-tali-hidup {
+    display: none;
+  }
+}
+
 /* Air that rises and sand that is stirred up; the script makes and removes it. */
 .awet-buih {
   position: absolute;
