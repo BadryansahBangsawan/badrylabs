@@ -1,26 +1,37 @@
-import type { OpsAccount, OpsAppSlug, OpsOrganization } from '@badrylabs/contract'
-import { useQuery } from '@tanstack/react-query'
+import type {
+  OpsAccount,
+  OpsAppSlug,
+  OpsOrganization,
+  OpsOrganizationDetail,
+} from '@badrylabs/contract'
+import { type UseQueryResult, useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { CircleCheck, Megaphone, Users } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { ANNOUNCES, oneRowQuery } from '../data/control'
+import { ApiFailure } from '../data/answer'
+import { ANNOUNCES, businessQuery, oneRowQuery } from '../data/control'
 import { useOnline, whyNothingCame } from '../lib/connection'
 import { type ActionSpec, accountActions, businessActions } from '../lib/control-actions'
 import { isBusiness, type Row } from '../lib/control-rows'
 import type { Kind } from '../lib/control-search'
-import { formatCount, formatDaysAgo, formatFullDay, lowerFirst, wibDay } from '../lib/format'
+import { formatCount, formatDaysAgo, lowerFirst } from '../lib/format'
 import { ActionDialog } from './action-dialog'
+import { BusinessHistory, BusinessSummary, type BusinessTab, BusinessTabs } from './business-panel'
+import { Facts } from './facts'
 import { Problem } from './field'
 import { LocalTime } from './local-time'
 import { Dialog, DialogButton, DialogButtons, Modal, pillClass } from './modal'
 import { PanelAction, PanelActionContent, PanelActionRow, panelActionClass } from './panel-action'
 import { PanelHead } from './panel-head'
-import { ActivityBars, isStopped, ROLES, RowTile, titleOf } from './rows'
+import { isStopped, ROLES, RowTile, titleOf } from './rows'
 
 interface Props {
   app: OpsAppSlug
   kind: Kind
   id: string
+  /** What a business shows, and the page of its history. */
+  tab: BusinessTab
+  page: number | undefined
   /** The row as the list has it. */
   listed: Row | undefined
   /** The list is still on its way, so it may hold the row in a moment. */
@@ -31,22 +42,40 @@ interface Props {
 }
 
 /** One person or business, with everything that can be done. */
-export function RowPanel({ app, kind, id, listed, waiting, now, onClose, onDeleted }: Props) {
+export function RowPanel({
+  app,
+  kind,
+  id,
+  tab,
+  page = 1,
+  listed,
+  waiting,
+  now,
+  onClose,
+  onDeleted,
+}: Props) {
   const online = useOnline()
   // An action can move the row out of the list under it, into another filter.
   const [last, setLast] = useState(listed)
   if (listed && listed !== last) setLast(listed)
-  const found = useQuery({
+  const business = kind === 'usaha'
+  const detail = useQuery({ ...businessQuery(app, id), enabled: business })
+  const person = useQuery({
     ...oneRowQuery(app, kind, id, last && titleOf(last)),
-    enabled: !listed && !waiting,
+    enabled: !business && !listed && !waiting,
   })
-  const row = listed ?? (found.data ? found.data.items[0] : last)
+  const missing = detail.error instanceof ApiFailure && detail.error.code === 'not_found'
+  const gone = business ? missing : person.data?.items.length === 0
+  const found = business ? detail : person
+  const row = gone
+    ? undefined
+    : (listed ?? (business ? detail.data : person.data?.items[0]) ?? last)
   const [spec, setSpec] = useState<ActionSpec | null>(null)
   const title = kind === 'usaha' ? 'Usaha' : 'Pengguna'
 
   return (
     <Modal
-      shape="panel"
+      shape={business ? 'widePanel' : 'panel'}
       label={row ? titleOf(row) : title}
       behind={spec !== null}
       onClose={onClose}
@@ -54,8 +83,18 @@ export function RowPanel({ app, kind, id, listed, waiting, now, onClose, onDelet
     >
       <PanelHead title={title} subject={row && <RowTile row={row} large />} onClose={onClose} />
       {row ? (
-        <Content app={app} row={row} now={now} spec={spec} onAsk={setSpec} onDeleted={onDeleted} />
-      ) : found.data ? (
+        <Content
+          app={app}
+          row={row}
+          detail={detail}
+          tab={tab}
+          page={page}
+          now={now}
+          spec={spec}
+          onAsk={setSpec}
+          onDeleted={onDeleted}
+        />
+      ) : gone ? (
         <div className="py-6">
           <p className="text-body">
             {kind === 'usaha' ? 'Usaha ini' : 'Pengguna ini'} nggak ketemu. Mungkin sudah dihapus.
@@ -88,6 +127,9 @@ export function RowPanel({ app, kind, id, listed, waiting, now, onClose, onDelet
 function Content({
   app,
   row,
+  detail,
+  tab,
+  page,
   now,
   spec,
   onAsk,
@@ -95,6 +137,10 @@ function Content({
 }: {
   app: OpsAppSlug
   row: Row
+  /** Of a business only. */
+  detail: UseQueryResult<OpsOrganizationDetail>
+  tab: BusinessTab
+  page: number
   now: number
   spec: ActionSpec | null
   onAsk: (spec: ActionSpec | null) => void
@@ -142,20 +188,29 @@ function Content({
           </span>
         )}
       </p>
-      {isBusiness(row) ? <BusinessFacts row={row} /> : <PersonFacts row={row} now={now} />}
-      <ul className="pt-6">
-        {isBusiness(row) && <BusinessLinks row={row} />}
-        {specs.map((each) => (
-          <PanelAction
-            // Freezing becomes activating at the same place.
-            key={each.action.action}
-            Icon={each.Icon}
-            label={each.label}
-            danger={each.danger}
-            onClick={() => ask(each)}
-          />
-        ))}
-      </ul>
+      {isBusiness(row) && <BusinessTabs tab={tab} />}
+      {tab ? (
+        <BusinessHistory app={app} id={row.id} page={page} />
+      ) : isBusiness(row) ? (
+        <BusinessSummary app={app} row={row} detail={detail} now={now} />
+      ) : (
+        <PersonFacts row={row} now={now} />
+      )}
+      {!tab && (
+        <ul className="pt-6">
+          {isBusiness(row) && <BusinessLinks row={row} />}
+          {specs.map((each) => (
+            <PanelAction
+              // Freezing becomes activating at the same place.
+              key={each.action.action}
+              Icon={each.Icon}
+              label={each.label}
+              danger={each.danger}
+              onClick={() => ask(each)}
+            />
+          ))}
+        </ul>
+      )}
       {spec &&
         (spec.action.action === 'organization.delete' && freeze ? (
           <Dialog
@@ -206,22 +261,6 @@ function Summary({ row, now }: { row: Row; now: number }) {
   return `Terakhir aktif ${lowerFirst(formatDaysAgo(row.lastActiveAt, now))}`
 }
 
-function Facts({ facts }: { facts: [name: string, value: ReactNode][] }) {
-  return (
-    <dl className="pt-[31px]">
-      {facts.map(([name, value]) => (
-        <div
-          key={name}
-          className="flex min-h-[50px] items-center justify-between gap-6 border-line py-2 not-first:border-t"
-        >
-          <dt className="shrink-0 text-body text-ink-second">{name}</dt>
-          <dd className="wrap-anywhere text-right font-semibold text-body">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
 function PersonFacts({ row, now }: { row: OpsAccount; now: number }) {
   return (
     <Facts
@@ -242,22 +281,6 @@ function PersonFacts({ row, now }: { row: OpsAccount; now: number }) {
         ['Perangkat', formatCount(row.devices)],
       ]}
     />
-  )
-}
-
-function BusinessFacts({ row }: { row: OpsOrganization }) {
-  return (
-    <>
-      <ActivityBars days={row.activity} count={30} className="mt-5 h-[54px] shrink-0 gap-1" />
-      <Facts
-        facts={[
-          ['Pemilik', row.ownerName || 'Belum ada'],
-          ['Karyawan', formatCount(row.employees)],
-          ['Cabang', formatCount(row.branches)],
-          ['Sejak', formatFullDay(wibDay(Date.parse(row.createdAt)))],
-        ]}
-      />
-    </>
   )
 }
 

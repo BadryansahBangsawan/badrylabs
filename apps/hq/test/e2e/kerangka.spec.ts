@@ -30,7 +30,11 @@ test('keeps app and period in the address across screens and Back', async ({ pag
 test('asks for the numbers of a chosen app once', async ({ page }) => {
   const api = await serveApi(page)
   await open(page, '/?app=catatkerja')
-  expect(api.reads).toEqual(['/api/v1/overview?days=30&app=catatkerja'])
+  await expect(page.getByRole('heading', { name: 'Absensi' })).toBeVisible()
+  expect([...api.reads].sort()).toEqual([
+    '/api/v1/apps/catatkerja/details',
+    '/api/v1/overview?days=30&app=catatkerja',
+  ])
 })
 
 test('reads a day with the pointer', async ({ page }) => {

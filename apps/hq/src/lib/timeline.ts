@@ -26,6 +26,22 @@ export function curve(points: Point[]): string {
     .join('')
 }
 
+/** Where a key of the keyboard goes from a day; `undefined` for a key that means nothing here. */
+export function dayAfterKey(key: string, day: number, today: number): number | undefined {
+  const next = {
+    ArrowLeft: day - 1,
+    ArrowDown: day - 1,
+    ArrowRight: day + 1,
+    ArrowUp: day + 1,
+    PageDown: day - 7,
+    PageUp: day + 7,
+    Home: 0,
+    End: today,
+    Escape: today,
+  }[key]
+  return next === undefined ? undefined : Math.min(today, Math.max(0, next))
+}
+
 export const nearestDay = (x: number, count: number) =>
   Math.min(count - 1, Math.max(0, Math.round(x * (count - 1))))
 

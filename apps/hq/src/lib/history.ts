@@ -1,5 +1,5 @@
 import type { HistoryActor, HistoryItem } from '@badrylabs/contract'
-import { MONTH_NAMES } from './format'
+import { formatDay, formatFullDay, MONTH_NAMES } from './format'
 
 /** The filter as the address says it. */
 export const ACTORS = { kamu: 'owner', otomatis: 'system' } as const satisfies Record<
@@ -107,9 +107,16 @@ export function nameDay(day: string, today: string): string {
   return today.startsWith(String(year)) ? name : `${name} ${year}`
 }
 
+/** The same where there is less room: `9 Des`. */
+export function nameDayShort(day: string, today: string): string {
+  const name = nameDay(day, today)
+  if (!/^\d/.test(name)) return name
+  return day.slice(0, 4) === today.slice(0, 4) ? formatDay(day) : formatFullDay(day)
+}
+
 /** Rows under their day, in the order they came. A row that moved to the next page shows once. */
-export function groupByDay(items: HistoryItem[], timeZone?: string) {
-  const days = new Map<string, HistoryItem[]>()
+export function groupByDay<T extends { id: string; at: string }>(items: T[], timeZone?: string) {
+  const days = new Map<string, T[]>()
   const seen = new Set<string>()
   for (const item of items) {
     if (seen.has(item.id)) continue

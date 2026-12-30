@@ -6,12 +6,14 @@ interface Filter {
   /** In the address. */
   name: string
   /** In the API. */
-  value: 'active' | 'never' | 'disabled' | 'quiet' | 'frozen'
+  value: 'active' | 'never' | 'disabled' | 'quiet' | 'frozen' | 'setup' | 'unused' | 'stopped'
   label: string
   /** Where a phone has no room for the label. */
   short?: string
   /** After the number of rows it leaves. */
   counted: string
+  /** Has no number of its own in the list, so it is only shown while it is on. */
+  fromApp?: true
 }
 
 export const FILTERS: Record<Kind, Filter[]> = {
@@ -24,6 +26,18 @@ export const FILTERS: Record<Kind, Filter[]> = {
     { name: 'aktif', value: 'active', label: 'Aktif', counted: 'aktif minggu ini' },
     { name: 'sepi', value: 'quiet', label: 'Sepi', counted: 'sepi 14 hari' },
     { name: 'beku', value: 'frozen', label: 'Dibekukan', short: 'Beku', counted: 'dibekukan' },
+    {
+      ...{ name: 'setup', value: 'setup', label: 'Setup belum selesai', fromApp: true },
+      counted: 'belum selesai setup',
+    },
+    {
+      ...{ name: 'baru', value: 'unused', label: 'Baru, belum pernah absen', fromApp: true },
+      counted: 'baru yang belum pernah absen',
+    },
+    {
+      ...{ name: 'berhenti', value: 'stopped', label: 'Berhenti absen 7 hari', fromApp: true },
+      counted: 'berhenti absen 7 hari',
+    },
   ],
 }
 
@@ -39,6 +53,9 @@ export interface ControlSearch {
   usaha?: string
   /** The open row, as `app.id`. */
   buka?: string
+  /** What the open business shows, and the page of its history. */
+  tab?: 'riwayat'
+  lembar?: number
 }
 
 /** The router reads `cari=123` as a number. */
@@ -47,17 +64,26 @@ const text = (raw: unknown) =>
     ? String(raw).slice(0, 200) || undefined
     : undefined
 
+/** The first page has no number in the address. */
+function laterPage(raw: unknown): number | undefined {
+  const page = Number(raw)
+  return Number.isInteger(page) && page > 1 ? page : undefined
+}
+
 export function readControlSearch(raw: Record<string, unknown>): ControlSearch {
-  const page = Number(raw.hal)
   const kind = raw.lihat === 'usaha' ? 'usaha' : 'pengguna'
+  const open = text(raw.buka)
+  const history = kind === 'usaha' && open && raw.tab === 'riwayat'
   return {
     // Every key by name: the router fills a missing one from the raw address.
     lihat: kind === 'usaha' ? 'usaha' : undefined,
     saring: FILTERS[kind].find(({ name }) => name === raw.saring)?.name,
     cari: text(raw.cari)?.trim().slice(0, SEARCH_MAX) || undefined,
-    hal: Number.isInteger(page) && page > 1 ? page : undefined,
+    hal: laterPage(raw.hal),
     usaha: kind === 'pengguna' ? text(raw.usaha) : undefined,
-    buka: text(raw.buka),
+    buka: open,
+    tab: history ? 'riwayat' : undefined,
+    lembar: history ? laterPage(raw.lembar) : undefined,
   }
 }
 

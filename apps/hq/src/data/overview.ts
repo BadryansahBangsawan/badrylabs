@@ -1,4 +1,4 @@
-import type { AppSlug, Overview } from '@badrylabs/contract'
+import type { AppDetails, AppSlug, Overview } from '@badrylabs/contract'
 import { queryOptions } from '@tanstack/react-query'
 import { DEFAULT_PERIOD, type Period } from '../lib/search'
 import { get } from './client'
@@ -17,3 +17,12 @@ export function overviewQuery({ app, days = DEFAULT_PERIOD }: { app?: AppSlug; d
     refetchInterval: CHECK_INTERVAL_MS,
   })
 }
+
+/** What takes a second read: the app itself or GitHub, and the site. The page never waits for it. */
+export const detailsQuery = (app: AppSlug) =>
+  queryOptions({
+    queryKey: ['details', app],
+    queryFn: ({ signal }) => get<AppDetails>(`/api/v1/apps/${app}/details`, signal),
+    staleTime: 60_000,
+    refetchInterval: CHECK_INTERVAL_MS,
+  })

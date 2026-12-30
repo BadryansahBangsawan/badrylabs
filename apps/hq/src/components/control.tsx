@@ -8,7 +8,7 @@ import { APPS } from '../lib/apps'
 import { appSilence, useOnline, whyNothingCame } from '../lib/connection'
 import { type ListInput, listsOf, ROWS_PER_APP, type RowsPage } from '../lib/control-rows'
 import { type ControlSearch, FILTERS, type Kind, readRowName } from '../lib/control-search'
-import { formatCount } from '../lib/format'
+import { formatCount, lowerFirst } from '../lib/format'
 import { AppLogo } from './app-logo'
 import { Staleness } from './headline'
 import { ListHero } from './hero'
@@ -92,6 +92,8 @@ export function ControlScreen({
       app={open.app}
       kind={kind}
       id={open.id}
+      tab={search.tab}
+      page={search.lembar}
       listed={openList.result.data?.items.find(({ id }) => id === open.id)}
       waiting={online && (openList.result.isPending || openList.result.isPlaceholderData)}
       now={openList.result.dataUpdatedAt || Date.now()}
@@ -213,8 +215,21 @@ export function ControlScreen({
                 <X aria-hidden="true" className="size-4" />
               </Link>
             )}
+            {filter?.fromApp && (
+              <Link
+                to="/pengguna"
+                search={(prev) => ({ ...prev, saring: undefined, hal: undefined })}
+                resetScroll={false}
+                aria-label={`Semua usaha, bukan cuma ${lowerFirst(filter.label)}`}
+                className="press flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink pr-3 pl-4 font-semibold text-page text-sm outline-offset-[-2px]"
+              >
+                {filter.label}
+                <X aria-hidden="true" className="size-4" />
+              </Link>
+            )}
             <Chip here={!saring}>Semua</Chip>
             {FILTERS[kind].map((each) => {
+              if (each.fromApp) return null
               const count = formatCount(sum((page) => page.counts[each.value] ?? 0))
               return (
                 <Chip
@@ -435,7 +450,7 @@ function useClose(open: string | undefined) {
     if (canGoBack) router.history.back()
     else {
       navigate({
-        search: ({ buka: _buka, ...rest }) => rest,
+        search: ({ buka: _buka, tab: _tab, lembar: _lembar, ...rest }) => rest,
         replace: true,
         resetScroll: false,
       })

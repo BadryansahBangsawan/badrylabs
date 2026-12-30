@@ -2,15 +2,22 @@
 import type {
   ActionRequest,
   ApiError,
+  AppDetails,
+  AppSlug,
   HistoryItem,
   HistoryPage,
   OpsAccount,
   OpsAccountsPage,
+  OpsEventsPage,
+  OpsMetric,
   OpsOrganization,
+  OpsOrganizationDetail,
   OpsOrganizationsPage,
+  OpsSection,
 } from '@badrylabs/contract'
-import { samples } from '@badrylabs/contract/samples'
+import { detailSamples, longDetails, samples, silentDetails } from '@badrylabs/contract/samples'
 import { rowAfter } from '../lib/control-rows'
+import { wibDay } from '../lib/format'
 
 const DAY_MS = 86_400_000
 const LONG_BUSINESS = 'CV Karya Bersama Nusantara Sejahtera Abadi Cabang Kepulauan Yapen Utara'
@@ -42,6 +49,13 @@ const FIRST = ['Agus', 'Budi', 'Citra', 'Eka', 'Fajar', 'Gita', 'Hana', 'Indra',
 const LAST = ['Pratama', 'Wibowo', 'Kusuma', 'Santoso', 'Hidayat', 'Mansur', 'Rahayu']
 const SHOPS = ['Toko', 'Warung', 'Bengkel', 'Kedai', 'Salon', 'Apotek', 'Laundry']
 
+/** Which numbers of an app are a list of businesses, and by which filter. */
+const NEEDS: Record<string, string> = {
+  setup_incomplete: 'setup',
+  new_without_attendance: 'unused',
+  quiet_14d: 'quiet',
+  stopped_7d: 'stopped',
+}
 const pick = <T>(list: readonly T[], i: number) => list[i % list.length] as T
 const fail = (
   status: number,
@@ -60,9 +74,11 @@ export class SampleControl {
   private savers: OpsAccount[]
   private log: HistoryItem[]
   private readonly now: number
+  private readonly day: string | undefined
 
   constructor(name: string | undefined, now: number) {
     this.now = now
+    this.day = name
     const at = (daysAgo: number | null) =>
       daysAgo === null ? null : new Date(now - daysAgo * DAY_MS - 60_000).toISOString()
     const long = name === 'panjang'
@@ -154,7 +170,11 @@ export class SampleControl {
       return { status: 200, json: this.announcements(query) }
     }
     const [, app, what] = /^\/api\/v1\/apps\/(\w+)\/(\w+)$/.exec(pathname) ?? []
+    const [, , id, events] =
+      /^\/api\/v1\/apps\/(\w+)\/organizations\/([^/]+)(\/events)?$/.exec(pathname) ?? []
+    if (id) return this.business(id, events ? query : null)
     if (!app) return null
+    if (what === 'details') return { status: 200, json: this.details(app as AppSlug) }
     if (method === 'POST') return this.act(app, body as ActionRequest)
     if (what === 'accounts') return { status: 200, json: this.accounts(app, query) }
     if (what === 'organizations') return { status: 200, json: this.organizations(query) }
@@ -175,12 +195,120 @@ export class SampleControl {
   }
 
   private organizations(query: URLSearchParams): OpsOrganizationsPage {
+    const { setup, unused, stopped } = this.needy
+    const filter = query.get('filter') ?? ''
+    const only = { setup, unused, stopped }[filter]
+    if (only) {
+      const all = new URLSearchParams(query)
+      all.set('filter', 'all')
+      const page = this.page(this.businesses.filter(only), all, (row) => row.name, {
+        all: () => true,
+      })
+      return { ...page, counts: this.organizations(all).counts }
+    }
     return this.page(this.businesses, query, (row) => row.name, {
       all: () => true,
       active: (row) => this.isRecent(row.lastActiveAt),
       quiet: (row) => row.status === 'active' && !this.isRecent(row.lastActiveAt, 14),
       frozen: (row) => row.status === 'frozen',
     })
+  }
+
+  /** Half of what needs a look is known by its place in the list, the rest by its days. */
+  private readonly needy: Record<string, (row: OpsOrganization) => boolean> = {
+    setup: ({ id }) => Number(id.slice(4)) % 4 === 2,
+    unused: ({ id }) => Number(id.slice(4)) > 29,
+    stopped: ({ id }) => id === 'org_4' || id === 'org_5',
+    quiet: (row) => row.status === 'active' && !this.isRecent(row.lastActiveAt, 14),
+  }
+
+  private details(app: AppSlug): AppDetails {
+    const { sections, repo, ...rest } =
+      this.day === 'diam' && app === 'catatkerja'
+        ? silentDetails
+        : this.day === 'panjang' && app === 'pairdraw'
+          ? longDetails
+          : detailSamples[app]
+    const first = this.day === 'pertama'
+    const value = ({ key, unit, value }: OpsMetric) => {
+      if (value === null) return null
+      const filter = NEEDS[key]
+      if (filter) return this.businesses.filter(this.needy[filter] ?? (() => false)).length
+      if (first) return unit === 'percent' ? null : 0
+      return this.day === 'panjang' && unit === 'count' ? value * 41_430 : value
+    }
+    return {
+      ...rest,
+      generatedAt: new Date(this.now).toISOString(),
+      sections: sections && this.upToToday(sections, value),
+      repo:
+        repo && first
+          ? { ...repo, downloadsThisWeek: null, downloadsDelta: null, downloadsPerDay: [] }
+          : repo && { ...repo, downloadsPerDay: this.move(repo.downloadsPerDay) },
+    }
+  }
+
+  /** The days of the drawings, moved so that the last one is today. */
+  private move<T extends { date: string }>(days: T[]): T[] {
+    return days.map((day, i) => ({
+      ...day,
+      date: wibDay(this.now - (days.length - 1 - i) * DAY_MS),
+    }))
+  }
+
+  private upToToday(sections: OpsSection[], value = (metric: OpsMetric) => metric.value) {
+    return sections.map((section) => ({
+      ...section,
+      metrics: section.metrics.map((metric) => ({
+        ...metric,
+        value: value(metric),
+        ...(metric.series && {
+          series: this.move(metric.series).map((day) => ({
+            ...day,
+            value: this.day === 'pertama' ? 0 : day.value,
+          })),
+        }),
+      })),
+    }))
+  }
+
+  /** One business, or its history when `events` holds the page that is asked for. */
+  private business(id: string, events: URLSearchParams | null) {
+    const row = this.businesses.find((each) => each.id === id)
+    if (!row) return fail(404, 'not_found', 'Usaha ini tidak ada.')
+    if (events) return { status: 200, json: this.events(row, events) }
+    const { normal, long, empty } = samples.getOrganization
+    const sample = this.day === 'panjang' ? long : id === 'org_5' ? empty : normal
+    const json: OpsOrganizationDetail = {
+      ...sample,
+      ...row,
+      sections: this.upToToday(sample.sections),
+    }
+    return { status: 200, json }
+  }
+
+  private events(row: OpsOrganization, query: URLSearchParams): OpsEventsPage {
+    const { items } = samples.listOrganizationEvents.normal
+    const page = Number(query.get('page') ?? 1)
+    const pageSize = Number(query.get('pageSize') ?? 20)
+    const total = row.id === 'org_5' ? 0 : 124
+    // The newest day of the drawing is today; the drawing repeats itself every three days.
+    const moved = Date.parse(wibDay(this.now)) - Date.parse(wibDay(Date.parse(items[0]?.at ?? '')))
+    const all = Array.from({ length: total }, (_, i) => {
+      const item = pick(items, i)
+      return {
+        ...item,
+        id: `kejadian_${i + 1}`,
+        at: new Date(
+          Date.parse(item.at) + moved - Math.floor(i / items.length) * 3 * DAY_MS,
+        ).toISOString(),
+        ...(this.day === 'panjang' && {
+          actorName: LONG_PERSON,
+          label: `${item.label} ${LONG_BUSINESS}`,
+        }),
+      }
+    })
+    return { items: all.slice((page - 1) * pageSize, page * pageSize), page, pageSize, total }
   }
 
   private isRecent(at: string | null, days = 7) {

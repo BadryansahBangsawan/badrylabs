@@ -4,6 +4,7 @@ import { type CSSProperties, memo, useMemo, useRef, useState } from 'react'
 import { formatCount, formatDay } from '../lib/format'
 import {
   curve,
+  dayAfterKey,
   type LineEvent,
   nearestDay,
   type Pin,
@@ -44,10 +45,16 @@ export function Timeline({
   color = 'var(--ink)',
   quiet,
   label = 'Orang aktif per hari',
+  unit = 'orang',
+  now,
 }: Data & {
   color?: string
   /** What the line counts, for screen readers. */
   label?: string
+  /** What stands after a number. */
+  unit?: string
+  /** The day it is, for a line that can end before it. */
+  now?: string
   /** Old data: the line steps back. */
   quiet: boolean
 }) {
@@ -67,7 +74,8 @@ export function Timeline({
   const empty = line.every((candidate) => candidate.value === 0)
   const reading = day !== today
   const happened = events.filter((event) => event.date === value.date).map((event) => event.label)
-  const text = `${reading ? formatDay(value.date) : 'Hari ini'}, ${formatCount(value.value)} orang`
+  const isToday = !reading && (now === undefined || value.date === now)
+  const text = `${isToday ? 'Hari ini' : formatDay(value.date)}, ${formatCount(value.value)} ${unit}`
   const labelAt = share(reading ? point.x : 1)
 
   function follow(event: React.PointerEvent) {
@@ -82,20 +90,10 @@ export function Timeline({
   }
 
   function press(event: React.KeyboardEvent) {
-    const next = {
-      ArrowLeft: day - 1,
-      ArrowDown: day - 1,
-      ArrowRight: day + 1,
-      ArrowUp: day + 1,
-      PageDown: day - 7,
-      PageUp: day + 7,
-      Home: 0,
-      End: today,
-      Escape: today,
-    }[event.key]
+    const next = dayAfterKey(event.key, day, today)
     if (next === undefined) return
     event.preventDefault()
-    setRead(Math.min(today, Math.max(0, next)))
+    setRead(next)
   }
 
   return (
@@ -164,7 +162,7 @@ export function Timeline({
           </span>
         </div>
       </div>
-      <Table line={line} events={events} label={label} />
+      <Table line={line} events={events} label={label} unit={unit} />
     </section>
   )
 }
@@ -300,7 +298,12 @@ function PinFace({ event }: { event: LineEvent }) {
 }
 
 /** The same numbers as text, for screen readers. */
-const Table = memo(function Table({ line, events, label }: Data & { label: string }) {
+const Table = memo(function Table({
+  line,
+  events,
+  label,
+  unit,
+}: Data & { label: string; unit: string }) {
   return (
     <div className="sr-only">
       <table>
@@ -308,7 +311,9 @@ const Table = memo(function Table({ line, events, label }: Data & { label: strin
         <thead>
           <tr>
             <th scope="col">Hari</th>
-            <th scope="col">Orang</th>
+            <th scope="col" className="capitalize">
+              {unit}
+            </th>
             <th scope="col">Kejadian</th>
           </tr>
         </thead>
