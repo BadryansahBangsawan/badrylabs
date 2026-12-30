@@ -1,0 +1,30 @@
+# Copy to .dev.vars for local development; in production set each with
+# `cf workers secrets update <NAME> --worker badrylabs-hq`. Never commit a value.
+
+# Signs the owner's sessions; any long random string locally.
+BETTER_AUTH_SECRET=
+# Calls CatatKerja's /api/ops/v1; the same value is set on that side.
+CATATKERJA_OPS_SECRET=
+# Calls CatatSaldo's /api/ops/v1; the same value is set on that side.
+CATATSALDO_OPS_SECRET=
+# Token of the Telegram bot that sends alerts.
+TELEGRAM_BOT_TOKEN=
+# Chat that receives the alerts.
+TELEGRAM_CHAT_ID=
+# Checks the bot challenge of the site's contact form. Without it no story is taken. `vite dev` has
+# Cloudflare's published test secret already, see vite.config.ts.
+TURNSTILE_SECRET_KEY=
+# Reads releases, stars, downloads, changes and builds from GitHub: a fine-grained token with read
+# access to the contents, metadata and actions of the owner's repositories.
+GITHUB_TOKEN=
+# Service account JSON that sends push messages through FCM.
+FCM_SERVICE_ACCOUNT=
+# Service account JSON that reads crash, install and rating reports from Play.
+PLAY_SERVICE_ACCOUNT=
+# Not a secret: the Cloud Storage bucket of the Play Console reports (pubsite_prod_rev_…), for
+# installs and ratings.
+PLAY_REPORTS_BUCKET=
+# Reads Cloudflare usage for the plan limits: an API token with Account Analytics Read, and the id
+# of the account that holds the apps. Without both the source stays off.
+CLOUDFLARE_ANALYTICS_TOKEN=
+CLOUDFLARE_ACCOUNT_ID=

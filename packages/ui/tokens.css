@@ -1,0 +1,165 @@
+/*
+ * Every value of docs/design-system.md. Import after `tailwindcss`, together with fonts.css.
+ * The dashboard is light or dark by the system, or by `data-theme` on <html>. The site's section
+ * colours do not change with the theme.
+ */
+
+:root {
+  --page: #ffffff;
+  --ink: #0c0d0e;
+  --ink-second: #5c6066;
+  --soft: #f1f2f3;
+  --selected: #ffffff;
+  --line: #e6e8ea;
+  --chart-area: #f4f5f6;
+  --popover: #ffffff;
+  --ok: #12733a;
+  --danger: #c0261b;
+  --danger-fill: #c0261b;
+  --danger-soft: #fcebea;
+  --catatkerja: #2563eb;
+  --catatsaldo: #b98635;
+  --dock: #0c0d0e;
+  --dock-marker: #ffffff;
+  --today: #ff5a1f;
+  --fresh: #c23a08;
+  --review: #ffd54a;
+  --neutral: #d5d8dc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0c0d0e;
+    --ink: #f5f6f7;
+    --ink-second: #a3a8af;
+    --soft: #1d1f22;
+    --selected: #3a3e44;
+    --line: #2a2d31;
+    --chart-area: #17191b;
+    --popover: #17191b;
+    --ok: #5cc98a;
+    --danger: #ff8a7e;
+    --danger-fill: #c0261b;
+    --danger-soft: #3a1a17;
+    --catatkerja: #4c82f7;
+    --catatsaldo: #efc27e;
+    --dock: #26292d;
+    --dock-marker: #f5f6f7;
+    --today: #ff5a1f;
+    --fresh: #c23a08;
+    --review: #ffd54a;
+    --neutral: #3a3e44;
+  }
+}
+
+:root[data-theme="dark"] {
+  --page: #0c0d0e;
+  --ink: #f5f6f7;
+  --ink-second: #a3a8af;
+  --soft: #1d1f22;
+  --selected: #3a3e44;
+  --line: #2a2d31;
+  --chart-area: #17191b;
+  --popover: #17191b;
+  --ok: #5cc98a;
+  --danger: #ff8a7e;
+  --danger-fill: #c0261b;
+  --danger-soft: #3a1a17;
+  --catatkerja: #4c82f7;
+  --catatsaldo: #efc27e;
+  --dock: #26292d;
+  --dock-marker: #f5f6f7;
+  --today: #ff5a1f;
+  --fresh: #c23a08;
+  --review: #ffd54a;
+  --neutral: #3a3e44;
+}
+
+/* Dashboard colours: bg-page, text-ink-second, border-line, ... */
+@theme inline {
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-ink-second: var(--ink-second);
+  --color-soft: var(--soft);
+  --color-selected: var(--selected);
+  --color-line: var(--line);
+  --color-chart-area: var(--chart-area);
+  --color-popover: var(--popover);
+  --color-ok: var(--ok);
+  --color-danger: var(--danger);
+  --color-danger-fill: var(--danger-fill);
+  --color-danger-soft: var(--danger-soft);
+  --color-catatkerja: var(--catatkerja);
+  --color-catatsaldo: var(--catatsaldo);
+  --color-dock: var(--dock);
+  --color-dock-marker: var(--dock-marker);
+  --color-today: var(--today);
+  --color-fresh: var(--fresh);
+  --color-review: var(--review);
+  --color-neutral: var(--neutral);
+}
+
+@theme {
+  /* Brand. Text on ember is brand ink, never white; ember is never thin text on a light page. */
+  --color-brand-ink: #0a0a0b;
+  --color-paper: #f4f4f5;
+  --color-ember: #ff5a1f;
+
+  /* Site, one world per section. */
+  --color-opening: #0a0a0b;
+  --color-opening-line: #0c0d0e;
+  --color-wordmark: #f4f4f5;
+  --color-kerja: #2563eb;
+  --color-kerja-check: #ffffff;
+  --color-saldo: #ebdcc3;
+  --color-saldo-jar: #17140f;
+  --color-saldo-ball-1: #f5efe4;
+  --color-saldo-ball-2: #d9cdb9;
+  --color-saldo-ball-3: #bdb19b;
+  --color-saldo-ball-4: #9a8f7b;
+  --color-saldo-ball-5: #efc27e;
+  --color-berkas: #f5f5f7;
+  --color-berkas-blue: #0071e3;
+  --color-berkas-paper: #ffffff;
+  --color-pairdraw: #ff5b2e;
+  --color-pairdraw-curve: #ffffff;
+  --color-awet: #141512;
+  --color-awet-water: #9adfe2;
+  --color-others: #ffffff;
+  --color-switch: #f4f4f5;
+  --color-switch-track: #0a0a0b;
+  --color-form-field: #f1f1f3;
+  --color-form-hint: #5c5c66;
+  --color-form-reply: #b4b4bd;
+  --color-form-wrong: #b42318;
+
+  /* Type. Geist 500 and 600 everywhere, Gabarito 800 for site headings. */
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Gabarito", ui-sans-serif, system-ui, sans-serif;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-heading: 800;
+  --tracking-heading: -0.028em;
+  --leading-heading: 0.94;
+  --text-heading-max: 18.5rem;
+  --text-hero: 8.5rem;
+  --text-hero-phone: 6.5rem;
+  --text-title: 2.75rem;
+  --text-name: 1.625rem;
+  --text-section: 1.125rem;
+  --text-section-large: 1.25rem;
+  --text-body: 0.9375rem;
+  --text-second: 0.8125rem;
+
+  /* Shape. Buttons and chips are full pills (rounded-full). No shadows, gradients or glass. */
+  --radius-logo: 14px;
+  --radius-field: 20px;
+  --radius-field-large: 22px;
+  --radius-panel: 24px;
+  --radius-panel-large: 32px;
+  --spacing-touch: 44px;
+  --spacing-button: 52px;
+  --spacing-button-large: 68px;
+  --spacing-icon: 18px;
+  --spacing-icon-large: 20px;
+}

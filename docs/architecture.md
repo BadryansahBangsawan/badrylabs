@@ -10,64 +10,159 @@ phone ──── hq.badrylabs.com/api ─┘   │  D1 apac · KV snapshot · 
 ```
 
 ## Two Workers, not one
-The public site must stay tiny and hold no secret. It can only read the published snapshot (KV) and hand a story or a
-visit to hq through a service binding. Everything with accounts, data and jobs is in hq. See `adr/0001`.
+The public site must stay tiny and hold no secret. It reads the published snapshot (KV key `site:snapshot`) and hands a
+story, a visit or an error report to hq through a service binding to `SiteEntrypoint`, which hq's public address does not
+serve. Everything with accounts, data and jobs is in hq. See `adr/0001`.
+
+Both are configured in `apps/*/cloudflare.config.ts` and driven by the `cf` command, not by wrangler.
 
 ## Stack
 | Part | Choice |
 |---|---|
-| Web framework | TanStack Start and Router on Cloudflare Workers (`@cloudflare/vite-plugin`), React 19 |
-| Data in the browser | TanStack Query; lists TanStack Table and Virtual; forms TanStack Form; debounce TanStack Pacer; shortcuts TanStack Hotkeys |
+| Web framework | TanStack Start and Router on Cloudflare Workers (`@cloudflare/vite-plugin`), React 19. The site renders with it on the server only: visitors get finished documents and no React (an empty hydrated page weighs 110 KB) |
+| Data in the browser | hq: TanStack Query |
 | API | Hono with `@hono/zod-openapi`, mounted in hq as a Start server route `/api/$`; typed client for web, OpenAPI for Android |
 | Validation | Zod 4 in `packages/contract`, one source for web, API and Android models |
 | Data | D1 (`--location apac`, read replication through the Sessions API), Drizzle |
 | Sign-in | Better Auth: password, TOTP, recovery codes; cookie on the web, bearer token in the Android app |
-| Style | Tailwind CSS v4 with tokens from `packages/ui`; shadcn/ui parts in hq only |
+| Style | Tailwind CSS v4 with tokens from `packages/ui`; icons in hq from `lucide-react` |
 | Motion on the site | GSAP (ScrollTrigger, MotionPath, SplitText, DrawSVG, CustomBounce, Observer, Inertia), Planck for the jar, both loaded late; see `motion.md` |
-| Android | Kotlin, Compose, Navigation 3, Ktor client, Room, DataStore, WorkManager, Glance, FCM, Crashlytics |
+| Android | Kotlin, Compose, Navigation 3, Ktor client, Room, WorkManager, Glance, FCM, Crashlytics |
 | Checks | Biome, TypeScript, Vitest (Workers pool), Playwright with axe, Gradle lint and unit tests |
 
-Versions on 2026-12-29: `@tanstack/react-start` 1.170.3, `react-router` 1.172.1, `react-query` 5.109.0, `react-form` 1.33.6,
-`react-table` 9.3.8, `hono` 5.0.6, `better-auth` 1.7.32, `wrangler` 4.177.0, `zod` 4.6.7, `tailwindcss` 4.3.5, `vitest` 5.1.2,
-`gsap` 3.15.1, `planck` 1.5.1, Compose BOM 2026.12.00, AGP 9.5.3, Navigation 3 1.2.2, Room 2.8.5, Glance 1.2.0, Ktor 3.6.3,
-Firebase BOM 35.3.0. Take the newest stable release when a package is added, and read its docs first
-(`bunx @tanstack/intent@latest list`).
+Versions are in `package.json`, `apps/*/package.json` and `apps/android/gradle/libs.versions.toml`. Take the newest stable
+release when a package is added, and read its docs first (`bunx @tanstack/intent@latest list`).
 
 ## How the site stays fast
-1. HTML comes from the edge: rendered from the KV snapshot, kept in the Workers cache, refreshed in the background.
-   Publishing writes a new snapshot version, and the version is part of the cache key.
-2. The site sends no React to the browser: an empty hydrated page weighs 110 KB. Components render on the server only, and
-   behaviour is plain TypeScript in `apps/web/src/client/`. Pages are real documents, joined by cross-document view
-   transitions and the back/forward cache. The first paint needs no JavaScript. The B, the ball and the headline are HTML and inline SVG; the heading is the LCP.
+1. HTML comes from the edge: rendered from the KV snapshot and kept in the Workers cache. The key holds the snapshot
+   version, a hash of its content and the commit, so publishing and deploying both change the next answer.
+2. The first paint needs no JavaScript. The B, the ball and the headline are HTML and inline SVG; the heading is the LCP.
 3. Motion code loads after the first paint. The jar physics loads when CatatSaldo is one screen away.
 4. Animations change only `transform`, `opacity` and `clip-path`. No layout reads while scrolling: stations are measured
    once and again on resize.
 5. Pictures are AVIF with WebP behind it, with fixed sizes. Product screens are real screens, not redrawn ones.
 6. Budgets (gzip): first load JS 90 KB, motion 75 KB, physics 60 KB, CSS 20 KB, fonts 60 KB. CI fails above them.
 
+Measured on 2026-12-30 with a local build, 390 px, 4x slower CPU, 150 ms and 1.6 Mbit/s: LCP of `/` 1.93 to 1.96 s, CLS 0,
+slowest reaction 72 ms, no dropped frame over the whole page. Not measured yet: a real phone and production.
+
+## The site's code
+- `src/scenes/` draws the scenes as HTML and SVG, measured in `--u`, one unit of the drawings; `scenes/home.tsx` joins them
+  for `/` and `/en`. `src/styles/` has one file per scene. `src/shell/before-paint.ts` runs before the first paint.
+- `src/client/main.ts` is the only entry. `client/bola/` is the engine of the ball, `client/adegan/<scene>.ts` what the ball
+  does in one scene (hooks in `bola/scene.ts`), `client/tenang.ts` the same results without motion. Planck is only in
+  `adegan/toples.ts`.
+- Sound: scenes call `bunyi()`, which does nothing until the switch in the footer loads `suara.ts` and its six samples. The
+  samples are drawn by `scripts/suara.ts`.
+- `src/entry/` holds the form, the sent page, 404 and the privacy page. What is stored changes: `privasi-words.ts` and its
+  date change with it.
+- `vite build --mode sample` builds the site with the sample snapshot of the contract instead of KV; the browser tests use it.
+- A story needs JavaScript, because the bot check does. Without it the form says so and offers WhatsApp.
+
+Kept in the browser: cookie `kontak` (10 minutes, only for the sent page), in the tab the draft of the form and whether the
+opening has played, and `suara` in `localStorage` while the sound is on.
+
 ## Data (D1)
-`apps` (slug, order, visibility, texts id/en, link, ops binding) · `site_versions` (snapshot JSON, published at) · `stories`
-(text, name, contact, state, idempotency key) · `site_visits_daily` (day, path, visitors, clicks) · `visit_seen` (daily
-salted hash, emptied every night) · `health_checks` · `daily_metrics` (app, day, metric, value) · `events` (kind, app, time,
-detail) · `alerts` (key, opened, closed, sent) · `devices` (FCM token) · `audit_log` · `settings` · Better Auth tables.
-Every table that is filtered or sorted by time has an index on it.
+| Table | Holds |
+|---|---|
+| `apps`, `site_versions` | order, visibility, texts and links; every published snapshot |
+| `stories` | text, name, contact, state, idempotency key |
+| `site_visits_daily`, `visit_seen` | visitors and clicks per WIB day; salted hashes, emptied every night |
+| `health_checks` | one row per app and check, kept 90 days |
+| `daily_metrics` | app, WIB day, metric, value: totals of the apps, GitHub, Play |
+| `events` | what is pinned to the line: releases, outages, builds, reviews |
+| `alerts` | opened, closed, and when each channel was told; this row is the outbox |
+| `app_errors` | errors of site and hq, cleaned of personal data, kept 30 days |
+| `play_reviews` | stars, text and version without the writer's name, kept 12 months |
+| `devices` | push address per phone |
+| `audit_log` | who did what; for an action also the claim on its idempotency key |
+| `settings` | last good answer of Cloudflare, GitHub and Play, state of the watched jobs, switches, heartbeat |
+| `rate_limits` | counters |
+| Better Auth tables | the owner, sessions, second step |
+
+Names and emails of people in CatatKerja and CatatSaldo are never in this list. Every table that is filtered or sorted by time
+has an index on it.
 
 ## API
+The full contract is `packages/contract/openapi.json`, written from the Zod schemas (`bun run openapi:write`).
+
 | Path | Who | Notes |
 |---|---|---|
-| `POST /api/public/stories` | web Worker only (service binding) | idempotency key, rate limit per hashed IP, Turnstile |
-| `POST /api/public/visits` | web Worker only | no cookie, no IP stored |
-| `GET /api/v1/overview?days=30&app=` | owner | line, events, per app status, one request per screen |
-| `GET/PATCH /api/v1/stories`, `/stories/:id` | owner | |
-| `GET/PUT /api/v1/site`, `POST /api/v1/site/publish`, `POST /api/v1/site/revert` | owner | |
-| `GET /api/v1/alerts`, `PUT /api/v1/settings` | owner | |
-| `POST/DELETE /api/v1/devices` | owner's phone | FCM token |
-| `GET /api/v1/apps/:slug/accounts`, `/organizations` | owner | passed through, never stored |
-| `POST /api/v1/apps/:slug/actions` | owner, fresh TOTP | idempotency key, audit row before and after |
-| `GET /api/ops/v1/health`, `/totals`, `/accounts`, `/organizations`, `POST /actions` | lives in CatatKerja and CatatSaldo | secret per app, compared in constant time |
+| `POST /api/public/stories`, `/visits`, `/errors` | web Worker only (service binding) | stories: idempotency key, Turnstile, 5 an hour per hashed address; no address is stored |
+| `POST /api/errors` | any browser on hq | limited per visitor and in total |
+| `POST /api/auth/*` | everybody | only sign-in, code, recovery code and sign-out exist; 5 tries in 15 minutes |
+| `GET /api/heartbeat` | everybody | age of the last run, nothing else |
+| `GET /api/v1/overview?days=30&app=` | owner | one request per screen |
+| `GET /api/v1/stories`, `GET/PATCH/DELETE /stories/:id` | owner | deleting is for good |
+| `GET/PUT /api/v1/site`, `POST /site/publish`, `/site/revert` | owner | revert publishes the older version as a new one |
+| `GET /api/v1/alerts`, `/history`, `GET/PUT /settings` | owner | |
+| `/api/v1/sessions`, `/api/v1/security/*` | owner | devices, password, authenticator, recovery codes |
+| `POST/DELETE /api/v1/devices` | owner's phone | push address |
+| `GET /api/v1/apps/:slug/accounts`, `/organizations`, `/audience` | owner | passed through, never stored |
+| `POST /api/v1/apps/:slug/actions` | owner, fresh code | idempotency key |
+| `GET /api/ops/v1/health`, `/totals`, `/accounts`, `/organizations`, `/audience`, `POST /actions` | lives in CatatKerja and CatatSaldo | secret per app, compared in constant time |
 
-Errors have one shape: `{ "error": { "code", "message", "field?" } }`, message in plain Indonesian. The Android app sends its
-version; an outdated one gets `426` with a link to Play.
+Errors have one shape: `{ "error": { "code", "message", "field?" } }`, message in plain Indonesian. The Android app sends
+`X-App-Version`; below `MIN_APP_VERSION` it gets `426` with a link to Play. Answers carry `x-build`, so an open tab loads the
+new version at its next navigation, but not over unsaved words.
+
+### Actions on people and businesses
+1. The screen makes one `Idempotency-Key` when its dialog opens and keeps it for every retry. Freezing, disabling and deleting
+   also need the name typed. Every action needs a code that was not used before.
+2. hq writes the audit row first: that row claims the key. The same key again gives the first answer; another body with the
+   same key is a `409`.
+3. The app gets 15 s. No answer means **unknown**, not failed: the row stays `pending` and the same key may be sent again for
+   10 minutes. The app keeps the key as well, so nothing happens twice.
+4. Reads get 5 s and one retry. Actions are never retried by themselves.
+
+CatatKerja and CatatSaldo apply their own rules and write their own audit line. A business of CatatKerja must be frozen before
+it can be deleted.
+
+## Jobs
+One cron trigger every five minutes (`monitor/jobs.ts`). A failing job never stops the others.
+
+| When | What |
+|---|---|
+| every run | health of CatatKerja and CatatSaldo, waiting alerts, heartbeat, backup if due |
+| every hour | GitHub, Cloudflare use, Play (once a day), old visitor hashes and errors, copy of the snapshot to KV, totals of the apps |
+
+Alerts: an app down twice in a row; server errors of an app above 2% and above three times its own usual level, from 100
+requests an hour on; use above 80% of the plan; a failed build; a new error; a review of one to three stars; a job that failed
+twice in a row; a security change; a new story. Each is told once per channel (Telegram, push) when it opens and once when it
+is over, through the queue. Quiet hours and switches per kind are in Pengaturan; security alerts ignore quiet hours.
+
+hq cannot report its own silence, so `ops/heartbeat/` runs on another server and tells Telegram when the last run is older
+than 15 minutes.
+
+Play: rates and top crashes from the Reporting API, reviews of the last week from the Publisher API, installs and rating from
+the monthly reports in Cloud Storage. Each number is kept under the day Google says it runs to. Never run against Google yet:
+the first real run must show that the names of the report files are right (`play_report_missing` in the log if not).
+
+## Android app
+- Layers: `api` (Ktor, models that a test compares with `openapi.json`), `auth`, `data` (Room keeps the last answer of each
+  screen), `control`, `push`, `widget`, `ui`. No backup of app data; the token is sealed with a Keystore key.
+- People and businesses are only in memory. Offline their lists say so instead of showing old names.
+- Links `badrylabs-hq://open/<place>/<value>` lead notifications and widgets to one place, always through the fingerprint
+  lock. `story/<id>/answer` goes on to WhatsApp or mail.
+- Push messages hold data only (`PushData` in the contract), so the app draws them. An address that Google calls dead is
+  removed. A story push holds no text: the app shows it after it fetched the story, and hides it on a locked phone.
+- "Diamkan 1 jam" silences one app on this phone only.
+- Widgets read Room and never ask the server. They are drawn again after a refresh, a push, a sign-out and every 30 minutes.
+- Crash reports exist only in a release with `google-services.json`. They hold the kind of an exception and its place in the
+  code, never its message or the cause of an `HqException`: those can quote names.
+- From 840 dp a list stays beside its detail; from 768 dp the wide layout.
+- The buttons of the web dashboard and the app cannot drift apart: `apps/android/test/actions.test.ts` writes
+  `web-actions.json` and a Kotlin test reads it (`bunx vitest run apps/android/test/actions.test.ts -u` rewrites it).
+
+## Backup and restore
+Every night the whole database goes to R2 as one compressed file, kept 30 days. Left out: sessions and other short-lived
+rows, push addresses and errors. To restore into an empty database:
+
+```sh
+cd packages/db && bun scripts/restore.ts <file.json.gz> [--persist-to <dir> | --remote]
+```
+It applies the migrations, refuses a damaged or empty file and a database that holds rows. Rehearsed locally by
+`bun run e2e:ops`; `--remote` was never run. After a restore the owner signs in again and the phones register again.
 
 ## Patterns that are required
 | Risk | Pattern | Test that proves it |
@@ -77,10 +172,16 @@ version; an outdated one gets `426` with a link to Play.
 | Slow or dead app API | timeout 5 s, one retry on reads, last value with its time | stub that hangs |
 | Spam | Turnstile, rate limit, length limits | 100 posts in a row |
 | Stolen phone or session | revoke per device, fresh TOTP for actions | revoked token gets 401 |
+| Error reports from strangers | cleaned, one row per kind, limits per visitor and in total | no address, typed text or query is stored |
+| Strange scripts | CSP on both apps, with a nonce in hq and hashes on the site; Turnstile is the only other host | browser tests fail on a violation |
 | Migration on a live system | expand, then contract | the previous version works on the new schema |
 
 Left out: CQRS, event sourcing, more services, sharding. One person uses hq and the volume is small.
 
 ## Secrets
-`wrangler secret` per Worker, `.dev.vars` locally (git-ignored), GitHub Actions secrets for deploys, `keystore.properties`
-outside git. Names are listed in `apps/*/.dev.vars.example`; values never appear in the repo, logs or briefs.
+`cf workers secrets update <NAME> --worker badrylabs-hq`, `.dev.vars` locally (git-ignored), GitHub Actions secrets for
+deploys. Names and what each is for are in `apps/hq/.dev.vars.example`; web holds none. The Android upload key is named by
+`apps/android/keystore.properties`, outside git. Values never appear in the repo, logs or briefs.
+
+Without its key a source is off and says so on the screen. Only `BETTER_AUTH_SECRET` is needed to start, and
+`TURNSTILE_SECRET_KEY` to take stories.

@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.base.json",
+  "include": ["*.ts", "e2e-ops/*.ts", "../vitest.config.ts"],
+  "compilerOptions": {
+    "types": ["node"]
+  }
+}

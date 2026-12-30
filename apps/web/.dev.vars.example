@@ -1,0 +1,2 @@
+# apps/web holds no secret (docs/adr/0001): it reaches hq through a service binding,
+# and hq checks Turnstile and holds every key. Add nothing here.

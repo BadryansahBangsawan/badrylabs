@@ -1,0 +1,257 @@
+/*
+ * The check, the phone and the ball hang from the bottom of the stage. The corner of the check is
+ * the origin of both arms, and both stand at 45 degrees.
+ */
+
+.kerja {
+  --tahan: 1;
+  --sudut-x: calc(122 * var(--u));
+  --sudut-y: calc(300 * var(--u));
+  --tebal: calc(62 * var(--u));
+  --pendek: calc(99 * var(--u));
+  background: var(--color-kerja);
+  color: #ffffff;
+}
+
+.centang {
+  position: absolute;
+  left: var(--sudut-x);
+  bottom: var(--sudut-y);
+}
+
+.centang > span {
+  position: absolute;
+  left: calc(var(--tebal) / -2);
+  top: calc(var(--tebal) / -2);
+  width: calc(var(--panjang) + var(--tebal));
+  height: var(--tebal);
+  border-radius: 999px;
+  background: var(--color-kerja-check);
+  transform-origin: calc(var(--tebal) / 2) 50%;
+  transform: rotate(var(--sudut));
+}
+
+.centang-pendek {
+  --panjang: var(--pendek);
+  --sudut: -135deg;
+}
+
+.centang-panjang {
+  --panjang: 160vmax;
+  --sudut: -45deg;
+}
+
+.kerja-teks {
+  position: absolute;
+  top: max(80px, 90 * var(--u));
+  left: calc(20 * var(--u));
+}
+
+.kerja h2 {
+  max-width: calc(6em / var(--muat, 1));
+  margin-top: calc(16 * var(--u));
+  font-size: calc(54 * var(--muat, 1) * var(--u));
+  line-height: calc(51 * var(--muat, 1) * var(--u));
+}
+
+.kerja-tombol {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: calc(16 * var(--u));
+}
+
+.kerja .tombol {
+  height: max(48px, 54 * var(--u));
+}
+
+.kerja .kerja-panjang {
+  max-width: calc(350 * var(--u));
+  padding-block: 8px;
+  font-size: max(13px, 13 * var(--u));
+  line-height: 1.25;
+  white-space: normal;
+}
+
+.kerja-tempat {
+  display: none;
+  align-items: center;
+  gap: 12px;
+}
+
+.kerja-tempat svg {
+  width: max(20px, 22 * var(--u));
+}
+
+.kerja-bola {
+  --d: calc(90 * var(--u));
+  left: calc(var(--sudut-x) - var(--d) / 2);
+  bottom: calc(var(--sudut-y) + 108 * var(--u) - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+}
+
+/* On a phone the visitor already holds one: only the card of the app is shown. */
+
+.hp {
+  position: absolute;
+  right: calc(20 * var(--u));
+  bottom: calc(16 * var(--u));
+  left: calc(20 * var(--u));
+  height: calc(228 * var(--u));
+}
+
+.hp picture,
+.hp-jam {
+  display: none;
+}
+
+.kartu {
+  height: 100%;
+  perspective: calc(1100 * var(--u));
+}
+
+.kartu-dalam {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.kartu-muka {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(20 * var(--u));
+  border-radius: calc(26 * var(--u));
+  background: #12733a;
+  font-size: calc(14 * var(--u));
+  line-height: 1.3;
+  backface-visibility: hidden;
+}
+
+.kartu-belum {
+  background: #0a0a0b;
+  transform: rotateX(180deg);
+}
+
+/* Turns to the result by itself when the script never arrives. */
+.siaga .kartu-dalam {
+  transform: rotateX(180deg);
+  animation: kartu-pulang 1ms 8s forwards;
+}
+
+@keyframes kartu-pulang {
+  to {
+    transform: none;
+  }
+}
+
+.kartu-atas {
+  display: flex;
+  justify-content: space-between;
+}
+
+.kartu-jam {
+  font-size: calc(52 * var(--u));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.029em;
+  line-height: calc(54 * var(--u));
+}
+
+.kartu-tombol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10 * var(--u));
+  height: calc(56 * var(--u));
+  border-radius: calc(18 * var(--u));
+  background: #ffffff;
+  color: #12733a;
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+}
+
+.kartu-tombol svg {
+  width: calc(20 * var(--u));
+}
+
+.kartu-belum .kartu-tombol {
+  color: #0a0a0b;
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+  .kerja {
+    --sudut-x: calc(480 * var(--u));
+    --sudut-y: calc(120 * var(--u));
+    --tebal: calc(130 * var(--u));
+    --pendek: calc(277.2 * var(--u));
+  }
+  .kerja-teks {
+    top: 15.11svh;
+    left: calc(72 * var(--u));
+  }
+  .kerja h2 {
+    margin-top: calc(24 * var(--u));
+    font-size: calc(96 * var(--muat, 1) * var(--u));
+    line-height: calc(90 * var(--muat, 1) * var(--u));
+  }
+  .kerja-tombol {
+    margin-top: calc(24 * var(--u));
+  }
+  .kerja .tombol {
+    height: max(44px, 60 * var(--u));
+  }
+  .kerja-tempat {
+    display: flex;
+  }
+  .kerja-bola {
+    --d: calc(180 * var(--u));
+    bottom: calc(var(--sudut-y) + 219 * var(--u) - var(--d) / 2);
+  }
+  .hp {
+    right: calc(76 * var(--u));
+    bottom: auto;
+    left: auto;
+    top: calc(100% - 542 * var(--u));
+    width: calc(356 * var(--u));
+    height: calc(736 * var(--u));
+    overflow: hidden;
+    border: calc(8 * var(--u)) solid #0a0a0b;
+    border-radius: calc(56 * var(--u));
+    background: #f3f5f9;
+  }
+  .hp picture {
+    display: block;
+  }
+  .hp img {
+    width: 100%;
+    height: 100%;
+  }
+  .hp-jam {
+    position: absolute;
+    top: calc(22 * var(--u));
+    left: calc(26 * var(--u));
+    display: block;
+    color: #0a0a0b;
+    font-size: calc(14 * var(--u));
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: calc(18 * var(--u));
+  }
+  .kartu {
+    position: absolute;
+    top: calc(124 * var(--u));
+    left: calc(18 * var(--u));
+    width: calc(304 * var(--u));
+    height: calc(228 * var(--u));
+  }
+  .kartu-belum {
+    background: var(--color-kerja);
+  }
+  .kartu-belum .kartu-tombol {
+    color: var(--color-kerja);
+  }
+}

@@ -1,0 +1,208 @@
+/* 6 Awet */
+.awet {
+  --huruf: 43;
+  --k: #fff;
+  --batas: 80;
+  /* Height of the water at 80, and how much one percent adds. */
+  --air: 378;
+  --per: 4;
+  --tahan: 0.8;
+  background: var(--color-awet);
+
+  /* The digits hang from the bottom of the section; the water covers the same digits in ink. */
+  .angka {
+    position: absolute;
+    bottom: calc(246 * var(--u));
+    left: calc(41% - 210 * var(--u));
+    width: calc(420 * var(--u));
+    font: 800 calc(272 * var(--u)) / calc(262 * var(--u)) var(--font-heading);
+    letter-spacing: -0.04em;
+    text-align: center;
+  }
+  /* Three digits are smaller on a phone, and high enough for the water to cut through them. */
+  &[data-penuh] .angka {
+    bottom: calc(298 * var(--u));
+    font-size: calc(196 * var(--u));
+  }
+  .air {
+    position: absolute;
+    inset: auto 0 0;
+    height: calc((var(--air) + (var(--batas) - 80) * var(--per)) * var(--u));
+    color: var(--color-awet-water);
+
+    svg {
+      width: 100%;
+      height: calc(28 * var(--u));
+    }
+    /* From below the deepest wave to below the section, so that lifted water shows no gap. */
+    .badan {
+      position: absolute;
+      inset: calc(52 * var(--u)) 0 calc(-240 * var(--u));
+      background: var(--color-awet-water);
+    }
+  }
+  .dalam {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(calc(14 * var(--u)) 0 0);
+    color: var(--color-awet);
+  }
+
+  .tali {
+    position: absolute;
+    top: var(--tali-atas, calc(66 * var(--u)));
+    right: calc(44.5 * var(--u));
+    bottom: calc((368 + (var(--batas) - 80) * var(--per)) * var(--u));
+    width: calc(5 * var(--u));
+    background: var(--color-ember);
+    transform-origin: 50% 0;
+  }
+  .judul {
+    max-width: calc(296 * var(--u));
+  }
+
+  /* A step of five moves the ball by 20 units, 31.5 on a laptop. */
+  .batas {
+    --bola: calc(72 * var(--u));
+    position: absolute;
+    right: calc(11 * var(--u));
+    bottom: calc(212 * var(--u));
+    width: var(--bola);
+    height: calc(272 * var(--u));
+
+    input {
+      width: 100%;
+      height: 100%;
+      writing-mode: vertical-lr;
+      direction: rtl;
+      touch-action: none;
+      outline: 0;
+    }
+    input::-webkit-slider-runnable-track {
+      width: 100%;
+    }
+    input::-webkit-slider-thumb {
+      appearance: none;
+      width: var(--bola);
+      height: var(--bola);
+    }
+    input::-moz-range-thumb {
+      width: var(--bola);
+      height: var(--bola);
+      border: 0;
+      background: none;
+    }
+    .stasiun,
+    .ikon {
+      position: absolute;
+      bottom: calc((var(--batas) - 50) * var(--per) * var(--u));
+      left: 0;
+      width: var(--bola);
+      height: var(--bola);
+      pointer-events: none;
+    }
+    :focus-visible ~ .stasiun {
+      outline: 3px solid var(--k);
+      outline-offset: 4px;
+    }
+    .ikon {
+      z-index: 2;
+      padding: calc(25 * var(--u));
+      color: var(--color-brand-ink);
+    }
+  }
+
+  .bawah {
+    position: absolute;
+    z-index: 1;
+    right: var(--tepi);
+    bottom: calc(24 * var(--u));
+    left: var(--tepi);
+    display: flex;
+    flex-direction: column;
+    gap: calc(33 * var(--u));
+    color: var(--color-brand-ink);
+    font-weight: 600;
+
+    &:has(.panjang) {
+      gap: calc(14 * var(--u));
+    }
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: calc(10 * var(--u));
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: calc(12 * var(--u));
+
+      .ikon {
+        font-size: 1.3em;
+      }
+    }
+  }
+
+  @media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+    --huruf: 54;
+    --air: 444;
+    --per: 6.3;
+
+    .teks {
+      gap: calc(22 * var(--u));
+    }
+    .judul {
+      max-width: calc(400 * var(--u));
+    }
+    .angka {
+      bottom: calc(184 * var(--u));
+      left: calc(59% - 720 * var(--u));
+      width: calc(1440 * var(--u));
+      font-size: calc(560 * var(--u));
+      line-height: calc(540 * var(--u));
+    }
+    &[data-penuh] .angka {
+      bottom: calc(184 * var(--u));
+      font-size: calc(560 * var(--u));
+    }
+    .dalam {
+      clip-path: inset(calc(20 * var(--u)) 0 0);
+    }
+    .tali {
+      top: var(--tali-atas, calc(80 * var(--u)));
+      right: calc(117 * var(--u));
+      bottom: calc((430 + (var(--batas) - 80) * var(--per)) * var(--u));
+      width: calc(6 * var(--u));
+    }
+    .batas {
+      --bola: calc(128 * var(--u));
+      right: calc(56 * var(--u));
+      bottom: calc(177 * var(--u));
+      height: calc(443 * var(--u));
+
+      .ikon {
+        padding: calc(51 * var(--u));
+      }
+    }
+    .bawah {
+      bottom: calc(36 * var(--u));
+      flex-direction: row-reverse;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(16 * var(--u));
+      font-size: max(15px, 18 * var(--u));
+
+      .tombol-baris {
+        max-width: calc(600 * var(--u));
+      }
+      ul {
+        flex-direction: row;
+        gap: calc(30 * var(--u));
+      }
+      li {
+        gap: calc(10 * var(--u));
+      }
+    }
+  }
+}

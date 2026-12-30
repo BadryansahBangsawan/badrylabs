@@ -1,0 +1,17 @@
+{
+  "name": "@badrylabs/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./tokens.css",
+    "./fonts.css": "./fonts.css",
+    "./version": "./src/version-watcher.ts",
+    "./report": "./src/error-report.ts",
+    "./fonts/*": "./fonts/*"
+  },
+  "devDependencies": {
+    "tailwindcss": "4.3.5"
+  }
+}

@@ -1,0 +1,189 @@
+/*
+ * One composition in two poses: at rest (the drawing "1 Beranda") and, with `buka` on <html>, the
+ * opening ("0 Buka"), where the finished B stands in the middle and nothing else is there yet.
+ */
+
+:root {
+  /* The B at rest: left edge, width, and how far its foot hangs below the page. */
+  --b-kiri: calc(100vw - 370.5 * var(--u));
+  --b-lebar: calc(344.9 * var(--u));
+  --b-turun: calc(1 * var(--u));
+  --b-tinggi: calc(var(--b-lebar) * 1.12821);
+  /* From rest to the opening pose. */
+  --b-skala: 0.82;
+  --b-x: calc(50vw - 3 * var(--u) - var(--b-kiri) - var(--b-lebar) / 2);
+  --b-y: calc(var(--b-tinggi) / 2 - var(--b-turun) - 50svh);
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+  :root {
+    --b-kiri: 50vw;
+    --b-lebar: calc(725.16 * var(--u));
+    --b-turun: calc(6.8 * var(--u));
+    --b-skala: 0.84034;
+    --b-x: calc(-12 * var(--u) - var(--b-lebar) / 2);
+  }
+}
+
+.beranda {
+  --tahan: 0.4;
+  background: var(--color-opening);
+}
+
+.beranda-teks {
+  position: absolute;
+  top: max(84px, 94 * var(--u));
+  left: calc(20 * var(--u));
+}
+
+.beranda h1 {
+  font-size: calc(62 * var(--u));
+  line-height: calc(58 * var(--u));
+}
+
+.baris {
+  display: block;
+  white-space: nowrap;
+}
+
+.beranda-teks p {
+  margin-top: calc(18 * var(--u));
+  max-width: calc(300 * var(--u));
+  min-width: 300px;
+  color: #a3a3aa;
+  font-size: max(16px, 17 * var(--u));
+  line-height: 1.47;
+}
+
+.beranda-tombol {
+  display: none;
+}
+
+.b-besar {
+  position: absolute;
+  left: var(--b-kiri);
+  bottom: calc(-1 * var(--b-turun));
+  width: var(--b-lebar);
+  height: var(--b-tinggi);
+  color: var(--color-wordmark);
+}
+
+.b-besar svg {
+  width: 100%;
+  height: 100%;
+}
+
+.b-lubang,
+.b-soket {
+  position: absolute;
+  width: 30.77%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.b-lubang {
+  left: 62.82%;
+  top: 23.864%;
+}
+
+/* A hair larger than its hole, so no dark seam shows around the dot at rest. */
+.b-soket {
+  left: 73.077%;
+  top: 76.136%;
+  width: 31.1%;
+  overflow: hidden;
+}
+
+.b-mata {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--color-ember);
+}
+
+.beranda-bola {
+  left: calc(var(--b-kiri) + 20.5 * var(--u));
+  bottom: calc(388.1 * var(--u));
+  display: grid;
+  width: calc(104 * var(--u));
+  height: calc(104 * var(--u));
+  place-items: center;
+  color: var(--color-brand-ink);
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+  .beranda-teks {
+    top: 21.78svh;
+    left: calc(72 * var(--u));
+  }
+  .beranda h1 {
+    font-size: calc(114 * var(--u));
+    line-height: calc(107 * var(--u));
+  }
+  .beranda-teks p {
+    margin-top: calc(30 * var(--u));
+    max-width: calc(470 * var(--u));
+    font-size: max(16px, 20 * var(--u));
+    line-height: 1.5;
+  }
+  .beranda-tombol {
+    display: inline-flex;
+    margin-top: calc(30 * var(--u));
+  }
+  .beranda-bola {
+    left: calc(418 * var(--u));
+    bottom: 0;
+    width: calc(220 * var(--u));
+    height: calc(220 * var(--u));
+  }
+}
+
+/* Opening pose. The animations are the way out when the script never arrives. */
+
+.buka .b-besar {
+  transform: translate(var(--b-x), var(--b-y)) scale(var(--b-skala));
+  animation: b-pulang 600ms 4s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+}
+
+.buka .bar,
+.buka .beranda-teks > * {
+  opacity: 0;
+  animation: tampil 300ms 4.2s forwards;
+}
+
+/* The centre of the upper hole in that pose; the ball has the size of the hole. */
+.buka #bola {
+  --lubang-x: calc(
+    var(--b-kiri) +
+    var(--b-lebar) /
+    2 +
+    var(--b-x) +
+    var(--b-lebar) *
+    0.1282 *
+    var(--b-skala)
+  );
+  --lubang-y: calc(50svh - var(--b-tinggi) * 0.26136 * var(--b-skala));
+  width: calc(var(--b-lebar) * 0.3077 * var(--b-skala));
+  height: calc(var(--b-lebar) * 0.3077 * var(--b-skala));
+  transform: translate(calc(var(--lubang-x) - 50%), calc(var(--lubang-y) - 50%));
+}
+
+@keyframes tampil {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes b-pulang {
+  to {
+    transform: none;
+  }
+}
+
+/* Letters that can hop, see `prepareLetters` in client/adegan/beranda.ts. */
+.lepas [data-huruf] {
+  position: relative;
+  display: inline-block;
+}

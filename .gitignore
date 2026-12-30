@@ -14,8 +14,10 @@ playwright-report/
 test-results/
 # Android
 .gradle/
+.kotlin/
 build/
 local.properties
 keystore.properties
 *.jks
 google-services.json
+.cloudflare/

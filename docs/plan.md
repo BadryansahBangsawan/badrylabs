@@ -1,63 +1,72 @@
 # Build plan
 
-**Now:** wave 0 is being closed while wave 1 runs on top of it. Tick a box here only after the lead has checked it.
+**Now (2026-12-30):** site, dashboard, Android app and the operations APIs of CatatKerja and CatatSaldo are built and tested
+locally on `m1/integration`. The database, KV, bucket, queue and Turnstile widget exist and are empty; nothing is deployed.
+**Next:** the first deploy of site and hq,
+without the Android app (the owner's choice), then the product pages. What each open box still needs is in `docs/specs/badrylabs.md`.
 
-Sessions run headless in the background, one git worktree each (`.worktrees/<name>`), one milestone part per brief, a fresh
-session per brief. Ready briefs are in `.briefs/` (not in git). Limits: 4 Claude Opus and 5 Claude Sonnet sessions, all at
-effort medium. The Mac has 16 GB: look at `memory_pressure` before each start and hold the next session back while memory is
-short, or tests time out for no reason of their own.
+## Open pieces
+| Piece | Who | Needs |
+|---|---|---|
+| Five product pages with their page transitions; pictures in `design/situs/halaman/` | Opus | approved on 2026-12-30, being built |
+| New pictures of the scenes in hq and Android (`situs/*.webp`): four still show the old CatatBerkas tile in their top bar | with the product pages | |
+| First deploy | lead | the list below |
+| Speed on the owner's phone: site, Android cold start, scrolling | lead | the phone connected, the owner's yes to install |
+| `ops/heartbeat` on bbserver | lead | hq live, Telegram bot |
+| Anonymous count in CatatSaldo (milestone 6) | Sonnet | after the first deploy |
 
-## Waves
-| Wave | Session | Piece | Needs |
-|---|---|---|---|
-| 0 | Sonnet a | `00a-apps`: workspace, both Workers, health, CI, deploy, budgets | |
-| 0 | Sonnet b | `00b-packages`: contract, samples, D1 schema, tokens and fonts | |
-| 1 | Opus A | `10-ball`: tokens and fonts, `Bola` engine, scenes 0 to 2, top bar | 0 |
-| 1 | Opus B | `20-hq-shell`: dashboard shell, dock, switcher, line chart with the ball, `aktivitas`, `satu-app`, all states, on sample data from the contract | 0 |
-| 1 | Opus C | `12-entry-screens`: sign-in, code, form, sent, 404, all states, without the ball's motion | 0 |
-| 1 | Opus D | `13-static-scenes`: scenes 3 to 10 as still markup, no motion | 0 |
-| 1 | Sonnet a | `11-site-api`: snapshot, publish and revert, stories, visits, GitHub changes, SEO routes | 0 |
-| 1 | Sonnet b | `21a-auth`: sign-in with TOTP, sessions, bearer tokens, route guard, logs | 0 |
-| 1 | Sonnet c | `21b-monitor`: health checks, events, alerts, Telegram outbox, overview, backup | 0 |
-| 1 | Sonnet d | `22a-ops-catatkerja`: `/api/ops/v1` in the CatatKerja repo | 0 |
-| 1 | Sonnet e | `22b-ops-catatsaldo`: `/api/ops/v1` in the CatatSaldo repo | 0 |
-| 2 | Opus A | motion of scenes 3 to 6 | 10, 13 |
-| 2 | Opus C | motion of scenes 7 to 10; the ball in form, sent and 404 | 10, 12, 13 |
-| 2 | Opus B | alerts, history, settings, `situs`, inbox | 20 |
-| 2 | Sonnet | Android data layer: Ktor client from the OpenAPI file, Room, token, push, WorkManager | 21a |
-| 3 | Opus A, C | product pages, English, sound, reduced motion, budgets | scenes |
-| 3 | Opus B | Android: theme, navigation, all screens, widgets, notifications | Android data |
-| 3 | Sonnet | bbserver check, restore test, Android release build and Play track | 21b |
-| 4 | both | milestone 4, then 5, then 6, same split | 3 |
+## Waiting for the owner
+1. Telegram bot, GitHub token, Cloudflare analytics token. Later: Firebase project, Play app and upload key, Play service
+   account.
+2. A yes to release CatatKerja and CatatSaldo with their operations API: both hold real people's data.
+3. Listening to the six sounds, reading the privacy page.
 
-Before wave 3 the lead draws four product pages (CatatKerja, CatatBerkas, Pairdraw, Awet) and gets the owner's yes.
+## First deploy, in this order
+1. Resources: made on 2026-12-30 in the account that holds the apps, all in APAC. Their ids are in
+   `packages/db/src/database.ts` and both `cloudflare.config.ts`; `scripts/database.test.ts` checks that they agree.
+2. GitHub: secrets and variable are set. The token is `badrylabs-deploy (GitHub Actions)` in the Cloudflare account.
+3. Secrets of hq, before its first deploy, because it does not start without `BETTER_AUTH_SECRET`. That one is also in the
+   Keychain of the owner's Mac (`badrylabs-hq`): `owner:create` needs it.
+4. Pull request, all checks green, merge. The workflow migrates, deploys hq, then web.
+5. `owner:create --remote`, by the owner. Then publish the site once from hq, so the snapshot exists.
+6. Prove it live: `/health` on both, a story, an alert, sign-in, the first backup restored into an empty database, a rollback
+   and back. Write it in the completeness table.
+7. HSTS. Repository private again: Actions runs only while it is public (billing).
 
-The site goes live at the end of wave 3 part A, without waiting for Android.
+After that, with the owner's yes, the two apps:
+1. CatatKerja (`feat/ops-actions`): secret `OPS_API_SECRET`, migrations `0040` and `0041` **before** the merge to `main`,
+   because its CI deploys on `main`.
+2. CatatSaldo (`feat/ops-actions`): secret `OPS_SECRET`, migrations `0006` and `0007`, then deploy. The privacy policy
+   changes when accounts are switched on in the app (`server/README.md` there says what it must name).
+3. The same secrets in hq; both apps show in Aktivitas.
 
-## Start commands
-```sh
-P="/Volumes/Badry's SSD/Badry's file/code/Aplikasi & Tools/badrylabs"
-git -C "$P" worktree add "$P/.worktrees/<name>" -b "<branch>"
-# omp
-cd "$P/.worktrees/<name>" && omp -p --preset SUPER-2 "$(cat "$P/.briefs/<brief>.md")" > "$P/.briefs/<brief>.log" 2>&1 < /dev/null
-# Claude: --model opus or --model sonnet
-cd "$P/.worktrees/<name>" && claude -p "$(cat "$P/.briefs/<brief>.md")" --model opus --effort medium \
-  --dangerously-skip-permissions > "$P/.briefs/<brief>.log" 2>&1 < /dev/null
-```
-Checked on 2026-12-29: SUPER-2 answers with its new key. SUPER-1 does not (its plan has ended): do not use it.
+## Known limits
+- hq cannot tell "not connected" from "does not answer" apart: one error code.
+- If the secret of an app is removed between an action without an answer and its retry, hq records it as failed.
+- The plan limits in `monitor/plan.ts` assume Workers Paid.
+- A control reached with Tab can stop behind the dock on a short window.
+- CatatSaldo shows a disabled person "Server sedang bermasalah" until its app knows the answer `423`.
+- Seen once on the emulator and not again: a crash inside Compose while a story was being deleted. Watch for it in Crashlytics.
 
-## Gate between waves
-1. Every checklist item of the brief has evidence in its result file, and the lead repeated the checks.
-2. Screens: the lead looked at pictures and at a recording next to the drawing, phone and laptop.
-3. Lint, types, tests and budgets pass on the merged branch.
-4. Boxes in `docs/specs/badrylabs.md` ticked, proof written in its completeness table.
+## How pieces are built
+Headless sessions, one git worktree each (`.worktrees/<name>`), one piece per brief in `.briefs/` (not in git), a fresh session
+per brief. At most four Claude Opus and five Claude Sonnet, all at effort medium. The Mac has 16 GB: look at `memory_pressure`
+before each start, or tests time out for no reason of their own.
+
+Gate before a merge:
+1. Every item of the brief has evidence, and the lead repeated the checks on the merged tree.
+2. The lead read the diff and looked at pictures next to the drawing, phone and laptop.
+3. Lint, types, tests, browser tests and budgets pass.
+4. Boxes in the spec ticked, proof written in its completeness table.
 
 ## Done
-- [x] Design of site, dashboard, form, 404, widgets and notifications: 0 accessibility errors on all pages (2026-12-29)
-- [x] Spec, architecture, motion, design system, decisions
-- [ ] Wave 0
-- [ ] Wave 1
-- [ ] Wave 2
-- [ ] Wave 3, site live
-- [ ] Wave 3, Android in internal testing
-- [ ] Wave 4
+- [x] Design of site, dashboard, form, 404, widgets and notifications (2026-12-29)
+- [x] Foundation, contract, database, CI files
+- [x] Site: all scenes, the ball, form, 404, privacy, English, sound
+- [x] hq: sign-in, watching, alerts, backup, site editor, inbox, control, store data
+- [x] Android: all screens, control, push, widgets, crash reports, signing
+- [x] Operations APIs of CatatKerja and CatatSaldo on their branches, proven together with hq (`bun run e2e:ops`)
+- [ ] Product pages
+- [ ] Site and hq live
+- [ ] Android in internal testing
+- [ ] Anonymous count in CatatSaldo
