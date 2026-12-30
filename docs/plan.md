@@ -1,14 +1,12 @@
 # Build plan
 
 **Now (2026-12-30):** the site is live on https://badrylabs.com and the dashboard on https://hq.badrylabs.com, without the
-Android app (the owner's choice). The Android app and the operations APIs of CatatKerja and CatatSaldo are built and tested
-locally. The owner has an account and the first version is published. What each open box still needs is
+Android app (the owner's choice). The Android app is built and tested locally. The owner has an account and the first version is published. What each open box still needs is
 in `docs/specs/badrylabs.md`.
 
 ## Open pieces
 | Piece | Who | Needs |
 |---|---|---|
-| New pictures of the scenes in hq and Android (`situs/*.webp`): four still show the old CatatBerkas tile in their top bar | lead | the product pages live |
 | First deploy | lead | steps 6 and 7 of the list below |
 | Frames of the site on a real phone: 25 ms at the 95th percentile, 16.7 wanted | Opus | |
 | Speed of the Android app on the owner's phone: cold start, scrolling | lead | the phone connected, the owner's yes to install |
@@ -16,9 +14,8 @@ in `docs/specs/badrylabs.md`.
 | Anonymous count in CatatSaldo (milestone 6) | Sonnet | after the first deploy |
 
 ## Waiting for the owner
-1. Telegram bot, GitHub token. Later: Firebase project, Play app and upload key, Play service account.
-2. A yes to release CatatKerja and CatatSaldo with their operations API: both hold real people's data.
-3. Listening to the six sounds, reading the privacy page.
+1. Telegram bot. Later: Firebase project, Play app and upload key, Play service account.
+2. Listening to the six sounds, reading the privacy page.
 
 ## First deploy, in this order
 1. Resources: made on 2026-12-30 in the account that holds the apps, all in APAC. Their ids are in
@@ -36,14 +33,11 @@ in `docs/specs/badrylabs.md`.
    sign-out.
 7. HSTS. Repository private again: Actions runs only while it is public (billing).
 
-After that, with the owner's yes, the two apps:
-1. CatatKerja (`feat/ops-actions`): secret `OPS_API_SECRET`, migrations `0040` and `0041` **before** the merge to `main`,
-   because its CI deploys on `main`.
-2. CatatSaldo (`feat/ops-actions`): secret `OPS_SECRET`, migrations `0006` and `0007`, then deploy. The privacy policy
-   changes when accounts are switched on in the app (`server/README.md` there says what it must name).
-3. The same secrets in hq; both apps show in Aktivitas.
+Both apps are connected since 2026-12-30: their operations APIs are live, the same secrets are in hq and in the owner's Keychain
+(`badrylabs-hq`). The old dashboard of CatatKerja (`/platform`) goes when hq shows the details and the owner says so.
 
 ## Known limits
+- The Android app does not have the details per app and per business yet.
 - hq cannot tell "not connected" from "does not answer" apart: one error code.
 - If the secret of an app is removed between an action without an answer and its retry, hq records it as failed.
 - The plan limits in `monitor/plan.ts` assume Workers Paid.
