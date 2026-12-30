@@ -44,11 +44,16 @@ release when a package is added, and read its docs first (`bunx @tanstack/intent
 6. Budgets (gzip): first load JS 90 KB, motion 75 KB, physics 60 KB, CSS 20 KB, fonts 60 KB. CI fails above them.
 
 Measured on 2026-12-30 with a local build, 390 px, 4x slower CPU, 150 ms and 1.6 Mbit/s: LCP of `/` 1.93 to 1.96 s, CLS 0,
-slowest reaction 72 ms, no dropped frame over the whole page. Not measured yet: a real phone and production.
+slowest reaction 72 ms, no dropped frame over the whole page.
 
 Live on the same day, from Indonesia with the same slow phone: LCP of `/` 2.24 to 2.44 s, `/ngobrol` 0.84 to 0.90 s, sign-in of
 hq 0.83 to 0.95 s, CLS 0, a tap 32 ms at most. Answers after the TLS handshake, twelve each: `/` median 83 ms and at most
 266 ms, `/health` 77 and 123 ms, an hq API call without a session 133 and 188 ms.
+
+On the owner's POCO F6 (Brave 159, empty cache, its own connection), one run on 2026-12-30: LCP of `/` 1.98 s, of the product
+pages 0.47 to 0.57 s, `/ngobrol` 0.72 s; CLS 0; a tap 72 ms at most. While flicking through a page the median frame took
+16.6 ms and the 95th percentile 25 ms (16.7 on two pages), so the frame budget is not met everywhere; one frame in all was
+above 50 ms. Safari and Firefox are not measured.
 
 ## The site's code
 - `src/scenes/` draws the scenes as HTML and SVG, measured in `--u`, one unit of the drawings; `scenes/home.tsx` joins them

@@ -2,23 +2,23 @@
 
 **Now (2026-12-30):** the site is live on https://badrylabs.com and the dashboard on https://hq.badrylabs.com, without the
 Android app (the owner's choice). The Android app and the operations APIs of CatatKerja and CatatSaldo are built and tested
-locally. **Next:** the owner's account in hq and the first Terbitkan. What each open box still needs is
+locally. The owner has an account and the first version is published. What each open box still needs is
 in `docs/specs/badrylabs.md`.
 
 ## Open pieces
 | Piece | Who | Needs |
 |---|---|---|
 | New pictures of the scenes in hq and Android (`situs/*.webp`): four still show the old CatatBerkas tile in their top bar | lead | the product pages live |
-| First deploy | lead | the owner's account, step 5 of the list below |
-| Speed on the owner's phone: site, Android cold start, scrolling | lead | the phone connected, the owner's yes to install |
+| First deploy | lead | steps 6 and 7 of the list below |
+| Frames of the site on a real phone: 25 ms at the 95th percentile, 16.7 wanted | Opus | |
+| Speed of the Android app on the owner's phone: cold start, scrolling | lead | the phone connected, the owner's yes to install |
 | `ops/heartbeat` on bbserver | lead | hq live, Telegram bot |
 | Anonymous count in CatatSaldo (milestone 6) | Sonnet | after the first deploy |
 
 ## Waiting for the owner
-1. Their account in hq (`owner:create --remote`), then Terbitkan once.
-2. Telegram bot, GitHub token. Later: Firebase project, Play app and upload key, Play service account.
-3. A yes to release CatatKerja and CatatSaldo with their operations API: both hold real people's data.
-4. Listening to the six sounds, reading the privacy page.
+1. Telegram bot, GitHub token. Later: Firebase project, Play app and upload key, Play service account.
+2. A yes to release CatatKerja and CatatSaldo with their operations API: both hold real people's data.
+3. Listening to the six sounds, reading the privacy page.
 
 ## First deploy, in this order
 1. Resources: made on 2026-12-30 in the account that holds the apps, all in APAC. Their ids are in
@@ -29,9 +29,11 @@ in `docs/specs/badrylabs.md`.
 4. Pull request, all checks green, merge. The workflow migrates, deploys hq, then web. Done on 2026-12-30; hq needed `force`
    once, because the Worker that held its secrets was made through the API. The zone redirects to HTTPS, takes TLS 1.2 and up,
    and has Cloudflare's Web Analytics switched off: its script breaks our security policy, and hq counts visits itself.
-5. `owner:create --remote`, by the owner. Then publish the site once from hq, so the snapshot exists.
+5. `owner:create --remote`, then publish the site once from hq, so the snapshot exists. Done on 2026-12-30. Password,
+   authenticator address and recovery codes are in the same Keychain entry group, `badrylabs-hq`.
 6. Prove it live: `/health` on both, a story, an alert, sign-in, the first backup restored into an empty database, a rollback
-   and back. Write it in the completeness table. Done: `/health`, the rollback.
+   and back. Write it in the completeness table. Done: `/health`, the rollback, sign-in and
+   sign-out.
 7. HSTS. Repository private again: Actions runs only while it is public (billing).
 
 After that, with the owner's yes, the two apps:

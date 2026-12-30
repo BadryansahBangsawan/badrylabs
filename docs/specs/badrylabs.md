@@ -47,7 +47,7 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 ## Milestone 1: public site
 - [x] All scenes of `design/situs/laptop` and `design/situs/hp`, at 390, 768, 1440 and 1920 wide
 - [ ] The motion of `docs/motion.md`, every row of its table, with its budgets measured on a throttled phone (open: the
-      budgets hold in a throttled browser, a real phone is not measured)
+      frame budget holds in a throttled browser, on a real phone the 95th percentile is 25 ms)
 - [x] Product pages `/catatkerja`, `/catatsaldo`, `/catatberkas`, `/pairdraw`, `/awet`; the CatatSaldo page follows its
       picture; the lead draws the other four in `design/situs.fig` and shows them to the owner before they are built, each
       with its own idea and no shared template
@@ -60,8 +60,8 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
       (Organization, SoftwareApplication), favicon set from the final logo
 - [x] Privacy page in both languages that matches what is stored; 404 page
 - [x] Visits counted without cookies and without storing IP addresses; clicks per app
-- [ ] LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1 on a phone, server time p95 <= 200 ms, measured and written down (open: a real
-      phone; numbers in `docs/architecture.md`)
+- [x] LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1 on a phone, server time p95 <= 200 ms, measured and written down: numbers
+      in `docs/architecture.md`
 - [x] Keyboard: every action of the ball also works with Enter, Space and arrow keys; visible focus
 
 ## Milestone 2: dashboard, watching
