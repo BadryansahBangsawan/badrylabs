@@ -66,6 +66,22 @@ hq 0.83 to 0.95 s, CLS 0, a tap 32 ms at most. Answers after the TLS handshake, 
 Kept in the browser: cookie `kontak` (10 minutes, only for the sent page), in the tab the draft of the form and whether the
 opening has played, and `suara` in `localStorage` while the sound is on.
 
+### Product pages
+Each page has its own files and its own route.
+
+| What | Where |
+|---|---|
+| Markup and words | `src/pages/<slug>/index.tsx`; shared parts in `pages/kerangka.tsx`, data in `pages/data.ts` |
+| Style, only loaded there | `src/styles/pages/<slug>.css`, after `bersama.css` |
+| The ball | `src/client/pages/<slug>/gerak.ts`, one entry per `data-adegan`; the same engine as at home |
+| Controls without motion | `src/client/pages/<slug>/tenang.ts` |
+| What grows into what | `src/styles/jembatan/<slug>.css`, and `data-jembatan` on the element it grows into |
+| Tests | `e2e/<slug>.spec.ts`; `e2e/pages.spec.ts` runs head, widths, axe, no script, reduced motion and Back for all |
+
+Names of `data-adegan` are unique on the whole site. A product that is hidden in hq has no page and no link. The size budgets
+hold for every page alone. Measured on 2026-12-30 on a local build, headless Chromium at 390 with 4x CPU, 150 ms and
+1.6 Mbit/s: LCP 1.16 to 1.58 s, CLS 0.
+
 ## Data (D1)
 | Table | Holds |
 |---|---|

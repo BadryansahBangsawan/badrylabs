@@ -172,7 +172,9 @@ for (const viewport of [PHONE, LAPTOP]) {
         watch()
       })
       await fling(page, { x: phone ? -180 : -900, y: phone ? -120 : -600 })
-      await expect.poll(async () => Number((await eye.getAttribute('data-kiri')) ?? 99)).toBeLessThan(rest / 2)
+      await expect
+        .poll(async () => Number((await eye.getAttribute('data-kiri')) ?? 99))
+        .toBeLessThan(rest / 2)
       await comesToRest(page, id('akhir'))
       await expect.poll(look).toBeGreaterThan(2)
     })
