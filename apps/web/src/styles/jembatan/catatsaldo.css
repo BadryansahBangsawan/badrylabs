@@ -1,0 +1,8 @@
+/* Between the home page and /catatsaldo: the jar becomes `data-jembatan` of the page, the ball its ball. */
+html.ke-catatsaldo :is(.saldo .toples, .halaman [data-jembatan]) {
+  view-transition-name: benda;
+}
+
+html.ke-catatsaldo:not(.hidup) .saldo [data-stasiun] {
+  view-transition-name: bola;
+}

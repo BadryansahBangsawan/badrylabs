@@ -1,0 +1,8 @@
+/* Between the home page and /catatberkas: the paper becomes `data-jembatan` of the page, the ball its ball. */
+html.ke-catatberkas :is(.berkas [data-kertas], .halaman [data-jembatan]) {
+  view-transition-name: benda;
+}
+
+html.ke-catatberkas:not(.hidup) .berkas [data-stasiun] {
+  view-transition-name: bola;
+}

@@ -1,6 +1,9 @@
+import { AppSlug } from '@badrylabs/contract'
+
 /**
  * Runs before the first paint: allows motion, sets the opening pose once per visit, and carries the
- * ball into and out of the `ngobrol` page. A page change can only be dressed from here, because the
+ * ball into and out of the `ngobrol` page. Between the home page and the page of a product it names
+ * the pair, `ke-<slug>`, and `styles/jembatan/<slug>.css` says what grows into what. A page change can only be dressed from here, because the
  * browser asks before any module runs. The classes are described in `styles/app.css`. It is the one
  * inline script of the site, so the content security policy names its hash, see `server/security.ts`.
  */
@@ -10,20 +13,37 @@ export const beforePaint = `(() => {
   const page = root.classList
   page.add('gerak', 'siaga')
   const talk = /^\\/(en\\/)?ngobrol\\/?$/
+  const product = (path) => /^\\/(?:en\\/)?(${AppSlug.options.join('|')})\\/?$/.exec(path)?.[1]
+  const home = (path) => /^\\/(en\\/?)?$/.test(path)
+  const unbridge = () => page.remove(...[...page].filter((name) => /^(jembatan$|ke-)/.test(name)))
+  const bridge = (here, there, change) => {
+    const slug = product(here) ?? product(there)
+    if (!slug || talk.test(here) || talk.test(there)) return
+    page.add('jembatan')
+    if (home(here) || home(there)) page.add('ke-' + slug)
+    change.finished.finally(unbridge)
+  }
   const place = (query) => {
     const box = document.querySelector(query)?.getBoundingClientRect()
     return box?.width ? [box.x + box.width / 2, box.y + box.height / 2, box.width / 2] : null
   }
-  addEventListener('pageswap', () => {
+  addEventListener('pageswap', ({ viewTransition, activation }) => {
     try {
+      const next = activation?.entry?.url
+      if (viewTransition && next) bridge(location.pathname, new URL(next).pathname, viewTransition)
       sessionStorage.setItem('dari', location.pathname)
       if (talk.test(location.pathname)) return
       sessionStorage.setItem('bola', JSON.stringify(place('#bola') ?? place('.bar-ngobrol')))
     } catch {}
   })
   addEventListener('pagereveal', ({ viewTransition }) => {
+    unbridge()
     if (!viewTransition) return
     try {
+      const before = sessionStorage.getItem('dari') ?? ''
+      bridge(location.pathname, before, viewTransition)
+      // Coming back, the scene stands as it was left, also before the engine has loaded.
+      if (product(before)) page.remove('siaga', 'buka')
       const [came, here] = [sessionStorage.getItem('dari'), location.pathname].map((at) => talk.test(at))
       if (came === here) return
       const left = JSON.parse(sessionStorage.getItem('bola'))
@@ -39,7 +59,7 @@ export const beforePaint = `(() => {
     } catch {}
   })
   try {
-    if (!/^\\/(en\\/?)?$/.test(location.pathname) || location.hash || sessionStorage.getItem('buka')) return
+    if (!home(location.pathname) || location.hash || sessionStorage.getItem('buka')) return
     sessionStorage.setItem('buka', '1')
     page.add('buka')
   } catch {}

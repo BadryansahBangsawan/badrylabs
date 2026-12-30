@@ -49,7 +49,7 @@ export function Kerja({ app, lang }: PropProduk) {
           <span className="centang-panjang" data-lengan="panjang" />
         </div>
         <div className="kerja-teks">
-          <Merek nama="CatatKerja">
+          <Merek nama="CatatKerja" slug="catatkerja" lang={lang}>
             <ProductLogo slug="catatkerja" />
           </Merek>
           <h2 style={gaya({ '--muat': muat(app.title[lang]) })}>{app.title[lang]}</h2>

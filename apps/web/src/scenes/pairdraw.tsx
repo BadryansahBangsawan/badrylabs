@@ -61,7 +61,7 @@ export function Pairdraw({ app, lang }: PropProduk) {
         </svg>
       </div>
       <div className="teks">
-        <Merek nama="Pairdraw">
+        <Merek nama="Pairdraw" slug="pairdraw" lang={lang}>
           <ProductLogo slug="pairdraw" polos />
         </Merek>
         <div className="bingkai" data-bingkai>

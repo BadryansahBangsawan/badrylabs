@@ -1,5 +1,6 @@
-import type { Locale, SiteApp } from '@badrylabs/contract'
+import type { AppSlug, Locale, SiteApp } from '@badrylabs/contract'
 import type { CSSProperties, ReactNode } from 'react'
+import { localePath } from '../seo/pages'
 import { garis, isi } from './ikon'
 
 export type Bahasa = Locale
@@ -69,11 +70,36 @@ export function Adegan({
   )
 }
 
-export function Merek({ nama, children }: { nama: string; children: ReactNode }) {
+const halaman = { id: 'lihat halamannya', en: 'see its page' }
+
+/** Logo and name of a product: the way to its page. */
+export function Merek({
+  nama,
+  slug,
+  lang,
+  children,
+}: {
+  nama: string
+  slug: AppSlug
+  lang: Bahasa
+  children: ReactNode
+}) {
   return (
     <p className="merek" data-merek>
-      {children}
-      {nama}
+      <a href={localePath(`/${slug}`, lang)} aria-label={`${nama}, ${halaman[lang]}`}>
+        {children}
+        {nama}
+        <svg className="ikon" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M5 12L19 12M12 5L19 12L12 19"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </a>
     </p>
   )
 }

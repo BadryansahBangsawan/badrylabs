@@ -13,6 +13,11 @@
 @import "./garis.css" layer(components);
 @import "./sakelar.css" layer(components);
 @import "./tutup.css" layer(components);
+@import "./jembatan/catatkerja.css" layer(components);
+@import "./jembatan/catatsaldo.css" layer(components);
+@import "./jembatan/catatberkas.css" layer(components);
+@import "./jembatan/pairdraw.css" layer(components);
+@import "./jembatan/awet.css" layer(components);
 
 /*
  * Classes the scripts put on <html>:
@@ -22,6 +27,7 @@
  *   hidup   the engine runs: the ball is one element, stations are empty
  *   tumbuh  the ball grows until it is the ngobrol page
  *   susut   that page shrinks back to the ball
+ *   jembatan, ke-<slug>  the page changes to or from the page of a product
  * Without any of them (no script, reduced motion) each scene shows its result and its own ball.
  */
 
@@ -66,6 +72,38 @@ html.susut::view-transition-old(root) {
   to {
     clip-path: circle(var(--ganti-jauh) at var(--ganti-x) var(--ganti-y));
   }
+}
+
+/*
+ * To and from the page of a product: its object (`benda`) and the ball travel, the rest fades. The
+ * names are given only while the page changes, in `jembatan/<slug>.css`.
+ */
+html.jembatan.hidup #bola,
+html.jembatan:not(.hidup) #layar-pertama [data-stasiun] {
+  view-transition-name: bola;
+}
+
+html.jembatan::view-transition-group(*) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.15, 1);
+}
+
+html.jembatan:is(::view-transition-old(*), ::view-transition-new(*)) {
+  animation-duration: 520ms;
+}
+
+/* One ball: the new one stands in for the old one at once. */
+html.jembatan::view-transition-group(bola) {
+  z-index: 1;
+}
+
+html.jembatan::view-transition-old(bola) {
+  display: none;
+}
+
+html.jembatan::view-transition-new(bola) {
+  height: 100%;
+  animation: none;
 }
 
 /* Without motion a new result only fades in. */

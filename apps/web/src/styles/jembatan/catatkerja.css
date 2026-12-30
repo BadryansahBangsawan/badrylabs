@@ -1,0 +1,8 @@
+/* Between the home page and /catatkerja: the check becomes `data-jembatan` of the page, the ball its ball. */
+html.ke-catatkerja :is(.kerja [data-centang], .halaman [data-jembatan]) {
+  view-transition-name: benda;
+}
+
+html.ke-catatkerja:not(.hidup) .kerja [data-stasiun] {
+  view-transition-name: bola;
+}

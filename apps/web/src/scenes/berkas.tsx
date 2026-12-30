@@ -38,7 +38,7 @@ export function Berkas({ app, lang }: PropProduk) {
         </div>
       </div>
       <div className="teks">
-        <Merek nama="CatatBerkas">
+        <Merek nama="CatatBerkas" slug="catatberkas" lang={lang}>
           <Logo />
         </Merek>
         <Judul app={app} lang={lang} nama="CatatBerkas" bawaan={t.judul} />
