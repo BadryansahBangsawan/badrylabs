@@ -288,3 +288,29 @@ checkViews('panjang', [
   ['history', `${PANEL}&tab=riwayat`],
   ['filter', `${LIST}&saring=setup`],
 ])
+
+for (const [width, days, path] of [
+  [390, 'pertama', '/?app=catatsaldo'],
+  [768, 'pertama', '/?app=catatsaldo'],
+  [768, 'panjang', KERJA],
+] as const) {
+  test(`keeps the words under the line free, ${width} ${days}`, async ({ page }) => {
+    await serveApi(page, days)
+    await openAt(page, width, path)
+    const line = page.getByRole('region', { name: 'Orang aktif per hari' })
+    const today = await line.getByText(/^Hari ini, /).boundingBox()
+    const others = [line.getByRole('slider'), ...(await line.getByText(/^\d+ Des$/).all())]
+    let seen = 0
+    for (const other of others) {
+      const box = await other.boundingBox()
+      if (!box || !today || box.width <= 1) continue
+      seen++
+      const apart =
+        box.x + box.width <= today.x ||
+        box.y + box.height <= today.y ||
+        box.x >= today.x + today.width
+      expect(apart, await other.innerText()).toBe(true)
+    }
+    expect(seen).toBeGreaterThan(1)
+  })
+}

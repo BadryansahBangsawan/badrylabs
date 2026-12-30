@@ -124,8 +124,8 @@ export function Timeline({
       >
         <div
           ref={field}
-          // Without a single person the line would lie under the edge: five pixels keep it whole.
-          className={`absolute top-[76px] right-10 left-0 md:top-14 md:right-16 ${empty ? 'bottom-[5px]' : 'bottom-0'}`}
+          // Without a single person the ball would lie on the words below: ten pixels keep it off.
+          className={`absolute top-[76px] right-10 left-0 md:top-14 md:right-16 ${empty ? 'bottom-[10px]' : 'bottom-0'}`}
         >
           <Line line={line} events={events} color={color} quiet={quiet} empty={empty} />
           <div
@@ -152,7 +152,7 @@ export function Timeline({
         aria-hidden="true"
         className="relative mt-2 h-5 whitespace-nowrap text-[13px] leading-5 md:mt-3"
       >
-        <Dates line={line} hidden={reading} />
+        <Dates line={line} hidden={reading} crowded={text.length > 18} />
         <div className="absolute inset-y-0 right-5 left-5 md:right-[42px]">
           <span
             className="absolute max-w-full truncate font-semibold"
@@ -167,7 +167,16 @@ export function Timeline({
   )
 }
 
-const Dates = memo(function Dates({ line, hidden }: { line: DayValue[]; hidden: boolean }) {
+const Dates = memo(function Dates({
+  line,
+  hidden,
+  crowded,
+}: {
+  line: DayValue[]
+  hidden: boolean
+  /** The words for today are long: on a tablet the last date makes room. */
+  crowded: boolean
+}) {
   const last = line.length - 1
   const first = line[0]
   if (!first || last === 0) return null
@@ -176,7 +185,11 @@ const Dates = memo(function Dates({ line, hidden }: { line: DayValue[]; hidden: 
       <span className="absolute left-5 md:hidden">{formatDay(first.date)}</span>
       <div className="absolute inset-y-0 right-16 left-0 hidden md:block">
         {ticksOf(line).map(({ day, label }) => (
-          <span key={day} className="absolute -translate-x-1/2" style={{ left: share(day / last) }}>
+          <span
+            key={day}
+            className={`absolute -translate-x-1/2 ${crowded && day / last > 0.75 ? 'hidden lg:inline' : ''}`}
+            style={{ left: share(day / last) }}
+          >
             {label}
           </span>
         ))}
