@@ -162,8 +162,8 @@ export function ketik(mesin: () => Mesin): Adegan {
       pita = { atas: box.y - r, bawah: box.y + box.h + r, kiri: box.x + r * 1.5 }
       if (huruf || !terakhir) ukurHuruf(baru)
       const { istirahat: rest, tinggi } = baru
-      const mulai = lihat(baru, box.y + box.h, 0.24)
-      const ujung = mulai + (0.2 * innerHeight) / tinggi
+      const mulai = lihat(baru, box.y + box.h, 0.16)
+      const ujung = mulai + (0.16 * innerHeight) / tinggi
       const di = Math.max(ujung + 0.025, lihat(baru, rest.y + rest.r, 0.04))
       return [
         {

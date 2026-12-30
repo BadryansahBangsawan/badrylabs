@@ -11,12 +11,12 @@ const told = (page: Page, name: string) => scene(page, name).locator('[data-kaba
 const carries = (page: Page, icon: string) =>
   expect(page.locator('#bola')).toHaveAttribute('data-isi', icon)
 
-/** Scrolls like a wheel until the ball of a scene can lie in its place, and waits for it. */
+/** Scrolls like a wheel until a scene stands in the middle, and waits for the ball. */
 async function reach(page: Page, name: string) {
   await scene(page, name).evaluate(async (section) => {
     const { offsetTop, offsetHeight } = section as HTMLElement
     const last = document.documentElement.scrollHeight - innerHeight
-    const goal = Math.min(offsetTop + Math.max(offsetHeight - innerHeight, 30), last)
+    const goal = Math.min(offsetTop + (offsetHeight - innerHeight) / 2, last)
     while (Math.abs(goal - scrollY) > 1) {
       const left = goal - scrollY
       window.scrollTo(0, scrollY + Math.sign(left) * Math.min(60, Math.abs(left)))
@@ -80,7 +80,7 @@ for (const [viewport, hasTouch] of [
       await field.fill('parkir')
       await expect(amount).toHaveCount(0)
       await expect(send).toHaveAttribute('aria-disabled', 'true')
-      await send.click()
+      await send.click({ force: true })
       await expect(told(page, 'ketik')).toHaveText('Tulis nominalnya dulu')
       await expect(scene(page, 'ketik').locator('[data-jumlah]')).toHaveText('Rp\u00a045.000')
 
