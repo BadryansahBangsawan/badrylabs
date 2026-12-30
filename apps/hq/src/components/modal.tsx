@@ -12,6 +12,9 @@ const SHAPES = {
   /** At the right on a laptop, the whole screen on a phone. */
   panel:
     'h-dvh max-h-dvh w-full bg-page starting:translate-x-8 md:mt-6 md:mr-6 md:ml-auto md:h-fit md:max-h-[calc(100dvh-48px)] md:w-[480px] md:rounded-panel-large md:bg-popover',
+  /** The same with room for numbers side by side. */
+  widePanel:
+    'h-dvh max-h-dvh w-full bg-page starting:translate-x-8 md:mt-6 md:mr-6 md:ml-auto md:h-fit md:max-h-[calc(100dvh-48px)] md:w-[560px] md:rounded-panel-large md:bg-popover',
   /** In the middle on a laptop, from the bottom on a phone. */
   dialog:
     'mt-auto max-h-[calc(100dvh-48px)] w-full rounded-t-panel-large bg-popover starting:translate-y-8 md:m-auto md:w-[480px] md:rounded-panel-large',

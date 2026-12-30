@@ -7,13 +7,17 @@ import {
   Store,
   TrendingDown,
   TrendingUp,
+  Users,
   WifiOff,
   ZapOff,
 } from 'lucide-react'
 import { CHECK_INTERVAL_MS } from '../data/overview'
+import { isRepoApp } from '../lib/apps'
 import { useServerNow } from '../lib/clock'
+import { hasAccounts } from '../lib/control-search'
 import { formatCount, formatDecimal, formatDuration } from '../lib/format'
 import { downSince } from '../lib/timeline'
+import { GithubIcon } from './github-icon'
 import { Hero, Words } from './hero'
 import { LocalTime } from './local-time'
 
@@ -175,10 +179,15 @@ const STATES = {
 }
 
 /** State, version and the way to the businesses of the app; only on `satu-app`. */
-function AppSide({ overview }: { overview: Overview }) {
+export function AppSide({ overview, repo }: { overview: Overview; repo?: string }) {
   const row = overview.apps.find((app) => app.slug === overview.app)
   if (!row) return null
-  const { text, Icon, color } = STATES[row.status]
+  const { text: state, Icon, color } = STATES[row.status]
+  // An app without a server does not run anywhere.
+  const text = isRepoApp(row.slug) && row.status === 'up' ? 'Rilis' : state
+  const button =
+    'press flex h-12 items-center gap-[9px] rounded-full bg-ink px-[22px] font-semibold text-body text-page'
+  const accounts = overview.headline.accountsTotal
   const businesses = overview.detail?.organizationsTotal ?? null
   return (
     <>
@@ -190,11 +199,23 @@ function AppSide({ overview }: { overview: Overview }) {
         <Link
           to="/pengguna"
           search={(prev) => ({ ...prev, lihat: 'usaha' as const })}
-          className="press flex h-12 items-center gap-[9px] rounded-full bg-ink px-[22px] font-semibold text-body text-page"
+          className={button}
         >
           <Store aria-hidden="true" className="size-[18px]" />
           {formatCount(businesses)} usaha
         </Link>
+      )}
+      {businesses === null && hasAccounts(row.slug) && accounts !== null && (
+        <Link to="/pengguna" search={(prev) => prev} className={button}>
+          <Users aria-hidden="true" className="size-[18px]" />
+          {formatCount(accounts)} pengguna
+        </Link>
+      )}
+      {repo && (
+        <a href={repo} target="_blank" rel="noreferrer" className={button}>
+          <GithubIcon className="size-[18px]" />
+          GitHub
+        </a>
       )}
     </>
   )

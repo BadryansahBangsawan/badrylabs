@@ -2,7 +2,7 @@ import type { AppSlug } from '@badrylabs/contract'
 import { Link } from '@tanstack/react-router'
 import { CircleCheck, CloudOff, History, Megaphone, RefreshCw, SearchX, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { APPS } from '../lib/apps'
+import { APPS, isRepoApp } from '../lib/apps'
 import { AppLogo } from './app-logo'
 
 export const statePill =
@@ -79,7 +79,7 @@ export function NotReleased({ app }: { app: AppSlug }) {
     <Message
       icon={<AppLogo app={app} className="size-[72px] rounded-field-large" />}
       title={`${APPS[app].name} belum rilis`}
-      text="Angkanya muncul di sini begitu servernya jalan."
+      text={`Angkanya muncul di sini begitu ${isRepoApp(app) ? 'versi pertamanya rilis' : 'servernya jalan'}.`}
     />
   )
 }
@@ -228,15 +228,22 @@ const Bone = ({ className }: { className: string }) => (
   <span className={`block bg-soft ${className}`} />
 )
 
+/** The big number and the line. */
+export const BoneLine = () => (
+  <>
+    <div className="wide px-5 pt-6 md:px-0 md:pt-8">
+      <Bone className="h-[84px] w-[150px] rounded-panel md:h-[104px] md:w-[190px]" />
+      <Bone className="mt-3 h-[18px] w-[180px] rounded-full" />
+    </div>
+    <span className="mt-[66px] block h-[142px] bg-chart-area md:mt-[70px] md:h-[212px]" />
+  </>
+)
+
 /** The shape of what is coming, at the same places. */
 export function Loading() {
   return (
     <div role="status" aria-label="Memuat">
-      <div className="wide px-5 pt-6 md:px-0 md:pt-8">
-        <Bone className="h-[84px] w-[150px] rounded-panel md:h-[104px] md:w-[190px]" />
-        <Bone className="mt-3 h-[18px] w-[180px] rounded-full" />
-      </div>
-      <span className="mt-[66px] block h-[142px] bg-chart-area md:mt-[70px] md:h-[212px]" />
+      <BoneLine />
       <div className="wide px-5 pt-[46px] md:px-0">
         <BoneRows />
       </div>

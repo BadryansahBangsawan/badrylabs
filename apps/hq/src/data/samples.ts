@@ -30,6 +30,7 @@ export const SAMPLE_NAMES = [
   'lambat',
   'tenang',
   'tanpa-play',
+  'diam',
 ] as const
 
 const { normal, app: single, long, error } = samples.getOverview
@@ -108,7 +109,7 @@ export function sampleOverview(
     date: wibDay(now - daysAgo * DAY_MS - minutes * MINUTE_MS),
     label,
   })
-  const allEvents = first
+  const allEvents: Overview['events'] = first
     ? []
     : [
         event('down', 20, 'Server mati 6 menit'),
@@ -117,6 +118,9 @@ export function sampleOverview(
         event('build_failed', 0, 'Build gagal', 40),
         ...(down ? [event('down', 0, 'Server mati', 4)] : []),
       ]
+  if (!first && app === 'pairdraw') {
+    allEvents.push({ ...event('release', 13, 'Rilis 0.22.5'), id: 'evt_pairdraw', app: 'pairdraw' })
+  }
   const events = allEvents.filter((e) => !app || e.app === app)
 
   const row = apps.find((candidate) => candidate.slug === app)
@@ -166,7 +170,13 @@ function detailOf(
       serverErrorRate: null,
       inPlay: app === 'catatkerja' || app === 'catatsaldo',
       installs: null,
-      builds: [],
+      builds:
+        app === 'pairdraw' && !first
+          ? [
+              { name: 'Rilis Mac', ok: true, at: at(0, 120), url: 'https://github.com/' },
+              { name: 'Uji aplikasi', ok: true, at: at(1), url: 'https://github.com/' },
+            ]
+          : [],
       topCrashes: [],
       quotas: [],
       reviews: null,

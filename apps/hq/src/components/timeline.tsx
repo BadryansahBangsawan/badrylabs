@@ -4,6 +4,7 @@ import { type CSSProperties, memo, useMemo, useRef, useState } from 'react'
 import { formatCount, formatDay } from '../lib/format'
 import {
   curve,
+  dayAfterKey,
   type LineEvent,
   nearestDay,
   type Pin,
@@ -44,10 +45,16 @@ export function Timeline({
   color = 'var(--ink)',
   quiet,
   label = 'Orang aktif per hari',
+  unit = 'orang',
+  now,
 }: Data & {
   color?: string
   /** What the line counts, for screen readers. */
   label?: string
+  /** What stands after a number. */
+  unit?: string
+  /** The day it is, for a line that can end before it. */
+  now?: string
   /** Old data: the line steps back. */
   quiet: boolean
 }) {
@@ -67,7 +74,8 @@ export function Timeline({
   const empty = line.every((candidate) => candidate.value === 0)
   const reading = day !== today
   const happened = events.filter((event) => event.date === value.date).map((event) => event.label)
-  const text = `${reading ? formatDay(value.date) : 'Hari ini'}, ${formatCount(value.value)} orang`
+  const isToday = !reading && (now === undefined || value.date === now)
+  const text = `${isToday ? 'Hari ini' : formatDay(value.date)}, ${formatCount(value.value)} ${unit}`
   const labelAt = share(reading ? point.x : 1)
 
   function follow(event: React.PointerEvent) {
@@ -82,20 +90,10 @@ export function Timeline({
   }
 
   function press(event: React.KeyboardEvent) {
-    const next = {
-      ArrowLeft: day - 1,
-      ArrowDown: day - 1,
-      ArrowRight: day + 1,
-      ArrowUp: day + 1,
-      PageDown: day - 7,
-      PageUp: day + 7,
-      Home: 0,
-      End: today,
-      Escape: today,
-    }[event.key]
+    const next = dayAfterKey(event.key, day, today)
     if (next === undefined) return
     event.preventDefault()
-    setRead(Math.min(today, Math.max(0, next)))
+    setRead(next)
   }
 
   return (
@@ -126,8 +124,8 @@ export function Timeline({
       >
         <div
           ref={field}
-          // Without a single person the line would lie under the edge: five pixels keep it whole.
-          className={`absolute top-[76px] right-10 left-0 md:top-14 md:right-16 ${empty ? 'bottom-[5px]' : 'bottom-0'}`}
+          // Without a single person the ball would lie on the words below: ten pixels keep it off.
+          className={`absolute top-[76px] right-10 left-0 md:top-14 md:right-16 ${empty ? 'bottom-[10px]' : 'bottom-0'}`}
         >
           <Line line={line} events={events} color={color} quiet={quiet} empty={empty} />
           <div
@@ -154,7 +152,7 @@ export function Timeline({
         aria-hidden="true"
         className="relative mt-2 h-5 whitespace-nowrap text-[13px] leading-5 md:mt-3"
       >
-        <Dates line={line} hidden={reading} />
+        <Dates line={line} hidden={reading} crowded={text.length > 18} />
         <div className="absolute inset-y-0 right-5 left-5 md:right-[42px]">
           <span
             className="absolute max-w-full truncate font-semibold"
@@ -164,12 +162,21 @@ export function Timeline({
           </span>
         </div>
       </div>
-      <Table line={line} events={events} label={label} />
+      <Table line={line} events={events} label={label} unit={unit} />
     </section>
   )
 }
 
-const Dates = memo(function Dates({ line, hidden }: { line: DayValue[]; hidden: boolean }) {
+const Dates = memo(function Dates({
+  line,
+  hidden,
+  crowded,
+}: {
+  line: DayValue[]
+  hidden: boolean
+  /** The words for today are long: on a tablet the last date makes room. */
+  crowded: boolean
+}) {
   const last = line.length - 1
   const first = line[0]
   if (!first || last === 0) return null
@@ -178,7 +185,11 @@ const Dates = memo(function Dates({ line, hidden }: { line: DayValue[]; hidden: 
       <span className="absolute left-5 md:hidden">{formatDay(first.date)}</span>
       <div className="absolute inset-y-0 right-16 left-0 hidden md:block">
         {ticksOf(line).map(({ day, label }) => (
-          <span key={day} className="absolute -translate-x-1/2" style={{ left: share(day / last) }}>
+          <span
+            key={day}
+            className={`absolute -translate-x-1/2 ${crowded && day / last > 0.75 ? 'hidden lg:inline' : ''}`}
+            style={{ left: share(day / last) }}
+          >
             {label}
           </span>
         ))}
@@ -300,7 +311,12 @@ function PinFace({ event }: { event: LineEvent }) {
 }
 
 /** The same numbers as text, for screen readers. */
-const Table = memo(function Table({ line, events, label }: Data & { label: string }) {
+const Table = memo(function Table({
+  line,
+  events,
+  label,
+  unit,
+}: Data & { label: string; unit: string }) {
   return (
     <div className="sr-only">
       <table>
@@ -308,7 +324,9 @@ const Table = memo(function Table({ line, events, label }: Data & { label: strin
         <thead>
           <tr>
             <th scope="col">Hari</th>
-            <th scope="col">Orang</th>
+            <th scope="col" className="capitalize">
+              {unit}
+            </th>
             <th scope="col">Kejadian</th>
           </tr>
         </thead>

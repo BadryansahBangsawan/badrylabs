@@ -22,14 +22,27 @@ export function RowIcon({ Icon, look = 'plain' }: { Icon: LucideIcon; look?: Row
 }
 
 /** The two lines of a row. A long title is cut and stays readable in its tooltip. */
-export function RowText({ title, note }: { title: string; note?: ReactNode }) {
+export function RowText({
+  title,
+  note,
+  large = false,
+}: {
+  title: string
+  note?: ReactNode
+  large?: boolean
+}) {
   return (
     <span className="min-w-0 flex-1 text-left">
-      <span className="block truncate font-semibold text-body leading-[19px]" title={title}>
+      <span
+        className={`block truncate font-semibold ${large ? 'text-base leading-[21px]' : 'text-body leading-[19px]'}`}
+        title={title}
+      >
         {title}
       </span>
       {note && (
-        <span className="block truncate pt-[3px] text-[13px] text-ink-second leading-[17px]">
+        <span
+          className={`block truncate pt-[3px] text-ink-second leading-[17px] ${large ? 'text-sm' : 'text-[13px]'}`}
+        >
           {note}
         </span>
       )}

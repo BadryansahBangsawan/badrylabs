@@ -6,6 +6,8 @@ import type {
   OpsActionResult,
   OpsAppSlug,
   OpsAudience,
+  OpsEventsPage,
+  OpsOrganizationDetail,
   OpsOrganizationsPage,
 } from '@badrylabs/contract'
 import {
@@ -65,6 +67,30 @@ export const oneRowQuery = (app: OpsAppSlug, kind: Kind, id: string, name?: stri
     staleTime: STALE_MS,
   })
 
+/** Everything about one business: a second read, so the panel shows what the list has first. */
+export const businessQuery = (app: OpsAppSlug, id: string) =>
+  queryOptions({
+    queryKey: ['control', app, 'business', id],
+    queryFn: ({ signal }) =>
+      get<OpsOrganizationDetail>(
+        `/api/v1/apps/${app}/organizations/${encodeURIComponent(id)}`,
+        signal,
+      ),
+    staleTime: STALE_MS,
+  })
+
+export const eventsQuery = (app: OpsAppSlug, id: string, page: number) =>
+  queryOptions({
+    queryKey: ['control', app, 'events', id, page],
+    queryFn: ({ signal }) =>
+      get<OpsEventsPage>(
+        `/api/v1/apps/${app}/organizations/${encodeURIComponent(id)}/events?page=${page}&pageSize=${ROWS_PER_PAGE}`,
+        signal,
+      ),
+    staleTime: STALE_MS,
+    placeholderData: keepPreviousData,
+  })
+
 /** The only app with an inbox for now. */
 export const ANNOUNCES = 'catatkerja' satisfies OpsAppSlug
 
@@ -102,8 +128,13 @@ export const announcementsQuery = infiniteQueryOptions({
 async function showOutcome(client: QueryClient, app: OpsAppSlug, action: OpsAction) {
   // An older answer still on its way must not cover this one.
   await client.cancelQueries({ queryKey: ['control', app] })
+  client.setQueriesData<OpsOrganizationDetail>(
+    { queryKey: ['control', app, 'business'] },
+    // A deleted one is gone with its panel.
+    (business) => business && ((rowAfter(business, action) as OpsOrganizationDetail) ?? business),
+  )
   client.setQueriesData<RowsPage>({ queryKey: ['control', app] }, (page) => {
-    if (!page?.items) return page
+    if (!page?.counts) return page
     const items = page.items.map((row) => rowAfter(row, action)).filter((row) => row !== null)
     return { ...page, items, total: page.total - (page.items.length - items.length) }
   })
@@ -129,7 +160,7 @@ export function useAction(app: OpsAppSlug) {
       }),
     onSuccess: (_done, { action }) => showOutcome(client, app, action),
     onSettled: () => {
-      for (const queryKey of [['control', app], ['history'], ['overview']]) {
+      for (const queryKey of [['control', app], ['history'], ['overview'], ['details']]) {
         client.invalidateQueries({ queryKey })
       }
     },
