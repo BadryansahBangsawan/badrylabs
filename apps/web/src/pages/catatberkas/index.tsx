@@ -130,7 +130,7 @@ export function HalamanCatatberkas({ app, apps, lang }: PropHalaman) {
               <Garis dari="f4" penuh={370} />
               <Bingkai />
             </div>
-            <div className="cb-kertas cb-a4" data-kertas="a4" data-jembatan="">
+            <div className="cb-kertas cb-a4" data-kertas="a4" data-jembatan="" data-minggir="">
               <p>Surat keterangan</p>
               <Garis dari="a4" penuh={356} />
               <Bingkai />
@@ -203,7 +203,7 @@ export function HalamanCatatberkas({ app, apps, lang }: PropHalaman) {
           <h2>
             <Baris kata={t.ukuran} />
           </h2>
-          <div className="cb-asli">
+          <div className="cb-asli" data-minggir="">
             <p>{lang === 'id' ? '2,4 MB' : '2.4 MB'}</p>
           </div>
           <div className="cb-kecil" data-berkas="">
