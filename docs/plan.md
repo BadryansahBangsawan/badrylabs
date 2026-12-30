@@ -1,25 +1,25 @@
 # Build plan
 
-**Now (2026-12-30):** site, dashboard, Android app and the operations APIs of CatatKerja and CatatSaldo are built and tested
-locally on `m1/integration`. The database, KV, bucket, queue and Turnstile widget exist and are empty; nothing is deployed.
-**Next:** the first deploy of site and hq,
-without the Android app (the owner's choice), then the product pages. What each open box still needs is in `docs/specs/badrylabs.md`.
+**Now (2026-12-30):** the site is live on https://badrylabs.com and the dashboard on https://hq.badrylabs.com, without the
+Android app (the owner's choice). The Android app and the operations APIs of CatatKerja and CatatSaldo are built and tested
+locally. **Next:** the owner's account in hq and the first Terbitkan, then the product pages. What each open box still needs is
+in `docs/specs/badrylabs.md`.
 
 ## Open pieces
 | Piece | Who | Needs |
 |---|---|---|
 | Five product pages with their page transitions; pictures in `design/situs/halaman/` | Opus | approved on 2026-12-30, being built |
 | New pictures of the scenes in hq and Android (`situs/*.webp`): four still show the old CatatBerkas tile in their top bar | with the product pages | |
-| First deploy | lead | the list below |
+| First deploy | lead | done up to step 4 of the list below |
 | Speed on the owner's phone: site, Android cold start, scrolling | lead | the phone connected, the owner's yes to install |
 | `ops/heartbeat` on bbserver | lead | hq live, Telegram bot |
 | Anonymous count in CatatSaldo (milestone 6) | Sonnet | after the first deploy |
 
 ## Waiting for the owner
-1. Telegram bot, GitHub token, Cloudflare analytics token. Later: Firebase project, Play app and upload key, Play service
-   account.
-2. A yes to release CatatKerja and CatatSaldo with their operations API: both hold real people's data.
-3. Listening to the six sounds, reading the privacy page.
+1. Their account in hq (`owner:create --remote`), then Terbitkan once.
+2. Telegram bot, GitHub token. Later: Firebase project, Play app and upload key, Play service account.
+3. A yes to release CatatKerja and CatatSaldo with their operations API: both hold real people's data.
+4. Listening to the six sounds, reading the privacy page.
 
 ## First deploy, in this order
 1. Resources: made on 2026-12-30 in the account that holds the apps, all in APAC. Their ids are in
@@ -27,7 +27,9 @@ without the Android app (the owner's choice), then the product pages. What each 
 2. GitHub: secrets and variable are set. The token is `badrylabs-deploy (GitHub Actions)` in the Cloudflare account.
 3. Secrets of hq, before its first deploy, because it does not start without `BETTER_AUTH_SECRET`. That one is also in the
    Keychain of the owner's Mac (`badrylabs-hq`): `owner:create` needs it.
-4. Pull request, all checks green, merge. The workflow migrates, deploys hq, then web.
+4. Pull request, all checks green, merge. The workflow migrates, deploys hq, then web. Done on 2026-12-30; hq needed `force`
+   once, because the Worker that held its secrets was made through the API. The zone redirects to HTTPS, takes TLS 1.2 and up,
+   and has Cloudflare's Web Analytics switched off: its script breaks our security policy, and hq counts visits itself.
 5. `owner:create --remote`, by the owner. Then publish the site once from hq, so the snapshot exists.
 6. Prove it live: `/health` on both, a story, an alert, sign-in, the first backup restored into an empty database, a rollback
    and back. Write it in the completeness table.

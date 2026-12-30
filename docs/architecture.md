@@ -46,6 +46,10 @@ release when a package is added, and read its docs first (`bunx @tanstack/intent
 Measured on 2026-12-30 with a local build, 390 px, 4x slower CPU, 150 ms and 1.6 Mbit/s: LCP of `/` 1.93 to 1.96 s, CLS 0,
 slowest reaction 72 ms, no dropped frame over the whole page. Not measured yet: a real phone and production.
 
+Live on the same day, from Indonesia with the same slow phone: LCP of `/` 2.24 to 2.44 s, `/ngobrol` 0.84 to 0.90 s, sign-in of
+hq 0.83 to 0.95 s, CLS 0, a tap 32 ms at most. Answers after the TLS handshake, twelve each: `/` median 83 ms and at most
+266 ms, `/health` 77 and 123 ms, an hq API call without a session 133 and 188 ms.
+
 ## The site's code
 - `src/scenes/` draws the scenes as HTML and SVG, measured in `--u`, one unit of the drawings; `scenes/home.tsx` joins them
   for `/` and `/en`. `src/styles/` has one file per scene. `src/shell/before-paint.ts` runs before the first paint.
