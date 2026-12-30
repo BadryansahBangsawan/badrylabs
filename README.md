@@ -67,5 +67,8 @@ A merge to `main` runs the checks, applies the migrations, then deploys hq and w
 the GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` and the variable `TURNSTILE_SITE_KEY`; with
 Cloudflare's test key it stops before anything changes. First deploy: `docs/plan.md`.
 
+A release stops when a Worker was changed outside this repository. Look at that change first; to replace it, run the workflow by
+hand with `gh workflow run deploy.yml -f force=true`. The secrets of the Workers stay.
+
 Lost the phone or the password: `BETTER_AUTH_SECRET=<the secret of production> bun run --cwd apps/hq owner:create --remote
 --reset`. It asks for the email first.
