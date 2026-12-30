@@ -11,8 +11,8 @@ export const MENJADI: Record<Pilihan, number> = { 200: 198, 500: 486, 1000: 980 
 
 /** A size as a person reads it. */
 export function tulis(kb: number, lang: string): string {
-  if (kb < 1000 && kb !== MENJADI[1000]) return `${Math.round(kb)} KB`
-  const mb = (kb / 1000).toFixed(kb === MENJADI[1000] ? 2 : 1)
+  if (kb < 900) return `${Math.round(kb)} KB`
+  const mb = (kb / 1000).toFixed(kb < 1000 ? 2 : 1)
   return `${lang === 'id' ? mb.replace('.', ',') : mb} MB`
 }
 

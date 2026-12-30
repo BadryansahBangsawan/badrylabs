@@ -2,8 +2,10 @@
 import type { Buat } from '../../bola/pasang'
 import { bayangan } from './bayangan'
 import { mula } from './mula'
+import { ukuran } from './ukuran'
 
 export const adegan: Record<string, Buat> = {
   'catatberkas-mula': mula,
   'catatberkas-bayangan': bayangan,
+  'catatberkas-ukuran': ukuran,
 }
