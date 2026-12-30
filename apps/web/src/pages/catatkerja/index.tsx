@@ -33,10 +33,10 @@ const teks = {
   en: {
     judul: 'Selfie, clocked in',
     tempat: 'On the web, Android and desktop',
-    kasbon: ['Advances,', 'settled on payday'],
+    kasbon: ['Advance,', 'settled on payday'],
     sisa: "Yoga's advances",
     dipotong: 'Taken from the next pay, oldest first.',
-    sinyal: 'No signal? The punch stays on the phone and goes out once it is back online.',
+    sinyal: 'No signal? The clock-in stays on the phone and goes out once you are back online.',
     gajian: ['Payday,', 'done'],
     bulan: 'December',
     bersih: 'Net pay',

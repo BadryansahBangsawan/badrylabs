@@ -60,3 +60,44 @@ export function gulirAngka(element: HTMLElement, tulis: (nilai: number) => strin
 export const getar = (lama = 14) => {
   if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(lama)
 }
+
+/**
+ * Sets the figures of a time side by side with transforms, kerning included: a clock that runs then
+ * moves no other thing on the page, and costs no layout. Places are in em, so they fit any size.
+ */
+export function jajarkan(figures: HTMLElement[]) {
+  const line = figures[0]?.parentElement as HTMLElement
+  const { fontFamily, fontWeight, fontSize, letterSpacing } = getComputedStyle(line)
+  const pen = document.createElement('canvas').getContext('2d')
+  const space = (Number.parseFloat(letterSpacing) || 0) / Number.parseFloat(fontSize)
+  const steps = new Map<string, number>()
+  if (pen) pen.font = `${fontWeight} 100px ${fontFamily}`
+
+  /** From the start of the first figure of a pair to the start of the second. */
+  function step(pair: string) {
+    let known = steps.get(pair)
+    if (known === undefined) {
+      const width = (text: string) => (pen?.measureText(text).width ?? 0) / 100
+      known = width(pair) - width(pair.slice(1)) + space
+      steps.set(pair, known)
+    }
+    return known
+  }
+
+  let shown = ''
+  function show(time: string) {
+    shown = time
+    let x = 0
+    figures.forEach((figure, i) => {
+      if (i > 0) x += step(time.slice(i - 1, i + 1))
+      if (figure.textContent !== time[i]) figure.textContent = time[i] ?? ''
+      figure.style.transform = `translateX(${x.toFixed(4)}em)`
+    })
+  }
+  line.dataset.jajar = ''
+  document.fonts.ready.then(() => {
+    steps.clear()
+    show(shown)
+  })
+  return show
+}

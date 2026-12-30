@@ -2,7 +2,7 @@
 import { HARI, jamKe } from '../../../pages/catatkerja/hari'
 import type { Adegan, Point, Ukuran } from '../../bola/scene'
 import { bunyi } from '../../bunyi'
-import { inggris, layar, semua } from './alat'
+import { inggris, jajarkan, layar, semua } from './alat'
 
 const PAGI = 360
 const SORE = HARI[0]?.sampai ?? 1022
@@ -35,7 +35,7 @@ export function pulang(): Adegan {
     // Dedi stays ten minutes longer than the page: his day is over when the sun is down.
     sampai: Math.min(Number(bar.dataset.sampai), SORE),
   }))
-  const figures = semua('pulang', '.jam > [aria-hidden]')
+  const clock = jajarkan(semua('pulang', '.jam > [aria-hidden]'))
   let now = -1
   let hour = -1
   let replay = 0
@@ -43,10 +43,7 @@ export function pulang(): Adegan {
   function show(minute: number) {
     if (minute === now) return
     now = minute
-    const time = jamKe(minute)
-    figures.forEach((figure, i) => {
-      if (figure.textContent !== time[i]) figure.textContent = time[i] ?? ''
-    })
+    clock(jamKe(minute))
     for (const { bar, dari, sampai } of bars) {
       const part = Math.min(Math.max((minute - dari) / (sampai - dari), 0), 1)
       bar.style.clipPath =

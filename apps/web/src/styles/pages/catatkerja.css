@@ -40,6 +40,17 @@
   white-space: nowrap;
 }
 
+/* The clock that runs: its figures are placed by `jajarkan` in the script. */
+.jam[data-jajar] {
+  width: 3em;
+  height: 0.94em;
+
+  & > [aria-hidden] {
+    position: absolute;
+    left: 0;
+  }
+}
+
 /* Each figure can hop by itself, so the kerning of the font is set by hand: 07.54. */
 .masuk .jam > [aria-hidden] {
   display: inline-block;
@@ -210,6 +221,8 @@
   }
   .jam {
     position: absolute;
+    /* The round figures reach a little over the line. */
+    z-index: 1;
     top: calc(60 * var(--u));
     left: calc(16 * var(--u));
   }
