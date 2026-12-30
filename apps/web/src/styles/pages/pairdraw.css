@@ -129,7 +129,7 @@
   .penunjuk-agen {
     top: auto;
     bottom: calc(88 * var(--u));
-    left: calc(196 * var(--u));
+    left: calc(188 * var(--u));
   }
   .penunjuk-kamu {
     display: none;
@@ -212,7 +212,7 @@
   .berkas-besar {
     position: absolute;
     top: calc(52 * var(--u));
-    left: calc(76 * var(--u));
+    left: calc(72 * var(--u));
     font: 800 calc(250 * var(--u)) / 0.94 var(--font-heading);
     letter-spacing: -0.028em;
   }
@@ -316,8 +316,8 @@
   [data-stasiun] {
     top: calc(10 * var(--u));
     right: calc(10 * var(--u));
-    width: calc(52 * var(--u));
-    height: calc(52 * var(--u));
+    width: max(44px, 52 * var(--u));
+    height: max(44px, 52 * var(--u));
 
     .ikon {
       width: calc(24 * var(--u));
@@ -615,7 +615,7 @@
     }
     .berkas-besar {
       top: calc(40 * var(--u));
-      left: calc(196 * var(--u));
+      left: calc(188 * var(--u));
       font-size: calc(560 * var(--u));
     }
     h2 {
