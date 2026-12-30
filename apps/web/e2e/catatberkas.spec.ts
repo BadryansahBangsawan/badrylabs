@@ -286,6 +286,10 @@ test('nothing moves, so no frame is asked for', async ({ page }) => {
   for (const scene of ['mula', 'bayangan', 'ukuran', 'akhir']) {
     await visit(page, scene)
     await page.locator('#bola').click()
+    // Here the ball flies off at the tap. At rest is only true once it has been away.
+    if (scene === 'akhir') {
+      await expect(inside(page, scene, '[data-kabar]')).toHaveText('Kena, dia ngedip')
+    }
     await comesToRest(page, id(scene))
     await expect
       .poll(async () => {
