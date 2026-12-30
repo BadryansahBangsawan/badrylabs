@@ -38,13 +38,19 @@ jobs:
       - run: bun run ${{ matrix.script }}
 
   e2e:
-    name: e2e ${{ matrix.app }}
+    name: e2e ${{ matrix.app }} ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        app: [web, hq]
+        # The site in four parts, each on a machine of its own: still one browser at a time.
+        include:
+          - { app: web, part: 1/4 }
+          - { app: web, part: 2/4 }
+          - { app: web, part: 3/4 }
+          - { app: web, part: 4/4 }
+          - { app: hq }
     env:
       CF_SEND_TELEMETRY: "false"
     steps:
@@ -68,12 +74,12 @@ jobs:
       # Downloads nothing when the browser is cached; the system libraries are never cached.
       - run: bunx --no-install playwright install --with-deps chromium
         working-directory: apps/${{ matrix.app }}
-      - run: bun run e2e --reporter=list,html
+      - run: bun run e2e --reporter=list,html ${{ matrix.part && format('--shard={0}', matrix.part) }}
         working-directory: apps/${{ matrix.app }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: e2e-${{ matrix.app }}
+          name: e2e-${{ matrix.app }}-${{ strategy.job-index }}
           path: |
             apps/${{ matrix.app }}/playwright-report
             apps/${{ matrix.app }}/test-results
