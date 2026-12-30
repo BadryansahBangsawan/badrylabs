@@ -141,6 +141,12 @@ test.describe('on a touch screen', () => {
     const scrolled = await page.evaluate(() => window.scrollY)
     await send('touchStart', y)
     for (let step = 1; step <= 8; step++) await send('touchMove', y - step * 8)
+    // The finger rests before it lets go. Lifted while it moves it is a flick to Chromium, which on
+    // Linux takes a tap within the next 150 ms for the one that stops the flick, and sends no click.
+    for (let rest = 0; rest < 6; rest++) {
+      await page.waitForTimeout(20)
+      await send('touchMove', y - 64)
+    }
     await send('touchEnd')
     await expectOrder(page, ['CatatKerja', 'CatatSaldo', 'Pairdraw', 'CatatBerkas', 'Awet'])
     expect(await page.evaluate(() => window.scrollY)).toBe(scrolled)
