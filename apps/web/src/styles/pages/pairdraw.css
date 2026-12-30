@@ -5,6 +5,8 @@
   --lanjut-ink: #ffffff;
   --claude: #d97757;
   --lembut: #f1f1f3;
+  /* Above a title: on a phone narrower than the drawn one it must still clear the brand in the bar. */
+  --atas: calc(60 * var(--u));
 
   .lantai {
     padding-inline: var(--tepi);
@@ -287,7 +289,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    padding-block: calc(60 * var(--u)) calc(56 * var(--u));
+    padding-block: var(--atas) calc(56 * var(--u));
   }
   h2 {
     font-size: calc(42 * var(--u));
@@ -436,7 +438,7 @@
 
   .lantai {
     min-height: calc(830 * var(--u));
-    padding-block: calc(60 * var(--u)) calc(230 * var(--u));
+    padding-block: var(--atas) calc(230 * var(--u));
   }
   h2 {
     max-width: calc(350 * var(--u));
@@ -539,6 +541,12 @@
       stroke-width: 2.5px;
       vector-effect: non-scaling-stroke;
     }
+  }
+}
+
+@media (max-width: 389px) {
+  .halaman-pairdraw {
+    --atas: 66px;
   }
 }
 

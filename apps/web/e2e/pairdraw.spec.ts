@@ -258,3 +258,42 @@ test('with reduced motion every control shows its result at once', async ({ brow
   expect(await curve(page)).toBe(rest)
   await page.close()
 })
+
+for (const width of [320, PHONE.width]) {
+  test(`no title lies on the brand in the bar at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 })
+    await open(page, { path: '/pairdraw' })
+    const found = await page.evaluate(async () => {
+      const brand = document.querySelector('.bar-merek') as HTMLElement
+      const logo = [...brand.children].map((part) => part.getBoundingClientRect())
+      // Line by line; a line is higher than its letters.
+      const covered = (title: Element) => {
+        const range = document.createRange()
+        range.selectNodeContents(title)
+        return [...range.getClientRects()].some(({ left, right, top, bottom, height }) =>
+          logo.some(
+            (part) =>
+              left < part.right &&
+              right > part.left &&
+              top + height * 0.12 < part.bottom &&
+              bottom - height * 0.12 > part.top,
+          ),
+        )
+      }
+      const bad: string[] = []
+      for (const title of document.querySelectorAll('main h2')) {
+        const from = title.getBoundingClientRect().top + scrollY
+        // The way of a title past the brand, a few pixels at a time.
+        for (let y = from - 70; y < from; y += 4) {
+          window.scrollTo(0, y)
+          await new Promise(requestAnimationFrame)
+          if (!covered(title)) continue
+          await new Promise((wait) => setTimeout(wait, 150))
+          if (Number(getComputedStyle(brand).opacity) > 0.05) bad.push(`${title.textContent}: ${y}`)
+        }
+      }
+      return bad
+    })
+    expect(found).toEqual([])
+  })
+}
