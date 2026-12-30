@@ -1,0 +1,18 @@
+/* Between the home page and /catatkerja: the check becomes `data-jembatan` of the page, the ball its ball. */
+html.ke-catatkerja :is(.kerja [data-centang], .halaman [data-jembatan]) {
+  view-transition-name: benda;
+}
+
+/* The same phone in the same hand. */
+html.ke-catatkerja .hp {
+  view-transition-name: telepon;
+}
+
+html.ke-catatkerja.datang .kerja [data-stasiun] {
+  view-transition-name: bola;
+}
+
+/* Its name and logo. */
+html.ke-catatkerja :is(.kerja, .halaman) .merek {
+  view-transition-name: merek;
+}

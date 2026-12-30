@@ -19,9 +19,10 @@ export function makeRoom() {
   const scenes = [...document.querySelectorAll<HTMLElement>('[data-bar][data-adegan]')].map(
     (scene) => ({
       stage: scene.firstElementChild as HTMLElement,
-      // The dark track of the switch too: the ink of the brand cannot be read on it.
+      // The dark track of the switch too: the ink of the brand cannot be read on it. Anything else
+      // a page wants to pass without the brand on it says `data-minggir`.
       words: scene.querySelectorAll(
-        '.tombol, .alas, .hitungan > span, :is(h1, h2, h3, p):not(.hanya-suara, .hitungan)',
+        '.tombol, .alas, [data-minggir], .hitungan > span, :is(h1, h2, h3, p):not(.hanya-suara, .hitungan)',
       ),
     }),
   )
@@ -73,10 +74,13 @@ export function followWorlds() {
   // Without this script the bar scrolls away with the opening, whose colours it wears.
   bar.dataset.ikut = ''
   const links = [...bar.querySelectorAll<HTMLAnchorElement>('nav a')]
+  // On the page of a product the marker stays on that product.
+  const page = document.querySelector('[data-halaman]')
 
   function wear(scene: HTMLElement) {
     if (!bar || !marker) return
     bar.dataset.bar = scene.dataset.bar
+    if (page) return
     const index = links.findIndex((link) => link.hash === `#${scene.id}`)
     links.forEach((link, i) => {
       if (i === index) link.setAttribute('aria-current', 'true')

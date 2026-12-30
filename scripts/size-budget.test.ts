@@ -44,6 +44,38 @@ describe('measure', () => {
     })
   })
 
+  it('charges a product page for its own files and the shared ones only', () => {
+    const page = (slug: string) => `/r/apps/web/src/client/pages/${slug}/gerak.ts`
+    const site = [
+      chunk('main.js', { isEntry: true, lazy: ['motion.js', 'pasang.js', 'awet.js', 'saldo.js'] }),
+      chunk('motion.js', { imports: ['gsap.js', 'pasang.js'] }),
+      chunk('pasang.js', { modules: ['/r/apps/web/src/client/bola/pasang.ts'] }),
+      chunk('gsap.js', { modules: ['/r/node_modules/gsap/index.js'] }),
+      chunk('awet.js', { modules: [page('awet')] }),
+      chunk('saldo.js', { imports: ['gsap.js'], lazy: ['jar.js'], modules: [page('catatsaldo')] }),
+      chunk('jar.js', { modules: ['/r/node_modules/planck/dist/planck.mjs'] }),
+    ]
+    const weight: Record<string, number> = {
+      'main.js': 1,
+      'motion.js': 2,
+      'pasang.js': 4,
+      'gsap.js': 8,
+      'awet.js': 16,
+      'saldo.js': 32,
+      'jar.js': 64,
+      'app-aaaaaaaa.css': 1,
+      'entry-aaaaaaaa.css': 2,
+      'bersama-aaaaaaaa.css': 4,
+      'awet-aaaaaaaa.css': 8,
+      'catatsaldo-aaaaaaaa.css': 16,
+    }
+    const of = (slug: string) =>
+      measure(site, Object.keys(weight), (file) => weight[file] ?? 0, slug, ['awet', 'catatsaldo'])
+    expect(of('')).toMatchObject({ motion: 14, physics: 64, CSS: 3 })
+    expect(of('awet')).toMatchObject({ motion: 20, physics: 0, CSS: 13 })
+    expect(of('catatsaldo')).toMatchObject({ motion: 44, physics: 64, CSS: 21 })
+  })
+
   it('refuses a build without an entry chunk instead of reporting zero', () => {
     expect(() => measure([], [], () => 0)).toThrow(/entry/)
   })

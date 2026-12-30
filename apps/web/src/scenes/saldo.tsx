@@ -61,7 +61,7 @@ export function Saldo({ app, lang }: PropProduk) {
         ))}
       </div>
       <div className="teks">
-        <Merek nama="CatatSaldo">
+        <Merek nama="CatatSaldo" slug="catatsaldo" lang={lang}>
           <ProductLogo slug="catatsaldo" />
         </Merek>
         <Judul app={app} lang={lang} nama="CatatSaldo" bawaan={t.judul} />

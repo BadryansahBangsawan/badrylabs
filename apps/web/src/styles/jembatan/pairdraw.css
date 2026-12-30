@@ -1,0 +1,13 @@
+/* Between the home page and /pairdraw: the curve becomes `data-jembatan` of the page, the ball its ball. */
+html.ke-pairdraw :is(.pairdraw [data-bidang] svg:first-child, .halaman [data-jembatan]) {
+  view-transition-name: benda;
+}
+
+html.ke-pairdraw.datang .pairdraw [data-stasiun] {
+  view-transition-name: bola;
+}
+
+/* Its name and logo. */
+html.ke-pairdraw :is(.pairdraw, .halaman) .merek {
+  view-transition-name: merek;
+}

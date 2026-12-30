@@ -1,0 +1,13 @@
+/* Between the home page and /awet: the water becomes `data-jembatan` of the page, the ball its ball. */
+html.ke-awet :is(.awet [data-air], .halaman [data-jembatan]) {
+  view-transition-name: benda;
+}
+
+html.ke-awet.datang .awet [data-stasiun] {
+  view-transition-name: bola;
+}
+
+/* Its name and logo. */
+html.ke-awet :is(.awet, .halaman) .merek {
+  view-transition-name: merek;
+}

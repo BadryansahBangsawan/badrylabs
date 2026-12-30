@@ -1,0 +1,147 @@
+/* What the pages of the products share: the unit, the buttons and the way on. */
+
+/*
+ * The sections of these pages follow each other in the flow, so on a phone they are as wide as the
+ * window and as high as they need; `--u` is one unit of the drawing, 390 or 1440 wide.
+ */
+.halaman {
+  --u: min(100vw / 390, 1.3px);
+  --tepi: calc(20 * var(--u));
+  --k: var(--color-brand-ink);
+  overflow-x: clip;
+}
+
+/* A scene of a product page: a section with one stage in it, as high as its content. */
+.babak {
+  position: relative;
+}
+
+.lantai {
+  position: relative;
+  overflow: clip;
+  font-size: max(15px, 17 * var(--u));
+  line-height: 1.5;
+}
+
+.halaman :is(svg, img) {
+  flex: none;
+}
+
+.halaman :where(.ikon) {
+  width: 1.18em;
+  height: 1.18em;
+}
+
+.halaman .bola-ikon :where(.ikon) {
+  width: 46%;
+  height: 46%;
+}
+
+.halaman .tombol {
+  max-width: 100%;
+  height: auto;
+  min-height: max(52px, 56 * var(--u));
+  padding: 10px max(22px, 22 * var(--u));
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.halaman .tombol-panjang {
+  font-size: max(13px, 13 * var(--u));
+}
+
+.halaman :where(.tombol > span) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.halaman .merek {
+  height: calc(48 * var(--u));
+}
+
+.halaman :focus-visible {
+  outline-color: var(--k);
+}
+
+.halaman #bola:focus-visible {
+  outline-color: var(--cincin, var(--k));
+}
+
+/* A quiet link of 44 px at least. */
+.tautan {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  text-underline-offset: 0.2em;
+}
+
+.tautan:hover {
+  text-decoration: underline;
+}
+
+/* The way to the next product. */
+.lanjut {
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  width: 100%;
+  min-height: calc(84 * var(--u));
+  padding: 0 calc(22 * var(--u)) 0 calc(20 * var(--u));
+  border-radius: calc(52 * var(--u));
+  background: var(--lanjut);
+  color: var(--lanjut-ink);
+  font: 800 calc(24 * var(--u)) / 1.1 var(--font-heading);
+  letter-spacing: var(--tracking-heading);
+  transition: scale 120ms ease-out;
+}
+
+.lanjut:active {
+  scale: 0.98;
+}
+
+.lanjut > span {
+  flex: 1;
+}
+
+.lanjut .logo-produk {
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  border-radius: calc(12 * var(--u));
+}
+
+.lanjut .ikon {
+  width: 22px;
+  height: 22px;
+  transition: translate 150ms ease-out;
+}
+
+.lanjut:hover .ikon {
+  translate: 4px;
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+  .halaman {
+    --u: min(100vw / 1440, 100svh / 900);
+    --tepi: calc(72 * var(--u));
+  }
+  .halaman .tombol {
+    min-height: max(52px, 66 * var(--u));
+    padding-inline: max(22px, 26 * var(--u));
+    font-size: max(16px, 18 * var(--u));
+  }
+  .halaman .merek {
+    height: calc(72 * var(--u));
+  }
+  .lanjut {
+    width: fit-content;
+    min-height: max(56px, 104 * var(--u));
+    padding-right: calc(32 * var(--u));
+    font-size: max(18px, 28 * var(--u));
+  }
+  .lanjut .logo-produk {
+    width: calc(64 * var(--u));
+    height: calc(64 * var(--u));
+    border-radius: calc(16 * var(--u));
+  }
+}

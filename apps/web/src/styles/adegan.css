@@ -61,6 +61,34 @@
   letter-spacing: var(--tracking-heading);
 }
 
+/* On the home page logo and name lead to the page of the product; the target is 44 px at least. */
+.merek a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  pointer-events: auto;
+}
+
+.merek a::after {
+  position: absolute;
+  inset: 50% -8px auto;
+  height: max(100%, 44px);
+  translate: 0 -50%;
+  content: "";
+}
+
+.merek .ikon {
+  margin-left: -0.15em;
+  font-size: 0.8em;
+  translate: var(--geser, 0);
+  transition: translate 150ms ease-out;
+}
+
+.merek a:hover {
+  --geser: 0.2em;
+}
+
 .merek .logo-produk {
   width: calc(48 * var(--u));
   height: calc(48 * var(--u));
