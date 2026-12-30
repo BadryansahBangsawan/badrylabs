@@ -343,7 +343,12 @@
   .cb-pegangan {
     --d: calc(76 * var(--u));
     top: calc(340 * var(--u));
-    left: calc(clamp(var(--d) / 2, var(--garis-x), 100% - var(--d) / 2) - var(--d) / 2);
+    /* `--titik` is where the script holds the ball near the edges of the page. */
+    left: calc(
+      var(--titik, clamp(var(--d) / 2, var(--garis-x), 100% - var(--d) / 2)) -
+      var(--d) /
+      2
+    );
     display: grid;
     place-items: center;
     width: var(--d);
