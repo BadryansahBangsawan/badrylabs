@@ -129,7 +129,7 @@
   .penunjuk-agen {
     top: auto;
     bottom: calc(88 * var(--u));
-    left: calc(188 * var(--u));
+    left: calc(196 * var(--u));
   }
   .penunjuk-kamu {
     display: none;
