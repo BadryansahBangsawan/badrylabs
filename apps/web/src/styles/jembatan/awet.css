@@ -43,6 +43,7 @@ html.ke-awet::view-transition-new(tali) {
  */
 html.ke-awet::view-transition-old(benda),
 html.ke-awet::view-transition-new(benda) {
+  /* biome-ignore lint/complexity/noImportantStyles: the length for all pairs is unlayered. */
   animation-duration: 220ms !important;
   animation-delay: 90ms;
   animation-fill-mode: both;
