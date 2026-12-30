@@ -145,7 +145,7 @@ describe('GitHub', () => {
     ])
     expect(repos.pairdraw).toEqual({
       stars: 7,
-      downloads: 42,
+      downloads: 40,
       release: { version: 'v0.22.5', at: '2026-12-20T00:00:00Z' },
       at: new Date(now).toISOString(),
     })
@@ -218,15 +218,14 @@ describe('GitHub', () => {
     expect(await syncGithub(withToken, now)).toBe(true)
     expect((await stored()).details?.pairdraw).toEqual({
       versions: [
-        { version: '6', downloads: 36 },
+        { version: '6', downloads: 30 },
         { version: '5', downloads: 5 },
         { version: '4', downloads: 4 },
         { version: '3', downloads: 3 },
         { version: '2', downloads: 2 },
       ],
       files: [
-        { name: 'app.dmg', count: 30 },
-        { name: 'latest.json', count: 2 },
+        { name: 'Mac', count: 30 },
       ],
       issues: { open: 3, unanswered: 1, pulls: 1 },
       traffic: {

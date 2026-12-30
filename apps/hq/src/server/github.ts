@@ -5,6 +5,7 @@
  */
 import type { AppSlug, DayValue, RepoDetails } from '@badrylabs/contract'
 import { z } from 'zod'
+import { appFiles, perKind } from './download-files'
 import { readSetting, writeSetting } from './site'
 import { lastDays, wibDay } from './wib'
 
@@ -174,8 +175,8 @@ async function appStats(env: Env, repository: string, at: string) {
   const released = releases
     .filter((r) => !r.draft)
     .sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? ''))
-  const downloads = (assets: { download_count: number }[]) =>
-    assets.reduce((sum, asset) => sum + asset.download_count, 0)
+  const downloads = (assets: Parameters<typeof appFiles>[0]) =>
+    appFiles(assets).reduce((sum, asset) => sum + asset.download_count, 0)
   const stats: AppStats = {
     stars: Repository.parse(info).stargazers_count,
     downloads: downloads(releases.flatMap((r) => r.assets)),
@@ -187,9 +188,7 @@ async function appStats(env: Env, repository: string, at: string) {
       version: r.tag_name.replace(/^v/, ''),
       downloads: downloads(r.assets),
     })),
-    files: (released[0]?.assets ?? [])
-      .filter((asset) => !asset.name.endsWith('.sig'))
-      .map((asset) => ({ name: asset.name, count: asset.download_count })),
+    files: perKind(released[0]?.assets ?? []),
   }
   return { stats, read }
 }

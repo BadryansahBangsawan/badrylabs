@@ -121,9 +121,9 @@ const pairdraw: RepoDetails = {
     { version: '0.21.3', downloads: 187 },
   ],
   files: [
-    { name: 'Pairdraw_0.22.5_aarch64.dmg', count: 297 },
-    { name: 'Pairdraw_0.22.5_x64.dmg', count: 84 },
-    { name: 'latest.json', count: 31 },
+    { name: 'Mac, Apple Silicon', count: 297 },
+    { name: 'Windows', count: 84 },
+    { name: 'Linux', count: 31 },
   ],
   views: 182,
   clones: 41,
