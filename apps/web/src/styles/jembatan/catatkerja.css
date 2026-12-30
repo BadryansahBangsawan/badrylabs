@@ -3,6 +3,11 @@ html.ke-catatkerja :is(.kerja [data-centang], .halaman [data-jembatan]) {
   view-transition-name: benda;
 }
 
+/* The same phone in the same hand. */
+html.ke-catatkerja .hp {
+  view-transition-name: telepon;
+}
+
 html.ke-catatkerja:not(.hidup) .kerja [data-stasiun] {
   view-transition-name: bola;
 }

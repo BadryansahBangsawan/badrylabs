@@ -101,7 +101,7 @@ export function kerja(): Adegan {
     rintangan(ukuran) {
       const { istirahat, lebar } = ukuran
       const box = ukuran.kotak(check)
-      const corner = { x: box.x, y: box.y }
+      const corner = { x: box.x, y: box.y + box.h }
       // The gap between the middle of the arm and the ball that lies on it, less the ball itself.
       const thick = ((corner.y - istirahat.y) * SLOPE - istirahat.r) * 2
       const side = short.offsetWidth - thick
