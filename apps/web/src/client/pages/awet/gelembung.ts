@@ -22,6 +22,8 @@ interface Gelembung {
   vy: number
   /** The ball touches it now. */
   tersentuh: boolean
+  /** Looked at in this same throw: it can only be thrown away in the next one. */
+  baru: boolean
 }
 
 export function gelembung() {
@@ -52,6 +54,7 @@ export function gelembung() {
       vx: 0,
       vy: 0,
       tersentuh: false,
+      baru: false,
     }
   })
 
@@ -188,6 +191,10 @@ export function gelembung() {
       return left.find(({ dilihat }) => dilihat) ?? left[0]
     },
     kena,
+    /** A new grab or tap: what the last one showed may now be thrown away. */
+    lemparanBaru() {
+      for (const one of all) one.baru = false
+    },
     /** Everything floats up again. */
     penuh() {
       all.forEach((one, i) => {
@@ -243,6 +250,8 @@ export function gelembung() {
         one.tersentuh = true
         if (memukul && !knocked && (!hanya || hanya === one)) {
           knocked = one
+          if (one.baru) continue
+          one.baru = !one.dilihat
           kena(one)
         }
       }

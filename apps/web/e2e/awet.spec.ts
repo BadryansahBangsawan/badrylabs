@@ -127,6 +127,31 @@ for (const viewport of [PHONE, LAPTOP]) {
       await expect(page.locator('.awet-dangkal h2')).toContainText('ngapung sendiri')
     })
 
+    test('one grab only looks, however often it bumps', async ({ page }) => {
+      await open(page, { path: '/awet' })
+      await visit(page, 'awet-dangkal')
+      const twins = page.locator('[data-gelembung="kembar"]')
+      const bumpTwice = async () => {
+        const from = await ball(page)
+        const box = await twins.boundingBox()
+        if (!box) throw new Error('the bubble is gone')
+        const to = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+        await page.mouse.move(from.x, from.y)
+        await page.mouse.down()
+        for (const end of [to, from, to, from]) {
+          await page.mouse.move(end.x, end.y, { steps: 12 })
+          await page.waitForTimeout(250)
+        }
+        await page.mouse.up()
+        await comesToRest(page, 'awet-dangkal')
+      }
+      await bumpTwice()
+      await expect(twins).toContainText('12 salinan')
+      await expect(title(page)).toHaveText('28,3 GB')
+      await bumpTwice()
+      await expect(twins).toBeHidden()
+    })
+
     test('a bubble answers a tap on itself', async ({ page }) => {
       await open(page, { path: '/awet' })
       await visit(page, 'awet-dangkal')

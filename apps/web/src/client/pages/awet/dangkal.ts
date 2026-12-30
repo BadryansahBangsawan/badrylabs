@@ -55,9 +55,11 @@ export function dangkal(): Adegan {
 
     pegang() {
       aim = undefined
+      junk.lemparanBaru()
     },
     sentuh() {
       start()
+      junk.lemparanBaru()
       if (!junk.berikut) {
         junk.penuh()
         aim = undefined
