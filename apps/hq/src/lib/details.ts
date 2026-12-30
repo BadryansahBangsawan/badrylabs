@@ -1,11 +1,13 @@
 import type { AppSlug, OpsMetric, OpsSection, RepoDetails } from '@badrylabs/contract'
 import {
+  Bot,
   Briefcase,
   Check,
   Clock,
   CloudUpload,
   HandCoins,
   History,
+  KeyRound,
   ListChecks,
   LogIn,
   LogOut,
@@ -15,6 +17,8 @@ import {
   Pencil,
   ReceiptText,
   Send,
+  Settings2,
+  ShieldCheck,
   Store,
   Target,
   User,
@@ -195,29 +199,25 @@ export function businessNumbers(
   return [...drawn, ...fresh]
 }
 
-const FILES: [pattern: RegExp, name: string][] = [
-  [/^latest\.json$/i, 'Pembaruan otomatis'],
-  [/(aarch64|arm64)\.dmg$/i, 'Mac, Apple Silicon'],
-  [/(x64|x86_64|intel)\.dmg$/i, 'Mac, Intel'],
-]
-
-/** What a released file is for. One that is not known keeps its own name. */
-export const fileName = (name: string) => FILES.find(([pattern]) => pattern.test(name))?.[1] ?? name
-
 /** GitHub counts nothing for an app that was never released. */
 export const isReleased = ({ versions, downloadsTotal }: RepoDetails) =>
   versions.length > 0 || downloadsTotal > 0
 
-/** By the words of the label, the first that fits: `Mengubah lokasi cabang` is about the place. */
+/** By the words of the label, the first that fits: `Mengubah ongkos pekerjaan` is about the price. */
 const EVENTS: [pattern: RegExp, Icon: LucideIcon][] = [
   [/\bdicek\b/i, Check],
   [/\blokasi\b/i, MapPin],
   [/\bongkos\b/i, Pencil],
-  [/\b(menambah|mengundang) karyawan\b/i, UserPlus],
   [/\bkasbon\b/i, HandCoins],
+  [/\b(gaji|gajian|slip)\b/i, ReceiptText],
+  [/\bakun\b/i, KeyRound],
+  [/\b(menambah|mengundang|mengaktifkan) karyawan\b/i, UserPlus],
+  [/\b(menonaktifkan|menghapus) karyawan\b/i, UserX],
+  [/\b(peran|izin)\b/i, ShieldCheck],
+  [/\basisten ai\b/i, Bot],
+  [/\bpengaturan\b/i, Settings2],
   [/\babsen\b/i, Clock],
   [/\bpekerjaan\b/i, Briefcase],
-  [/\b(gaji|gajian|slip)\b/i, ReceiptText],
   [/\bcabang\b/i, MapPin],
   [/\bkaryawan\b/i, User],
 ]

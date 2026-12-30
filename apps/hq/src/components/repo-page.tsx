@@ -12,7 +12,6 @@ import {
 import { useMemo } from 'react'
 import { useServerNow } from '../lib/clock'
 import { useOnline, whyNothingCame } from '../lib/connection'
-import { fileName } from '../lib/details'
 import { formatCount, formatShort, wibDay } from '../lib/format'
 import { AppDetail, Builds, Tiles } from './app-detail'
 import { DetailGrid, type Details, SiteSection } from './app-sections'
@@ -41,6 +40,7 @@ export function RepoPage(props: Props) {
   if (!data && online && (isFetching || !error)) {
     return (
       <div role="status" aria-label="Memuat rincian">
+        <h1 className="sr-only">{app.name}</h1>
         <BoneLine />
         <div className="wide px-4 pt-[46px] md:px-0 md:pt-[54px]">
           <span className="block h-[156px] rounded-field-large bg-chart-area md:h-[180px] lg:h-[86px]" />
@@ -118,14 +118,17 @@ function Released({
           <Change delta={downloadsDelta} />
         )}
       </Hero>
-      <Timeline
-        line={line}
-        events={overview.events}
-        quiet={stale !== null}
-        label="Unduhan per hari"
-        unit="unduhan"
-        now={wibDay(Date.parse(site.generatedAt))}
-      />
+      {/* The first day has nothing to compare: no line then. */}
+      {line.length > 1 && (
+        <Timeline
+          line={line}
+          events={overview.events}
+          quiet={stale !== null}
+          label="Unduhan per hari"
+          unit="unduhan"
+          now={wibDay(Date.parse(site.generatedAt))}
+        />
+      )}
       <Tiles
         measures={[
           ['Unduhan', Download, show(week ?? downloadsTotal)],
@@ -147,7 +150,7 @@ function Released({
           title="Per file"
           side={repo.versions[0] && `versi ${repo.versions[0].version}`}
           empty="Belum ada file."
-          rows={repo.files.map(({ name, count }) => [fileName(name), count, name])}
+          rows={repo.files.map(({ name, count }) => [name, count])}
           whole="sum"
         />
         <Shares
@@ -205,7 +208,7 @@ function Shares({
   title: string
   side?: string | undefined
   empty: string
-  rows: [name: string, count: number, key?: string][]
+  rows: [name: string, count: number][]
   whole: 'sum' | 'most'
 }) {
   const counts = rows.map(([, count]) => count)
@@ -213,9 +216,9 @@ function Shares({
   return (
     <Section title={title} side={side} empty={rows.length === 0 && empty}>
       <ul>
-        {rows.map(([name, count, key = name]) => (
+        {rows.map(([name, count]) => (
           <BarRow
-            key={key}
+            key={name}
             name={name}
             value={formatShort(count)}
             share={count / Math.max(1, all)}

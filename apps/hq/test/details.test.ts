@@ -4,20 +4,13 @@ import {
   OpsOrganizationDetail,
   type OpsSection,
 } from '@badrylabs/contract'
-import { detailSamples, longDetails } from '@badrylabs/contract/samples'
+import { detailSamples } from '@badrylabs/contract/samples'
 import { MapPin, Pencil } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 import { sampleAnswer } from '../src/data/samples'
 import { APP_SLUGS } from '../src/lib/apps'
 import { FILTERS, readControlSearch } from '../src/lib/control-search'
-import {
-  businessNumbers,
-  eventIcon,
-  fileName,
-  formatMetric,
-  groupsOf,
-  wordsOf,
-} from '../src/lib/details'
+import { businessNumbers, eventIcon, formatMetric, groupsOf, wordsOf } from '../src/lib/details'
 import { nameDayShort } from '../src/lib/history'
 
 const now = Date.parse('2026-12-29T12:45:00Z')
@@ -113,21 +106,21 @@ describe('the numbers of an app', () => {
   })
 })
 
-describe('the names of files and events', () => {
-  it('knows what a file is for, and keeps the name of another one', () => {
-    expect(detailSamples.pairdraw.repo?.files.map(({ name }) => fileName(name))).toEqual([
-      'Mac, Apple Silicon',
-      'Mac, Intel',
-      'Pembaruan otomatis',
-    ])
-    const long = longDetails.repo?.files[0]?.name ?? ''
-    expect(fileName(long)).toBe(long)
-  })
-
+describe('events', () => {
   it('takes the icon from the most telling word', () => {
     expect(eventIcon('Mengubah lokasi cabang')).toBe(MapPin)
     expect(eventIcon('Mengubah ongkos pekerjaan')).toBe(Pencil)
     expect(eventIcon('Sesuatu yang baru')).toBe(eventIcon(''))
+  })
+
+  it.each([
+    ...['Mencatat pelunasan kasbon', 'Mencairkan kasbon', 'Menyetujui kasbon', 'Menolak kasbon'],
+    ...['Mengganti skema gaji karyawan', 'Menghubungkan asisten AI', 'Mengubah pengaturan'],
+    ...['Mengaktifkan karyawan', 'Menonaktifkan karyawan', 'Membuat akun masuk karyawan'],
+    ...['Mengubah peran', 'Mengubah izin peran', 'Membuat peran', 'Mengoreksi absen'],
+    ...['Menandai telat sudah dicek', 'Mengubah ongkos pekerjaan', 'Menolak pekerjaan'],
+  ])('has an icon of its own for %s', (label) => {
+    expect(eventIcon(label)).not.toBe(eventIcon(''))
   })
 
   it('names a day shortly', () => {
