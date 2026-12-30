@@ -116,6 +116,28 @@
     width: 26.8%;
     overflow: visible;
   }
+  /* Where the jar of the home page lands: the drawer of the picture, at 270 of its 390. */
+  .laci {
+    --k: calc(270 / 390 * var(--u));
+    position: absolute;
+    top: calc(244 * var(--u));
+    left: 0;
+    width: 100%;
+    height: calc(394 * var(--k));
+    pointer-events: none;
+
+    :first-child {
+      position: absolute;
+      inset: 0 0 0 50%;
+    }
+    :last-child {
+      position: absolute;
+      bottom: calc(326 * var(--k));
+      left: calc(24 * var(--k));
+      width: calc(200 * var(--k));
+      height: calc(84 * var(--k));
+    }
+  }
   [data-stasiun] {
     right: calc(74 * var(--u));
     bottom: 0;

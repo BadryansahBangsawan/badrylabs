@@ -56,6 +56,53 @@ for (const [viewport, hasTouch] of [
       await (hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
     }
 
+    test('from the home page and, out of the pit, back to the jar as it was', async ({ page }) => {
+      await page.addInitScript(() => {
+        addEventListener('pagereveal', async (event) => {
+          const change = (event as PageRevealEvent).viewTransition
+          if (!change) return
+          await change.ready
+          const names = document
+            .getAnimations()
+            .map(({ effect }) => (effect as KeyframeEffect).pseudoElement ?? '')
+          sessionStorage.setItem('ganti', names.join())
+        })
+      })
+      const travelled = () => page.evaluate(() => sessionStorage.getItem('ganti') ?? '')
+      const jar = () =>
+        page.evaluate(() => {
+          const { x, y, width } = (
+            document.querySelector('.saldo .toples') as Element
+          ).getBoundingClientRect()
+          return [scrollY, x, y, width].map(Math.round)
+        })
+
+      await open(page)
+      await page.locator('#catatsaldo').evaluate((section) => {
+        const { offsetTop, offsetHeight } = section as HTMLElement
+        window.scrollTo(0, offsetTop + (offsetHeight - innerHeight) * 0.7)
+      })
+      await comesToRest(page, 'saldo')
+      const before = { jar: await jar(), ball: await ball(page) }
+
+      await page.getByRole('link', { name: 'CatatSaldo, lihat halamannya' }).click()
+      await expect(page).toHaveURL(/\/catatsaldo$/)
+      // The jar goes with all it holds; only the phone of the wide window is on both pages.
+      await expect.poll(travelled).toContain('group(benda)')
+      expect(await travelled()).toContain('(butiran)')
+      expect(await travelled()).toContain(viewport === PHONE ? '(telepon)' : '(toples)')
+
+      await comesToRest(page, 'catatsaldo-mula')
+      await reach(page, 'lubang')
+      await page.goBack()
+      await expect(page).toHaveURL(/:\d+\/$/)
+      await comesToRest(page, 'saldo')
+      expect(await jar()).toEqual(before.jar)
+      const after = await ball(page)
+      expect(Math.hypot(after.x - before.ball.x, after.y - before.ball.y)).toBeLessThan(3)
+      await expect(page.locator('html')).not.toHaveClass(/jembatan|ke-/)
+    })
+
     test('the first screen: a push goes to the field, a throw comes back', async ({ page }) => {
       await open(page, { path: PATH })
       await comesToRest(page, 'catatsaldo-mula')

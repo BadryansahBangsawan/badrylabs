@@ -162,12 +162,16 @@ export function HalamanCatatsaldo({ app, apps, lang }: PropHalaman) {
             <Judul baris={t.judul} h1 />
             <TombolHalaman app={app} lang={lang} ikon={<Gambar nama="googleplay" />} />
           </div>
-          <div className="ponsel" data-jembatan="" data-ponsel="">
+          <div className="ponsel" data-ponsel="">
             <picture>
               <source srcSet={avif} type="image/avif" />
               <img src={webp} width={780} height={1688} alt={t.layar} fetchPriority="high" />
             </picture>
             <Maskot />
+            <span className="laci" data-jembatan="" aria-hidden="true">
+              <i />
+              <i />
+            </span>
           </div>
           <span data-stasiun="">
             <Turun />
