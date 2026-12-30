@@ -19,11 +19,13 @@ export async function recordVisit(env: Env, visit: PublicVisit, ip: string, agen
   const day = wibDay()
 
   if (visit.type === 'click') {
+    // `#` is in no path of `SITE_PATHS`, so only this can write such a row.
+    const path = visit.target === 'repo' ? `${visit.path}#repo` : visit.path
     await env.DB.prepare(
       `insert into site_visits_daily (day, path, app, visitors, clicks) values (?, ?, ?, 0, 1)
        on conflict (day, path, app) do update set clicks = clicks + 1`,
     )
-      .bind(day, visit.path, visit.app)
+      .bind(day, path, visit.app)
       .run()
     return
   }

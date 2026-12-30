@@ -107,4 +107,23 @@ describe('POST /api/public/visits', () => {
     expect(await salt()).toBeDefined()
     expect(await salt()).not.toBe(first)
   })
+
+  it('keeps a click on the code apart, and both in the clicks of the app', async () => {
+    await visit({ type: 'click', path: '/awet', app: 'awet' })
+    await visit({ type: 'click', path: '/awet', app: 'awet', target: 'main' })
+    await visit({ type: 'click', path: '/awet', app: 'awet', target: 'repo' })
+    expect((await counted()).sort()).toEqual(['/awet awet 0/2', '/awet#repo awet 0/1'])
+    const site = Site.parse(await (await owner('/api/v1/site')).json())
+    expect(site.visits.clicks).toEqual([{ app: 'awet', count: 3 }])
+  })
+
+  it('lets a visitor store no path of their own, with or without a target', async () => {
+    const click = { type: 'click', app: 'awet', target: 'repo' }
+    for (const path of ['/awet#repo', '/#repo', '/rahasia', '/awet#x', '/awet?x=1']) {
+      expect((await visit({ ...click, path })).status).toBe(204)
+      expect((await visit({ type: 'view', path })).status).toBe(204)
+    }
+    expect((await visit({ ...click, path: '/awet', target: '#x' })).status).toBe(400)
+    expect(await counted()).toEqual([])
+  })
 })

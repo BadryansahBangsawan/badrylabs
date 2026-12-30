@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { clickOf } from '../src/client/click-of'
 import { withVisits } from '../src/server/visits'
 
 function site() {
@@ -50,5 +51,30 @@ describe('visits', () => {
     const foreign = { method: 'POST', body: click, headers: { 'sec-fetch-site': 'cross-site' } }
     expect((await app(at('/api/visits', foreign))).status).toBe(404)
     expect(sent.map((s) => s.body)).toEqual([click])
+  })
+})
+
+describe('the click a link counts as', () => {
+  const github = 'https://github.com/BadryansahBangsawan'
+
+  it('is the main link of the app, also when the download sits on GitHub', () => {
+    expect(clickOf('https://catatkerja.com/', 'catatkerja')).toEqual({ app: 'catatkerja' })
+    expect(clickOf(`${github}/pairdraw/releases/latest`, 'pairdraw')).toEqual({ app: 'pairdraw' })
+  })
+
+  it('is the code for a link to its repository, marked with the app or not', () => {
+    for (const [repo, app] of [
+      ['pairdraw', 'pairdraw'],
+      ['Awet', 'awet'],
+    ]) {
+      expect(clickOf(`${github}/${repo}`, undefined)).toEqual({ app, target: 'repo' })
+    }
+    expect(clickOf(`${github}/Awet`, 'awet')).toEqual({ app: 'awet', target: 'repo' })
+  })
+
+  it('is nothing for a link that belongs to no app', () => {
+    for (const href of [github, `${github}/lain`, 'https://contoh.id/Awet']) {
+      expect(clickOf(href, undefined)).toBeNull()
+    }
   })
 })

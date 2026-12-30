@@ -40,7 +40,10 @@ const github = async (input: RequestInfo | URL) => {
         draft: false,
         prerelease: false,
         published_at: '2026-12-20T00:00:00Z',
-        assets: [{ download_count: 40 }, { download_count: 2 }],
+        assets: [
+          { name: 'app.dmg', download_count: 40 },
+          { name: 'latest.json', download_count: 2 },
+        ],
       },
     ])
   }
@@ -53,14 +56,77 @@ const github = async (input: RequestInfo | URL) => {
       ],
     })
   }
+  if (url.pathname.endsWith('/issues')) return Response.json([])
+  if (url.pathname.endsWith('/traffic/popular/referrers')) return Response.json([])
+  if (url.pathname.endsWith('/traffic/views')) return Response.json({ count: 0, views: [] })
+  if (url.pathname.endsWith('/traffic/clones')) return Response.json({ count: 0, clones: [] })
   return Response.json({ stargazers_count: 7 })
 }
+
+/** `github`, with the answers of the paths that end like a key of `answers` replaced. */
+const answering = (answers: Record<string, () => Response>) => async (input: RequestInfo | URL) => {
+  const { pathname } = new URL(String(input))
+  const found = Object.entries(answers).find(([end]) => pathname.endsWith(end))
+  return found ? found[1]() : github(input)
+}
+
+const release = (tag: string, day: number, assets: [string, number][], draft = false) => ({
+  tag_name: tag,
+  draft,
+  prerelease: false,
+  published_at: draft ? null : `2026-12-${String(day).padStart(2, '0')}T00:00:00Z`,
+  assets: assets.map(([name, download_count]) => ({ name, download_count })),
+})
+const issue = (login: string, comments: number, pull = false) => ({
+  comments,
+  user: { login },
+  ...(pull && { pull_request: { url: 'https://api.github.com/x' } }),
+})
+const traffic = (name: 'views' | 'clones', days: [string, number][]) => () =>
+  Response.json({
+    count: days.reduce((sum, [, count]) => sum + count, 0),
+    uniques: 1,
+    [name]: days.map(([day, count]) => ({ timestamp: `${day}T00:00:00Z`, count, uniques: 1 })),
+  })
+const full = {
+  '/releases': () =>
+    Response.json([
+      release('v9', 28, [['draft.dmg', 100]], true),
+      release('v6', 26, [
+        ['app.dmg', 30],
+        ['app.dmg.sig', 4],
+        ['latest.json', 2],
+      ]),
+      ...[5, 4, 3, 2, 1].map((n) => release(`v${n}`, 20 + n, [['app.dmg', n]])),
+    ]),
+  '/issues': () =>
+    Response.json([
+      issue('tamu', 0),
+      issue('tamu', 3),
+      issue('BadryansahBangsawan', 0),
+      issue('tamu', 0, true),
+    ]),
+  '/traffic/popular/referrers': () =>
+    Response.json(
+      [1, 2, 3, 4, 5, 6].map((n) => ({ referrer: `situs${n}`, count: 10 - n, uniques: 1 })),
+    ),
+  '/traffic/views': traffic('views', [
+    ['2026-12-27', 5],
+    ['2026-12-28', 7],
+  ]),
+  '/traffic/clones': traffic('clones', [['2026-12-28', 3]]),
+}
+const repoDays = async () =>
+  (await db().select().from(schema.dailyMetrics))
+    .filter((row) => row.app === 'pairdraw' && row.metric.startsWith('repo_'))
+    .map((row) => `${row.metric} ${row.day} ${row.value}`)
+    .sort()
 
 const stored = async () => (await readSetting(env, 'github')) as GithubStats
 
 beforeAll(() => applyD1Migrations(env.DB, env.TEST_MIGRATIONS))
 beforeEach(async () => {
-  for (const table of [schema.settings, schema.events, schema.siteVersions]) {
+  for (const table of [schema.settings, schema.events, schema.siteVersions, schema.dailyMetrics]) {
     await db().delete(table)
   }
   vi.spyOn(globalThis, 'fetch').mockImplementation(github)
@@ -145,5 +211,80 @@ describe('GitHub', () => {
     vi.useRealTimers()
     const live = SiteSnapshot.parse(await env.SNAPSHOT.get(SNAPSHOT_KEY, 'json'))
     expect(live.changes.at(-1)).toEqual({ date: '2026-12-29', value: 1 })
+  })
+
+  it('reads versions, files, issues and traffic of a released app', async () => {
+    vi.mocked(fetch).mockImplementation(answering(full))
+    expect(await syncGithub(withToken, now)).toBe(true)
+    expect((await stored()).details?.pairdraw).toEqual({
+      versions: [
+        { version: '6', downloads: 36 },
+        { version: '5', downloads: 5 },
+        { version: '4', downloads: 4 },
+        { version: '3', downloads: 3 },
+        { version: '2', downloads: 2 },
+      ],
+      files: [
+        { name: 'app.dmg', count: 30 },
+        { name: 'latest.json', count: 2 },
+      ],
+      issues: { open: 3, unanswered: 1, pulls: 1 },
+      traffic: {
+        views: 12,
+        clones: 3,
+        referrers: [1, 2, 3, 4, 5].map((n) => ({ name: `situs${n}`, count: 10 - n })),
+      },
+    })
+    expect(await repoDays()).toEqual([
+      'repo_clones 2026-12-28 3',
+      'repo_views 2026-12-27 5',
+      'repo_views 2026-12-28 7',
+    ])
+
+    // A later run corrects a day.
+    vi.mocked(fetch).mockImplementation(
+      answering({ ...full, '/traffic/views': traffic('views', [['2026-12-28', 9]]) }),
+    )
+    await syncGithub(withToken, now + 3_600_000)
+    expect(await repoDays()).toContain('repo_views 2026-12-28 9')
+    expect(await repoDays()).toHaveLength(3)
+  })
+
+  it('runs without the right to read traffic, and keeps what it had', async () => {
+    const logs = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const refused = () => new Response('', { status: 403 })
+    const noRight = {
+      ...full,
+      '/traffic/views': refused,
+      '/traffic/clones': refused,
+      '/traffic/popular/referrers': refused,
+    }
+    vi.mocked(fetch).mockImplementation(answering(noRight))
+    expect(await syncGithub(withToken, now)).toBe(true)
+    expect((await stored()).details?.pairdraw?.traffic).toBeUndefined()
+    expect(logs).not.toHaveBeenCalled()
+
+    vi.mocked(fetch).mockImplementation(answering(full))
+    await syncGithub(withToken, now)
+    vi.mocked(fetch).mockImplementation(answering(noRight))
+    expect(await syncGithub(withToken, now)).toBe(true)
+    expect((await stored()).details?.pairdraw?.traffic?.views).toBe(12)
+  })
+
+  it('keeps the last good value of the one part that fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(fetch).mockImplementation(answering(full))
+    await syncGithub(withToken, now)
+    vi.mocked(fetch).mockImplementation(
+      answering({
+        ...full,
+        '/issues': () => new Response('', { status: 500 }),
+        '/traffic/views': traffic('views', [['2026-12-28', 20]]),
+      }),
+    )
+    expect(await syncGithub(withToken, now)).toBe(false)
+    const read = (await stored()).details?.pairdraw
+    expect(read?.issues).toEqual({ open: 3, unanswered: 1, pulls: 1 })
+    expect(read?.traffic?.views).toBe(20)
   })
 })
