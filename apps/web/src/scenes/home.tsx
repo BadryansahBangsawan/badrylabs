@@ -1,6 +1,7 @@
 import type { AppSlug, SiteSnapshot } from '@badrylabs/contract'
 import type { ReactNode } from 'react'
-import { Ball } from '../shell/ball'
+import { terbit } from '../pages/terbit'
+import { Ball, IkonBeranda } from '../shell/ball'
 import { TopBar } from '../shell/top-bar'
 import { Awet } from './awet'
 import { type Bahasa, LembarIkon, type PropProduk } from './bagian'
@@ -28,15 +29,13 @@ const produk: Record<AppSlug, (props: PropProduk) => ReactNode> = {
  * story and keep their place.
  */
 export function Home({ snapshot, lang }: { snapshot: SiteSnapshot; lang: Bahasa }) {
-  const apps = snapshot.apps
-    .filter(({ status }) => status !== 'hidden')
-    .sort((a, b) => a.order - b.order)
+  const apps = terbit(snapshot.apps)
   return (
     <>
       <TopBar apps={apps.map(({ slug }) => slug)} lang={lang} />
       <LembarIkon />
       <main>
-        <Ball lang={lang} />
+        <Ball lang={lang} ikon={<IkonBeranda />} />
         <Beranda lang={lang} />
         {apps.map((app) => {
           const Produk = produk[app.slug]
