@@ -1,36 +1,794 @@
-/* /awet: only loaded on this page. */
+/* biome-ignore-all lint/style/noDescendingSpecificity: each section has its own block of rules */
+/*
+ * /awet: a dive on one cord. Sizes of the drawing in `--u`, first those of the phone. The cord lies
+ * on the water and behind everything else; the ball hangs at its end.
+ */
 .halaman-awet {
-  --k: #ffffff;
-  --lanjut: #1c1c1f;
+  --air: var(--color-awet-water);
+  --ink: var(--color-awet);
+  /* A little deeper than the drawing (#2f8c95), so that white words can be read on it. */
+  --dalam: #28808a;
+  --dasar: #0e3f47;
+  --dasar-lembut: #1f565f;
+  --buih: #d6f4f5;
+  --pasir: #ead3a9;
+  --ombak-pasir: #dfbe87;
+  /* The colours of the panel are those of the app. */
+  --panel: #000000;
+  --panel-ink: #f2f1ec;
+  --panel-ink-dua: #a9aba1;
+  --gelas: #4a4c44;
+  /* From the right edge to the cord, and the size of the ball. */
+  --tepi-tali: calc(44 * var(--u));
+  --d-bola: calc(78 * var(--u));
+  --lanjut: #2a2c27;
   --lanjut-ink: #ffffff;
-}
+  background: var(--ink);
 
-.awet-mula {
-  background: var(--color-awet);
-  color: var(--k);
-
-  .lantai {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: calc(24 * var(--u));
-    min-height: 100svh;
-    padding: max(88px, 124 * var(--u)) var(--tepi) calc(40 * var(--u));
+  /* As large as it gets here, so that its edge stays sharp. */
+  #bola {
+    --d: 88;
   }
-  h1 {
-    font-size: calc(58 * var(--u));
-  }
-  .kaki {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: calc(24 * var(--u));
-    margin-top: auto;
+  .bola-ikon .ikon,
+  [data-stasiun] .ikon {
+    width: 29.4%;
+    height: 29.4%;
   }
   [data-stasiun] {
-    right: var(--tepi);
-    bottom: calc(180 * var(--u));
-    width: calc(120 * var(--u));
-    height: calc(120 * var(--u));
+    right: calc(var(--tepi-tali) - var(--d-bola) / 2);
+    z-index: 3;
+    display: grid;
+    width: var(--d-bola);
+    height: var(--d-bola);
+    place-items: center;
+    color: var(--color-brand-ink);
+  }
+  .ruas {
+    display: block;
+  }
+  h2,
+  .awet-lirik,
+  .awet-tombol,
+  .lanjut,
+  .lantai > :is(p, ul) {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+#bola[data-di="awet-mula"] .bola-ikon-awet-mula,
+#bola[data-di="awet-dangkal"] .bola-ikon-awet-dangkal,
+#bola[data-di="awet-dalam"] .bola-ikon-awet-dalam {
+  opacity: 1;
+}
+
+/* While the limit is pulled, the ball says what it is. */
+.bola-persen {
+  font: 800 calc(30 * var(--u)) / 1 var(--font-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+#bola[data-di="awet-mula"][data-tarik] .bola-persen {
+  opacity: 1;
+}
+
+#bola[data-di="awet-mula"][data-tarik] .bola-ikon-awet-mula {
+  opacity: 0;
+}
+
+.bar[data-bar="awet-dangkal"] {
+  --ink: #141512;
+  --dok: #c4edef;
+  --penanda: #ffffff;
+  --tombol: #141512;
+  --tombol-ink: #ffffff;
+}
+
+.bar[data-bar="awet-dalam"] {
+  --ink: #0a0a0b;
+  --dok: #0e3f47;
+  --penanda: #28808a;
+  --tombol: #0a0a0b;
+  --tombol-ink: #ffffff;
+}
+
+.bar[data-bar="awet-dasar"] {
+  --dok: #1f565f;
+  --penanda: #28808a;
+}
+
+/* The cord: one line the script draws, or a piece in each section. */
+
+.awet-tali {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: calc(var(--tepi-tali) - 2.5 * var(--u));
+  bottom: var(--ujung-tali);
+  width: calc(5 * var(--u));
+  background: var(--color-ember);
+}
+
+.awet-tali-hidup {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke: var(--color-ember);
+    stroke-width: calc(5 * var(--u));
+  }
+}
+
+.hidup .awet-tali-hidup {
+  display: block;
+}
+
+.hidup .awet-tali {
+  display: none;
+}
+
+/* Air that rises and sand that is stirred up; the script makes and removes it. */
+.awet-buih {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: calc(12 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: 50%;
+  background: var(--warna, var(--buih));
+  pointer-events: none;
+}
+
+/* The surface */
+
+.awet-mula {
+  --k: #ffffff;
+  --batas: 80;
+  /* The flat edge of the water at 80, and how much one percent moves it. */
+  --rata: 474;
+  --per: 5.6;
+  --naik: calc((var(--batas) - 80) * var(--per) * var(--u));
+  background: var(--ink);
+  color: #ffffff;
+
+  .lantai {
+    height: calc(720 * var(--u));
+    padding: calc(124 * var(--u)) var(--tepi) 0;
+  }
+  .merek {
+    position: relative;
+    z-index: 2;
+    width: fit-content;
+  }
+  .awet-kata {
+    position: absolute;
+    top: calc(268 * var(--u));
+    left: calc(16 * var(--u));
+  }
+  h1,
+  .h1 {
+    margin: 0;
+    font: 800 calc(132 * var(--u)) / 0.94 var(--font-heading);
+    letter-spacing: var(--tracking-heading);
+    white-space: nowrap;
+  }
+  .awet-kata > p:not(.h1) {
+    width: calc(310 * var(--u));
+    margin: calc(50 * var(--u)) 0 0 calc(4 * var(--u));
+    font-size: max(15px, 19 * var(--u));
+    font-weight: 600;
+    line-height: calc(29 * var(--u));
+  }
+  .awet-air {
+    position: absolute;
+    top: calc((var(--rata) - 14) * var(--u) - var(--naik));
+    right: 0;
+    left: 0;
+    height: calc(720 * var(--u));
+    color: var(--air);
+
+    svg {
+      display: block;
+      width: 100%;
+      height: calc(28 * var(--u));
+      overflow: visible;
+      fill: currentColor;
+    }
+    /* On below the section, so that lifted water shows no gap. */
+    .badan {
+      position: absolute;
+      inset: calc(52 * var(--u)) 0 calc(-300 * var(--u));
+      background: currentColor;
+    }
+  }
+  /* The same words in ink, only where the water covers them. */
+  .dalam {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(calc(14 * var(--u)) 0 -100vh);
+    color: var(--ink);
+
+    .awet-kata {
+      top: calc((268 - var(--rata) + 14) * var(--u) + var(--naik));
+    }
+  }
+  .awet-tali {
+    top: 0;
+    bottom: auto;
+    height: calc(430 * var(--u) - var(--naik));
+  }
+  [data-stasiun] {
+    top: calc(414 * var(--u) - var(--naik));
+  }
+  .batas input {
+    position: absolute;
+    z-index: 4;
+    top: calc(302 * var(--u));
+    right: calc(var(--tepi-tali) - var(--d-bola) / 2);
+    width: var(--d-bola);
+    height: calc(358 * var(--u));
+    writing-mode: vertical-lr;
+    direction: rtl;
+    touch-action: none;
+    appearance: none;
+    background: none;
+    cursor: grab;
+    outline: 0;
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: var(--d-bola);
+      height: var(--d-bola);
+    }
+    &::-moz-range-thumb {
+      width: var(--d-bola);
+      height: var(--d-bola);
+      border: 0;
+      background: none;
+    }
+    &:focus-visible + [data-stasiun] {
+      outline: 3px solid #ffffff;
+      outline-offset: 4px;
+    }
+  }
+}
+
+.ombak-laptop {
+  display: none;
+}
+
+/* The junk */
+
+.awet-dangkal {
+  --k: var(--ink);
+  background: var(--air);
+  color: var(--ink);
+
+  .lantai {
+    height: calc(810 * var(--u));
+    padding: calc(56 * var(--u)) var(--tepi) 0;
+  }
+  h2 {
+    width: fit-content;
+    font-size: calc(44 * var(--u));
+    white-space: nowrap;
+  }
+  [data-sisa] {
+    display: block;
+  }
+  .lantai > :is(p, ul) {
+    position: absolute;
+  }
+  .lantai > ul {
+    top: 0;
+    left: 0;
+  }
+  li {
+    position: absolute;
+    top: calc(var(--y) * var(--u));
+    left: calc(var(--x) * var(--u));
+    width: calc(var(--g) * var(--u));
+    height: calc(var(--g) * var(--u));
+  }
+  button[data-gelembung] {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--buih);
+    color: var(--ink);
+    font-size: max(13px, var(--nama, 15) * var(--u));
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 150ms;
+
+    b {
+      font: 800 calc(var(--angka) * var(--u)) / 0.94 var(--font-heading);
+      letter-spacing: var(--tracking-heading);
+      white-space: nowrap;
+    }
+    .ikon {
+      position: absolute;
+      bottom: 9%;
+      width: max(15px, 11%);
+      height: max(15px, 11%);
+      opacity: 0;
+      transition: opacity 150ms;
+    }
+    /* Looked at: what is in it, and that the next knock throws it away. */
+    &[data-dilihat] {
+      background: #ffffff;
+    }
+    &[data-dilihat] .ikon {
+      opacity: 1;
+    }
+    &[hidden] {
+      display: none;
+    }
+  }
+  .gelembung-xcode {
+    --x: 20;
+    --y: 222;
+    --g: 214;
+    --angka: 43;
+  }
+  .gelembung-node {
+    --x: 86;
+    --y: 446;
+    --g: 172;
+    --angka: 34;
+  }
+  .gelembung-kembar {
+    --x: 20;
+    --y: 604;
+    --g: 124;
+    --angka: 26;
+  }
+  .gelembung-log {
+    --x: 184;
+    --y: 640;
+    --g: 96;
+    --angka: 19;
+  }
+  .lantai > p {
+    top: calc(752 * var(--u));
+    left: var(--tepi);
+    font-weight: 600;
+  }
+  .awet-tali {
+    bottom: calc(210 * var(--u));
+  }
+  [data-stasiun] {
+    top: calc(560 * var(--u));
+  }
+}
+
+/* The panel in the notch */
+
+.awet-dalam {
+  --k: #ffffff;
+  background: var(--dalam);
+  color: #ffffff;
+
+  .lantai {
+    height: calc(500 * var(--u));
+  }
+  .awet-lirik {
+    position: absolute;
+    top: calc(226 * var(--u));
+    left: var(--tepi);
+  }
+  h2 {
+    font-size: calc(66 * var(--u));
+    white-space: nowrap;
+  }
+  .awet-lirik p {
+    width: calc(262 * var(--u));
+    margin-top: calc(19 * var(--u));
+    font-size: max(15px, 18 * var(--u));
+    font-weight: 500;
+  }
+  .awet-tali {
+    bottom: calc(60 * var(--u));
+  }
+  [data-stasiun] {
+    top: calc(376 * var(--u));
+  }
+}
+
+/* The picture of the panel has its own unit `--p`: 1034 of them are its width. */
+.pulau {
+  --p: calc(0.3617 * var(--u));
+  position: relative;
+  z-index: 2;
+  height: calc(470 * var(--p));
+  background: var(--pasir);
+
+  .pasir {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--ombak-pasir);
+  }
+  .panel {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: calc(1034 * var(--p));
+    height: calc(403 * var(--p));
+    border-radius: 0 0 calc(54 * var(--p)) calc(54 * var(--p));
+    background: var(--panel);
+    color: var(--panel-ink);
+    translate: -50%;
+    transform-origin: 50% 0;
+  }
+  .panel-atas svg {
+    position: absolute;
+    top: calc(34 * var(--p));
+    width: calc(30 * var(--p));
+    height: calc(30 * var(--p));
+    translate: -50% -50%;
+
+    &:nth-child(1) {
+      left: calc(62 * var(--p));
+    }
+    &:nth-child(2) {
+      left: calc(139 * var(--p));
+      box-sizing: content-box;
+      padding: calc(8 * var(--p)) calc(19 * var(--p));
+      border-radius: 99px;
+      background: var(--panel-ink);
+      color: #c14612;
+    }
+    &:nth-child(3) {
+      left: calc(216 * var(--p));
+    }
+    &:nth-child(4) {
+      left: calc(741 * var(--p));
+    }
+    &:nth-child(5) {
+      left: calc(818 * var(--p));
+    }
+    &:nth-child(6) {
+      left: calc(895 * var(--p));
+    }
+    &:nth-child(7) {
+      left: calc(971 * var(--p));
+    }
+  }
+  ul {
+    position: absolute;
+    top: calc(130 * var(--p));
+    right: calc(28 * var(--p));
+    left: calc(28 * var(--p));
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: calc(21 * var(--p));
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--panel-ink-dua);
+    font-size: calc(10.5 * var(--u));
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  li svg {
+    width: calc(132 * var(--p));
+    height: calc(132 * var(--p));
+  }
+  li::before {
+    order: 1;
+    width: 100%;
+    height: calc(5 * var(--p));
+    border-radius: 9px;
+    background: var(--gelas);
+    content: "";
+  }
+  li b,
+  li span {
+    order: 2;
+  }
+  li b {
+    margin-top: calc(16 * var(--p));
+    color: var(--panel-ink);
+    font-size: calc(14 * var(--u));
+    font-weight: 600;
+  }
+  .gelas {
+    fill: var(--gelas);
+  }
+  .kering {
+    color: var(--panel-ink);
+  }
+  .isi {
+    fill: var(--air);
+  }
+  .isi-penuh {
+    fill: var(--color-ember);
+  }
+  .basah {
+    color: var(--ink);
+  }
+}
+
+/* The floor */
+
+.awet-dasar {
+  --k: #ffffff;
+  --d-bola: calc(88 * var(--u));
+  background: var(--dasar);
+  color: #ffffff;
+
+  .lantai {
+    min-height: calc(820 * var(--u));
+    padding: calc(60 * var(--u)) var(--tepi) calc(190 * var(--u));
+  }
+  h2 {
+    font-size: calc(66 * var(--u));
+    white-space: nowrap;
+  }
+  .awet-tombol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(10 * var(--u));
+    max-width: calc(100% - 52 * var(--u));
+    margin-top: calc(38 * var(--u));
+  }
+  &:not(:has(.tombol-panjang)) .awet-tombol {
+    max-width: none;
+  }
+  .tombol {
+    min-height: max(52px, 54 * var(--u));
+  }
+  .lantai > p:not(.merek) {
+    max-width: calc(272 * var(--u));
+    margin-top: calc(62 * var(--u));
+    color: #cde9eb;
+    font-weight: 500;
+  }
+  .dasar-laut {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: calc(157 * var(--u));
+    fill: var(--ink);
+  }
+  .lanjut {
+    position: absolute;
+    bottom: calc(24 * var(--u));
+    left: var(--tepi);
+    width: calc(100% - 2 * var(--tepi));
+  }
+  .awet-tali {
+    bottom: calc(186 * var(--u));
+  }
+  [data-stasiun] {
+    top: auto;
+    bottom: calc(142 * var(--u));
+  }
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+  .halaman-awet {
+    --tepi-tali: calc(184 * var(--u));
+    --d-bola: calc(150 * var(--u));
+    --lanjut: var(--dasar-lembut);
+
+    #bola {
+      --d: 190;
+    }
+    .merek {
+      font-size: calc(36 * var(--u));
+    }
+  }
+  .bola-persen {
+    font-size: calc(64 * var(--u));
+  }
+  .ombak-laptop {
+    display: inline;
+  }
+  .ombak-hp {
+    display: none;
+  }
+  .awet-tali {
+    right: calc(var(--tepi-tali) - 3 * var(--u));
+    width: calc(6 * var(--u));
+  }
+  .awet-tali-hidup path {
+    stroke-width: calc(6 * var(--u));
+  }
+  .awet-buih {
+    width: calc(20 * var(--u));
+    height: calc(20 * var(--u));
+  }
+
+  .awet-mula {
+    --rata: 582;
+    --per: 6.2;
+
+    .lantai {
+      height: calc(900 * var(--u));
+      padding-top: calc(136 * var(--u));
+    }
+    .awet-kata {
+      top: calc(424 * var(--u));
+      left: calc(62 * var(--u));
+    }
+    h1,
+    .h1 {
+      font-size: calc(272 * var(--u));
+    }
+    .awet-kata .ruas {
+      display: inline;
+    }
+    .awet-kata > p:not(.h1) {
+      width: calc(800 * var(--u));
+      margin: calc(72 * var(--u)) 0 0 calc(10 * var(--u));
+      font-size: max(16px, 26 * var(--u));
+      line-height: calc(39 * var(--u));
+    }
+    .awet-air {
+      height: calc(900 * var(--u));
+    }
+    .dalam .awet-kata {
+      top: calc((424 - var(--rata) + 14) * var(--u) + var(--naik));
+    }
+    .awet-tali {
+      height: calc(520 * var(--u) - var(--naik));
+    }
+    [data-stasiun] {
+      top: calc(486 * var(--u) - var(--naik));
+    }
+    .batas input {
+      top: calc(362 * var(--u));
+      height: calc(460 * var(--u));
+    }
+  }
+
+  .awet-dangkal {
+    .lantai {
+      height: calc(900 * var(--u));
+      padding-top: calc(90 * var(--u));
+    }
+    h2 {
+      font-size: calc(116 * var(--u));
+    }
+    [data-sisa] {
+      display: inline;
+    }
+    .gelembung-xcode {
+      --x: 72;
+      --y: 430;
+      --g: 380;
+      --angka: 76;
+      --nama: 25;
+    }
+    .gelembung-node {
+      --x: 490;
+      --y: 360;
+      --g: 300;
+      --angka: 60;
+      --nama: 20;
+    }
+    .gelembung-kembar {
+      --x: 690;
+      --y: 660;
+      --g: 206;
+      --angka: 41;
+      --nama: 18;
+    }
+    .gelembung-log {
+      --x: 930;
+      --y: 470;
+      --g: 138;
+      --angka: 28;
+      --nama: 18;
+    }
+    .lantai > p {
+      top: calc(800 * var(--u));
+      left: calc(930 * var(--u));
+      font-size: max(16px, 24 * var(--u));
+    }
+    .awet-tali {
+      bottom: calc(260 * var(--u));
+    }
+    [data-stasiun] {
+      top: calc(590 * var(--u));
+    }
+  }
+
+  .awet-dalam {
+    .lantai {
+      height: calc(900 * var(--u));
+    }
+    .awet-lirik {
+      top: calc(560 * var(--u));
+    }
+    h2 {
+      font-size: calc(124 * var(--u));
+    }
+    .ruas {
+      display: inline;
+    }
+    .awet-lirik p {
+      width: calc(900 * var(--u));
+      margin-top: calc(33 * var(--u));
+      font-size: max(16px, 24 * var(--u));
+    }
+    .awet-tali {
+      bottom: calc(100 * var(--u));
+    }
+    [data-stasiun] {
+      top: calc(720 * var(--u));
+    }
+  }
+  .pulau {
+    --p: var(--u);
+    li {
+      font-size: calc(22 * var(--u));
+    }
+    li b {
+      margin-top: calc(19 * var(--p));
+      font-size: calc(29 * var(--u));
+    }
+  }
+
+  .awet-dasar {
+    --d-bola: calc(190 * var(--u));
+
+    .lantai {
+      min-height: calc(860 * var(--u));
+      padding-top: calc(100 * var(--u));
+    }
+    h2 {
+      font-size: calc(150 * var(--u));
+    }
+    .awet-tombol {
+      gap: calc(12 * var(--u));
+      max-width: calc(1000 * var(--u));
+      margin-top: calc(36 * var(--u));
+    }
+    .tombol {
+      min-height: max(52px, 60 * var(--u));
+      font-size: max(16px, 17 * var(--u));
+    }
+    .lantai > p:not(.merek) {
+      max-width: calc(600 * var(--u));
+      margin-top: calc(42 * var(--u));
+      font-size: max(15px, 22 * var(--u));
+    }
+    .dasar-laut {
+      height: calc(207 * var(--u));
+    }
+    .lanjut {
+      bottom: calc(26 * var(--u));
+      width: fit-content;
+    }
+    .awet-tali {
+      bottom: calc(300 * var(--u));
+    }
+    [data-stasiun] {
+      bottom: calc(140 * var(--u));
+    }
   }
 }
