@@ -62,7 +62,14 @@ export function HalamanPairdraw({ app, apps, lang }: PropHalaman) {
                 sizes="(min-width: 900px) 64vw, 158vw"
                 type="image/avif"
               />
-              <img src={jendela} width="1000" height="625" alt={t.gambar} fetchPriority="high" />
+              <img
+                src={jendela}
+                width="1000"
+                height="625"
+                alt={t.gambar}
+                draggable={false}
+                fetchPriority="high"
+              />
             </picture>
           </div>
           <div className="bingkai-baru" data-bingkai="" hidden>
@@ -192,6 +199,7 @@ export function HalamanPairdraw({ app, apps, lang }: PropHalaman) {
                   fill="none"
                   stroke="#fff"
                   strokeWidth={bidang.tebal}
+                  strokeLinecap="round"
                 />
                 <g className="handel">
                   <line />

@@ -110,6 +110,7 @@
     border-radius: calc(10 * var(--u));
     background: #1e1e1e;
     cursor: crosshair;
+    touch-action: pan-y;
 
     img {
       width: 100%;
@@ -388,6 +389,10 @@
   }
   [data-bagian] {
     transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+  [data-kosong] [data-bagian] {
+    visibility: hidden;
   }
 
   .penunjuk {
@@ -535,11 +540,6 @@
       vector-effect: non-scaling-stroke;
     }
   }
-}
-
-/* A finger that moves along the page scrolls it, also when it starts on the ball. */
-#bola:is([data-di="pairdraw-berkas"], [data-di="pairdraw-agen"]) {
-  touch-action: pan-y;
 }
 
 @media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
@@ -762,4 +762,38 @@
 /* With the ball the ball is the control, not the place it rests on. */
 .hidup .halaman-pairdraw [data-stasiun] {
   pointer-events: none;
+}
+
+/* A finger on these two draws; everywhere else it scrolls the page. */
+html:not(.gerak) :is(.pairdraw-mula, .pairdraw-akhir) [data-stasiun] {
+  touch-action: none;
+}
+
+/*
+ * On the way from the home page the ball is still the painted one: white over the ember page, and
+ * ember pours over it when the window under it has become dark.
+ */
+html.ke-pairdraw:not(.hidup) .pairdraw-mula [data-stasiun] {
+  overflow: hidden;
+  background: #ffffff;
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--color-ember);
+    transform-origin: 50% 100%;
+    content: "";
+    animation: tuang-ember 520ms cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+}
+@keyframes tuang-ember {
+  0%,
+  25% {
+    transform: scale(0);
+  }
+  65%,
+  100% {
+    transform: scale(1);
+  }
 }
