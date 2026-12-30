@@ -77,8 +77,8 @@ html.susut::view-transition-old(root) {
 
 /*
  * To and from the page of a product: its object (`benda`) and the ball travel, the rest fades. The
- * names are given only while the page changes, in `jembatan/<slug>.css`. The engine starts while the
- * page still changes: the ball that travels stays the one it began with.
+ * names are given only while the page changes, in `jembatan/<slug>.css`. The ball that travels is the
+ * one the page painted; the engine takes over when it has arrived, see `arrived` in `client/main.ts`.
  */
 html.jembatan.datang [data-stasiun] {
   background: var(--bola-warna, var(--color-ember));

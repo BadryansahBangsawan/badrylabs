@@ -25,12 +25,32 @@ const slug = document.querySelector<HTMLElement>('[data-halaman]')?.dataset.hala
 const gerak = import.meta.glob<{ adegan: Record<string, Buat> }>('./pages/*/gerak.ts')
 const tenang = import.meta.glob<{ mulai: () => void }>('./pages/*/tenang.ts')
 
+/**
+ * While one page grows into the other, the ball that travels is the one the new page painted. The
+ * engine starts when it has arrived, or that ball would be gone on the way.
+ */
+const arrived = () =>
+  new Promise<void>((resolve) => {
+    if (!root.classList.contains('jembatan')) return resolve()
+    const watch = new MutationObserver(() => {
+      if (root.classList.contains('jembatan')) return
+      watch.disconnect()
+      resolve()
+    })
+    watch.observe(root, { attributeFilter: ['class'] })
+  })
+
 async function startMotion() {
-  if (!slug) return (await import('./motion')).start()
+  if (!slug) {
+    const { start } = await import('./motion')
+    await arrived()
+    return start()
+  }
   const [{ mulai }, page] = await Promise.all([
     import('./bola/pasang'),
     gerak[`./pages/${slug}/gerak.ts`]?.(),
   ])
+  await arrived()
   mulai(page?.adegan ?? {})
 }
 

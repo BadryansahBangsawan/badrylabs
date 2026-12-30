@@ -1,10 +1,92 @@
-/* /pairdraw: only loaded on this page. */
+/* /pairdraw: only loaded on this page. Lengths are those of the drawing, times `--u`. */
 .halaman-pairdraw {
   --k: #ffffff;
-  --lanjut: #1c1c1f;
+  --lanjut: #0a0a0b;
   --lanjut-ink: #ffffff;
+  --claude: #d97757;
+  --lembut: #f1f1f3;
+  /* Above a title: on a phone narrower than the drawn one it must still clear the brand in the bar. */
+  --atas: calc(60 * var(--u));
+
+  .lantai {
+    padding-inline: var(--tepi);
+  }
+  :is(button, input) {
+    appearance: none;
+  }
+  button {
+    cursor: pointer;
+  }
+  .tombol-baris {
+    gap: calc(10 * var(--u));
+  }
+  .tombol {
+    min-height: max(52px, 54 * var(--u));
+    padding-inline: max(18px, 20 * var(--u));
+    font-size: max(15px, 16 * var(--u));
+  }
+  h2 {
+    text-wrap: balance;
+  }
 }
 
+.bar[data-bar="pairdraw-berkas"] {
+  --ink: #0a0a0b;
+  --dok: #f1f2f3;
+  --penanda: #ffb199;
+  --tombol: #0a0a0b;
+  --tombol-ink: #ffffff;
+}
+
+.bar[data-bar="pairdraw-agen"] {
+  --dok: #1c1c1f;
+  --penanda: #ff5b2e;
+}
+
+/* Where the ball rests is a button for a page without the ball; with it the ball is the control. */
+.halaman-pairdraw button[data-stasiun] {
+  display: grid;
+  place-items: center;
+  color: var(--color-brand-ink);
+}
+
+/* The two cursors, and those of the agents. */
+.penunjuk {
+  position: absolute;
+  z-index: 21;
+  top: 0;
+  left: 0;
+  color: var(--warna, var(--color-brand-ink));
+  pointer-events: none;
+  will-change: transform;
+
+  svg {
+    overflow: visible;
+    width: calc(34 * var(--u));
+    height: calc(36 * var(--u));
+    stroke: #ffffff;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  > span {
+    position: absolute;
+    top: calc(28 * var(--u));
+    left: calc(14 * var(--u));
+    display: grid;
+    place-items: center;
+    height: calc(36 * var(--u));
+    padding-inline: calc(14 * var(--u));
+    border-radius: 99px;
+    background: var(--warna, var(--color-brand-ink));
+    color: var(--tulis, #ffffff);
+    font-weight: 600;
+    font-size: calc(15 * var(--u));
+    line-height: 1;
+    white-space: nowrap;
+  }
+}
+
+/* 1. The canvas */
 .pairdraw-mula {
   background: var(--color-pairdraw);
   color: var(--k);
@@ -13,27 +95,713 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: calc(24 * var(--u));
-    min-height: 100svh;
-    padding: max(88px, 124 * var(--u)) var(--tepi) calc(40 * var(--u));
+    padding-top: max(84px, 90 * var(--u));
+    padding-bottom: calc(30 * var(--u));
   }
   h1 {
+    margin: calc(14 * var(--u)) 0 calc(22 * var(--u));
     font-size: calc(58 * var(--u));
+    text-wrap: balance;
+  }
+  .jendela {
+    overflow: hidden;
+    width: calc(617.5 * var(--u));
+    max-width: none;
+    aspect-ratio: 1.6;
+    margin: calc(56 * var(--u)) 0 0 calc(11.5 * var(--u));
+    border-radius: calc(10 * var(--u));
+    background: #1e1e1e;
+    cursor: crosshair;
+    touch-action: pan-y;
+
+    img {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+    }
+  }
+  /* On the canvas under the screens, held by the agent. */
+  [data-stasiun] {
+    right: auto;
+    bottom: calc(105 * var(--u));
+    left: calc(163 * var(--u));
+    width: max(46px, 52 * var(--u));
+    height: max(46px, 52 * var(--u));
+  }
+  .penunjuk-agen {
+    top: auto;
+    bottom: calc(88 * var(--u));
+    left: calc(196 * var(--u));
+  }
+  .penunjuk-kamu {
+    display: none;
+  }
+}
+
+/* The frame the visitor pulls open on the canvas, and what the agent puts into it. */
+.bingkai-baru {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6%;
+  padding: calc(8 * var(--u));
+  background: #f6f6f1;
+  pointer-events: none;
+  outline: max(1.5px, 2 * var(--u)) solid var(--color-ember);
+  contain: layout;
+
+  &[hidden] {
+    display: none;
+  }
+  i,
+  b {
+    min-height: 0;
+    border-radius: calc(5 * var(--u));
+    background: #dcdcd4;
+    transform-origin: 0 50%;
+  }
+  i {
+    flex: 0 1 8%;
+  }
+  i:first-child {
+    width: 55%;
+    background: #0a0a0b;
+  }
+  b {
+    flex: 1;
+    background: #0a0a0b;
+  }
+  b:last-of-type {
+    flex: 0 1 15%;
+    background: var(--color-ember);
+  }
+  &:not([data-isi]) :is(i, b) {
+    visibility: hidden;
+  }
+  &:not([data-isi]) {
+    background: rgb(255 90 31 / 14%);
+  }
+  span {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--color-ember);
+    color: var(--color-brand-ink);
+    font-weight: 600;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    white-space: nowrap;
+    translate: -50%;
+  }
+}
+
+/* 2. The file */
+.pairdraw-berkas {
+  --k: #0a0a0b;
+  background: #ffffff;
+  color: var(--k);
+
+  .lantai {
+    padding-top: calc(316 * var(--u));
+    padding-bottom: calc(62 * var(--u));
+  }
+  .berkas-besar {
+    position: absolute;
+    top: calc(52 * var(--u));
+    left: calc(72 * var(--u));
+    font: 800 calc(250 * var(--u)) / 0.94 var(--font-heading);
+    letter-spacing: -0.028em;
+  }
+  .huruf {
+    display: block;
+    width: max-content;
+    transform-origin: 0 86%;
+    font-kerning: none;
+
+    span {
+      display: inline-block;
+      transform-origin: 50% 86%;
+      transition: transform 420ms cubic-bezier(0.3, 1.7, 0.5, 1);
+    }
+  }
+  /* Without its dot the word loses its hold and leans over to look where it went. */
+  &[data-copot] .huruf > * {
+    transform: translate(-3%, 0) rotate(-7deg);
+  }
+  &[data-copot] .huruf :nth-child(2) {
+    transform: translate(-2%, 0) rotate(-4deg);
+  }
+  &[data-copot] .huruf :nth-child(n + 3) {
+    transform: rotate(-2deg);
+  }
+  h2 {
+    min-height: 0.94em;
+    font-size: calc(32 * var(--u));
+  }
+  .format {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(8 * var(--u));
+    margin-top: calc(40 * var(--u));
+
+    button {
+      height: max(44px, 52 * var(--u));
+      padding-inline: calc(20 * var(--u));
+      border-radius: 99px;
+      background: var(--lembut);
+      font: 800 calc(22 * var(--u)) / 0.94 var(--font-heading);
+      letter-spacing: var(--tracking-heading);
+      transition: scale 120ms ease-out;
+    }
+    :active {
+      scale: 0.94;
+    }
+    button[aria-pressed="true"] {
+      background: var(--k);
+      color: #ffffff;
+    }
+  }
+  [data-stasiun] {
+    top: calc(214 * var(--u));
+    left: calc(20 * var(--u));
+    width: calc(58 * var(--u));
+    height: calc(58 * var(--u));
+  }
+}
+@media (hover: hover) {
+  .pairdraw-berkas .format button[aria-pressed="false"]:hover {
+    background: #e3e3e8;
+  }
+}
+
+/* 3. The prompt and the agents */
+.pairdraw-agen {
+  background: #0a0a0b;
+  color: var(--k);
+
+  .lantai {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: var(--atas) calc(56 * var(--u));
+  }
+  h2 {
+    font-size: calc(42 * var(--u));
+  }
+  .kotak {
+    position: relative;
+    display: flex;
+    width: 100%;
+    max-width: calc(350 * var(--u));
+    height: calc(72 * var(--u));
+    margin-top: calc(38 * var(--u));
+    border-radius: 99px;
+    background: #ffffff;
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    padding: 0 calc(70 * var(--u)) 0 calc(24 * var(--u));
+    border-radius: inherit;
+    color: var(--color-brand-ink);
+    font-weight: 600;
+    /* 16 px at least: iOS zooms into a smaller field. */
+    font-size: max(16px, 19 * var(--u));
+    text-overflow: ellipsis;
+  }
+  [data-stasiun] {
+    top: calc(10 * var(--u));
+    right: calc(10 * var(--u));
+    width: max(44px, 52 * var(--u));
+    height: max(44px, 52 * var(--u));
+
+    .ikon {
+      width: calc(24 * var(--u));
+      height: calc(24 * var(--u));
+    }
+  }
+  .ajak {
+    order: 1;
+    margin-top: calc(60 * var(--u));
+    color: #b9b9c0;
+  }
+  .pilihan {
+    order: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(8 * var(--u));
+    margin-top: calc(22 * var(--u));
+
+    button {
+      min-width: 44px;
+      height: 44px;
+      padding-inline: max(14px, 16 * var(--u));
+      border-radius: 99px;
+      background: #1c1c1f;
+      font-weight: 600;
+      font-size: max(15px, 16 * var(--u));
+      transition: scale 120ms ease-out;
+    }
+    :active {
+      scale: 0.94;
+    }
+    button[aria-pressed="true"] {
+      background: #ffffff;
+      color: var(--color-brand-ink);
+    }
+  }
+  .tiga {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    width: calc(350 * var(--u));
+    margin-top: calc(36 * var(--u));
+  }
+  .layar {
+    overflow: visible;
+    width: calc(108 * var(--u));
+    height: calc(207.4 * var(--u));
+  }
+  .kertas,
+  .garis-sketsa {
+    fill: none;
+    stroke: #7d7d84;
+    stroke-width: 2px;
+    stroke-dasharray: 8 7;
+    vector-effect: non-scaling-stroke;
+  }
+  .layar-abu .kertas {
+    fill: #2a2a2e;
+    stroke: none;
+  }
+  .layar-jadi .kertas {
+    fill: #ffffff;
+    stroke: none;
+  }
+  .huruf-besar {
+    font-weight: 800;
+    font-family: var(--font-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+  [data-bagian] {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+  [data-kosong] [data-bagian] {
+    visibility: hidden;
+  }
+
+  .penunjuk {
+    --tulis: var(--color-brand-ink);
+    z-index: 2;
+
+    svg {
+      width: calc(28 * var(--u));
+      height: calc(30 * var(--u));
+      stroke: none;
+    }
+    > span {
+      top: calc(22 * var(--u));
+      left: calc(22 * var(--u));
+      height: calc(32 * var(--u));
+      padding-inline: calc(12 * var(--u));
+      font-size: calc(14 * var(--u));
+    }
+  }
+  .penunjuk-claude {
+    top: calc(188 * var(--u));
+    left: calc(56 * var(--u));
+    --warna: var(--claude);
+  }
+  .penunjuk-codex {
+    top: calc(158 * var(--u));
+    left: calc(194 * var(--u));
+    --warna: #ffffff;
+  }
+}
+
+#bola[data-di="pairdraw-agen"] .bola-ikon-pairdraw-agen {
+  opacity: 1;
+}
+
+/* 4. The end of the curve */
+.pairdraw-akhir {
+  --bola-warna: #ffffff;
+  background: var(--color-pairdraw);
+  color: var(--k);
+
+  .lantai {
+    min-height: calc(830 * var(--u));
+    padding-block: var(--atas) calc(230 * var(--u));
+  }
+  h2 {
+    max-width: calc(350 * var(--u));
+    margin-bottom: calc(21 * var(--u));
+    font-size: calc(78 * var(--u));
+  }
+  p {
+    max-width: calc(350 * var(--u));
+    color: var(--color-brand-ink);
+  }
+  .tombol-baris + p {
+    margin-top: calc(48 * var(--u));
+  }
+  p.tombol {
+    color: #ffffff;
+  }
+  .kaki {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(6 * var(--u)) calc(24 * var(--u));
+    align-items: center;
+    max-width: calc(350 * var(--u));
+    margin-top: calc(28 * var(--u));
   }
   .tautan {
     color: var(--color-brand-ink);
   }
-  .kaki {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: calc(24 * var(--u));
-    margin-top: auto;
+  .bidang {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    overflow: visible;
+    width: calc(390 * var(--u));
+    height: calc(190 * var(--u));
+    pointer-events: none;
+  }
+  .bidang-laptop {
+    display: none;
   }
   [data-stasiun] {
-    right: var(--tepi);
-    bottom: calc(180 * var(--u));
-    width: calc(120 * var(--u));
-    height: calc(120 * var(--u));
+    right: calc(68 * var(--u));
+    bottom: calc(58 * var(--u));
+    width: calc(112 * var(--u));
+    height: calc(112 * var(--u));
+  }
+
+  .cincin {
+    --d: calc(132 * var(--u));
+    position: absolute;
+    z-index: 21;
+    right: calc(58 * var(--u));
+    bottom: calc(48 * var(--u));
+    width: var(--d);
+    height: var(--d);
+    color: var(--color-brand-ink);
+    pointer-events: none;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    circle {
+      r: calc(var(--d) / 2 - 1px);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2px;
+      stroke-dasharray: 9 7;
+    }
+    span {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 6px);
+      left: 0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+      text-align: center;
+    }
+  }
+  .handel,
+  .cincin span {
+    opacity: 0;
+    transition: opacity 140ms;
+  }
+  &[data-tarik] :is(.handel, .cincin span) {
+    opacity: 1;
+  }
+  .handel {
+    fill: #ffffff;
+    stroke: var(--color-brand-ink);
+
+    line {
+      stroke-width: 2px;
+      vector-effect: non-scaling-stroke;
+    }
+    rect {
+      stroke-width: 2.5px;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+}
+
+@media (max-width: 389px) {
+  .halaman-pairdraw {
+    --atas: 66px;
+  }
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+  .halaman-pairdraw {
+    .tombol-baris {
+      gap: calc(12 * var(--u));
+    }
+    .tombol {
+      min-height: max(48px, 60 * var(--u));
+      padding-inline: max(20px, 26 * var(--u));
+      font-size: max(15px, 17 * var(--u));
+    }
+  }
+  .penunjuk > span {
+    top: calc(30 * var(--u));
+    left: calc(26 * var(--u));
+    height: calc(42 * var(--u));
+    padding-inline: calc(18 * var(--u));
+    font-size: calc(17 * var(--u));
+  }
+
+  .pairdraw-mula {
+    .lantai {
+      height: calc(900 * var(--u));
+      min-height: 480px;
+      padding-top: calc(136 * var(--u));
+      padding-bottom: 0;
+    }
+    h1 {
+      margin: calc(18 * var(--u)) 0 calc(48 * var(--u));
+      font-size: calc(150 * var(--u));
+    }
+    .jendela {
+      position: absolute;
+      top: calc(567.5 * var(--u));
+      right: calc(-83 * var(--u));
+      width: calc(926 * var(--u));
+      margin: 0;
+      border-radius: calc(15 * var(--u));
+    }
+    [data-stasiun] {
+      top: calc(750 * var(--u));
+      right: calc(298 * var(--u));
+      bottom: auto;
+      left: auto;
+      width: max(46px, 64 * var(--u));
+      height: max(46px, 64 * var(--u));
+    }
+    .penunjuk-agen {
+      top: calc(790 * var(--u));
+      right: calc(286 * var(--u));
+      bottom: auto;
+      left: auto;
+    }
+    .penunjuk-kamu {
+      top: calc(420 * var(--u));
+      left: calc(770 * var(--u));
+      --warna: #ffffff;
+      --tulis: var(--color-brand-ink);
+      display: block;
+
+      &:lang(en) {
+        left: calc(832 * var(--u));
+      }
+    }
+  }
+
+  .pairdraw-berkas {
+    .lantai {
+      min-height: calc(840 * var(--u));
+      padding-top: calc(676 * var(--u));
+      padding-bottom: calc(88 * var(--u));
+    }
+    .berkas-besar {
+      top: calc(40 * var(--u));
+      left: calc(188 * var(--u));
+      font-size: calc(560 * var(--u));
+    }
+    h2 {
+      position: absolute;
+      top: calc(210 * var(--u));
+      left: calc(960 * var(--u));
+      max-width: calc(410 * var(--u));
+      font-size: calc(84 * var(--u));
+    }
+    .format {
+      gap: calc(14 * var(--u));
+      margin-top: 0;
+
+      button {
+        height: max(44px, 76 * var(--u));
+        padding-inline: calc(32 * var(--u));
+        font-size: calc(34 * var(--u));
+      }
+    }
+    [data-stasiun] {
+      top: calc(402 * var(--u));
+      left: calc(72 * var(--u));
+      width: calc(128 * var(--u));
+      height: calc(128 * var(--u));
+    }
+  }
+
+  .pairdraw-agen {
+    .lantai {
+      min-height: calc(860 * var(--u));
+      padding-block: calc(140 * var(--u)) calc(40 * var(--u));
+    }
+    h2 {
+      max-width: calc(530 * var(--u));
+      min-height: calc(255 * var(--u));
+      font-size: calc(90 * var(--u));
+    }
+    .kotak {
+      max-width: calc(480 * var(--u));
+      height: max(52px, 104 * var(--u));
+      margin-top: calc(105 * var(--u));
+    }
+    input {
+      padding: 0 calc(100 * var(--u)) 0 calc(36 * var(--u));
+      font-size: max(16px, 28 * var(--u));
+    }
+    [data-stasiun] {
+      top: 50%;
+      right: calc(16 * var(--u));
+      width: max(44px, 72 * var(--u));
+      height: max(44px, 72 * var(--u));
+      translate: 0 -50%;
+
+      .ikon {
+        width: max(20px, 26 * var(--u));
+        height: max(20px, 26 * var(--u));
+      }
+    }
+    .ajak {
+      max-width: calc(440 * var(--u));
+      margin-top: calc(36 * var(--u));
+      font-size: max(15px, 22 * var(--u));
+    }
+    .pilihan {
+      margin-top: calc(22 * var(--u));
+    }
+    .tiga {
+      position: absolute;
+      top: calc(190 * var(--u));
+      right: calc(36 * var(--u));
+      width: calc(794 * var(--u));
+      margin: 0;
+    }
+    .layar {
+      width: calc(250 * var(--u));
+      height: calc(480 * var(--u));
+    }
+    .penunjuk > span {
+      top: calc(26 * var(--u));
+      height: calc(42 * var(--u));
+      padding-inline: calc(18 * var(--u));
+      font-size: calc(17 * var(--u));
+    }
+    .penunjuk-claude {
+      top: calc(422 * var(--u));
+      left: calc(192 * var(--u));
+    }
+    .penunjuk-codex {
+      top: calc(452 * var(--u));
+      left: calc(478 * var(--u));
+    }
+  }
+
+  .pairdraw-akhir {
+    .lantai {
+      min-height: calc(860 * var(--u));
+      padding-block: calc(110 * var(--u)) calc(96 * var(--u));
+    }
+    h2 {
+      max-width: calc(1000 * var(--u));
+      margin-bottom: calc(40 * var(--u));
+      font-size: calc(150 * var(--u));
+      text-wrap: wrap;
+    }
+    p {
+      max-width: calc(760 * var(--u));
+      font-size: max(15px, 22 * var(--u));
+    }
+    .tombol-baris + p {
+      margin-top: calc(20 * var(--u));
+    }
+    .kaki {
+      max-width: calc(700 * var(--u));
+      margin-top: calc(82 * var(--u));
+    }
+    .bidang-hp {
+      display: none;
+    }
+    .bidang-laptop {
+      display: block;
+      width: calc(500 * var(--u));
+      height: calc(540 * var(--u));
+    }
+    [data-stasiun] {
+      right: calc(-30 * var(--u));
+      bottom: calc(300 * var(--u));
+      width: calc(240 * var(--u));
+      height: calc(240 * var(--u));
+    }
+    .cincin {
+      --d: calc(272 * var(--u));
+      right: calc(-46 * var(--u));
+      bottom: calc(284 * var(--u));
+
+      circle {
+        r: calc(var(--d) / 2 - 1.5px);
+        stroke-width: 3px;
+        stroke-dasharray: 12 10;
+      }
+    }
+  }
+}
+
+/* With the ball the ball is the control, not the place it rests on. */
+.hidup .halaman-pairdraw [data-stasiun] {
+  pointer-events: none;
+}
+
+/* A finger on these two draws; everywhere else it scrolls the page. */
+html:not(.gerak) :is(.pairdraw-mula, .pairdraw-akhir) [data-stasiun] {
+  touch-action: none;
+}
+
+/*
+ * On the way from the home page the ball is still the painted one: white over the ember page, and
+ * ember pours over it when the window under it has become dark.
+ */
+html.ke-pairdraw:not(.hidup) .pairdraw-mula [data-stasiun] {
+  overflow: hidden;
+  background: #ffffff;
+
+  &::before {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--color-ember);
+    transform-origin: 50% 100%;
+    content: "";
+    animation: tuang-ember 520ms cubic-bezier(0.5, 0, 0.3, 1) both;
+  }
+}
+@keyframes tuang-ember {
+  0%,
+  25% {
+    transform: scale(0);
+  }
+  65%,
+  100% {
+    transform: scale(1);
   }
 }
