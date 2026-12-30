@@ -261,6 +261,29 @@ test.describe('a finger on the ball that moves along the page', () => {
   }
 })
 
+test('the jar comes alive when a busy page hears of it late', async ({ page }) => {
+  // A page with much to do is told "out of view" and "in view" in one go.
+  await page.addInitScript(() => {
+    const Plain = window.IntersectionObserver
+    window.IntersectionObserver = class extends Plain {
+      constructor(tell: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        const kept: IntersectionObserverEntry[] = []
+        super((entries, observer) => {
+          kept.push(...entries)
+          if (kept.some(({ isIntersecting }) => isIntersecting)) tell(kept.splice(0), observer)
+        }, options)
+      }
+    }
+  })
+  await page.setViewportSize(LAPTOP)
+  await open(page)
+  await enter(page, 'saldo')
+  await comesToRest(page, 'saldo')
+  await page.getByRole('button', { name: 'Jatuhin transaksi baru ke toples' }).focus()
+  await page.keyboard.press('Enter')
+  await expect.poll(() => spent(page)).toBe(3_788_000)
+})
+
 for (const viewport of [LAPTOP, PHONE]) {
   test(`every control answers to the keyboard at ${viewport.width}`, async ({ page }) => {
     await page.setViewportSize(viewport)

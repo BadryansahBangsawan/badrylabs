@@ -127,8 +127,9 @@ export function lubang(mesin: () => Mesin): Adegan {
 
   // Physics is large: it comes when the pit is a screen and a half away, and rests out of view.
   new IntersectionObserver(
-    ([entry]) => {
-      if (!entry?.isIntersecting || asked) return
+    (entries) => {
+      // A busy page hears "out of view" and "in view" in one go.
+      if (asked || !entries.some(({ isIntersecting }) => isIntersecting)) return
       asked = true
       build()
     },

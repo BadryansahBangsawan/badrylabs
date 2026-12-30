@@ -23,8 +23,8 @@ function run(clock: HTMLElement) {
   }
   tick()
 
-  new IntersectionObserver(([entry]) => {
+  new IntersectionObserver((entries) => {
     clearTimeout(timer)
-    if (entry?.isIntersecting) tick()
+    if (entries.at(-1)?.isIntersecting) tick()
   }).observe(clock)
 }

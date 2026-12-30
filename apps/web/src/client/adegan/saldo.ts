@@ -135,8 +135,9 @@ export function saldo(mesin: () => Mesin): Adegan {
   // Physics is large: it comes when the jar is a screen and a half away, and rests out of view.
   let asked = false
   new IntersectionObserver(
-    ([entry]) => {
-      if (!entry?.isIntersecting || asked) return
+    (entries) => {
+      // A busy page hears "out of view" and "in view" in one go.
+      if (asked || !entries.some(({ isIntersecting }) => isIntersecting)) return
       asked = true
       build()
     },
