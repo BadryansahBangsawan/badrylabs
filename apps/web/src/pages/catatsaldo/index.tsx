@@ -43,7 +43,7 @@ const teks = {
     contoh: 'kopi 28rb',
     rincian: 'Food · BCA · just now',
     sendiri: ['You pay,', 'it logs', 'itself'],
-    dibaca: 'It reads the bank and e-wallet notifications on your phone. You just check them.',
+    dibaca: 'Read from the bank and e-wallet alerts on your phone. You just check.',
     notifikasi: 'Notifications',
     luring: ['Works', 'offline'],
     tambah: 'Drop a new transaction into the pile',
@@ -89,7 +89,7 @@ function Pesan({
   ...isi
 }: Notifikasi & { jam: string; lang: Locale }) {
   return (
-    <li className="pesan" data-pesan={isi.ikon} data-jumlah={isi.jumlah}>
+    <li className="pesan" data-pesan={isi.ikon} data-jenis={jenis} data-jumlah={isi.jumlah}>
       <span className="pesan-ikon" style={{ background: warna }}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <Goresan d={jenis === 'bank' ? BANK : DOMPET} />
@@ -150,7 +150,7 @@ export function HalamanCatatsaldo({ app, apps, lang }: PropHalaman) {
         data-bar="saldo"
       >
         <div className="lantai">
-          <svg hidden aria-hidden="true">
+          <svg style={{ display: 'none' }} aria-hidden="true">
             {semua.map((nama) => (
               <symbol key={nama} id={`k-${nama}`} viewBox="0 0 24 24">
                 <Goresan d={ikon[nama]} />

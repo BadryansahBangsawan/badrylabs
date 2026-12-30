@@ -55,6 +55,11 @@
   opacity: 0;
 }
 
+.butir .ikon {
+  width: 39%;
+  height: 39%;
+}
+
 .halaman-catatsaldo :is(.bola-ikon, [data-stasiun]) .ikon {
   width: 41.4%;
   height: 41.4%;
@@ -67,8 +72,8 @@
 }
 
 .halaman-catatsaldo :is(.bola-ikon-catatsaldo-mula, .catatsaldo-mula [data-stasiun]) .ikon {
-  width: 22.5%;
-  height: 22.5%;
+  width: 36%;
+  height: 36%;
 }
 
 /* 1. The first screen */
@@ -116,11 +121,6 @@
     bottom: 0;
     width: calc(76 * var(--u));
     height: calc(76 * var(--u));
-  }
-  [data-stasiun] .ikon,
-  .bola-ikon .ikon {
-    width: 36%;
-    height: 36%;
   }
 }
 
@@ -209,15 +209,21 @@
   .karet {
     position: absolute;
     top: 50%;
-    width: max(2px, 4 * var(--u) * 0.6);
+    width: calc(2 * var(--u));
     height: 1.2em;
     margin-left: 0.46em;
     background: currentColor;
     translate: 0 -50%;
   }
-  .kolom:has(input:focus) .karet,
-  .sembunyi {
+  .kolom:has(input:focus) .karet {
     visibility: hidden;
+  }
+  /* Letters the ball has not typed yet. */
+  .belum:not(.nominal) {
+    opacity: 0;
+  }
+  .hasil p {
+    transform-origin: 0 50%;
   }
   .catat {
     display: grid;
@@ -294,6 +300,7 @@
   }
   ul {
     position: relative;
+    isolation: isolate;
     display: grid;
     gap: calc(12 * var(--u));
     align-content: start;
@@ -354,11 +361,6 @@
   border-radius: 50%;
   color: var(--color-saldo-jar);
   pointer-events: none;
-}
-
-.butir .ikon {
-  width: 39%;
-  height: 39%;
 }
 
 .butir.nada-1 {
@@ -484,6 +486,11 @@
 }
 
 @media (min-width: 900px) and (min-aspect-ratio: 1 / 1), (min-aspect-ratio: 4 / 3) {
+  .halaman-catatsaldo :is(.bola-ikon-catatsaldo-mula, .catatsaldo-mula [data-stasiun]) .ikon {
+    width: 22.5%;
+    height: 22.5%;
+  }
+
   .catatsaldo-mula {
     .lantai {
       height: clamp(760 * var(--u), 100svh, 1040 * var(--u));
@@ -536,6 +543,9 @@
     }
     .tulis {
       font-size: calc(56 * var(--u));
+    }
+    .karet {
+      width: calc(4 * var(--u));
     }
     .cermin {
       line-height: calc(172 * var(--u));
