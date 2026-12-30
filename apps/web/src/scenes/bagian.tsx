@@ -1,6 +1,7 @@
 import type { AppSlug, Locale, SiteApp } from '@badrylabs/contract'
 import type { CSSProperties, ReactNode } from 'react'
 import { localePath } from '../seo/pages'
+import { langsungUnduh, TombolUnduh } from '../shell/unduhan'
 import { garis, isi } from './ikon'
 
 export type Bahasa = Locale
@@ -154,6 +155,9 @@ export function TombolApp({ app, lang, ikon }: { app: SiteApp; lang: Bahasa; iko
       <span>{app.button[lang]}</span>
     </>
   )
+  if (langsungUnduh(app)) {
+    return <TombolUnduh app={app} lang={lang} kelas={kelas} ikon={<Ikon nama={ikon} />} />
+  }
   return app.link === null || app.status === 'soon' ? (
     <p className={kelas}>{isiTombol}</p>
   ) : (

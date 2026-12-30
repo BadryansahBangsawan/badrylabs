@@ -1,4 +1,5 @@
 import { createElement } from 'react'
+import { langsungUnduh, unduh } from '../../shell/unduhan'
 import type { PropHalaman } from '../data'
 import {
   Gambar,
@@ -16,6 +17,13 @@ import jendelaBesar from './jendela-1800.avif'
 import { FORMAT, teks } from './kata'
 import { BIDANG, jalur, lengkung } from './kurva'
 import { bentuk, LAYAR, TAHAP } from './layar'
+
+const UNDUHAN = [
+  ['mac', 'Mac Apple Silicon'],
+  ['mac-intel', 'Mac Intel'],
+  ['windows', 'Windows'],
+  ['linux', 'Linux'],
+] as const
 
 /** The arrow of the send button, "arrow-up" in the drawing. */
 const NAIK = 'M12 19L12 5M5 12L12 5L19 12'
@@ -179,7 +187,24 @@ export function HalamanPairdraw({ app, apps, lang }: PropHalaman) {
         <div className="lantai">
           <h2>{t.gratis}</h2>
           {tombol}
-          <p>{t.syarat}</p>
+          {langsungUnduh(app) && (
+            <div className="syarat">
+              {(['mac', 'windows', 'linux'] as const).map((sistem) => (
+                <p key={sistem} className={`untuk-${sistem}`}>
+                  {t.syarat[sistem]}
+                </p>
+              ))}
+              <ul aria-label={t.unduhan}>
+                {UNDUHAN.map(([sistem, nama]) => (
+                  <li key={sistem}>
+                    <a className="tautan" href={unduh(sistem)} rel="nofollow" data-app="pairdraw">
+                      {nama}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <div className="kaki">
             <Lanjut app={app} apps={apps} lang={lang} />
             <TautanPrivasi lang={lang} />

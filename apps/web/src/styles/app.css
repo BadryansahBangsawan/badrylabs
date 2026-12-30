@@ -23,6 +23,7 @@
  * Classes the scripts put on <html>:
  *   gerak   motion is allowed: scenes hold while the ball works
  *   siaga   the engine is still loading: scenes stand before their result
+ *   di-windows, di-linux  the visitor's system, for the download of Pairdraw
  *   buka    the opening plays: the B is whole, in the middle of the page
  *   hidup   the engine runs: the ball is one element, stations are empty
  *   tumbuh  the ball grows until it is the ngobrol page
@@ -169,4 +170,11 @@ html:not(.gerak)
     outline: 3px solid currentColor;
     outline-offset: 4px;
   }
+}
+
+/* One button per system, see `shell/unduhan.tsx`: the visitor sees the one for theirs. */
+html:not(.di-windows) .untuk-windows,
+html:not(.di-linux) .untuk-linux,
+html:is(.di-windows, .di-linux) .untuk-mac {
+  display: none;
 }

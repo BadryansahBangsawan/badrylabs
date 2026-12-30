@@ -161,7 +161,7 @@ for (const width of SIZES) {
       )
       await expect(section(page, 'Per file')).toContainText('Mac, Apple Silicon297')
       await expect(section(page, 'Per file')).toContainText('Linux31')
-      await expect(section(page, 'Dari badrylabs.com')).toContainText('Pencet Unduh untuk Mac96')
+      await expect(section(page, 'Dari badrylabs.com')).toContainText('Pencet Unduh96')
       const issues = section(page, 'Issue dan PR').getByRole('link')
       await expect(issues).toHaveCount(3)
       await expect(issues.last()).toHaveAttribute(
