@@ -2,7 +2,7 @@ import screenAvif from '../assets/kerja-layar.avif'
 import screenWebp from '../assets/kerja-layar.webp'
 import { Android, ArrowUpRight, Camera, Check, Globe, Monitor } from '../shell/icons'
 import { ProductLogo } from '../shell/logos'
-import { gaya, Merek, muat, type PropProduk } from './bagian'
+import { type Bahasa, gaya, Merek, muat, type PropProduk } from './bagian'
 
 const text = {
   id: {
@@ -33,6 +33,37 @@ function CardFace({ done }: { done: boolean }) {
         {done ? <Check /> : <Camera />}
         {done ? 'Hadir' : 'Absen masuk'}
       </span>
+    </div>
+  )
+}
+
+/**
+ * The phone of Yoga with the card that turns; also on the page of CatatKerja. There it is `utama`:
+ * it stands in the first screen, so it loads at once, and the brand in the bar clears it.
+ */
+export function Telepon({ lang, utama = false }: { lang: Bahasa; utama?: boolean }) {
+  return (
+    <div className="hp" data-minggir={utama ? '' : undefined}>
+      <picture>
+        <source srcSet={screenAvif} type="image/avif" />
+        <img
+          src={screenWebp}
+          width="1020"
+          height="2160"
+          alt={text[lang].screen}
+          loading={utama ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      </picture>
+      <span className="hp-jam" data-jam="" aria-hidden="true">
+        07:54
+      </span>
+      <div className="kartu" lang="id">
+        <div className="kartu-dalam" data-kartu="">
+          <CardFace done />
+          <CardFace done={false} />
+        </div>
+      </div>
     </div>
   )
 }
@@ -70,28 +101,7 @@ export function Kerja({ app, lang }: PropProduk) {
           </div>
         </div>
         <span className="kerja-bola" data-stasiun="" />
-        <div className="hp">
-          <picture>
-            <source srcSet={screenAvif} type="image/avif" />
-            <img
-              src={screenWebp}
-              width="1020"
-              height="2160"
-              alt={t.screen}
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-          <span className="hp-jam" data-jam="" aria-hidden="true">
-            07:54
-          </span>
-          <div className="kartu" lang="id">
-            <div className="kartu-dalam" data-kartu="">
-              <CardFace done />
-              <CardFace done={false} />
-            </div>
-          </div>
-        </div>
+        <Telepon lang={lang} />
       </div>
     </section>
   )

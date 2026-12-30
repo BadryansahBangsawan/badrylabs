@@ -163,3 +163,31 @@
   --spacing-icon: 18px;
   --spacing-icon-large: 20px;
 }
+
+/*
+ * The pages of the products, a block each. `static`: their styles are files of their own, in which
+ * Tailwind does not see that a colour is used.
+ */
+
+/* /catatkerja */
+@theme static {
+  --color-kerja-navy: #0b1f5c;
+  --color-kerja-pale: #dce8ff;
+  --color-kerja-pale-dock: #c3d6fb;
+  --color-kerja-slate: #33415f;
+  --color-kerja-slip: #4a5570;
+  --color-kerja-dusk: #1b3fa8;
+  --color-kerja-sea: #102a75;
+  --color-kerja-bar: #2b4699;
+  --color-kerja-mist: #c9d6fa;
+  --color-kerja-night: #081230;
+  --color-kerja-night-soft: #1d2b57;
+}
+
+/* /catatsaldo */
+
+/* /catatberkas */
+
+/* /pairdraw */
+
+/* /awet */

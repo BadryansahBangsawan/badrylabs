@@ -3,9 +3,11 @@ import { AppSlug } from '@badrylabs/contract'
 /**
  * Runs before the first paint: allows motion, sets the opening pose once per visit, and carries the
  * ball into and out of the `ngobrol` page. Between the home page and the page of a product it names
- * the pair, `ke-<slug>`, and `styles/jembatan/<slug>.css` says what grows into what. A page change can only be dressed from here, because the
- * browser asks before any module runs. The classes are described in `styles/app.css`. It is the one
- * inline script of the site, so the content security policy names its hash, see `server/security.ts`.
+ * the pair, `ke-<slug>`, and `styles/jembatan/<slug>.css` says what grows into what; `datang` is a
+ * page whose engine was not running yet when the change began. A page change can only be dressed
+ * from here, because the browser asks before any module runs. The classes are described in
+ * `styles/app.css`. It is the one inline script of the site, so the content security policy names
+ * its hash, see `server/security.ts`.
  */
 export const beforePaint = `(() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -15,11 +17,12 @@ export const beforePaint = `(() => {
   const talk = /^\\/(en\\/)?ngobrol\\/?$/
   const product = (path) => /^\\/(?:en\\/)?(${AppSlug.options.join('|')})\\/?$/.exec(path)?.[1]
   const home = (path) => /^\\/(en\\/?)?$/.test(path)
-  const unbridge = () => page.remove(...[...page].filter((name) => /^(jembatan$|ke-)/.test(name)))
+  const unbridge = () => page.remove(...[...page].filter((name) => /^(jembatan$|datang$|ke-)/.test(name)))
   const bridge = (here, there, change) => {
     const slug = product(here) ?? product(there)
     if (!slug || talk.test(here) || talk.test(there)) return
     page.add('jembatan')
+    if (!page.contains('hidup')) page.add('datang')
     if (home(here) || home(there)) page.add('ke-' + slug)
     change.finished.finally(unbridge)
   }

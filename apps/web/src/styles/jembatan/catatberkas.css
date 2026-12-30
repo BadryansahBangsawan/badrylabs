@@ -3,6 +3,11 @@ html.ke-catatberkas :is(.berkas [data-kertas], .halaman [data-jembatan]) {
   view-transition-name: benda;
 }
 
-html.ke-catatberkas:not(.hidup) .berkas [data-stasiun] {
+html.ke-catatberkas.datang .berkas [data-stasiun] {
   view-transition-name: bola;
+}
+
+/* Its name and logo. */
+html.ke-catatberkas :is(.berkas, .halaman) .merek {
+  view-transition-name: merek;
 }

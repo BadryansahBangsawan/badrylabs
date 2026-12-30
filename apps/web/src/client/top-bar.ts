@@ -19,9 +19,10 @@ export function makeRoom() {
   const scenes = [...document.querySelectorAll<HTMLElement>('[data-bar][data-adegan]')].map(
     (scene) => ({
       stage: scene.firstElementChild as HTMLElement,
-      // The dark track of the switch too: the ink of the brand cannot be read on it.
+      // The dark track of the switch too: the ink of the brand cannot be read on it. Anything else
+      // a page wants to pass without the brand on it says `data-minggir`.
       words: scene.querySelectorAll(
-        '.tombol, .alas, .hitungan > span, :is(h1, h2, h3, p):not(.hanya-suara, .hitungan)',
+        '.tombol, .alas, [data-minggir], .hitungan > span, :is(h1, h2, h3, p):not(.hanya-suara, .hitungan)',
       ),
     }),
   )
