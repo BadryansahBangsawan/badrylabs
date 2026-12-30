@@ -3,7 +3,7 @@
  * totals, except the build of an app: its link holds the name, so it is answered to the owner only
  * and is never logged, published or sent in a message.
  */
-import type { AppSlug, DayValue } from '@badrylabs/contract'
+import type { AppSlug, DayValue, RepoDetails } from '@badrylabs/contract'
 import { z } from 'zod'
 import { readSetting, writeSetting } from './site'
 import { lastDays, wibDay } from './wib'
@@ -36,9 +36,25 @@ const Releases = z.array(
     draft: z.boolean(),
     prerelease: z.boolean(),
     published_at: z.string().nullable(),
-    assets: z.array(z.object({ download_count: z.int() })),
+    assets: z.array(z.object({ name: z.string(), download_count: z.int() })),
   }),
 )
+
+// https://docs.github.com/en/rest/issues/issues#list-repository-issues
+// Pull requests are in the list too; only they have `pull_request`.
+const Issues = z.array(
+  z.object({
+    comments: z.int(),
+    user: z.object({ login: z.string() }).nullable(),
+    pull_request: z.unknown().optional(),
+  }),
+)
+
+// https://docs.github.com/en/rest/metrics/traffic: the last 14 days, in UTC days.
+const TrafficDays = z.array(z.object({ timestamp: z.string(), count: z.int() }))
+const Views = z.object({ count: z.int(), views: TrafficDays })
+const Clones = z.object({ count: z.int(), clones: TrafficDays })
+const Referrers = z.array(z.object({ referrer: z.string(), count: z.int() }))
 
 // https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-repository
 const Runs = z.object({
@@ -68,11 +84,26 @@ export interface AppStats {
   release: { version: string; at: string } | null
   at: string
 }
+/** What `satu-app` shows beyond `AppStats`. A part that was never read is left out. */
+export interface RepoRead {
+  versions?: RepoDetails['versions']
+  files?: RepoDetails['files']
+  issues?: RepoDetails['issues']
+  traffic?: { views: number; clones: number; referrers: RepoDetails['referrers'] }
+}
 export interface GithubStats {
   /** Each part keeps its last good value and the time it was read. */
   changes?: { days: DayValue[]; at: string }
   repos: Partial<Record<keyof typeof APP_REPOS, AppStats>>
+  details?: Partial<Record<keyof typeof APP_REPOS, RepoRead>>
   builds?: Partial<Record<keyof typeof BUILD_REPOS, Build>>
+}
+
+/** The path stays out of the message: it can name a private repository. */
+class Refused extends Error {
+  constructor(readonly status: number) {
+    super(`GitHub answered ${status}`)
+  }
 }
 
 async function get(env: Env, path: string): Promise<unknown> {
@@ -87,8 +118,7 @@ async function get(env: Env, path: string): Promise<unknown> {
   })
   // An empty repository has no commits to list.
   if (response.status === 409) return []
-  // The path stays out of the message: it can name a private repository.
-  if (!response.ok) throw new Error(`GitHub answered ${response.status}`)
+  if (!response.ok) throw new Refused(response.status)
   return response.json()
 }
 
@@ -135,19 +165,76 @@ async function changesPerDay(env: Env, now: number): Promise<DayValue[]> {
   return days.map((date) => ({ date, value: counts.get(date) ?? 0 }))
 }
 
-async function appStats(env: Env, repository: string, at: string): Promise<AppStats> {
+async function appStats(env: Env, repository: string, at: string) {
   const [info, releases] = await Promise.all([
     get(env, `/repos/${repository}`),
     pages(env, `/repos/${repository}/releases?`, Releases, () => true),
   ])
   const latest = releases.find((r) => !r.draft && !r.prerelease && r.published_at)
-  return {
+  const released = releases
+    .filter((r) => !r.draft)
+    .sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? ''))
+  const downloads = (assets: { download_count: number }[]) =>
+    assets.reduce((sum, asset) => sum + asset.download_count, 0)
+  const stats: AppStats = {
     stars: Repository.parse(info).stargazers_count,
-    downloads: releases
-      .flatMap((r) => r.assets)
-      .reduce((sum, asset) => sum + asset.download_count, 0),
+    downloads: downloads(releases.flatMap((r) => r.assets)),
     release: latest?.published_at ? { version: latest.tag_name, at: latest.published_at } : null,
     at,
+  }
+  const read: RepoRead = {
+    versions: released.slice(0, 5).map((r) => ({
+      version: r.tag_name.replace(/^v/, ''),
+      downloads: downloads(r.assets),
+    })),
+    files: (released[0]?.assets ?? [])
+      .filter((asset) => !asset.name.endsWith('.sig'))
+      .map((asset) => ({ name: asset.name, count: asset.download_count })),
+  }
+  return { stats, read }
+}
+
+async function openIssues(env: Env, repository: string): Promise<RepoDetails['issues']> {
+  const all = await pages(env, `/repos/${repository}/issues?state=open`, Issues, () => true)
+  const issues = all.filter((each) => each.pull_request === undefined)
+  const owner = repository.split('/')[0]
+  return {
+    open: issues.length,
+    // Nobody but the writer has answered: no comment at all, which costs no further request.
+    unanswered: issues.filter((each) => each.comments === 0 && each.user?.login !== owner).length,
+    pulls: all.length - issues.length,
+  }
+}
+
+/**
+ * Views and clones, also written per day because GitHub forgets them after 14. `undefined` when
+ * the token may not read them, which is not a failure.
+ */
+async function repoTraffic(env: Env, app: string, repository: string) {
+  const path = `/repos/${repository}/traffic`
+  try {
+    const [views, clones, referrers] = await Promise.all([
+      get(env, `${path}/views`).then((body) => Views.parse(body)),
+      get(env, `${path}/clones`).then((body) => Clones.parse(body)),
+      get(env, `${path}/popular/referrers`).then((body) => Referrers.parse(body)),
+    ])
+    const metric = env.DB.prepare(
+      `insert into daily_metrics (app, day, metric, value) values (?, ?, ?, ?)
+       on conflict (app, day, metric) do update set value = excluded.value`,
+    )
+    const days = [
+      ...views.views.map((day) => ['repo_views', day] as const),
+      ...clones.clones.map((day) => ['repo_clones', day] as const),
+    ].map(([name, day]) => metric.bind(app, day.timestamp.slice(0, 10), name, day.count))
+    if (days.length > 0) await env.DB.batch(days)
+    return {
+      views: views.count,
+      clones: clones.count,
+      referrers: referrers.slice(0, 5).map((r) => ({ name: r.referrer, count: r.count })),
+    }
+  } catch (error) {
+    if (error instanceof Refused && error.status === 403) return undefined
+    throw error
   }
 }
 
@@ -215,6 +302,7 @@ export async function syncGithub(env: Env, now = Date.now()): Promise<boolean | 
     ...before,
     repos: { ...before?.repos },
     builds: { ...before?.builds },
+    details: { ...before?.details },
   }
   let ok = true
   const failed = (part: string) => (error: unknown) => {
@@ -229,13 +317,24 @@ export async function syncGithub(env: Env, now = Date.now()): Promise<boolean | 
       stats.changes = { days, at }
     })
     .catch(failed('changes'))
-  for (const [app, repository] of Object.entries(APP_REPOS)) {
+  for (const [name, repository] of Object.entries(APP_REPOS)) {
+    const app = name as keyof typeof APP_REPOS
+    const keep = (part: RepoRead) => {
+      stats.details = { ...stats.details, [app]: { ...stats.details?.[app], ...part } }
+    }
     await appStats(env, repository, at)
-      .then(async (read) => {
-        stats.repos[app as keyof typeof APP_REPOS] = read
-        await record(env, app, read, wibDay(now))
+      .then(async ({ stats: totals, read }) => {
+        stats.repos[app] = totals
+        keep(read)
+        await record(env, app, totals, wibDay(now))
       })
       .catch(failed(app))
+    await openIssues(env, repository)
+      .then((issues) => keep({ issues }))
+      .catch(failed(`issues ${app}`))
+    await repoTraffic(env, app, repository)
+      .then((traffic) => traffic && keep({ traffic }))
+      .catch(failed(`traffic ${app}`))
   }
   for (const [app, repository] of Object.entries(BUILD_REPOS)) {
     await lastBuild(env, app, repository, at)
