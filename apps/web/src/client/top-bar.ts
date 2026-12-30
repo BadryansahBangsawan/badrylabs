@@ -73,10 +73,13 @@ export function followWorlds() {
   // Without this script the bar scrolls away with the opening, whose colours it wears.
   bar.dataset.ikut = ''
   const links = [...bar.querySelectorAll<HTMLAnchorElement>('nav a')]
+  // On the page of a product the marker stays on that product.
+  const page = document.querySelector('[data-halaman]')
 
   function wear(scene: HTMLElement) {
     if (!bar || !marker) return
     bar.dataset.bar = scene.dataset.bar
+    if (page) return
     const index = links.findIndex((link) => link.hash === `#${scene.id}`)
     links.forEach((link, i) => {
       if (i === index) link.setAttribute('aria-current', 'true')

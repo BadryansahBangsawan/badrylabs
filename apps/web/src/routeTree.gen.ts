@@ -11,12 +11,22 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
+import { Route as AwetRouteImport } from './routes/awet'
+import { Route as CatatberkasRouteImport } from './routes/catatberkas'
+import { Route as CatatkerjaRouteImport } from './routes/catatkerja'
+import { Route as CatatsaldoRouteImport } from './routes/catatsaldo'
 import { Route as NgobrolRouteImport } from './routes/ngobrol'
+import { Route as PairdrawRouteImport } from './routes/pairdraw'
 import { Route as PrivasiRouteImport } from './routes/privasi'
 import { Route as TerkirimRouteImport } from './routes/terkirim'
 import { Route as EnIndexRouteImport } from './routes/en/index'
 import { Route as EnSplatRouteImport } from './routes/en/$'
+import { Route as EnAwetRouteImport } from './routes/en/awet'
+import { Route as EnCatatberkasRouteImport } from './routes/en/catatberkas'
+import { Route as EnCatatkerjaRouteImport } from './routes/en/catatkerja'
+import { Route as EnCatatsaldoRouteImport } from './routes/en/catatsaldo'
 import { Route as EnNgobrolRouteImport } from './routes/en/ngobrol'
+import { Route as EnPairdrawRouteImport } from './routes/en/pairdraw'
 import { Route as EnPrivacyRouteImport } from './routes/en/privacy'
 import { Route as EnTerkirimRouteImport } from './routes/en/terkirim'
 
@@ -30,9 +40,34 @@ const SplatRoute = SplatRouteImport.update({
   path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AwetRoute = AwetRouteImport.update({
+  id: '/awet',
+  path: '/awet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CatatberkasRoute = CatatberkasRouteImport.update({
+  id: '/catatberkas',
+  path: '/catatberkas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CatatkerjaRoute = CatatkerjaRouteImport.update({
+  id: '/catatkerja',
+  path: '/catatkerja',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CatatsaldoRoute = CatatsaldoRouteImport.update({
+  id: '/catatsaldo',
+  path: '/catatsaldo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NgobrolRoute = NgobrolRouteImport.update({
   id: '/ngobrol',
   path: '/ngobrol',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PairdrawRoute = PairdrawRouteImport.update({
+  id: '/pairdraw',
+  path: '/pairdraw',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivasiRoute = PrivasiRouteImport.update({
@@ -55,9 +90,34 @@ const EnSplatRoute = EnSplatRouteImport.update({
   path: '/en/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnAwetRoute = EnAwetRouteImport.update({
+  id: '/en/awet',
+  path: '/en/awet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnCatatberkasRoute = EnCatatberkasRouteImport.update({
+  id: '/en/catatberkas',
+  path: '/en/catatberkas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnCatatkerjaRoute = EnCatatkerjaRouteImport.update({
+  id: '/en/catatkerja',
+  path: '/en/catatkerja',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnCatatsaldoRoute = EnCatatsaldoRouteImport.update({
+  id: '/en/catatsaldo',
+  path: '/en/catatsaldo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnNgobrolRoute = EnNgobrolRouteImport.update({
   id: '/en/ngobrol',
   path: '/en/ngobrol',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnPairdrawRoute = EnPairdrawRouteImport.update({
+  id: '/en/pairdraw',
+  path: '/en/pairdraw',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnPrivacyRoute = EnPrivacyRouteImport.update({
@@ -74,11 +134,21 @@ const EnTerkirimRoute = EnTerkirimRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/awet': typeof AwetRoute
+  '/catatberkas': typeof CatatberkasRoute
+  '/catatkerja': typeof CatatkerjaRoute
+  '/catatsaldo': typeof CatatsaldoRoute
   '/ngobrol': typeof NgobrolRoute
+  '/pairdraw': typeof PairdrawRoute
   '/privasi': typeof PrivasiRoute
   '/terkirim': typeof TerkirimRoute
   '/en/$': typeof EnSplatRoute
+  '/en/awet': typeof EnAwetRoute
+  '/en/catatberkas': typeof EnCatatberkasRoute
+  '/en/catatkerja': typeof EnCatatkerjaRoute
+  '/en/catatsaldo': typeof EnCatatsaldoRoute
   '/en/ngobrol': typeof EnNgobrolRoute
+  '/en/pairdraw': typeof EnPairdrawRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/terkirim': typeof EnTerkirimRoute
   '/en/': typeof EnIndexRoute
@@ -86,11 +156,21 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/awet': typeof AwetRoute
+  '/catatberkas': typeof CatatberkasRoute
+  '/catatkerja': typeof CatatkerjaRoute
+  '/catatsaldo': typeof CatatsaldoRoute
   '/ngobrol': typeof NgobrolRoute
+  '/pairdraw': typeof PairdrawRoute
   '/privasi': typeof PrivasiRoute
   '/terkirim': typeof TerkirimRoute
   '/en/$': typeof EnSplatRoute
+  '/en/awet': typeof EnAwetRoute
+  '/en/catatberkas': typeof EnCatatberkasRoute
+  '/en/catatkerja': typeof EnCatatkerjaRoute
+  '/en/catatsaldo': typeof EnCatatsaldoRoute
   '/en/ngobrol': typeof EnNgobrolRoute
+  '/en/pairdraw': typeof EnPairdrawRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/terkirim': typeof EnTerkirimRoute
   '/en': typeof EnIndexRoute
@@ -99,11 +179,21 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/awet': typeof AwetRoute
+  '/catatberkas': typeof CatatberkasRoute
+  '/catatkerja': typeof CatatkerjaRoute
+  '/catatsaldo': typeof CatatsaldoRoute
   '/ngobrol': typeof NgobrolRoute
+  '/pairdraw': typeof PairdrawRoute
   '/privasi': typeof PrivasiRoute
   '/terkirim': typeof TerkirimRoute
   '/en/$': typeof EnSplatRoute
+  '/en/awet': typeof EnAwetRoute
+  '/en/catatberkas': typeof EnCatatberkasRoute
+  '/en/catatkerja': typeof EnCatatkerjaRoute
+  '/en/catatsaldo': typeof EnCatatsaldoRoute
   '/en/ngobrol': typeof EnNgobrolRoute
+  '/en/pairdraw': typeof EnPairdrawRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/terkirim': typeof EnTerkirimRoute
   '/en/': typeof EnIndexRoute
@@ -113,11 +203,21 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$'
+    | '/awet'
+    | '/catatberkas'
+    | '/catatkerja'
+    | '/catatsaldo'
     | '/ngobrol'
+    | '/pairdraw'
     | '/privasi'
     | '/terkirim'
     | '/en/$'
+    | '/en/awet'
+    | '/en/catatberkas'
+    | '/en/catatkerja'
+    | '/en/catatsaldo'
     | '/en/ngobrol'
+    | '/en/pairdraw'
     | '/en/privacy'
     | '/en/terkirim'
     | '/en/'
@@ -125,11 +225,21 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$'
+    | '/awet'
+    | '/catatberkas'
+    | '/catatkerja'
+    | '/catatsaldo'
     | '/ngobrol'
+    | '/pairdraw'
     | '/privasi'
     | '/terkirim'
     | '/en/$'
+    | '/en/awet'
+    | '/en/catatberkas'
+    | '/en/catatkerja'
+    | '/en/catatsaldo'
     | '/en/ngobrol'
+    | '/en/pairdraw'
     | '/en/privacy'
     | '/en/terkirim'
     | '/en'
@@ -137,11 +247,21 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/$'
+    | '/awet'
+    | '/catatberkas'
+    | '/catatkerja'
+    | '/catatsaldo'
     | '/ngobrol'
+    | '/pairdraw'
     | '/privasi'
     | '/terkirim'
     | '/en/$'
+    | '/en/awet'
+    | '/en/catatberkas'
+    | '/en/catatkerja'
+    | '/en/catatsaldo'
     | '/en/ngobrol'
+    | '/en/pairdraw'
     | '/en/privacy'
     | '/en/terkirim'
     | '/en/'
@@ -150,11 +270,21 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
+  AwetRoute: typeof AwetRoute
+  CatatberkasRoute: typeof CatatberkasRoute
+  CatatkerjaRoute: typeof CatatkerjaRoute
+  CatatsaldoRoute: typeof CatatsaldoRoute
   NgobrolRoute: typeof NgobrolRoute
+  PairdrawRoute: typeof PairdrawRoute
   PrivasiRoute: typeof PrivasiRoute
   TerkirimRoute: typeof TerkirimRoute
   EnSplatRoute: typeof EnSplatRoute
+  EnAwetRoute: typeof EnAwetRoute
+  EnCatatberkasRoute: typeof EnCatatberkasRoute
+  EnCatatkerjaRoute: typeof EnCatatkerjaRoute
+  EnCatatsaldoRoute: typeof EnCatatsaldoRoute
   EnNgobrolRoute: typeof EnNgobrolRoute
+  EnPairdrawRoute: typeof EnPairdrawRoute
   EnPrivacyRoute: typeof EnPrivacyRoute
   EnTerkirimRoute: typeof EnTerkirimRoute
   EnIndexRoute: typeof EnIndexRoute
@@ -176,11 +306,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/awet': {
+      id: '/awet'
+      path: '/awet'
+      fullPath: '/awet'
+      preLoaderRoute: typeof AwetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catatberkas': {
+      id: '/catatberkas'
+      path: '/catatberkas'
+      fullPath: '/catatberkas'
+      preLoaderRoute: typeof CatatberkasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catatkerja': {
+      id: '/catatkerja'
+      path: '/catatkerja'
+      fullPath: '/catatkerja'
+      preLoaderRoute: typeof CatatkerjaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catatsaldo': {
+      id: '/catatsaldo'
+      path: '/catatsaldo'
+      fullPath: '/catatsaldo'
+      preLoaderRoute: typeof CatatsaldoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ngobrol': {
       id: '/ngobrol'
       path: '/ngobrol'
       fullPath: '/ngobrol'
       preLoaderRoute: typeof NgobrolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pairdraw': {
+      id: '/pairdraw'
+      path: '/pairdraw'
+      fullPath: '/pairdraw'
+      preLoaderRoute: typeof PairdrawRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privasi': {
@@ -211,11 +376,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/awet': {
+      id: '/en/awet'
+      path: '/en/awet'
+      fullPath: '/en/awet'
+      preLoaderRoute: typeof EnAwetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/catatberkas': {
+      id: '/en/catatberkas'
+      path: '/en/catatberkas'
+      fullPath: '/en/catatberkas'
+      preLoaderRoute: typeof EnCatatberkasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/catatkerja': {
+      id: '/en/catatkerja'
+      path: '/en/catatkerja'
+      fullPath: '/en/catatkerja'
+      preLoaderRoute: typeof EnCatatkerjaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/catatsaldo': {
+      id: '/en/catatsaldo'
+      path: '/en/catatsaldo'
+      fullPath: '/en/catatsaldo'
+      preLoaderRoute: typeof EnCatatsaldoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/ngobrol': {
       id: '/en/ngobrol'
       path: '/en/ngobrol'
       fullPath: '/en/ngobrol'
       preLoaderRoute: typeof EnNgobrolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/pairdraw': {
+      id: '/en/pairdraw'
+      path: '/en/pairdraw'
+      fullPath: '/en/pairdraw'
+      preLoaderRoute: typeof EnPairdrawRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/en/privacy': {
@@ -238,11 +438,21 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
+  AwetRoute: AwetRoute,
+  CatatberkasRoute: CatatberkasRoute,
+  CatatkerjaRoute: CatatkerjaRoute,
+  CatatsaldoRoute: CatatsaldoRoute,
   NgobrolRoute: NgobrolRoute,
+  PairdrawRoute: PairdrawRoute,
   PrivasiRoute: PrivasiRoute,
   TerkirimRoute: TerkirimRoute,
   EnSplatRoute: EnSplatRoute,
+  EnAwetRoute: EnAwetRoute,
+  EnCatatberkasRoute: EnCatatberkasRoute,
+  EnCatatkerjaRoute: EnCatatkerjaRoute,
+  EnCatatsaldoRoute: EnCatatsaldoRoute,
   EnNgobrolRoute: EnNgobrolRoute,
+  EnPairdrawRoute: EnPairdrawRoute,
   EnPrivacyRoute: EnPrivacyRoute,
   EnTerkirimRoute: EnTerkirimRoute,
   EnIndexRoute: EnIndexRoute,

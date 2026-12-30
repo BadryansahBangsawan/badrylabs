@@ -1,0 +1,39 @@
+/* /pairdraw: only loaded on this page. */
+.halaman-pairdraw {
+  --k: #ffffff;
+  --lanjut: #1c1c1f;
+  --lanjut-ink: #ffffff;
+}
+
+.pairdraw-mula {
+  background: var(--color-pairdraw);
+  color: var(--k);
+
+  .lantai {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(24 * var(--u));
+    min-height: 100svh;
+    padding: max(88px, 124 * var(--u)) var(--tepi) calc(40 * var(--u));
+  }
+  h1 {
+    font-size: calc(58 * var(--u));
+  }
+  .tautan {
+    color: var(--color-brand-ink);
+  }
+  .kaki {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(24 * var(--u));
+    margin-top: auto;
+  }
+  [data-stasiun] {
+    right: var(--tepi);
+    bottom: calc(180 * var(--u));
+    width: calc(120 * var(--u));
+    height: calc(120 * var(--u));
+  }
+}
