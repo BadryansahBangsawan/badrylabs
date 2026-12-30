@@ -11,7 +11,6 @@ locally on `m1/integration`. The database, KV, bucket, queue and Turnstile widge
 | New pictures of the scenes in hq and Android (`situs/*.webp`): four still show the old CatatBerkas tile in their top bar | with the product pages | |
 | First deploy | lead | the list below |
 | Speed on the owner's phone: site, Android cold start, scrolling | lead | the phone connected, the owner's yes to install |
-| Android job in `check.yml`: `./gradlew test lint` when `apps/android` or `packages/contract` changes | Sonnet | GitHub Actions running |
 | `ops/heartbeat` on bbserver | lead | hq live, Telegram bot |
 | Anonymous count in CatatSaldo (milestone 6) | Sonnet | after the first deploy |
 

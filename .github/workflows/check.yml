@@ -82,11 +82,25 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
 
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      # The runner has the SDK and its licences; Gradle fetches the platform it misses.
+      - run: ./gradlew test lint assembleRelease
+        working-directory: apps/android
+
   # One name to require on the branch, whatever the matrix holds.
   check:
-    needs: [run, e2e]
+    needs: [run, e2e, android]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: test "${{ needs.run.result }}" = "success" && test "${{ needs.e2e.result }}" = "success"
+      - run: test "${{ needs.run.result }}" = "success" && test "${{ needs.e2e.result }}" = "success" && test "${{ needs.android.result }}" = "success"

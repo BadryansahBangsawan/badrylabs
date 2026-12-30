@@ -19,7 +19,7 @@ Both are configured in `apps/*/cloudflare.config.ts` and driven by the `cf` comm
 ## Stack
 | Part | Choice |
 |---|---|
-| Web framework | TanStack Start and Router on Cloudflare Workers (`@cloudflare/vite-plugin`), React 19. The site renders with it on the server only: visitors get finished documents and no React |
+| Web framework | TanStack Start and Router on Cloudflare Workers (`@cloudflare/vite-plugin`), React 19. The site renders with it on the server only: visitors get finished documents and no React (an empty hydrated page weighs 110 KB) |
 | Data in the browser | hq: TanStack Query |
 | API | Hono with `@hono/zod-openapi`, mounted in hq as a Start server route `/api/$`; typed client for web, OpenAPI for Android |
 | Validation | Zod 4 in `packages/contract`, one source for web, API and Android models |
