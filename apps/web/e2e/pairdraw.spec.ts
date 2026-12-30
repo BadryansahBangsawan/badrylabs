@@ -15,7 +15,8 @@ async function visit(page: Page, scene: Scene) {
   await page.evaluate(async (id) => {
     const element = document.querySelector(`[data-adegan="${id}"]`) as HTMLElement
     const last = document.documentElement.scrollHeight - innerHeight
-    const goal = Math.min(Math.max(element.offsetTop - 20, 0), last)
+    // The end of the curve is at the end of the page, below the first window of its section.
+    const goal = id.endsWith('akhir') ? last : Math.min(Math.max(element.offsetTop - 20, 0), last)
     while (Math.abs(goal - scrollY) > 1) {
       window.scrollTo(0, Math.min(scrollY + 90, goal))
       await new Promise(requestAnimationFrame)
@@ -295,5 +296,46 @@ for (const width of [320, PHONE.width]) {
       return bad
     })
     expect(found).toEqual([])
+  })
+}
+
+for (const [system, userAgent, button, steps] of [
+  [
+    'windows',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/159.0',
+    'Unduh untuk Windows',
+    /^Windows 10/,
+  ],
+  ['linux', 'Mozilla/5.0 (X11; Linux x86_64) Chrome/159.0', 'Unduh untuk Linux', /^AppImage/],
+  [
+    'mac',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/159.0',
+    'Unduh untuk Mac',
+    /^macOS 13/,
+  ],
+  [
+    'mac',
+    'Mozilla/5.0 (Linux; Android 16; Pixel 10) Chrome/159.0 Mobile',
+    'Unduh untuk Mac',
+    /^macOS 13/,
+  ],
+] as const) {
+  test(`offers ${button} on ${userAgent.slice(13, 32)}`, async ({ browser }) => {
+    // Also without motion, which leaves the script before the first paint early.
+    const context = await browser.newContext({ userAgent, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    for (const path of ['/', '/pairdraw']) {
+      await page.goto(path)
+      const shown = page.getByRole('link', { name: /^Unduh untuk/ })
+      for (const link of await shown.all()) {
+        await expect(link).toHaveText(button)
+        await expect(link).toHaveAttribute('href', `/unduh/pairdraw/${system}`)
+      }
+      await expect(shown).toHaveCount(path === '/' ? 1 : 2)
+    }
+    await expect(page.locator('.syarat p:visible')).toHaveText(steps)
+    const all = page.getByRole('list', { name: 'Semua unduhan' }).getByRole('link')
+    await expect(all).toHaveText(['Mac Apple Silicon', 'Mac Intel', 'Windows', 'Linux'])
+    await context.close()
   })
 }

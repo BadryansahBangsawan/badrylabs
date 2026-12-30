@@ -39,7 +39,7 @@ ${urls.join('\n')}
 }
 
 export const robots = (origin: string) =>
-  `User-agent: *\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`
+  `User-agent: *\nDisallow: /api/\nDisallow: /unduh/\n\nSitemap: ${origin}/sitemap.xml\n`
 
 function structuredData(
   origin: string,

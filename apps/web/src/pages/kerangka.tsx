@@ -8,6 +8,7 @@ import { localePath } from '../seo/pages'
 import { Ball } from '../shell/ball'
 import { ProductLogo } from '../shell/logos'
 import { NAMES, TopBar } from '../shell/top-bar'
+import { langsungUnduh, TombolUnduh } from '../shell/unduhan'
 import type { PropHalaman } from './data'
 
 /** An icon of `scenes/ikon.ts`, drawn where it stands: a page has few, so it needs no sprite. */
@@ -109,6 +110,7 @@ export function TombolHalaman({
       {ikonAkhir}
     </>
   )
+  if (langsungUnduh(app)) return <TombolUnduh app={app} lang={lang} kelas={semua} ikon={ikon} />
   return app.link && app.status === 'shown' ? (
     <a className={semua} href={app.link} data-app={app.slug}>
       {isiTombol}

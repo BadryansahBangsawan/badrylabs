@@ -46,8 +46,10 @@ Both apps are connected since 2026-12-30: their operations APIs are live, the sa
 - CatatSaldo shows a disabled person "Server sedang bermasalah" until its app knows the answer `423`.
 - CatatSaldo has readers built on real notifications for GoPay, GoPay Merchant and BTN only; other banks go through a general
   one. Its page shows examples of others.
-- The drawings of the product pages still show what the pages correct: how kasbon is taken off, Pairdraw on Intel and how it is
-  opened the first time.
+- The drawings of the product pages still show what the pages correct: how kasbon is taken off, the systems Pairdraw runs on and
+  how it is opened the first time.
+- The installers of Pairdraw for Windows and Linux were never opened on those systems for this site; the words about the first
+  start follow from their missing signature.
 - Seen once on the emulator and not again: a crash inside Compose while a story was being deleted. Watch for it in Crashlytics.
 
 ## How pieces are built

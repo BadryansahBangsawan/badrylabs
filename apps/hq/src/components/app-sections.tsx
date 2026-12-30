@@ -206,7 +206,7 @@ export function SiteSection({ details }: { details: AppDetails | undefined }) {
   const { opened, pressed, pressedRepo } = details.site
   const rows: [name: string, count: number][] = [
     [`Buka halaman ${APPS[details.slug].name}`, opened],
-    [details.slug === 'pairdraw' ? 'Pencet Unduh untuk Mac' : 'Pencet tautannya', pressed],
+    [details.slug === 'pairdraw' ? 'Pencet Unduh' : 'Pencet tautannya', pressed],
     ...(details.repo ? [['Pencet GitHub', pressedRepo] as [string, number]] : []),
   ]
   const most = Math.max(...rows.map(([, count]) => count))

@@ -87,19 +87,31 @@ test('asks for no frames when nothing moves', async ({ page }) => {
 })
 
 test('nothing shifts, from the opening to the last scene', async ({ page }) => {
+  // Kept with what moved, so that a failure names it.
   await page.addInitScript(() => {
-    const store = window as unknown as { shift: number }
-    store.shift = 0
+    const shifts: string[] = []
+    Object.assign(window, { shifts })
+    type Shift = PerformanceEntry & {
+      value: number
+      sources: { node: Node | null; previousRect: DOMRect; currentRect: DOMRect }[]
+    }
     new PerformanceObserver((list) => {
-      for (const entry of list.getEntries())
-        store.shift += (entry as unknown as { value: number }).value
+      for (const { startTime, value, sources } of list.getEntries() as Shift[])
+        shifts.push(
+          `${value} at ${Math.round(startTime)} ms, scrolled ${Math.round(scrollY)}: ${sources
+            .map(({ node, previousRect, currentRect }) => {
+              const { className, nodeName } = (node ?? {}) as Element
+              return `${nodeName} ${className} ${JSON.stringify([previousRect, currentRect])}`
+            })
+            .join('; ')}`,
+        )
     }).observe({ type: 'layout-shift', buffered: true })
   })
   await open(page, { opening: true })
   await comesToRest(page, 'beranda')
   await scrollTo(page, Number.POSITIVE_INFINITY)
   await expect(page.locator('footer, [data-adegan]').last()).toBeInViewport()
-  expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBe(0)
+  expect(await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts)).toEqual([])
 })
 
 test.describe('without motion', () => {

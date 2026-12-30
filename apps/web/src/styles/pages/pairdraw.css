@@ -449,8 +449,20 @@
     max-width: calc(350 * var(--u));
     color: var(--color-brand-ink);
   }
-  .tombol-baris + p {
-    margin-top: calc(48 * var(--u));
+  .syarat {
+    position: relative;
+    z-index: 1;
+    margin-top: calc(26 * var(--u));
+  }
+  .syarat ul {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    column-gap: calc(36 * var(--u));
+    margin-top: calc(6 * var(--u));
+  }
+  .syarat .tautan {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
   p.tombol {
     color: #ffffff;
@@ -732,12 +744,19 @@
       max-width: calc(760 * var(--u));
       font-size: max(15px, 22 * var(--u));
     }
-    .tombol-baris + p {
+    .syarat {
       margin-top: calc(20 * var(--u));
+    }
+    .syarat p {
+      max-width: calc(860 * var(--u));
+    }
+    .syarat ul {
+      display: flex;
+      column-gap: calc(28 * var(--u));
     }
     .kaki {
       max-width: calc(700 * var(--u));
-      margin-top: calc(82 * var(--u));
+      margin-top: calc(40 * var(--u));
     }
     .bidang-hp {
       display: none;

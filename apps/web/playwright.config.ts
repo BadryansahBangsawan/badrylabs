@@ -14,6 +14,9 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     locale: 'id-ID',
     viewport: { width: 1440, height: 900 },
+    // The download button names the visitor's system: the same one here and on the Linux of GitHub.
+    userAgent:
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
   },
   webServer: {
     command: `bun run preview --port ${port} --strictPort`,

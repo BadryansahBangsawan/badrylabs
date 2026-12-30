@@ -181,7 +181,7 @@ test('no script: every scene stands with its words, links and ball', async ({ br
   }
   await expect(page.getByRole('link', { name: 'Unduh untuk Mac' })).toHaveAttribute(
     'href',
-    /pairdraw\/releases/,
+    '/unduh/pairdraw/mac',
   )
   await expect(page.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
     'href',

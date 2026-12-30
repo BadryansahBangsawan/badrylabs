@@ -60,6 +60,9 @@ describe('the click a link counts as', () => {
   it('is the main link of the app, also when the download sits on GitHub', () => {
     expect(clickOf('https://catatkerja.com/', 'catatkerja')).toEqual({ app: 'catatkerja' })
     expect(clickOf(`${github}/pairdraw/releases/latest`, 'pairdraw')).toEqual({ app: 'pairdraw' })
+    expect(clickOf('https://badrylabs.com/unduh/pairdraw/linux', 'pairdraw')).toEqual({
+      app: 'pairdraw',
+    })
   })
 
   it('is the code for a link to its repository, marked with the app or not', () => {

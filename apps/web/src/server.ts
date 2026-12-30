@@ -1,5 +1,6 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { createStartHandler } from '@tanstack/react-start/server'
+import { withDownloads } from './server/download'
 import { withEdgeCache } from './server/edge'
 import { withErrors } from './server/errors'
 import { withHealth } from './server/health'
@@ -28,7 +29,7 @@ const pages =
 
 const counted = withVisits(pages, { hq: env.HQ, keep: waitUntil })
 
-const answers = withErrors(withoutWww(withHealth(withErrorShape(counted))), {
+const answers = withErrors(withoutWww(withHealth(withDownloads(withErrorShape(counted)))), {
   hq: env.HQ,
   keep: waitUntil,
 })

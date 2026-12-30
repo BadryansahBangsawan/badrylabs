@@ -1,7 +1,7 @@
 import { AppSlug } from '@badrylabs/contract'
 
 /**
- * Runs before the first paint: allows motion, sets the opening pose once per visit, and carries the
+ * Runs before the first paint: names the system for the download of Pairdraw, allows motion, sets the opening pose once per visit, and carries the
  * ball into and out of the `ngobrol` page. Between the home page and the page of a product it names
  * the pair, `ke-<slug>`, and `styles/jembatan/<slug>.css` says what grows into what; `datang` is a
  * page whose engine was not running yet when the change began. A page change can only be dressed
@@ -10,6 +10,10 @@ import { AppSlug } from '@badrylabs/contract'
  * its hash, see `server/security.ts`.
  */
 export const beforePaint = `(() => {
+  const agent = navigator.userAgent
+  // Android calls itself Linux as well.
+  const system = /Android/.test(agent) ? null : /Windows|Linux/.exec(agent)
+  if (system) document.documentElement.classList.add('di-' + system[0].toLowerCase())
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const root = document.documentElement
   const page = root.classList

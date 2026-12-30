@@ -83,6 +83,11 @@ Each page has its own files and its own route.
 | What grows into what | `src/styles/jembatan/<slug>.css`, and `data-jembatan` on the element it grows into |
 | Tests | `e2e/<slug>.spec.ts`; `e2e/pages.spec.ts` runs head, widths, axe, no script, reduced motion and Back for all |
 
+`/unduh/pairdraw/{mac,mac-intel,windows,linux}` leads straight to the installer of the newest release
+(`src/server/download.ts`); when GitHub gives no answer, to its list of files. Pages are cached for everybody, so they hold a
+button per system and `before-paint.ts` names the visitor's one on `<html>`. This happens only while the link of Pairdraw in hq
+is its releases page. A renamed installer in a release of Pairdraw has to be changed there too.
+
 Names of `data-adegan` are unique on the whole site. A product that is hidden in hq has no page and no link. The size budgets
 hold for every page alone. Measured on 2026-12-30 on a local build, headless Chromium at 390 with 4x CPU, 150 ms and
 1.6 Mbit/s: LCP 1.16 to 1.58 s, CLS 0.

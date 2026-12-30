@@ -27,8 +27,12 @@ const id = {
   selesai: 'Selesai digambar',
   agenLain: 'Claude Code, Codex, dan Gemini CLI bisa ikut masuk ke kanvas.',
   gratis: 'Gratis, kodenya terbuka',
-  syarat:
-    'macOS 13 ke atas, Apple Silicon atau Intel. Pertama kali: Privasi & Keamanan, lalu Tetap\u00a0Buka.',
+  syarat: {
+    mac: 'macOS 13 ke atas, Apple Silicon. Pertama kali: Privasi & Keamanan, lalu Tetap\u00a0Buka.',
+    windows: 'Windows 10 ke atas. Pertama kali: Info selengkapnya, lalu Tetap\u00a0jalankan.',
+    linux: 'AppImage untuk Linux 64-bit. Pertama kali: izinkan berkasnya dijalankan.',
+  },
+  unduhan: 'Semua unduhan',
   ujung: 'Tarik ujung kurva',
 }
 
@@ -55,8 +59,12 @@ const en: typeof id = {
   selesai: 'Drawn',
   agenLain: 'Claude Code, Codex and Gemini CLI can join you on the canvas.',
   gratis: 'Free, and the code is open',
-  syarat:
-    'macOS 13 or later, Apple silicon or Intel. First time: Privacy & Security, then Open\u00a0Anyway.',
+  syarat: {
+    mac: 'macOS 13 or later, Apple silicon. First time: Privacy & Security, then Open\u00a0Anyway.',
+    windows: 'Windows 10 or later. First time: More info, then Run\u00a0anyway.',
+    linux: 'AppImage for 64-bit Linux. First time: allow the file to run as a program.',
+  },
+  unduhan: 'All downloads',
   ujung: 'Drag the end of the curve',
 }
 
