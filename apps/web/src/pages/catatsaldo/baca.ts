@@ -122,6 +122,6 @@ export function baca(line: string): Bacaan | undefined {
   }
 }
 
-/** Written as the app writes it, in both languages. */
+/** Written as the app writes it, in both languages. By hand: the first `Intl` format costs a frame. */
 export const rupiah = (jumlah: number, masuk = false) =>
-  `${masuk ? '+' : ''}Rp\u00a0${Math.round(jumlah).toLocaleString('id-ID')}`
+  `${masuk ? '+' : ''}Rp\u00a0${String(Math.round(jumlah)).replace(/\B(?=(\d{3})+$)/g, '.')}`

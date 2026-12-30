@@ -44,10 +44,11 @@ export function sendiri(mesin: () => Mesin): Adegan {
 
   /** The place on top opens and the card springs into it; the others make room. */
   function masuk(card: HTMLElement, others: HTMLElement[], y: number, below = 0) {
+    // Whole from the first frame: words that fade in cannot be read meanwhile.
     gsap.fromTo(
       card,
-      { y: y - 10, scale: 0.8, opacity: 0 },
-      { y, scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.6)', overwrite: true },
+      { y: y - 10, scale: 0.6, opacity: 1 },
+      { y, scale: 1, duration: 0.5, ease: 'back.out(1.6)', overwrite: true },
     )
     if (others.length)
       gsap.to(others, { y: y + below, duration: 0.45, ease: 'back.out(1.3)', overwrite: true })

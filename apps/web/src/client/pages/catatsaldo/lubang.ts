@@ -34,6 +34,8 @@ export function lubang(mesin: () => Mesin): Adegan {
   async function build() {
     if (!ukuran) return
     const { Toples } = await import('../../adegan/toples')
+    // Reading the module and filling the pit are too much for one frame.
+    if (!seen) await new Promise((next) => setTimeout(next, 60))
     const { istirahat, lebar, tinggi } = ukuran
     pit?.hapus()
     const phone = lebar < 600
@@ -47,8 +49,15 @@ export function lubang(mesin: () => Mesin): Adegan {
         terbanyak: (phone ? 38 : 70) - (mesin().hemat ? 4 : 0),
       }),
     )
-    pit.tampak(seen)
     const own = pit
+    own.tampak(seen)
+    // The first steps of the physics are slow ones: a splash takes them where nobody looks.
+    setTimeout(() => {
+      if (seen || own !== pit) return
+      own.tampak(true)
+      own.ciprat(500)
+      setTimeout(() => own.tampak(seen && own === pit), 900)
+    }, 120)
     adegan.terbang = (bola, dt) => {
       const { benturan, selesai } = own.terbang(bola, dt)
       if (selesai && ukuran) {
@@ -128,7 +137,8 @@ export function lubang(mesin: () => Mesin): Adegan {
   new IntersectionObserver((entries) => {
     seen = entries.at(-1)?.isIntersecting ?? false
     pit?.tampak(seen)
-    tuang()
+    // Not in the frame in which the pile wakes.
+    setTimeout(tuang, 120)
   }).observe(add)
 
   add.addEventListener('click', ({ detail, clientX }) => {
