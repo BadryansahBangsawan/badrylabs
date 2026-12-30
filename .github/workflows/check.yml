@@ -46,10 +46,10 @@ jobs:
       matrix:
         # The site in four parts, each on a machine of its own: still one browser at a time.
         include:
-          - { app: web, part: 1/4 }
-          - { app: web, part: 2/4 }
-          - { app: web, part: 3/4 }
-          - { app: web, part: 4/4 }
+          - { app: web, part: 1/8 }
+          - { app: web, part: 2/8 }
+          - { app: web, part: 3/8 }
+          - { app: web, part: 4/8 }
           - { app: hq }
     env:
       CF_SEND_TELEMETRY: "false"
