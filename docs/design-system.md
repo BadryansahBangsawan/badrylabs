@@ -64,6 +64,11 @@ One timeline from edge to edge, one huge number per screen, no sidebar, no cards
   the bell opens Peringatan, the B opens Pengaturan.
 - One Dialog (a sheet from below on a phone), one Field, one switch, one segment control. Every action on a person or business
   uses the same dialog: one plain line, the typed name where it is needed, the code, one button that names the result.
+- Details of an app: numbers that can be pressed share one chart of 30 bars below them; shares are thin bars on `soft`; what
+  needs a look is a list whose rows lead to the businesses behind the number, calm and without a link at 0. All short names of
+  the numbers are in `apps/hq/src/lib/details.ts`; one it does not know keeps the words of the app.
+- A business opens in a panel 560 wide with Ringkas and Riwayat. Filter, tab and page are in the address; a filter that comes
+  from such a list is a chip that can be taken off.
 - Three outcomes, not two: done, refused, and **unknown** (dashed mark) when the app gave no answer.
 - Lists show 20 rows a page. The preview of an announcement is the entry in the app's inbox, from 1024 px on.
 - A number that does not run to today says its day ("sampai 28 Des"). No data is `–`, never 0.

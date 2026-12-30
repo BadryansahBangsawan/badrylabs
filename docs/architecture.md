@@ -137,6 +137,7 @@ new version at its next navigation, but not over unsaved words.
 - The app sends sections of numbers with its own keys and labels. hq draws the keys it knows and shows any other plainly, so
   an app can add a number without a release of hq. `null` is "no such number"; it is shown as `–`, never as 0. No amount,
   salary, selfie, place or wallet is ever in them, nor in the labels of the history.
+- hq asks for them beside the overview, never after it, and the first HTML does not wait for them.
 - An app that does not answer leaves `sections` empty and `silent: true`; the rest of the page still comes.
 - What GitHub knows is read by the hourly job, never during a request. Downloads count the files people install, per system
   (`server/download-files.ts`); signatures, checksums and update lists are left out. Views and clones are kept per day,

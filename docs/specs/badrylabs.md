@@ -68,8 +68,7 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 - [x] Sign-in with TOTP, recovery codes, rate limit, devices list, sign out everywhere; a second account cannot exist
 - [x] Operations API in CatatKerja and CatatSaldo: health with version, totals, new and active accounts; wrong secret: 401
 - [x] Every 5 minutes health and response time per app; every day a snapshot of the totals
-- [ ] GitHub: releases, stars, downloads and changes per day of the last 30 days (also feeds the line on the site) (open: never ran
-      against GitHub)
+- [x] GitHub: releases, stars, downloads and changes per day of the last 30 days (also feeds the line on the site)
 - [ ] Telegram alert: app down twice in a row, errors rising, quota over 80%; sent once, and once when it is over (open: never sent for real)
 - [ ] A check on bbserver, outside Cloudflare, reports when hq itself has not run for 15 minutes (open: not installed; tested with
       `bun run e2e:ops`)
@@ -98,11 +97,20 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 - [x] Freezing and deleting: name typed, fresh TOTP; the same request twice has one effect; logged here and in the app
 - [x] The same actions in the Android app
 
+## Details per app (approved 2026-12-30, drawings `design/dasbor/rincian-*`)
+- [x] CatatKerja: clock-ins per day, corrections, features in use, businesses that need a look with the list behind each number
+- [x] A business: its numbers, setup, storage, notes, and what happened in it by whom
+- [x] CatatSaldo: families, shared wallets and goals, who comes back, versions in use
+- [x] Pairdraw and Awet: downloads per version and system, visits of the repository and where they come from, issues, clicks from
+      the site
+- [x] No amount, salary, selfie or place is asked for; what an app does not know stays empty
+- [ ] The same in the Android app
+
 ## Milestone 5: store, cost, builds
 - [ ] Crash and ANR rate from the Play Developer Reporting API; installs and rating with the date they run to (open: never ran
       against Google)
 - [ ] Reviews of all apps in one list, read only (open: no drawing has such a list; each app's page shows its newest five)
-- [ ] Cloudflare use against the plan limits; last GitHub build per app (open: never ran against either)
+- [ ] Cloudflare use against the plan limits; last GitHub build per app (open: the quota was never compared with Cloudflare's own page)
 
 ## Milestone 6: anonymous count in CatatSaldo
 - [ ] At most one signal a day: app version and a random id that changes every month; can be switched off

@@ -41,6 +41,7 @@ Both apps are connected since 2026-12-30: their operations APIs are live, the sa
 - hq cannot tell "not connected" from "does not answer" apart: one error code.
 - If the secret of an app is removed between an action without an answer and its retry, hq records it as failed.
 - The plan limits in `monitor/plan.ts` assume Workers Paid.
+- Offline, a part of the dashboard whose code was not loaded yet ends in the browser's own error page.
 - A control reached with Tab can stop behind the dock on a short window.
 - CatatSaldo shows a disabled person "Server sedang bermasalah" until its app knows the answer `423`.
 - CatatSaldo has readers built on real notifications for GoPay, GoPay Merchant and BTN only; other banks go through a general
@@ -69,5 +70,7 @@ Gate before a merge:
 - [x] Operations APIs of CatatKerja and CatatSaldo on their branches, proven together with hq (`bun run e2e:ops`)
 - [x] Product pages
 - [x] Site and hq live
+- [x] Details per app and per business in hq
+- [ ] The same details in the Android app
 - [ ] Android in internal testing
 - [ ] Anonymous count in CatatSaldo
