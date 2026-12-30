@@ -100,7 +100,7 @@ function mula() {
       bingkai.tarik(home, { x: home.x + by.x, y: home.y + by.y })
     },
     lepas: () => bingkai.isi(),
-    arti: () => (bingkai.ada ? `${kata().bingkai} ${bingkai.ukuran}` : kata().belumAda),
+    arti: () => bingkai.arti(),
   })
 }
 

@@ -17,6 +17,8 @@ interface Kotak {
   h: number
 }
 
+const cukup = ({ w, h }: Kotak) => w > 24 && h > 24
+
 export class Bingkai {
   ukuran = ''
   private readonly frame: HTMLElement
@@ -57,21 +59,26 @@ export class Bingkai {
     return { x: (x - this.room.x) * 0.5, y: (y - this.room.y) * 0.78 }
   }
 
-  /** Shows an open frame between two corners, as far as the canvas goes. */
-  tarik(a: Point, b: Point) {
+  /** The frame between two corners, as far as the canvas goes. */
+  private antara(a: Point, b: Point): Kotak {
     const { room } = this
-    this.naskah.henti()
     const inside = ({ x, y }: Point) => ({
       x: Math.min(Math.max(x, room.x), room.x + room.w),
       y: Math.min(Math.max(y, room.y), room.y + room.h),
     })
     const [from, to] = [inside(a), inside(b)]
-    this.show({
+    return {
       x: Math.min(from.x, to.x),
       y: Math.min(from.y, to.y),
       w: Math.abs(from.x - to.x),
       h: Math.abs(from.y - to.y),
-    })
+    }
+  }
+
+  /** Shows an open frame between two corners. */
+  tarik(a: Point, b: Point) {
+    this.naskah.henti()
+    this.show(this.antara(a, b))
     delete this.frame.dataset.isi
     this.agen?.pulang()
   }
@@ -102,7 +109,17 @@ export class Bingkai {
 
   /** True if there is a frame large enough to put something in. */
   get ada() {
-    return !this.frame.hidden && this.box.w > 24 && this.box.h > 24
+    return !this.frame.hidden && cukup(this.box)
+  }
+
+  /** The size in words: of the frame there is, or of the one the ball is on its way to open. */
+  arti(menuju?: [Point, Point]) {
+    const t = kata()
+    if (menuju) {
+      const box = this.antara(...menuju)
+      return cukup(box) ? `${t.bingkai} ${this.poin(box)}` : t.belumAda
+    }
+    return this.ada ? `${t.bingkai} ${this.ukuran}` : t.belumAda
   }
 
   /** The agent comes and fills the frame, part after part. */
@@ -161,9 +178,13 @@ export class Bingkai {
     style.transform = `translate(${box.x.toFixed(1)}px,${box.y.toFixed(1)}px)`
     style.width = `${box.w.toFixed(1)}px`
     style.height = `${box.h.toFixed(1)}px`
-    const real = (pixels: number) => Math.round((pixels / this.window.w) * (LEBAR / ZOOM))
-    this.ukuran = `${real(box.w)} × ${real(box.h)}`
+    this.ukuran = this.poin(box)
     this.label.textContent = this.ukuran
+  }
+
+  private poin({ w, h }: Kotak) {
+    const real = (pixels: number) => Math.round((pixels / this.window.w) * (LEBAR / ZOOM))
+    return `${real(w)} × ${real(h)}`
   }
 }
 

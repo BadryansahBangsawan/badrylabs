@@ -175,7 +175,7 @@ const kanvasPertama: Buat = () => {
         else bingkai.hapus()
         return corner(nilai)
       },
-      arti: () => (bingkai.ada ? `${kata().bingkai} ${bingkai.ukuran}` : kata().belumAda),
+      arti: (nilai) => bingkai.arti(nilai > 0 ? [home, corner(nilai)] : undefined),
     },
     stasiun(ukuran) {
       const { istirahat, lebar, tinggi } = ukuran
