@@ -1,13 +1,13 @@
 # Build plan
 
 **Now (2026-12-30):** site, dashboard, Android app and the operations APIs of CatatKerja and CatatSaldo are built and tested
-locally on `m1/integration`. Nothing is deployed, no remote resource exists. **Next:** the owner's yes on the product pages,
-then the first deploy. What each open box still needs is in `docs/specs/badrylabs.md`.
+locally on `m1/integration`. The database, KV, bucket, queue and Turnstile widget exist and are empty; nothing is deployed.
+**Next:** the product pages, then the first deploy. What each open box still needs is in `docs/specs/badrylabs.md`.
 
 ## Open pieces
 | Piece | Who | Needs |
 |---|---|---|
-| Five product pages with their page transitions; pictures in `design/situs/halaman/` | Opus | the owner's yes on the pictures |
+| Five product pages with their page transitions; pictures in `design/situs/halaman/` | Opus | approved on 2026-12-30, being built |
 | New pictures of the scenes in hq and Android (`situs/*.webp`): four still show the old CatatBerkas tile in their top bar | with the product pages | |
 | First deploy | lead | the list below |
 | Speed on the owner's phone: site, Android cold start, scrolling | lead | the phone connected, the owner's yes to install |
@@ -16,36 +16,26 @@ then the first deploy. What each open box still needs is in `docs/specs/badrylab
 | Anonymous count in CatatSaldo (milestone 6) | Sonnet | after the first deploy |
 
 ## Waiting for the owner
-1. The eight pictures in `design/situs/halaman/`: yes, or what to change.
-2. GitHub: Actions does not run on the private repository (billing). Agreed: public for the release, private afterwards. Before
-   that the owner decides whether the client names in the old commits are rewritten.
-3. The GitHub secret `CLOUDFLARE_API_TOKEN`.
-4. Turnstile widget, Telegram bot, GitHub token, Cloudflare analytics token. Later: Firebase project, Play app and upload key,
-   Play service account.
-5. A yes to release CatatKerja and CatatSaldo with their operations API: both hold real people's data.
-6. `badrylabs.com`. Until then `workers.dev`.
-7. Listening to the six sounds, reading the privacy page.
+1. The GitHub secret `CLOUDFLARE_API_TOKEN`.
+2. Telegram bot, GitHub token, Cloudflare analytics token. Later: Firebase project, Play app and upload key, Play service
+   account.
+3. A yes to release CatatKerja and CatatSaldo with their operations API: both hold real people's data.
+4. Listening to the six sounds, reading the privacy page.
 
 ## First deploy, in this order
 1. CatatKerja (`feat/ops-actions`): secret `OPS_API_SECRET`, migrations `0040` and `0041` **before** the merge to `main`,
    because its CI deploys on `main`.
 2. CatatSaldo (`feat/ops-actions`): secret `OPS_SECRET`, migrations `0006` and `0007`, then deploy. The privacy policy
    changes when accounts are switched on in the app (`server/README.md` there says what it must name).
-3. Resources, in `packages/db`. The ids replace the placeholders in `packages/db/src/database.ts` and both
-   `cloudflare.config.ts`; `scripts/database.test.ts` checks that they agree.
-   ```sh
-   bunx cf d1 create --name badrylabs --primary-location-hint apac --read-replication-mode auto
-   bunx cf kv namespaces create --title badrylabs-site
-   bunx cf r2 buckets create --name badrylabs-backup --location-hint apac
-   bunx cf queues create --queue-name badrylabs-alerts
-   ```
-4. GitHub: secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, variable `TURNSTILE_SITE_KEY`.
+3. Resources: made on 2026-12-30 in the account that holds the apps, all in APAC. Their ids are in
+   `packages/db/src/database.ts` and both `cloudflare.config.ts`; `scripts/database.test.ts` checks that they agree.
+4. GitHub: secret `CLOUDFLARE_API_TOKEN`. `CLOUDFLARE_ACCOUNT_ID` and the variable `TURNSTILE_SITE_KEY` are set.
 5. Pull request, all checks green, merge. The workflow migrates, deploys hq, then web.
 6. Secrets of hq (`apps/hq/.dev.vars.example`), then `owner:create --remote`.
 7. Publish the site once from hq, so the snapshot exists.
 8. Prove it live: `/health` on both, a story, an alert, sign-in, both apps in Aktivitas, the first backup restored into an
    empty database, a rollback and back. Write it in the completeness table.
-9. Domain, then HSTS. Repository private again.
+9. HSTS. Repository private again: Actions runs only while it is public (billing).
 
 ## Known limits
 - hq cannot tell "not connected" from "does not answer" apart: one error code.

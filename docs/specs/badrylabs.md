@@ -12,7 +12,7 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 
 ## Decisions
 - One product, one repo: public site, dashboard ("hq") and Android app. The dashboard idea was called CatatPusat before.
-- Domain `badrylabs.com`; dashboard on `hq.badrylabs.com`. The owner buys the domain. Until then: `workers.dev`.
+- Domain `badrylabs.com`; dashboard on `hq.badrylabs.com`. Both are set in `cloudflare.config.ts`; no `workers.dev` address.
 - Site idea: the upper ember dot of the B logo falls out and rolls through every product, becoming a part of each one.
   It ends as the dot in the wordmark. While it is out, the B in the top bar has an empty hole.
 - Contact: form ("Ngobrol"), Instagram DM @badry.labs, WhatsApp wa.me/6285244304050 (the owner chose to show it).
