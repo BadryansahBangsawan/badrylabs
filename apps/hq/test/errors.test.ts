@@ -147,13 +147,15 @@ describe('old errors', () => {
   it('go thirty days after they were last seen, with the counts of their limits', async () => {
     await post(report)
     await post({ ...report, line: 8 })
+    // Every download of the Android app counts too.
+    await api.request('/api/android/release/2', {}, env)
     vi.setSystemTime(new Date('2027-01-27T05:00:00Z'))
     await post({ ...report, line: 8 })
     vi.setSystemTime(new Date('2027-01-29T17:00:00Z'))
     await runTick(monitorEnv(), new Date())
     expect((await rows()).map((row) => row.line)).toEqual([8])
     const limits = await db().select().from(schema.rateLimits)
-    expect(limits.filter((row) => row.key.startsWith('error:'))).toEqual([])
+    expect(limits.filter((row) => /^(error|apk):/.test(row.key))).toEqual([])
   })
 })
 

@@ -88,12 +88,15 @@ export async function recordError(env: Env, report: ErrorFrom, now = Date.now())
   )
 }
 
-/** Thirty days after it was last seen, so one that still happens stays one row. */
+/**
+ * Thirty days after it was last seen, so one that still happens stays one row. The limits of an
+ * hour that is over go too, those of the Android app's downloads as well.
+ */
 export async function forgetErrors(env: Env, now = Date.now()) {
   await env.DB.batch([
     env.DB.prepare('delete from app_errors where last_at < ?').bind(now - KEEP_MS),
-    env.DB.prepare('delete from rate_limits where "window" < ? and key like \'error:%\'').bind(
-      Math.floor(now / 3_600_000),
-    ),
+    env.DB.prepare(
+      `delete from rate_limits where "window" < ? and (key like 'error:%' or key like 'apk:%')`,
+    ).bind(Math.floor(now / 3_600_000)),
   ])
 }
