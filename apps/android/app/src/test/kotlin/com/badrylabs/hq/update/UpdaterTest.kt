@@ -198,9 +198,17 @@ class UpdaterTest {
     }
 
     @Test
+    fun `a connection that died before the first byte is replaced by another`() {
+        files += { throw IOException("stale") }
+        installed()
+        assertEquals(2, ranges().size)
+        assertArrayEquals(bytes, phone.installed.single())
+    }
+
+    @Test
     fun `when nothing comes any more it stops, and the next try goes on`() {
         files += { breaks(it, 70_000) }
-        files += { throw IOException("no network") }
+        repeat(2) { files += { throw IOException("no network") } }
         assertEquals(Trouble.NoAnswer, failed().trouble)
         assertTrue(phone.installed.isEmpty())
         val there = File(folder, "2.apk").length()

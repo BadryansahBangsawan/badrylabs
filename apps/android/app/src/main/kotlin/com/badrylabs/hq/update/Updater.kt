@@ -151,6 +151,7 @@ class Updater(
         folder.mkdirs()
         // The phone copies the file before it installs it.
         if (folder.usableSpace < next.size * 3) return Step.Failed(Trouble.NoRoom)
+        var inVain = 0
         while (file.length() < next.size) {
             val before = file.length()
             try {
@@ -158,7 +159,9 @@ class Updater(
                 if (file.length() < next.size) return Step.Failed(Trouble.Damaged)
             } catch (e: HqException) {
                 // A connection that breaks goes on by itself, for as long as something still comes.
-                if (e !is HqException.Unreachable || file.length() <= before) return Step.Failed(Trouble.NoAnswer, e)
+                // One try may bring nothing: the connection from before can be dead already.
+                inVain = if (file.length() > before) 0 else inVain + 1
+                if (e !is HqException.Unreachable || inVain == 2) return Step.Failed(Trouble.NoAnswer, e)
             }
         }
         return null
