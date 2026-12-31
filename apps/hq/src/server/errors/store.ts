@@ -20,12 +20,25 @@ export interface ErrorFrom extends ErrorReport {
 /** Without query and fragment. A script's name stays whole: it says where to look. */
 const bare = (path: string) => (path.split(/[?#]/)[0] as string).slice(0, 200)
 
+/**
+ * Names of code as a chat shows them. A chat turns `a.stranger.com` into a link, and anybody can
+ * send a report, so no dot is left.
+ */
+const withoutPackages = (kinds: string, place: string) => ({
+  message: kinds
+    .split(' < ')
+    .map((kind) => kind.split('.').at(-1))
+    .join(' < '),
+  script: place.split('.').slice(-2).join('#'),
+})
+
 export async function recordError(env: Env, report: ErrorFrom, now = Date.now()) {
   const { app, side, line, version } = report
   // The app sends names of code and nothing else, long ones too; its schema sees to that.
   const message = side === 'app' ? report.message : cleanText(report.message)
   const script = bare(report.script)
   const path = redact(bare(report.path))
+  const place = side === 'app' ? withoutPackages(message, script) : { message, script }
   const key = await sha256([app, side, version, message, script, line].join('\n'))
   const title =
     side === 'app'
@@ -63,7 +76,7 @@ export async function recordError(env: Env, report: ErrorFrom, now = Date.now())
     ).bind(
       crypto.randomUUID(),
       title,
-      `${message}\n${script}:${line} di ${path}\nversi ${version}`,
+      `${place.message}\n${place.script}:${line} di ${path}\nversi ${version}`,
       now,
       key,
     ),

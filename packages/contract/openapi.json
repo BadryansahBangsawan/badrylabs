@@ -3909,7 +3909,7 @@
           },
           "versionName": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9.+_-]{1,40}$"
+            "pattern": "^\\d{1,4}(\\.\\d{1,4}){2}(-[a-z]{1,10})?$"
           },
           "android": {
             "type": "integer",

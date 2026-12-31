@@ -32,7 +32,8 @@ export const AndroidCrash = named(
     /** Class and function, the first of the app itself. */
     place: codeName,
     line: z.int().min(0).max(10_000_000),
-    versionName: z.string().regex(/^[A-Za-z0-9.+_-]{1,40}$/),
+    /** `-dev` and the like follow the numbers in a build for tests. */
+    versionName: z.string().regex(/^\d{1,4}(\.\d{1,4}){2}(-[a-z]{1,10})?$/),
     /** API level of the phone. */
     android: z.int().min(1).max(1000),
   }),

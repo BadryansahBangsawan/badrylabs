@@ -183,10 +183,22 @@ describe('a crash of the Android app', () => {
       {
         title: 'Aplikasi Android berhenti mendadak',
         detail:
-          'java.util.ConcurrentModificationException < java.lang.IllegalStateException\n' +
-          'com.badrylabs.hq.ui.UpdateKt.Install$lambda$3:120 di Android 36\nversi 1.0.0',
+          'ConcurrentModificationException < IllegalStateException\n' +
+          'UpdateKt#Install$lambda$3:120 di Android 36\nversi 1.0.0',
       },
     ])
+    // The row keeps the whole names.
+    expect(await rows()).toMatchObject([{ message: crash.kinds.join(' < '), script: crash.place }])
+  })
+
+  it('brings no link of a stranger into the chat of the owner', async () => {
+    const kinds = ['jahat.example.com', 'www.jahat.example.com.']
+    for (const place of ['jahat.example.com', 'a.jahat.example.com.']) {
+      expect((await send({ ...crash, kinds, place })).status).toBe(204)
+    }
+    expect(await messages()).toHaveLength(2)
+    for (const { detail } of await messages()) expect(detail).not.toMatch(/[a-z]\.[a-z]/i)
+    expect((await send({ ...crash, versionName: 'jahat.example.com' })).status).toBe(400)
   })
 
   it('has room for names of code only', async () => {
