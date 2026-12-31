@@ -12,6 +12,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.badrylabs.hq.R
+import com.badrylabs.hq.api.OpsMetric
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.time.Instant
@@ -83,6 +84,28 @@ class Say(private val words: Resources, private val zone: ZoneId = ZoneId.system
             ?: return "$value B"
         return "${one.format(value / size)} $unit"
     }
+
+    /** A number of an app. One it does not have is a dash, never a zero. */
+    fun metric(value: Double?, unit: OpsMetric.Unit): String {
+        if (value == null) return "–"
+        val number = if (value % 1 == 0.0) short(value.toLong()) else decimal(value)
+        return when (unit) {
+            OpsMetric.Unit.percent -> percent(value / 100)
+            OpsMetric.Unit.bytes -> bytes(value.toLong())
+            OpsMetric.Unit.days -> "$number ${words.getQuantityString(R.plurals.days, plural(value))}"
+            OpsMetric.Unit.count -> number
+        }
+    }
+
+    /** `14 usaha`. */
+    fun metric(value: Double?, unit: OpsMetric.Unit, word: UnitWord?): String = metric(value, unit).let {
+        if (word == null || value == null) it else words.getQuantityString(word.words, plural(value), it)
+    }
+
+    private fun plural(value: Double) = if (value == 1.0) 1 else 2
+
+    fun name(of: MetricWords): String = of.label?.let { words.getString(it, of.own) } ?: of.own
+    fun shortName(of: MetricWords): String = of.short?.let { words.getString(it, of.own) } ?: of.own
 
     /** `2026-12-09` becomes `9 Des`. */
     fun day(date: String): String = day(LocalDate.parse(date))

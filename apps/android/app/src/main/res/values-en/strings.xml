@@ -625,4 +625,55 @@
     <string name="limit_employees">Most employees</string>
     <string name="limit_branches">Most branches</string>
     <string name="limit_wrong">Enter a number from 1 to %1$s</string>
+    <string name="thirty_days">30 days</string>
+    <string name="group_attendance">Attendance</string>
+    <string name="group_features">Features in use</string>
+    <string name="group_family">Family</string>
+    <string name="group_retention">Coming back</string>
+    <string name="new_accounts_side">new accounts</string>
+    <string name="group_together">Used together</string>
+    <string name="group_devices">Devices</string>
+    <string name="number_clock_in">In today</string>
+    <string name="number_clock_out">Out today</string>
+    <string name="number_corrections">Corrections</string>
+    <string name="number_sent_late">Sent late</string>
+    <string name="look_stopped">No clock-in for 7 days</string>
+    <string name="look_setup">Setup not finished</string>
+    <string name="look_unused">New, never clocked in</string>
+    <string name="look_quiet">Quiet for 14 days</string>
+    <string name="counted_setup">with an unfinished setup</string>
+    <string name="counted_unused">that are new and never clocked in</string>
+    <string name="counted_stopped">without a clock-in for 7 days</string>
+    <string name="number_cash_advance">Cash advances</string>
+    <string name="number_jobs">Jobs</string>
+    <string name="number_payroll">Payroll</string>
+    <string name="number_transactions">Transactions</string>
+    <string name="number_assistant">AI assistant</string>
+    <string name="number_groups">Groups</string>
+    <string name="number_members">Members per group</string>
+    <string name="number_members_short">Per group</string>
+    <string name="number_invites">Invitations made</string>
+    <string name="number_invites_short">Invitations</string>
+    <string name="number_joined">Joined</string>
+    <string name="number_expired">Expired</string>
+    <string name="number_shared_wallet">Sharing a wallet</string>
+    <string name="number_shared_goal">Shared savings goal</string>
+    <string name="number_day_1">After 1 day</string>
+    <string name="number_day_7">After 7 days</string>
+    <string name="number_day_30">After 30 days</string>
+    <string name="number_signed_in">Signed in now</string>
+    <string name="version_name">Version %1$s</string>
+    <string name="clocked_in_today">Clocked in</string>
+    <plurals name="businesses_count">
+        <item quantity="one">%1$s business</item>
+        <item quantity="other">%1$s businesses</item>
+    </plurals>
+    <plurals name="groups_count">
+        <item quantity="one">%1$s group</item>
+        <item quantity="other">%1$s groups</item>
+    </plurals>
+    <plurals name="downloads_count">
+        <item quantity="one">%1$s download</item>
+        <item quantity="other">%1$s downloads</item>
+    </plurals>
 </resources>

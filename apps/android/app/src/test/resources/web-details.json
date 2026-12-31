@@ -1,0 +1,1607 @@
+{
+  "pages": [
+    {
+      "app": "catatkerja",
+      "sections": [
+        {
+          "key": "attendance",
+          "title": "Absensi",
+          "metrics": [
+            {
+              "key": "clock_in",
+              "label": "Absen masuk hari ini",
+              "value": 31,
+              "unit": "count"
+            },
+            {
+              "key": "clock_out",
+              "label": "Absen pulang hari ini",
+              "value": 10,
+              "unit": "count"
+            },
+            {
+              "key": "sent_late",
+              "label": "Absen terkirim belakangan, 30 hari",
+              "value": 1,
+              "unit": "count"
+            },
+            {
+              "key": "corrections",
+              "label": "Koreksi absen, 30 hari",
+              "value": 4,
+              "unit": "count"
+            },
+            {
+              "key": "stopped_7d",
+              "label": "Usaha berhenti absen 7 hari",
+              "value": 2,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur yang dipakai, 30 hari",
+          "metrics": [
+            {
+              "key": "kasbon",
+              "label": "Usaha memakai kasbon",
+              "value": 14,
+              "unit": "count"
+            },
+            {
+              "key": "jobs",
+              "label": "Usaha memakai pekerjaan",
+              "value": 11,
+              "unit": "count"
+            },
+            {
+              "key": "payroll",
+              "label": "Usaha memakai gajian",
+              "value": 9,
+              "unit": "count"
+            },
+            {
+              "key": "transactions",
+              "label": "Usaha memakai transaksi",
+              "value": 5,
+              "unit": "count"
+            },
+            {
+              "key": "mcp",
+              "label": "Usaha memakai asisten AI (MCP)",
+              "value": 2,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "health",
+          "title": "Kesehatan usaha",
+          "metrics": [
+            {
+              "key": "setup_incomplete",
+              "label": "Usaha yang setup-nya belum selesai",
+              "value": 9,
+              "unit": "count"
+            },
+            {
+              "key": "new_without_attendance",
+              "label": "Usaha baru (30 hari) yang belum pernah absen",
+              "value": 6,
+              "unit": "count"
+            },
+            {
+              "key": "quiet_14d",
+              "label": "Usaha tanpa aktivitas 14 hari",
+              "value": 4,
+              "unit": "count"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "key": "attendance",
+          "title": "Absensi",
+          "side": "30 hari",
+          "shape": "pick",
+          "metrics": [
+            {
+              "key": "clock_in",
+              "label": "Masuk hari ini",
+              "short": "Masuk hari ini",
+              "icon": "LogIn",
+              "danger": false,
+              "filter": null,
+              "value": "31"
+            },
+            {
+              "key": "clock_out",
+              "label": "Pulang hari ini",
+              "short": "Pulang hari ini",
+              "icon": "LogOut",
+              "danger": false,
+              "filter": null,
+              "value": "10"
+            },
+            {
+              "key": "corrections",
+              "label": "Koreksi",
+              "short": "Koreksi",
+              "icon": "Pencil",
+              "danger": false,
+              "filter": null,
+              "value": "4"
+            },
+            {
+              "key": "sent_late",
+              "label": "Terkirim telat",
+              "short": "Terkirim telat",
+              "icon": "CloudUpload",
+              "danger": false,
+              "filter": null,
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur yang dipakai",
+          "side": "30 hari",
+          "shape": "share",
+          "metrics": [
+            {
+              "key": "kasbon",
+              "label": "Kasbon",
+              "short": "Kasbon",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "14 usaha"
+            },
+            {
+              "key": "jobs",
+              "label": "Pekerjaan",
+              "short": "Pekerjaan",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "11 usaha"
+            },
+            {
+              "key": "payroll",
+              "label": "Gajian",
+              "short": "Gajian",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "9 usaha"
+            },
+            {
+              "key": "transactions",
+              "label": "Transaksi",
+              "short": "Transaksi",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "5 usaha"
+            },
+            {
+              "key": "mcp",
+              "label": "Asisten AI",
+              "short": "Asisten AI",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "2 usaha"
+            }
+          ]
+        }
+      ],
+      "looks": [
+        {
+          "key": "setup_incomplete",
+          "label": "Setup belum selesai",
+          "short": "Setup belum selesai",
+          "icon": "ListChecks",
+          "danger": false,
+          "filter": "setup",
+          "value": "9"
+        },
+        {
+          "key": "new_without_attendance",
+          "label": "Baru, belum pernah absen",
+          "short": "Baru, belum pernah absen",
+          "icon": "Store",
+          "danger": false,
+          "filter": "unused",
+          "value": "6"
+        },
+        {
+          "key": "quiet_14d",
+          "label": "Sepi 14 hari",
+          "short": "Sepi 14 hari",
+          "icon": "Moon",
+          "danger": false,
+          "filter": "quiet",
+          "value": "4"
+        },
+        {
+          "key": "stopped_7d",
+          "label": "Berhenti absen 7 hari",
+          "short": "Berhenti absen 7 hari",
+          "icon": "UserX",
+          "danger": true,
+          "filter": "stopped",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "sections": [
+        {
+          "key": "gudang",
+          "title": "Gudang",
+          "metrics": [
+            {
+              "key": "baru",
+              "label": "Angka baru",
+              "value": 7,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "health",
+          "title": "Kesehatan",
+          "metrics": [
+            {
+              "key": "baru",
+              "label": "Angka baru",
+              "value": 7,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur",
+          "metrics": [
+            {
+              "key": "baru",
+              "label": "Angka baru",
+              "value": 7,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "attendance",
+          "title": "Absensi",
+          "metrics": [
+            {
+              "key": "clock_in",
+              "label": "Absen masuk hari ini",
+              "value": 31,
+              "unit": "count"
+            },
+            {
+              "key": "clock_out",
+              "label": "Absen pulang hari ini",
+              "value": 10,
+              "unit": "count"
+            },
+            {
+              "key": "sent_late",
+              "label": "Absen terkirim belakangan, 30 hari",
+              "value": 1,
+              "unit": "count"
+            },
+            {
+              "key": "corrections",
+              "label": "Koreksi absen, 30 hari",
+              "value": 4,
+              "unit": "count"
+            },
+            {
+              "key": "stopped_7d",
+              "label": "Usaha berhenti absen 7 hari",
+              "value": 2,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur yang dipakai, 30 hari",
+          "metrics": [
+            {
+              "key": "kasbon",
+              "label": "Usaha memakai kasbon",
+              "value": 14,
+              "unit": "count"
+            },
+            {
+              "key": "jobs",
+              "label": "Usaha memakai pekerjaan",
+              "value": 11,
+              "unit": "count"
+            },
+            {
+              "key": "payroll",
+              "label": "Usaha memakai gajian",
+              "value": 9,
+              "unit": "count"
+            },
+            {
+              "key": "transactions",
+              "label": "Usaha memakai transaksi",
+              "value": 5,
+              "unit": "count"
+            },
+            {
+              "key": "mcp",
+              "label": "Usaha memakai asisten AI (MCP)",
+              "value": 2,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "health",
+          "title": "Kesehatan usaha",
+          "metrics": [
+            {
+              "key": "setup_incomplete",
+              "label": "Usaha yang setup-nya belum selesai",
+              "value": 9,
+              "unit": "count"
+            },
+            {
+              "key": "new_without_attendance",
+              "label": "Usaha baru (30 hari) yang belum pernah absen",
+              "value": 6,
+              "unit": "count"
+            },
+            {
+              "key": "quiet_14d",
+              "label": "Usaha tanpa aktivitas 14 hari",
+              "value": 4,
+              "unit": "count"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "key": "attendance",
+          "title": "Absensi",
+          "side": "30 hari",
+          "shape": "pick",
+          "metrics": [
+            {
+              "key": "clock_in",
+              "label": "Masuk hari ini",
+              "short": "Masuk hari ini",
+              "icon": "LogIn",
+              "danger": false,
+              "filter": null,
+              "value": "31"
+            },
+            {
+              "key": "clock_out",
+              "label": "Pulang hari ini",
+              "short": "Pulang hari ini",
+              "icon": "LogOut",
+              "danger": false,
+              "filter": null,
+              "value": "10"
+            },
+            {
+              "key": "corrections",
+              "label": "Koreksi",
+              "short": "Koreksi",
+              "icon": "Pencil",
+              "danger": false,
+              "filter": null,
+              "value": "4"
+            },
+            {
+              "key": "sent_late",
+              "label": "Terkirim telat",
+              "short": "Terkirim telat",
+              "icon": "CloudUpload",
+              "danger": false,
+              "filter": null,
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur yang dipakai",
+          "side": "30 hari",
+          "shape": "share",
+          "metrics": [
+            {
+              "key": "baru",
+              "label": "Angka baru",
+              "short": "Angka baru",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "7"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur yang dipakai",
+          "side": "30 hari",
+          "shape": "share",
+          "metrics": [
+            {
+              "key": "kasbon",
+              "label": "Kasbon",
+              "short": "Kasbon",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "14 usaha"
+            },
+            {
+              "key": "jobs",
+              "label": "Pekerjaan",
+              "short": "Pekerjaan",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "11 usaha"
+            },
+            {
+              "key": "payroll",
+              "label": "Gajian",
+              "short": "Gajian",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "9 usaha"
+            },
+            {
+              "key": "transactions",
+              "label": "Transaksi",
+              "short": "Transaksi",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "5 usaha"
+            },
+            {
+              "key": "mcp",
+              "label": "Asisten AI",
+              "short": "Asisten AI",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "2 usaha"
+            }
+          ]
+        },
+        {
+          "key": "gudang",
+          "title": "Gudang",
+          "side": null,
+          "shape": "rows",
+          "metrics": [
+            {
+              "key": "baru",
+              "label": "Angka baru",
+              "short": "Angka baru",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "7"
+            }
+          ]
+        }
+      ],
+      "looks": [
+        {
+          "key": "baru",
+          "label": "Angka baru",
+          "short": "Angka baru",
+          "icon": null,
+          "danger": false,
+          "filter": null,
+          "value": "7"
+        },
+        {
+          "key": "setup_incomplete",
+          "label": "Setup belum selesai",
+          "short": "Setup belum selesai",
+          "icon": "ListChecks",
+          "danger": false,
+          "filter": "setup",
+          "value": "9"
+        },
+        {
+          "key": "new_without_attendance",
+          "label": "Baru, belum pernah absen",
+          "short": "Baru, belum pernah absen",
+          "icon": "Store",
+          "danger": false,
+          "filter": "unused",
+          "value": "6"
+        },
+        {
+          "key": "quiet_14d",
+          "label": "Sepi 14 hari",
+          "short": "Sepi 14 hari",
+          "icon": "Moon",
+          "danger": false,
+          "filter": "quiet",
+          "value": "4"
+        },
+        {
+          "key": "stopped_7d",
+          "label": "Berhenti absen 7 hari",
+          "short": "Berhenti absen 7 hari",
+          "icon": "UserX",
+          "danger": true,
+          "filter": "stopped",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "app": "catatsaldo",
+      "sections": [
+        {
+          "key": "family",
+          "title": "Keluarga",
+          "metrics": [
+            {
+              "key": "groups",
+              "label": "Grup keluarga aktif",
+              "value": 8,
+              "unit": "count"
+            },
+            {
+              "key": "membersAverage",
+              "label": "Rata-rata anggota per grup",
+              "value": 3.1,
+              "unit": "count"
+            },
+            {
+              "key": "invitesCreated",
+              "label": "Undangan dibuat, 30 hari",
+              "value": 14,
+              "unit": "count"
+            },
+            {
+              "key": "invitesAccepted",
+              "label": "Orang bergabung lewat undangan, 30 hari",
+              "value": 9,
+              "unit": "count"
+            },
+            {
+              "key": "invitesExpired",
+              "label": "Undangan kedaluwarsa, 30 hari",
+              "value": 3,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur",
+          "metrics": [
+            {
+              "key": "sharedWalletPeople",
+              "label": "Orang di keluarga yang berbagi dompet",
+              "value": 17,
+              "unit": "count"
+            },
+            {
+              "key": "sharedGoalPeople",
+              "label": "Orang di target tabungan bersama",
+              "value": 6,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "retention",
+          "title": "Kembali lagi",
+          "metrics": [
+            {
+              "key": "day1",
+              "label": "Akun baru yang aktif lagi setelah 1 hari",
+              "value": 62,
+              "unit": "percent"
+            },
+            {
+              "key": "day7",
+              "label": "Akun baru yang aktif lagi setelah 7 hari",
+              "value": 38,
+              "unit": "percent"
+            },
+            {
+              "key": "day30",
+              "label": "Akun baru yang aktif lagi setelah 30 hari",
+              "value": null,
+              "unit": "percent"
+            }
+          ]
+        },
+        {
+          "key": "devices",
+          "title": "Perangkat",
+          "metrics": [
+            {
+              "key": "signedIn",
+              "label": "Perangkat yang sedang masuk",
+              "value": 42,
+              "unit": "count"
+            },
+            {
+              "key": "perAccount",
+              "label": "Rata-rata perangkat per akun yang sedang masuk",
+              "value": 1.2,
+              "unit": "count"
+            },
+            {
+              "key": "appVersion_1_1_0",
+              "label": "Versi 1.1.0 di cadangan terakhir",
+              "value": 31,
+              "unit": "count"
+            },
+            {
+              "key": "appVersion_1_0_4",
+              "label": "Versi 1.0.4 di cadangan terakhir",
+              "value": 11,
+              "unit": "count"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "key": "family",
+          "title": "Keluarga",
+          "side": "30 hari",
+          "shape": "pick",
+          "metrics": [
+            {
+              "key": "groups",
+              "label": "Grup",
+              "short": "Grup",
+              "icon": "Users",
+              "danger": false,
+              "filter": null,
+              "value": "8 grup"
+            },
+            {
+              "key": "membersAverage",
+              "label": "Anggota per grup",
+              "short": "Per grup",
+              "icon": "User",
+              "danger": false,
+              "filter": null,
+              "value": "3,1"
+            },
+            {
+              "key": "invitesCreated",
+              "label": "Undangan dibuat",
+              "short": "Undangan",
+              "icon": "Send",
+              "danger": false,
+              "filter": null,
+              "value": "14"
+            },
+            {
+              "key": "invitesAccepted",
+              "label": "Bergabung",
+              "short": "Bergabung",
+              "icon": "UserCheck",
+              "danger": false,
+              "filter": null,
+              "value": "9"
+            },
+            {
+              "key": "invitesExpired",
+              "label": "Kedaluwarsa",
+              "short": "Kedaluwarsa",
+              "icon": "Clock",
+              "danger": false,
+              "filter": null,
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "key": "retention",
+          "title": "Kembali lagi",
+          "side": "akun baru",
+          "shape": "percent",
+          "metrics": [
+            {
+              "key": "day1",
+              "label": "Setelah 1 hari",
+              "short": "Setelah 1 hari",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "62%"
+            },
+            {
+              "key": "day7",
+              "label": "Setelah 7 hari",
+              "short": "Setelah 7 hari",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "38%"
+            },
+            {
+              "key": "day30",
+              "label": "Setelah 30 hari",
+              "short": "Setelah 30 hari",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "–"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Dipakai bareng",
+          "side": null,
+          "shape": "rows",
+          "metrics": [
+            {
+              "key": "sharedWalletPeople",
+              "label": "Berbagi dompet",
+              "short": "Berbagi dompet",
+              "icon": "Wallet",
+              "danger": false,
+              "filter": null,
+              "value": "17 orang"
+            },
+            {
+              "key": "sharedGoalPeople",
+              "label": "Target tabungan bersama",
+              "short": "Target tabungan bersama",
+              "icon": "Target",
+              "danger": false,
+              "filter": null,
+              "value": "6 orang"
+            }
+          ]
+        },
+        {
+          "key": "devices",
+          "title": "Perangkat",
+          "side": null,
+          "shape": "versions",
+          "metrics": [
+            {
+              "key": "signedIn",
+              "label": "Sedang masuk",
+              "short": "Sedang masuk",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "42"
+            },
+            {
+              "key": "perAccount",
+              "label": "Rata-rata perangkat per akun yang sedang masuk",
+              "short": "Rata-rata perangkat per akun yang sedang masuk",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "1,2"
+            },
+            {
+              "key": "appVersion_1_1_0",
+              "label": "Versi 1.1.0",
+              "short": "Versi 1.1.0",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "31"
+            },
+            {
+              "key": "appVersion_1_0_4",
+              "label": "Versi 1.0.4",
+              "short": "Versi 1.0.4",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "11"
+            }
+          ]
+        }
+      ],
+      "looks": []
+    },
+    {
+      "app": "catatsaldo",
+      "sections": [
+        {
+          "key": "gudang",
+          "title": "Gudang",
+          "metrics": [
+            {
+              "key": "baru",
+              "label": "Angka baru",
+              "value": 7,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "health",
+          "title": "Kesehatan",
+          "metrics": [
+            {
+              "key": "baru",
+              "label": "Angka baru",
+              "value": 7,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur",
+          "metrics": [
+            {
+              "key": "baru",
+              "label": "Angka baru",
+              "value": 7,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "family",
+          "title": "Keluarga",
+          "metrics": [
+            {
+              "key": "groups",
+              "label": "Grup keluarga aktif",
+              "value": 8,
+              "unit": "count"
+            },
+            {
+              "key": "membersAverage",
+              "label": "Rata-rata anggota per grup",
+              "value": 3.1,
+              "unit": "count"
+            },
+            {
+              "key": "invitesCreated",
+              "label": "Undangan dibuat, 30 hari",
+              "value": 14,
+              "unit": "count"
+            },
+            {
+              "key": "invitesAccepted",
+              "label": "Orang bergabung lewat undangan, 30 hari",
+              "value": 9,
+              "unit": "count"
+            },
+            {
+              "key": "invitesExpired",
+              "label": "Undangan kedaluwarsa, 30 hari",
+              "value": 3,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Fitur",
+          "metrics": [
+            {
+              "key": "sharedWalletPeople",
+              "label": "Orang di keluarga yang berbagi dompet",
+              "value": 17,
+              "unit": "count"
+            },
+            {
+              "key": "sharedGoalPeople",
+              "label": "Orang di target tabungan bersama",
+              "value": 6,
+              "unit": "count"
+            }
+          ]
+        },
+        {
+          "key": "retention",
+          "title": "Kembali lagi",
+          "metrics": [
+            {
+              "key": "day1",
+              "label": "Akun baru yang aktif lagi setelah 1 hari",
+              "value": 62,
+              "unit": "percent"
+            },
+            {
+              "key": "day7",
+              "label": "Akun baru yang aktif lagi setelah 7 hari",
+              "value": 38,
+              "unit": "percent"
+            },
+            {
+              "key": "day30",
+              "label": "Akun baru yang aktif lagi setelah 30 hari",
+              "value": null,
+              "unit": "percent"
+            }
+          ]
+        },
+        {
+          "key": "devices",
+          "title": "Perangkat",
+          "metrics": [
+            {
+              "key": "signedIn",
+              "label": "Perangkat yang sedang masuk",
+              "value": 42,
+              "unit": "count"
+            },
+            {
+              "key": "perAccount",
+              "label": "Rata-rata perangkat per akun yang sedang masuk",
+              "value": 1.2,
+              "unit": "count"
+            },
+            {
+              "key": "appVersion_1_1_0",
+              "label": "Versi 1.1.0 di cadangan terakhir",
+              "value": 31,
+              "unit": "count"
+            },
+            {
+              "key": "appVersion_1_0_4",
+              "label": "Versi 1.0.4 di cadangan terakhir",
+              "value": 11,
+              "unit": "count"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "key": "family",
+          "title": "Keluarga",
+          "side": "30 hari",
+          "shape": "pick",
+          "metrics": [
+            {
+              "key": "groups",
+              "label": "Grup",
+              "short": "Grup",
+              "icon": "Users",
+              "danger": false,
+              "filter": null,
+              "value": "8 grup"
+            },
+            {
+              "key": "membersAverage",
+              "label": "Anggota per grup",
+              "short": "Per grup",
+              "icon": "User",
+              "danger": false,
+              "filter": null,
+              "value": "3,1"
+            },
+            {
+              "key": "invitesCreated",
+              "label": "Undangan dibuat",
+              "short": "Undangan",
+              "icon": "Send",
+              "danger": false,
+              "filter": null,
+              "value": "14"
+            },
+            {
+              "key": "invitesAccepted",
+              "label": "Bergabung",
+              "short": "Bergabung",
+              "icon": "UserCheck",
+              "danger": false,
+              "filter": null,
+              "value": "9"
+            },
+            {
+              "key": "invitesExpired",
+              "label": "Kedaluwarsa",
+              "short": "Kedaluwarsa",
+              "icon": "Clock",
+              "danger": false,
+              "filter": null,
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "key": "retention",
+          "title": "Kembali lagi",
+          "side": "akun baru",
+          "shape": "percent",
+          "metrics": [
+            {
+              "key": "day1",
+              "label": "Setelah 1 hari",
+              "short": "Setelah 1 hari",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "62%"
+            },
+            {
+              "key": "day7",
+              "label": "Setelah 7 hari",
+              "short": "Setelah 7 hari",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "38%"
+            },
+            {
+              "key": "day30",
+              "label": "Setelah 30 hari",
+              "short": "Setelah 30 hari",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "–"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Dipakai bareng",
+          "side": null,
+          "shape": "rows",
+          "metrics": [
+            {
+              "key": "baru",
+              "label": "Angka baru",
+              "short": "Angka baru",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "7"
+            }
+          ]
+        },
+        {
+          "key": "features",
+          "title": "Dipakai bareng",
+          "side": null,
+          "shape": "rows",
+          "metrics": [
+            {
+              "key": "sharedWalletPeople",
+              "label": "Berbagi dompet",
+              "short": "Berbagi dompet",
+              "icon": "Wallet",
+              "danger": false,
+              "filter": null,
+              "value": "17 orang"
+            },
+            {
+              "key": "sharedGoalPeople",
+              "label": "Target tabungan bersama",
+              "short": "Target tabungan bersama",
+              "icon": "Target",
+              "danger": false,
+              "filter": null,
+              "value": "6 orang"
+            }
+          ]
+        },
+        {
+          "key": "devices",
+          "title": "Perangkat",
+          "side": null,
+          "shape": "versions",
+          "metrics": [
+            {
+              "key": "signedIn",
+              "label": "Sedang masuk",
+              "short": "Sedang masuk",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "42"
+            },
+            {
+              "key": "perAccount",
+              "label": "Rata-rata perangkat per akun yang sedang masuk",
+              "short": "Rata-rata perangkat per akun yang sedang masuk",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "1,2"
+            },
+            {
+              "key": "appVersion_1_1_0",
+              "label": "Versi 1.1.0",
+              "short": "Versi 1.1.0",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "31"
+            },
+            {
+              "key": "appVersion_1_0_4",
+              "label": "Versi 1.0.4",
+              "short": "Versi 1.0.4",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "11"
+            }
+          ]
+        },
+        {
+          "key": "gudang",
+          "title": "Gudang",
+          "side": null,
+          "shape": "rows",
+          "metrics": [
+            {
+              "key": "baru",
+              "label": "Angka baru",
+              "short": "Angka baru",
+              "icon": null,
+              "danger": false,
+              "filter": null,
+              "value": "7"
+            }
+          ]
+        }
+      ],
+      "looks": [
+        {
+          "key": "baru",
+          "label": "Angka baru",
+          "short": "Angka baru",
+          "icon": null,
+          "danger": false,
+          "filter": null,
+          "value": "7"
+        }
+      ]
+    }
+  ],
+  "business": {
+    "sections": [
+      {
+        "key": "attendance",
+        "title": "Absensi",
+        "metrics": [
+          {
+            "key": "clock_in",
+            "label": "Absen masuk hari ini",
+            "value": 31,
+            "unit": "count"
+          },
+          {
+            "key": "clock_out",
+            "label": "Absen pulang hari ini",
+            "value": 10,
+            "unit": "count"
+          },
+          {
+            "key": "sent_late",
+            "label": "Absen terkirim belakangan, 30 hari",
+            "value": 1,
+            "unit": "count"
+          },
+          {
+            "key": "corrections",
+            "label": "Koreksi absen, 30 hari",
+            "value": 4,
+            "unit": "count"
+          },
+          {
+            "key": "stopped_7d",
+            "label": "Usaha berhenti absen 7 hari",
+            "value": 2,
+            "unit": "count"
+          }
+        ]
+      },
+      {
+        "key": "features",
+        "title": "Fitur yang dipakai, 30 hari",
+        "metrics": [
+          {
+            "key": "kasbon",
+            "label": "Usaha memakai kasbon",
+            "value": 14,
+            "unit": "count"
+          },
+          {
+            "key": "jobs",
+            "label": "Usaha memakai pekerjaan",
+            "value": 11,
+            "unit": "count"
+          },
+          {
+            "key": "payroll",
+            "label": "Usaha memakai gajian",
+            "value": 9,
+            "unit": "count"
+          },
+          {
+            "key": "transactions",
+            "label": "Usaha memakai transaksi",
+            "value": 5,
+            "unit": "count"
+          },
+          {
+            "key": "mcp",
+            "label": "Usaha memakai asisten AI (MCP)",
+            "value": 2,
+            "unit": "count"
+          }
+        ]
+      },
+      {
+        "key": "health",
+        "title": "Kesehatan usaha",
+        "metrics": [
+          {
+            "key": "setup_incomplete",
+            "label": "Usaha yang setup-nya belum selesai",
+            "value": 9,
+            "unit": "count"
+          },
+          {
+            "key": "new_without_attendance",
+            "label": "Usaha baru (30 hari) yang belum pernah absen",
+            "value": 6,
+            "unit": "count"
+          },
+          {
+            "key": "quiet_14d",
+            "label": "Usaha tanpa aktivitas 14 hari",
+            "value": 4,
+            "unit": "count"
+          }
+        ]
+      },
+      {
+        "key": "gudang",
+        "title": "Gudang",
+        "metrics": [
+          {
+            "key": "baru",
+            "label": "Angka baru",
+            "value": 7,
+            "unit": "count"
+          }
+        ]
+      },
+      {
+        "key": "health",
+        "title": "Kesehatan",
+        "metrics": [
+          {
+            "key": "baru",
+            "label": "Angka baru",
+            "value": 7,
+            "unit": "count"
+          }
+        ]
+      },
+      {
+        "key": "features",
+        "title": "Fitur",
+        "metrics": [
+          {
+            "key": "baru",
+            "label": "Angka baru",
+            "value": 7,
+            "unit": "count"
+          }
+        ]
+      }
+    ],
+    "numbers": [
+      {
+        "key": "clock_in",
+        "label": "Absen hari ini",
+        "short": "Absen hari ini",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "31"
+      },
+      {
+        "key": "corrections",
+        "label": "Koreksi",
+        "short": "Koreksi",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "4"
+      },
+      {
+        "key": "kasbon",
+        "label": "Kasbon",
+        "short": "Kasbon",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "14"
+      },
+      {
+        "key": "jobs",
+        "label": "Pekerjaan",
+        "short": "Pekerjaan",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "11"
+      },
+      {
+        "key": "transactions",
+        "label": "Transaksi",
+        "short": "Transaksi",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "5"
+      },
+      {
+        "key": "mcp",
+        "label": "Asisten AI",
+        "short": "Asisten AI",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "2"
+      },
+      {
+        "key": "stopped_7d",
+        "label": "Usaha berhenti absen 7 hari",
+        "short": "Usaha berhenti absen 7 hari",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "2"
+      },
+      {
+        "key": "setup_incomplete",
+        "label": "Usaha yang setup-nya belum selesai",
+        "short": "Usaha yang setup-nya belum selesai",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "9"
+      },
+      {
+        "key": "new_without_attendance",
+        "label": "Usaha baru (30 hari) yang belum pernah absen",
+        "short": "Usaha baru (30 hari) yang belum pernah absen",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "6"
+      },
+      {
+        "key": "quiet_14d",
+        "label": "Usaha tanpa aktivitas 14 hari",
+        "short": "Usaha tanpa aktivitas 14 hari",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "4"
+      },
+      {
+        "key": "baru",
+        "label": "Angka baru",
+        "short": "Angka baru",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "7"
+      },
+      {
+        "key": "baru",
+        "label": "Angka baru",
+        "short": "Angka baru",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "7"
+      },
+      {
+        "key": "baru",
+        "label": "Angka baru",
+        "short": "Angka baru",
+        "icon": null,
+        "danger": false,
+        "filter": null,
+        "value": "7"
+      }
+    ]
+  },
+  "numbers": [
+    {
+      "value": null,
+      "unit": "count",
+      "text": "–"
+    },
+    {
+      "value": 0,
+      "unit": "count",
+      "text": "0"
+    },
+    {
+      "value": 3.1,
+      "unit": "count",
+      "text": "3,1"
+    },
+    {
+      "value": 12480,
+      "unit": "count",
+      "text": "12.480"
+    },
+    {
+      "value": 128450,
+      "unit": "count",
+      "text": "128 rb"
+    },
+    {
+      "value": 62,
+      "unit": "percent",
+      "text": "62%"
+    },
+    {
+      "value": 0.4,
+      "unit": "percent",
+      "text": "0,4%"
+    },
+    {
+      "value": 12582912,
+      "unit": "bytes",
+      "text": "12,6 MB"
+    },
+    {
+      "value": 3,
+      "unit": "days",
+      "text": "3 hari"
+    }
+  ],
+  "events": [
+    {
+      "label": "Mencatat pelunasan kasbon",
+      "icon": "HandCoins"
+    },
+    {
+      "label": "Mencairkan kasbon",
+      "icon": "HandCoins"
+    },
+    {
+      "label": "Mengganti skema gaji karyawan",
+      "icon": "ReceiptText"
+    },
+    {
+      "label": "Menghubungkan asisten AI",
+      "icon": "Bot"
+    },
+    {
+      "label": "Mengubah pengaturan",
+      "icon": "Settings2"
+    },
+    {
+      "label": "Mengaktifkan karyawan",
+      "icon": "UserPlus"
+    },
+    {
+      "label": "Menonaktifkan karyawan",
+      "icon": "UserX"
+    },
+    {
+      "label": "Membuat akun masuk karyawan",
+      "icon": "KeyRound"
+    },
+    {
+      "label": "Mengubah izin peran",
+      "icon": "ShieldCheck"
+    },
+    {
+      "label": "Mengoreksi absen",
+      "icon": "Clock"
+    },
+    {
+      "label": "Menandai telat sudah dicek",
+      "icon": "Check"
+    },
+    {
+      "label": "Mengubah ongkos pekerjaan",
+      "icon": "Pencil"
+    },
+    {
+      "label": "Menolak pekerjaan",
+      "icon": "Briefcase"
+    },
+    {
+      "label": "Mengubah lokasi cabang",
+      "icon": "MapPin"
+    },
+    {
+      "label": "Menambah cabang",
+      "icon": "MapPin"
+    },
+    {
+      "label": "Mengubah karyawan",
+      "icon": "User"
+    },
+    {
+      "label": "Sesuatu yang baru",
+      "icon": "History"
+    },
+    {
+      "label": "Mengabsenkan",
+      "icon": "History"
+    }
+  ],
+  "filters": [
+    {
+      "value": "active",
+      "label": "Aktif",
+      "short": "Aktif",
+      "counted": "aktif minggu ini",
+      "fromApp": false
+    },
+    {
+      "value": "quiet",
+      "label": "Sepi",
+      "short": "Sepi",
+      "counted": "sepi 14 hari",
+      "fromApp": false
+    },
+    {
+      "value": "frozen",
+      "label": "Dibekukan",
+      "short": "Beku",
+      "counted": "dibekukan",
+      "fromApp": false
+    },
+    {
+      "value": "setup",
+      "label": "Setup belum selesai",
+      "short": "Setup belum selesai",
+      "counted": "belum selesai setup",
+      "fromApp": true
+    },
+    {
+      "value": "unused",
+      "label": "Baru, belum pernah absen",
+      "short": "Baru, belum pernah absen",
+      "counted": "baru yang belum pernah absen",
+      "fromApp": true
+    },
+    {
+      "value": "stopped",
+      "label": "Berhenti absen 7 hari",
+      "short": "Berhenti absen 7 hari",
+      "counted": "berhenti absen 7 hari",
+      "fromApp": true
+    }
+  ]
+}
