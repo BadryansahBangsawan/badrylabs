@@ -1,7 +1,7 @@
 # Build plan
 
-**Now (2026-12-30):** the site is live on https://badrylabs.com and the dashboard on https://hq.badrylabs.com, without the
-Android app (the owner's choice). The Android app is built and tested locally. The owner has an account and the first version is published. What each open box still needs is
+**Now (2027-01-01):** the site is live on https://badrylabs.com, the dashboard on https://hq.badrylabs.com, and version 1.0.0 of
+the Android app is out, offered by hq. The owner's phone has 0.9.0 and has not signed in yet. What each open box still needs is
 in `docs/specs/badrylabs.md`.
 
 ## Open pieces
@@ -9,8 +9,8 @@ in `docs/specs/badrylabs.md`.
 |---|---|---|
 | First deploy | lead | steps 6 and 7 of the list below |
 | Frames of the site on a real phone: 25 ms at the 95th percentile, 16.7 wanted | Opus | |
-| First install and first update of the Android app (steps below) | lead | pull request 11 merged and live, the phone connected |
-| Speed of the Android app on the owner's phone: cold start, scrolling | lead | the phone connected, the owner's yes to install |
+| First update of the Android app on the owner's phone (step 4 below) | lead | the owner signs in inside the app and taps `Pasang` |
+| On the owner's phone: scrolling, fingerprint, TalkBack, widgets, a crash report that arrives | lead | the owner signed in inside the app, the phone connected |
 | `ops/heartbeat` on bbserver | lead | hq live, Telegram bot |
 | Anonymous count in CatatSaldo (milestone 6) | Sonnet | after the first deploy |
 
@@ -19,11 +19,13 @@ in `docs/specs/badrylabs.md`.
 2. Listening to the six sounds, reading the privacy page.
 
 ## First Android release, in this order
-1. Merge pull request 11 when its checks are green; see that hq is live and answers `/api/android/release`.
-2. Build number 1 by hand with the release key and `-Phq.versionCode=1 -Phq.versionName=0.9.0`, install it with adb, sign in.
-3. `bun run release:android` on `main`: that is 1.0.0, number 2.
+1. Done 2026-12-31. Merge pull request 11 when its checks are green; see that hq is live and answers `/api/android/release`.
+2. Installed 2027-01-01, sign-in open. Build number 1 by hand with the release key and `-Phq.versionCode=1
+   -Phq.versionName=0.9.0`, install it with adb, sign in. The phone asks for a yes on its screen and waits ten seconds for it.
+3. Done 2026-12-31. `bun run release:android` on `main`: that is 1.0.0, number 2.
 4. The phone offers 1.0.0; install it from inside the app. Still signed in, notification seen. If the phone refuses: ADR 0003.
-5. On the phone: cold start, scrolling, fingerprint, TalkBack. Write the proof into the spec.
+5. On the phone: scrolling, fingerprint, TalkBack, widgets, a crash report. Write the proof into the spec. Cold start is
+   done: 164 to 277 ms in five starts, on the sign-in page.
 
 ## First deploy, in this order
 1. Resources: made on 2026-12-30 in the account that holds the apps, all in APAC. Their ids are in

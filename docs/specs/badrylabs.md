@@ -87,8 +87,9 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
       no message ever came through Google)
 - [x] Widgets: numbers with the line, status, stories; update after a push and at most every 30 minutes otherwise
 - [ ] Predictive back, large text, TalkBack, 48 dp targets, tablets get the wide layout (open: TalkBack was never switched on)
-- [ ] Baseline profile, R8; cold start under 1 s on the owner's phone; signed release; version 1
-      updated itself to version 2 with the session kept (open: the phone; done on the emulator)
+- [x] Baseline profile, R8, signed release; cold start under 1 s on the owner's phone (164 to 277 ms on 2027-01-01,
+      sign-in page)
+- [ ] Version 1 updated itself to version 2 with the session kept (open: the phone; done on the emulator)
 
 ## Milestone 4: control
 - [x] CatatKerja businesses and users: search, filter, detail, change limits, freeze, activate, sign out, reset password
