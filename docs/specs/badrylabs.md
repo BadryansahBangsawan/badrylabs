@@ -126,7 +126,7 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 | Backup and restore | must-have | M2 | 2026-12-30, locally: `bun run e2e:ops` fills every table, exports, restores into an empty database, compares row by row |
 | Silence of the monitor | must-have | M2 | 2026-12-30, locally: `bun run e2e:ops` stops the schedule and hq, one message each, one when it is back |
 | Errors of site and hq reach the owner | must-have | M0 | 2026-12-30: `apps/hq/test/errors.test.ts`, `server-errors.test.ts`, up to the outbox |
-| Errors of Android reach the owner | must-have | M3 (Crashlytics) | parked: the owner lets site and dashboard go live before the Android app (2026-12-30) |
+| Errors of Android reach the owner | must-have | M3 | 2026-12-31: `CrashReportsTest` (kept, sent at the next start, no message in it) and `apps/hq/test/errors.test.ts` (one alert) |
 | Rollback | must-have | M0, tried right after the first deploy | 2026-12-30, live: both Workers back to the version before and forward again; `/health` answered all the time, pages 200 on the old version, both versions mixed for about 35 s |
 | Access, recovery, lost phone | must-have | M2, M3 | 2026-12-30: revoked device gets 401, recovery code and `owner:create --reset` tested |
 | Spam in the contact form | must-have | M1 | 2026-12-30: 100 posts in a row, 5 stored (`apps/hq/test/site-api.test.ts`) |
@@ -147,6 +147,6 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 |---|---|---|
 | Buy `badrylabs.com`, add it to the Cloudflare account that holds the apps | going live | end of M1 |
 | Telegram bot token and chat | alerts | M2 |
-| Firebase project (push, Crashlytics) | Android | M3 |
+| Firebase project (push) | Android | M3 |
 | Service account with Play access: "View app information" (Global) and "Reply to reviews", and the name of the reports bucket | crash, installs, reviews | M5 |
 | Phone on the cable, once | first install of the Android app | M3 |

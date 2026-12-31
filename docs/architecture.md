@@ -27,7 +27,7 @@ Both are configured in `apps/*/cloudflare.config.ts` and driven by the `cf` comm
 | Sign-in | Better Auth: password, TOTP, recovery codes; cookie on the web, bearer token in the Android app |
 | Style | Tailwind CSS v4 with tokens from `packages/ui`; icons in hq from `lucide-react` |
 | Motion on the site | GSAP (ScrollTrigger, MotionPath, SplitText, DrawSVG, CustomBounce, Observer, Inertia), Planck for the jar, both loaded late; see `motion.md` |
-| Android | Kotlin, Compose, Navigation 3, Ktor client, Room, WorkManager, Glance, FCM, Crashlytics |
+| Android | Kotlin, Compose, Navigation 3, Ktor client, Room, WorkManager, Glance, FCM |
 | Checks | Biome, TypeScript, Vitest (Workers pool), Playwright with axe, Gradle lint and unit tests |
 
 Versions are in `package.json`, `apps/*/package.json` and `apps/android/gradle/libs.versions.toml`. Take the newest stable
@@ -119,7 +119,7 @@ The full contract is `packages/contract/openapi.json`, written from the Zod sche
 | Path | Who | Notes |
 |---|---|---|
 | `POST /api/public/stories`, `/visits`, `/errors` | web Worker only (service binding) | stories: idempotency key, Turnstile, 5 an hour per hashed address; no address is stored |
-| `POST /api/errors` | any browser on hq | limited per visitor and in total |
+| `POST /api/errors`, `/errors/android` | any browser on hq, the Android app | limited per visitor and in total |
 | `POST /api/auth/*` | everybody | only sign-in, code, recovery code and sign-out exist; 5 tries in 15 minutes |
 | `GET /api/heartbeat` | everybody | age of the last run, nothing else |
 | `GET /api/v1/overview?days=30&app=` | owner | one request per screen |
@@ -192,8 +192,12 @@ the first real run must show that the names of the report files are right (`play
   removed. A story push holds no text: the app shows it after it fetched the story, and hides it on a locked phone.
 - "Diamkan 1 jam" silences one app on this phone only.
 - Widgets read Room and never ask the server. They are drawn again after a refresh, a push, a sign-out and every 30 minutes.
-- Crash reports exist only in a release with `google-services.json`. They hold the kind of an exception and its place in the
-  code, never its message or the cause of an `HqException`: those can quote names.
+- A crash waits in a file and goes to `/api/errors/android` at the next start, where it becomes an alert like any new error.
+  It holds the kinds of the exceptions and the place in the code, never a message or the cause of an `HqException`: those can
+  quote names. The code is not obfuscated, so the place can be read as it is.
+- The app asks hq for its next version at every start and every refresh in the background, loads it on the owner's tap and
+  hands it to the phone's installer (`update`). Nothing is loaded before that tap. A build below `MIN_APP_VERSION` shows
+  nothing but this. Why there is no store: `docs/adr/0003-android-without-a-store.md`.
 - From 840 dp a list stays beside its detail; from 768 dp the wide layout.
 - The buttons of the web dashboard and the app cannot drift apart: `apps/android/test/actions.test.ts` writes
   `web-actions.json` and a Kotlin test reads it (`bunx vitest run apps/android/test/actions.test.ts -u` rewrites it).

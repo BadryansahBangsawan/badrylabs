@@ -49,7 +49,7 @@ Both apps are connected since 2026-12-30: their operations APIs are live, the sa
   how it is opened the first time.
 - The installers of Pairdraw for Windows and Linux were never opened on those systems for this site; the words about the first
   start follow from their missing signature.
-- Seen once on the emulator and not again: a crash inside Compose while a story was being deleted. Watch for it in Crashlytics.
+- Seen once on the emulator and not again: a crash inside Compose while a story was being deleted. Such a crash now becomes an alert.
 
 ## How pieces are built
 Headless sessions, one git worktree each (`.worktrees/<name>`), one piece per brief in `.briefs/` (not in git), a fresh session

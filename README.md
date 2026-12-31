@@ -63,7 +63,7 @@ adb reverse tcp:5220 tcp:<port of hq>        # the debug app talks to localhost:
   (`docs/architecture.md`, "Secrets") and a signed-in wrangler.
 - A bad release: revert the change, raise the version again and release. Android does not install an older version.
 - First install: `adb install apps/android/app/build/outputs/apk/release/app-release.apk`.
-- Push and crash reports need `app/google-services.json` (git-ignored). Without it the app runs without them.
+- Push needs `app/google-services.json` (git-ignored). Without it the app runs without push.
 
 ## Deploy
 A merge to `main` runs the checks, applies the migrations, then deploys hq and web (`.github/workflows/deploy.yml`). It needs

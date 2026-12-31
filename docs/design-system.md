@@ -82,6 +82,8 @@ One timeline from edge to edge, one huge number per screen, no sidebar, no cards
 - Widgets: the week with its line, state of the apps, unread stories. Their words are drawn, because a launcher has no Geist.
   Status says "Dicek 20.43", since a widget cannot count minutes. Data older than an hour shows its time and no longer claims
   that all is running. With no unread story the ember widget turns calm. Widgets follow the phone's dark mode.
+- A newer version is one soft pill above the hero of the first page, one row in the settings and one notification, never a
+  dialog. Its page has one button that says where the update stands; an error stands below it and names what still works.
 - Notifications use the system's own template with the app's logo and at most two buttons.
 
 ## Words
