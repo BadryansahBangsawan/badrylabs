@@ -9,6 +9,7 @@ in `docs/specs/badrylabs.md`.
 |---|---|---|
 | First deploy | lead | steps 6 and 7 of the list below |
 | Frames of the site on a real phone: 25 ms at the 95th percentile, 16.7 wanted | Opus | |
+| First install and first update of the Android app (steps below) | lead | pull request 11 merged and live, the phone connected |
 | Speed of the Android app on the owner's phone: cold start, scrolling | lead | the phone connected, the owner's yes to install |
 | `ops/heartbeat` on bbserver | lead | hq live, Telegram bot |
 | Anonymous count in CatatSaldo (milestone 6) | Sonnet | after the first deploy |
@@ -16,6 +17,13 @@ in `docs/specs/badrylabs.md`.
 ## Waiting for the owner
 1. Telegram bot. Later: Firebase project, Play service account (numbers of the apps that are in Play).
 2. Listening to the six sounds, reading the privacy page.
+
+## First Android release, in this order
+1. Merge pull request 11 when its checks are green; see that hq is live and answers `/api/android/release`.
+2. Build number 1 by hand with the release key and `-Phq.versionCode=1 -Phq.versionName=0.9.0`, install it with adb, sign in.
+3. `bun run release:android` on `main`: that is 1.0.0, number 2.
+4. The phone offers 1.0.0; install it from inside the app. Still signed in, notification seen. If the phone refuses: ADR 0003.
+5. On the phone: cold start, scrolling, fingerprint, TalkBack. Write the proof into the spec.
 
 ## First deploy, in this order
 1. Resources: made on 2026-12-30 in the account that holds the apps, all in APAC. Their ids are in
