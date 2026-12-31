@@ -23,23 +23,39 @@ import com.badrylabs.hq.control.Shelf
 import com.badrylabs.hq.control.opsApp
 import com.badrylabs.hq.data.ScreenData
 
+private const val SAME_READ_MS = 60_000L
+
 /** The second read of the page of an app: what the app itself tells, GitHub and badrylabs.com. */
 class Details(private val screen: ScreenData<AppDetails>, val again: () -> Unit) {
     val data get() = screen.stored?.value
+
+    /** Why the numbers could not be renewed, and when they came. */
+    val old get() = screen.error?.let { error -> screen.stored?.let { error to it.at } }
     val coming get() = data == null && (screen.refreshing || screen.error == null)
 
     @Composable
     fun whyNothing(): String = screen.error?.let { whyNothingCame(it) } ?: stringResource(R.string.no_answer)
+
+    @Composable
+    fun Failed(text: String, modifier: Modifier) = PartFailed(text, again, modifier, busy = screen.refreshing)
+
+    /** From when the numbers are, unless the page says so already: it is [stale] itself, [since] the same time. */
+    @Composable
+    fun Age(stale: Boolean, since: Long) {
+        val (error, at) = old ?: return
+        if (stale && at > since - SAME_READ_MS) return
+        Failed(oldSince(error, at), Modifier.column().padding(top = if (Hq.wide) 42.dp else 34.dp))
+    }
 }
 
 /** A part whose numbers did not come, or that is asked again. The rest of the page stays. */
 @Composable
-fun PartFailed(text: String, onRetry: () -> Unit, modifier: Modifier = Modifier) =
-    Box(modifier.semantics { liveRegion = LiveRegionMode.Polite }) { Again(text, onRetry) }
+fun PartFailed(text: String, onRetry: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false) =
+    Box(modifier.semantics { liveRegion = LiveRegionMode.Polite }) { Again(text, busy, onRetry) }
 
 /** What the app itself tells: its groups of numbers and the businesses that need a look. */
 @Composable
-fun AppSections(app: AppSlug, details: Details, businesses: Long?) {
+fun AppSections(app: AppSlug, details: Details, businesses: Long?, now: Long, receivedAt: Long, stale: Boolean) {
     if (opsApp(app) == null) return
     if (details.coming) return Coming(app)
     val data = details.data
@@ -50,16 +66,17 @@ fun AppSections(app: AppSlug, details: Details, businesses: Long?) {
             data.silent -> stringResource(R.string.app_silent, app.title)
             else -> stringResource(R.string.app_unconnected, app.title)
         }
-        PartFailed(why, details.again, Modifier.column().padding(top = if (Hq.wide) 42.dp else 34.dp))
+        details.Failed(why, Modifier.column().padding(top = if (Hq.wide) 42.dp else 34.dp))
         return
     }
+    details.Age(stale, receivedAt)
     val page = groupsOf(app, sections)
-    val now = dayOf(millis(data.generatedAt)).toString()
+    val today = dayOf(now).toString()
     val (first, rest) = page.groups.partition { it.shape == Shape.Pick }
     DetailGrid(
-        first.map { Cell(wide = true) { GroupSection(app, it, businesses, now) } } +
+        first.map { Cell(wide = true) { GroupSection(app, it, businesses, today) } } +
             listOfNotNull(if (page.looks.isEmpty()) null else Cell { Attentions(app, page.looks, businesses) }) +
-            rest.map { Cell(wide = it.shape == Shape.Versions) { GroupSection(app, it, businesses, now) } },
+            rest.map { Cell(wide = it.shape == Shape.Versions) { GroupSection(app, it, businesses, today) } },
     )
 }
 

@@ -425,7 +425,7 @@ private fun Silent(part: Part, onRetry: () -> Unit) {
         val loading = stringResource(R.string.loading_app, name)
         Column(Modifier.padding(top = 12.dp).semantics { contentDescription = loading }) { BoneRows() }
     } else {
-        Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { Again(silenceOf(error, name) ?: whyNothingCame(error), onRetry) }
+        Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { Again(silenceOf(error, name) ?: whyNothingCame(error), onRetry = onRetry) }
     }
 }
 

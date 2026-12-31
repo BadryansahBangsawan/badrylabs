@@ -163,7 +163,7 @@ private fun SiteStories(
                 val name = stringResource(R.string.loading)
                 Column(Modifier.semantics { contentDescription = name }) { BoneRows() }
             } else {
-                Again(stringResource(R.string.stories_failed), stories::again)
+                Again(stringResource(R.string.stories_failed), onRetry = stories::again)
             }
             return@Section
         }

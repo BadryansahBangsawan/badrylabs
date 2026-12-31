@@ -29,10 +29,10 @@ private const val NEARLY_FULL = 0.8
 
 /** Everything `satu-app` has below the line. A part without data says so in one sentence. */
 @Composable
-fun AppDetail(overview: Overview, app: OverviewApp, detail: OverviewDetail, details: Details, receivedAt: Long) {
+fun AppDetail(overview: Overview, app: OverviewApp, detail: OverviewDetail, details: Details, receivedAt: Long, stale: Boolean) {
     val now = serverNow(millis(overview.generatedAt), receivedAt, 30_000)
     Tiles(measuresOf(app, detail, overview.generatedAt))
-    AppSections(app.slug, details, detail.organizationsTotal)
+    AppSections(app.slug, details, detail.organizationsTotal, now, receivedAt, stale)
     // An app outside Play has nothing to wait for, so the missing key is not its reason.
     val noStore = if (detail.inPlay == false) stringResource(R.string.not_in_play) else noKey(overview, Overview.Source.play)
     DetailGrid(

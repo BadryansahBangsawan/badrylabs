@@ -103,7 +103,7 @@ fun OverviewPage(app: AppSlug?) {
         val events = remember(overview) { overview.events.map { it.onLine() } }
         Headline(overview, stored.at, error)
         Timeline(line, events, stringResource(R.string.people_per_day), quiet = error != null, pull, Hq.colors.of(app))
-        if (row != null && detail != null && details != null) AppDetail(overview, row, detail, details, stored.at) else AppRows(overview, stored.at)
+        if (row != null && detail != null && details != null) AppDetail(overview, row, detail, details, stored.at, stale = error != null) else AppRows(overview, stored.at)
     }
 }
 

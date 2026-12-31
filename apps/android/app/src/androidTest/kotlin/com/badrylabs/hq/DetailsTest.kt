@@ -3,6 +3,7 @@ package com.badrylabs.hq
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import com.badrylabs.hq.api.ActionRequest
 import com.badrylabs.hq.api.AppSlug
@@ -57,6 +58,20 @@ class DetailsTest : HqTest() {
         seeNot("usaha belum selesai setup")
         back()
         see("Perlu dilihat")
+    }
+
+    @Test
+    fun numbersFromBeforeSayTheirTime() {
+        open(kerja)
+        read("Masuk hari ini", "Hari ini, 31")
+        close()
+        server.refuse("GET /apps/catatkerja/details", 500)
+        open(kerja)
+        compose.waitUntil("since when", 10_000) { compose.onAllNodes(hasText("Gagal dimuat, data", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        read("Masuk hari ini", "Hari ini, 31")
+        server.refusals.clear()
+        tap("Coba lagi")
+        compose.waitUntil("fresh again", 10_000) { compose.onAllNodes(hasText("Gagal dimuat, data", substring = true)).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test

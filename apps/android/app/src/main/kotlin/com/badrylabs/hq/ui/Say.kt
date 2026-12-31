@@ -117,6 +117,9 @@ class Say(private val words: Resources, private val zone: ZoneId = ZoneId.system
     /** The time on the clock of this phone. */
     fun clock(at: Long): String = time.format(Instant.ofEpochMilli(at).atZone(zone))
 
+    /** The time of something that is usually of today, with its day once it is not. */
+    fun since(at: Long, now: Long): String = if (day(at) == day(now)) clock(at) else "${day(day(at))} ${clock(at)}"
+
     /** `22:00` of the settings, the way this language writes it. */
     fun hour(clock: String): String = if (english) clock else clock.replace(':', '.')
 

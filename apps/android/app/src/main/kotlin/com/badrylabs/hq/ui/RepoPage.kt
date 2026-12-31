@@ -36,13 +36,14 @@ fun RepoPage(overview: Overview, app: OverviewApp, detail: OverviewDetail, detai
     if (repo == null) {
         // Without GitHub's own numbers the page is what the first read knows.
         Headline(overview, receivedAt, stale)
-        PartFailed(if (data == null) details.whyNothing() else stringResource(R.string.no_repo_details), details.again, Modifier.column().padding(top = 34.dp))
-        AppDetail(overview, app, detail, details, receivedAt)
+        details.Failed(if (data == null) details.whyNothing() else stringResource(R.string.no_repo_details), Modifier.column().padding(top = 34.dp))
+        AppDetail(overview, app, detail, details, receivedAt, stale = stale != null)
         return
     }
-    Downloads(overview, app, repo, data, stale, pull)
-    RepoTiles(repo, data)
     val now = serverNow(millis(overview.generatedAt), receivedAt, 30_000)
+    // Nearly all of this page is of the second read, so its age counts first.
+    Downloads(overview, app, repo, details.old ?: stale?.let { it to millis(overview.generatedAt) }, now, pull)
+    RepoTiles(repo, data)
     val newest = repo.versions.firstOrNull()?.version
     DetailGrid(
         listOfNotNull(
@@ -58,7 +59,7 @@ fun RepoPage(overview: Overview, app: OverviewApp, detail: OverviewDetail, detai
 
 /** The downloads of this week, and the line of every day before. */
 @Composable
-private fun Downloads(overview: Overview, app: OverviewApp, repo: AppDetails.Repo, data: AppDetails, stale: HqException?, pull: Pull) {
+private fun Downloads(overview: Overview, app: OverviewApp, repo: AppDetails.Repo, old: Pair<HqException, Long>?, now: Long, pull: Pull) {
     val say = LocalSay.current
     val week = repo.downloadsThisWeek
     val label = when {
@@ -68,7 +69,7 @@ private fun Downloads(overview: Overview, app: OverviewApp, repo: AppDetails.Rep
     }
     Hero(say.count(week ?: repo.downloadsTotal), stringResource(label), side = { AppSide(overview, app, repo.url) }) {
         when {
-            stale != null -> Staleness(stale, millis(overview.generatedAt))
+            old != null -> Staleness(old.first, old.second)
             week == null -> Note(stringResource(R.string.weekly_later))
             repo.downloadsDelta == null -> Note(stringResource(R.string.since_start, say.count(repo.downloadsTotal)))
             else -> Change(repo.downloadsDelta)
@@ -81,7 +82,7 @@ private fun Downloads(overview: Overview, app: OverviewApp, repo: AppDetails.Rep
     val events = remember(overview) { overview.events.map { it.onLine() } }
     // The first day has nothing to compare: no line then.
     if (line.size > 1) {
-        Timeline(line, events, stringResource(R.string.downloads_per_day), quiet = stale != null, pull, unit = UnitWord.Downloads, now = dayOf(millis(data.generatedAt)).toString())
+        Timeline(line, events, stringResource(R.string.downloads_per_day), quiet = old != null, pull, unit = UnitWord.Downloads, now = dayOf(now).toString())
     } else {
         // Pulling the page needs something to pull.
         Box(Modifier.fillMaxWidth().height(24.dp))
