@@ -1,6 +1,8 @@
 package com.badrylabs.hq.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
@@ -12,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -20,6 +23,7 @@ import com.badrylabs.hq.api.HqException
 import com.badrylabs.hq.control.ActionModel
 import com.badrylabs.hq.control.Ask
 import com.badrylabs.hq.control.Deed
+import com.badrylabs.hq.control.TypedLimits
 import com.badrylabs.hq.control.isFinal
 import com.badrylabs.hq.control.slug
 
@@ -35,7 +39,7 @@ private fun wordsOf(ask: Ask): Words {
             val deed = ask.deed
             Words(
                 stringResource(deed.title, ask.who),
-                stringResource(deed.textIn(ask.app), ask.who, say.count(ask.employees), ask.email.orEmpty()),
+                stringResource(deed.textIn(ask.app), ask.who, say.count(ask.employees), ask.email.orEmpty(), say.count(ask.branches)),
                 stringResource(deed.label),
                 stringResource(deed.busy),
                 deed.danger,
@@ -116,6 +120,7 @@ private fun ColumnScope.Form(model: ActionModel, sheet: ActionModel.Sheet, words
             if (sheet.nameFits) androidx.compose.material3.Icon(Icons.Check, null, Modifier.padding(end = 10.dp).size(18.dp), Hq.colors.inkSecond)
         }
     }
+    sheet.limits?.let { LimitFields(it, model.checked, model::typeLimits) }
     CodeField(
         model.code,
         model::typeCode,
@@ -130,6 +135,33 @@ private fun ColumnScope.Form(model: ActionModel, sheet: ActionModel.Sheet, words
     Problem(if (model.offline) stringResource(R.string.offline_try_again) else otherProblem(error, "totp", "confirmName"))
     SheetButtons(stringResource(R.string.cancel), close, model.busy) {
         Pill(if (model.busy) "${words.busy}…" else words.go, it, if (words.danger) Kind.Danger else Kind.Main, busy = model.busy, onClick = submit)
+    }
+}
+
+/** What a business may have at most; it starts with what that is now. */
+@Composable
+private fun LimitFields(typed: TypedLimits, checked: Boolean, onType: (TypedLimits) -> Unit) {
+    val wrong = stringResource(R.string.limit_wrong, LocalSay.current.count(TypedLimits.MOST))
+    val field = @Composable { name: Int, value: String, modifier: Modifier, onChange: (String) -> Unit ->
+        Field(
+            stringResource(name),
+            value,
+            onChange,
+            modifier,
+            problem = wrong.takeIf { checked && TypedLimits.limitOf(value) == null },
+            keyboard = KeyboardType.Number,
+        )
+    }
+    val employees = @Composable { modifier: Modifier -> field(R.string.limit_employees, typed.employees, modifier) { onType(typed.copy(employees = it)) } }
+    val branches = @Composable { modifier: Modifier -> field(R.string.limit_branches, typed.branches, modifier) { onType(typed.copy(branches = it)) } }
+    if (largeText || !Hq.wide) {
+        employees(Modifier)
+        branches(Modifier)
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            employees(Modifier.weight(1f))
+            branches(Modifier.weight(1f))
+        }
     }
 }
 

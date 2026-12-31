@@ -612,4 +612,12 @@
     <string name="notice_answer_whatsapp">Balas WhatsApp</string>
     <string name="notice_answer_email">Balas email</string>
     <string name="notice_open">Buka</string>
+    <string name="set_limits">Ubah batas</string>
+    <string name="set_limits_title">Ubah batas %1$s</string>
+    <string name="set_limits_text">Sekarang ada %2$s karyawan dan %4$s cabang. Yang sudah ada nggak akan dikeluarkan.</string>
+    <string name="saving_it">Lagi disimpan</string>
+    <string name="limits_set">Batasnya sudah diubah</string>
+    <string name="limit_employees">Paling banyak karyawan</string>
+    <string name="limit_branches">Paling banyak cabang</string>
+    <string name="limit_wrong">Isi angka 1 sampai %1$s</string>
 </resources>

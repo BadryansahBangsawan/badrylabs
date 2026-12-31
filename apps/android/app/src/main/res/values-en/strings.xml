@@ -617,4 +617,12 @@
     <string name="notice_answer_whatsapp">Reply on WhatsApp</string>
     <string name="notice_answer_email">Reply by email</string>
     <string name="notice_open">Open</string>
+    <string name="set_limits">Change limits</string>
+    <string name="set_limits_title">Change the limits of %1$s</string>
+    <string name="set_limits_text">It has %2$s employees and %4$s branches now. Nobody who is in it will be removed.</string>
+    <string name="saving_it">Saving</string>
+    <string name="limits_set">The limits are changed</string>
+    <string name="limit_employees">Most employees</string>
+    <string name="limit_branches">Most branches</string>
+    <string name="limit_wrong">Enter a number from 1 to %1$s</string>
 </resources>

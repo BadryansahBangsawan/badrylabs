@@ -13,7 +13,75 @@
         "lastActiveAt": "2026-08-12T03:00:00Z",
         "activity": []
       },
+      "limits": null,
       "actions": [
+        {
+          "action": {
+            "action": "organization.freeze",
+            "organizationId": "org-1"
+          },
+          "label": "Bekukan usaha",
+          "title": "Bekukan Toko Contoh?",
+          "text": "1.234 karyawan nggak bisa masuk sampai kamu aktifkan lagi. Data absen dan gaji tetap ada.",
+          "busy": "Lagi dibekukan",
+          "danger": true,
+          "typed": {
+            "label": "Ketik nama usahanya",
+            "name": "Toko Contoh"
+          },
+          "done": "Usahanya dibekukan"
+        },
+        {
+          "action": {
+            "action": "organization.delete",
+            "organizationId": "org-1"
+          },
+          "label": "Hapus usaha",
+          "title": "Hapus Toko Contoh?",
+          "text": "Data absen, gaji, dan akun karyawannya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik nama usahanya",
+            "name": "Toko Contoh"
+          },
+          "done": "Toko Contoh dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "org-1",
+        "name": "Toko Contoh",
+        "ownerName": "Rina",
+        "employees": 1234,
+        "branches": 2,
+        "status": "active",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastActiveAt": "2026-08-12T03:00:00Z",
+        "activity": []
+      },
+      "limits": {
+        "employees": 2500,
+        "branches": 3
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "organization.setLimits",
+            "organizationId": "org-1",
+            "employeeLimit": 2500,
+            "branchLimit": 3
+          },
+          "label": "Ubah batas",
+          "title": "Ubah batas Toko Contoh",
+          "text": "Sekarang ada 1.234 karyawan dan 2 cabang. Yang sudah ada nggak akan dikeluarkan.",
+          "busy": "Lagi disimpan",
+          "danger": false,
+          "typed": null,
+          "done": "Batasnya sudah diubah"
+        },
         {
           "action": {
             "action": "organization.freeze",
@@ -61,7 +129,72 @@
         "lastActiveAt": "2026-08-12T03:00:00Z",
         "activity": []
       },
+      "limits": null,
       "actions": [
+        {
+          "action": {
+            "action": "organization.activate",
+            "organizationId": "org-1"
+          },
+          "label": "Aktifkan usaha",
+          "title": "Aktifkan Toko Contoh?",
+          "text": "1.234 karyawan bisa masuk lagi.",
+          "busy": "Lagi diaktifkan",
+          "danger": false,
+          "typed": null,
+          "done": "Usahanya aktif lagi"
+        },
+        {
+          "action": {
+            "action": "organization.delete",
+            "organizationId": "org-1"
+          },
+          "label": "Hapus usaha",
+          "title": "Hapus Toko Contoh?",
+          "text": "Data absen, gaji, dan akun karyawannya hilang selamanya, nggak bisa dibalikin.",
+          "busy": "Lagi dihapus",
+          "danger": true,
+          "typed": {
+            "label": "Ketik nama usahanya",
+            "name": "Toko Contoh"
+          },
+          "done": "Toko Contoh dihapus"
+        }
+      ]
+    },
+    {
+      "app": "catatkerja",
+      "row": {
+        "id": "org-1",
+        "name": "Toko Contoh",
+        "ownerName": "Rina",
+        "employees": 1234,
+        "branches": 2,
+        "status": "frozen",
+        "createdAt": "2026-08-12T03:00:00Z",
+        "lastActiveAt": "2026-08-12T03:00:00Z",
+        "activity": []
+      },
+      "limits": {
+        "employees": 2500,
+        "branches": 3
+      },
+      "actions": [
+        {
+          "action": {
+            "action": "organization.setLimits",
+            "organizationId": "org-1",
+            "employeeLimit": 2500,
+            "branchLimit": 3
+          },
+          "label": "Ubah batas",
+          "title": "Ubah batas Toko Contoh",
+          "text": "Sekarang ada 1.234 karyawan dan 2 cabang. Yang sudah ada nggak akan dikeluarkan.",
+          "busy": "Lagi disimpan",
+          "danger": false,
+          "typed": null,
+          "done": "Batasnya sudah diubah"
+        },
         {
           "action": {
             "action": "organization.activate",

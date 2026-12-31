@@ -8,6 +8,7 @@ import com.badrylabs.hq.api.OpsAccount
 import com.badrylabs.hq.api.OpsAction
 import com.badrylabs.hq.api.OpsAppSlug
 import com.badrylabs.hq.api.OpsOrganization
+import com.badrylabs.hq.api.OpsOrganizationDetail
 import com.badrylabs.hq.api.OpsRow
 import com.badrylabs.hq.ui.Say
 import kotlinx.serialization.Serializable
@@ -41,7 +42,7 @@ class DeedTest {
     data class Typed(val label: String, val name: String)
 
     @Serializable
-    private data class Case<R>(val app: OpsAppSlug, val row: R, val actions: List<Offer>)
+    private data class Case<R>(val app: OpsAppSlug, val row: R, val limits: OpsOrganizationDetail.Limits? = null, val actions: List<Offer>)
 
     @Serializable
     private data class Web(val businesses: List<Case<OpsOrganization>>, val people: List<Case<OpsAccount>>)
@@ -49,13 +50,15 @@ class DeedTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val web = HqJson.decodeFromString<Web>(javaClass.getResource("/web-actions.json")!!.readText())
 
-    private fun offers(app: OpsAppSlug, row: OpsRow) = deedsOf(app, row).map { deed ->
-        val ask = askOf(app, deed, row, context.getString(R.string.this_account))
+    private fun offers(case: Case<out OpsRow>) = deedsOf(case.app, case.row, case.limits).map { deed ->
+        val app = case.app
+        val ask = askOf(app, deed, case.row, context.getString(R.string.this_account), case.limits)
+        val say = Say(context.resources)
         Offer(
             ask.action,
             context.getString(deed.label),
             context.getString(deed.title, ask.who),
-            context.getString(deed.textIn(app), ask.who, Say(context.resources).count(ask.employees), ask.email.orEmpty()),
+            context.getString(deed.textIn(app), ask.who, say.count(ask.employees), ask.email.orEmpty(), say.count(ask.branches)),
             context.getString(deed.busy),
             deed.danger,
             deed.typed?.let { Typed(context.getString(it), ask.typed!!) },
@@ -65,19 +68,19 @@ class DeedTest {
 
     @Test
     fun `a business offers what the web dashboard offers`() {
-        assertEquals(2, web.businesses.size)
-        for (case in web.businesses) assertEquals("${case.row}", case.actions, offers(case.app, case.row))
+        assertEquals(4, web.businesses.size)
+        for (case in web.businesses) assertEquals("${case.row}", case.actions, offers(case))
     }
 
     @Test
     fun `a person offers what the web dashboard offers`() {
         assertEquals(32, web.people.size)
-        for (case in web.people) assertEquals("${case.app} ${case.row}", case.actions, offers(case.app, case.row))
+        for (case in web.people) assertEquals("${case.app} ${case.row}", case.actions, offers(case))
     }
 
     @Test
     fun `every deed is among them`() {
-        val offered = (web.businesses.flatMap { deedsOf(it.app, it.row) } + web.people.flatMap { deedsOf(it.app, it.row) }).toSet()
+        val offered = (web.businesses + web.people).flatMap { deedsOf(it.app, it.row, it.limits) }.toSet()
         assertTrue("${Deed.entries - offered}", offered.containsAll(Deed.entries))
     }
 }

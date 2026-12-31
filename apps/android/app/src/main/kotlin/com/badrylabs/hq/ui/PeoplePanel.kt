@@ -35,6 +35,7 @@ import com.badrylabs.hq.R
 import com.badrylabs.hq.api.OpsAccount
 import com.badrylabs.hq.api.OpsAppSlug
 import com.badrylabs.hq.api.OpsOrganization
+import com.badrylabs.hq.api.OpsOrganizationDetail
 import com.badrylabs.hq.api.OpsRow
 import com.badrylabs.hq.control.Ask
 import com.badrylabs.hq.control.Deed
@@ -69,7 +70,7 @@ fun PeoplePanel(to: Destination, work: Work) {
     }
     Column(Modifier.verticalScroll(rememberScrollState()).panelRoom()) {
         when {
-            row != null -> Content(app, row, last) {
+            row != null -> Content(app, row, state.detail?.limits, last) {
                 last = null
                 action.open(it)
             }
@@ -101,13 +102,13 @@ fun PeoplePanel(to: Destination, work: Work) {
 }
 
 @Composable
-private fun ColumnScope.Content(app: OpsAppSlug, row: OpsRow, last: Deed?, onAsk: (Ask) -> Unit) {
+private fun ColumnScope.Content(app: OpsAppSlug, row: OpsRow, limits: OpsOrganizationDetail.Limits?, last: Deed?, onAsk: (Ask) -> Unit) {
     val nav = LocalNav.current
     val now = System.currentTimeMillis()
     var freezeFirst by rememberSaveable { mutableStateOf(false) }
     val nobody = stringResource(R.string.this_account)
     val who = whoIs(row, nobody)
-    val ask = { deed: Deed -> onAsk(askOf(app, deed, row, nobody)) }
+    val ask = { deed: Deed -> onAsk(askOf(app, deed, row, nobody, limits)) }
 
     Text(nameOf(row), Modifier.padding(top = 24.dp).semantics { heading() }, style = Type.name)
     Summary(row, now)
@@ -136,7 +137,7 @@ private fun ColumnScope.Content(app: OpsAppSlug, row: OpsRow, last: Deed?, onAsk
             // Nobody can read it while the business is frozen.
             if (!row.isStopped) line(Icons.Megaphone, stringResource(R.string.send_announcement), false) { nav.open(Destination.Announce(row.id)) }
         }
-        for (deed in deedsOf(app, row)) {
+        for (deed in deedsOf(app, row, limits)) {
             line(deed.icon, stringResource(deed.label), deed.danger) {
                 if (deed == Deed.DeleteBusiness && !row.isStopped) freezeFirst = true else ask(deed)
             }
@@ -159,6 +160,7 @@ private fun ColumnScope.Content(app: OpsAppSlug, row: OpsRow, last: Deed?, onAsk
 
 private val Deed.icon
     get() = when (this) {
+        Deed.Limits -> Icons.SlidersHorizontal
         Deed.Freeze -> Icons.Snowflake
         Deed.Activate -> Icons.Store
         Deed.DeleteBusiness, Deed.DeleteAccount -> Icons.Trash2

@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.badrylabs.hq.api.FakeServer
 import com.badrylabs.hq.api.OpsAction
 import com.badrylabs.hq.api.OpsAppSlug
+import com.badrylabs.hq.api.OpsOrganizationDetail
 import com.badrylabs.hq.api.api
 import com.badrylabs.hq.api.error
 import com.badrylabs.hq.api.json
@@ -101,6 +102,38 @@ class ActionModelTest {
             assertFalse(model.busy)
         }
         assertEquals(0, server.requests.size)
+    }
+
+    @Test
+    fun `limits start with those of now and go out as they were typed`() {
+        val limits = Ask.Do(OpsAppSlug.catatkerja, Deed.Limits, "org_1", "Toko Contoh", limits = OpsOrganizationDetail.Limits(10, 3))
+        main.run {
+            model.open(limits)
+            assertEquals(TypedLimits("10", "3"), model.sheet!!.limits)
+            model.typeCode("123456")
+            for (wrong in listOf("", "0", "100001")) {
+                model.typeLimits(TypedLimits(wrong, "3"))
+                model.submit(online = true)
+                assertTrue(wrong, model.checked)
+                assertFalse(wrong, model.busy)
+            }
+            // A pasted number leaves its dots and letters behind.
+            model.typeLimits(TypedLimits("1.250 orang", "4"))
+            assertFalse(model.checked)
+            assertEquals("1250", model.sheet!!.limits!!.employees)
+        }
+        assertEquals(0, server.requests.size)
+        // What was typed is there again in a new process.
+        assertEquals(TypedLimits("1250", "4"), reborn().sheet!!.limits)
+        answers += { throw IOException("gone") }
+        answers += { json(OK) }
+        main.run { model.submit(online = true) }
+        main.until("an answer") { !model.busy }
+        main.run { model.retry(online = true) }
+        main.until("done") { model.done != null }
+        assertEquals(1, keys.toSet().size)
+        val body = server.bodies.toSet().single()
+        assertTrue(body, """"action":"organization.setLimits","organizationId":"org_1","employeeLimit":1250,"branchLimit":4""" in body)
     }
 
     @Test
