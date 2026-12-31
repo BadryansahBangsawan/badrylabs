@@ -1,4 +1,9 @@
-import type { OpsAccount, OpsAppSlug, OpsOrganization } from '@badrylabs/contract'
+import type {
+  OpsAccount,
+  OpsAppSlug,
+  OpsOrganization,
+  OpsOrganizationDetail,
+} from '@badrylabs/contract'
 import { expect, test } from 'vitest'
 import { accountActions, businessActions } from '../../hq/src/lib/control-actions'
 
@@ -35,9 +40,17 @@ const said = (specs: ReturnType<typeof businessActions>) =>
   }))
 
 test('the app is told what the web dashboard offers', async () => {
-  const businesses = (['active', 'frozen'] as const).map((status) => {
+  const businesses = (['active', 'frozen'] as const).flatMap((status) => {
     const row = business(status)
-    return { app: 'catatkerja', row, actions: said(businessActions(row)) }
+    // Only the details of a business say what it may have, so without them there is nothing to change.
+    const offers: (OpsOrganizationDetail['limits'] | null)[] = [
+      null,
+      { employees: 2500, branches: 3 },
+    ]
+    return offers.map((limits) => ({
+      ...{ app: 'catatkerja', row, limits },
+      actions: said(businessActions(row, limits ?? undefined)),
+    }))
   })
   const apps: OpsAppSlug[] = ['catatkerja', 'catatsaldo']
   const people = apps.flatMap((app) =>

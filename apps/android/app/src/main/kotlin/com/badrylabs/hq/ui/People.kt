@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -95,9 +96,17 @@ fun PeoplePage(app: AppSlug?, business: String? = null) {
 private fun People(app: OpsAppSlug?, shelf: Shelf, business: String?) {
     val nav = LocalNav.current
     val control = LocalHq.current.control
-    var filter by rememberSaveable { mutableStateOf(Filter.All) }
+    var filter by rememberSaveable { mutableStateOf(nav.filter ?: Filter.All) }
     var typed by rememberSaveable { mutableStateOf("") }
     var words by rememberSaveable { mutableStateOf("") }
+    val list = rememberLazyListState()
+    LaunchedEffect(nav.filter) {
+        filter = nav.filter ?: return@LaunchedEffect
+        nav.filter = null
+        typed = ""
+        words = ""
+        list.scrollToItem(0)
+    }
     val model = viewModel(key = "rows:$app:$shelf:$business") { Lists(control, sourcesOf(app, shelf, business), shelf, business) }
     val parts by model.parts.collectAsStateWithLifecycle()
     LaunchedEffect(model, filter, words) { model.ask(Question(filter, words)) }
@@ -117,7 +126,6 @@ private fun People(app: OpsAppSlug?, shelf: Shelf, business: String?) {
             if (Hq.wide) Modifier.width(260.dp) else Modifier,
         )
     })
-    val list = rememberLazyListState()
     FollowScroll(remember(list) { { if (list.firstVisibleItemIndex > 0) FAR else list.firstVisibleItemScrollOffset } })
     val end by remember { derivedStateOf { list.layoutInfo.let { it.totalItemsCount - (it.visibleItemsInfo.lastOrNull()?.index ?: 0) < 6 } } }
     val first = parts.first()
@@ -333,6 +341,10 @@ private fun Chips(top: Top, filter: Filter, onChoose: (Filter) -> Unit) {
         Arrangement.spacedBy(8.dp),
     ) {
         top.Business()
+        if (filter.fromApp) {
+            val label = stringResource(filter.label)
+            Removable(label, stringResource(R.string.all_businesses_not, label.lowerFirst()), chosen = true) { onChoose(Filter.All) }
+        }
         for (each in Filter.of(top.shelf, wide)) {
             val label = stringResource(if (wide) each.label else each.short)
             Chip(if (each == Filter.All || top.loaded.isEmpty()) label else "$label ${say.count(top.count(each))}", each == filter) { onChoose(each) }
@@ -342,14 +354,14 @@ private fun Chips(top: Top, filter: Filter, onChoose: (Filter) -> Unit) {
 
 /** A choice that was made somewhere else and can be let go here. */
 @Composable
-fun Removable(text: String, name: String, onRemove: () -> Unit) = Row(
-    Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onRemove).background(Hq.colors.soft).heightIn(min = 44.dp)
+fun Removable(text: String, name: String, chosen: Boolean = false, onRemove: () -> Unit) = Row(
+    Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onRemove).background(if (chosen) Hq.colors.ink else Hq.colors.soft).heightIn(min = 44.dp)
         .padding(start = 16.dp, end = 12.dp).semantics { contentDescription = name },
     Arrangement.spacedBy(8.dp),
     Alignment.CenterVertically,
 ) {
-    Text(text, Modifier.widthIn(max = 240.dp).semantics { hideFromAccessibility() }, style = Type.smallStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    Icon(Icons.X, null, Modifier.size(16.dp))
+    Text(text, Modifier.widthIn(max = 240.dp).semantics { hideFromAccessibility() }, if (chosen) Hq.colors.page else Color.Unspecified, style = Type.smallStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Icon(Icons.X, null, Modifier.size(16.dp), if (chosen) Hq.colors.page else Hq.colors.ink)
 }
 
 @Composable
@@ -419,7 +431,7 @@ private fun Silent(part: Part, onRetry: () -> Unit) {
         val loading = stringResource(R.string.loading_app, name)
         Column(Modifier.padding(top = 12.dp).semantics { contentDescription = loading }) { BoneRows() }
     } else {
-        Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { Again(silenceOf(error, name) ?: whyNothingCame(error), onRetry) }
+        Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { Again(silenceOf(error, name) ?: whyNothingCame(error), onRetry = onRetry) }
     }
 }
 

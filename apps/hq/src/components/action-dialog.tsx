@@ -31,7 +31,7 @@ const same = (typed: string, name: string) =>
 
 /**
  * The one way to every action on an app: what will happen, the name when it is hard to undo, and a
- * code. All tries of one opened dialog carry the same key, so the app does it once at most.
+ * code. All tries of the same request carry the same key, so the app does it once at most.
  */
 export function ActionDialog({
   app,
@@ -51,7 +51,7 @@ export function ActionDialog({
   onDone: (result: OpsActionResult) => void
   onClose: () => void
 }) {
-  const [key] = useState(() => earlierKey ?? crypto.randomUUID())
+  const [key, setKey] = useState(() => earlierKey ?? crypto.randomUUID())
   // What was asked, also when the row behind the dialog changes meanwhile.
   const [{ action, title, text, label, busy, danger = false, typed }] = useState(spec)
   const [name, setName] = useState('')
@@ -187,6 +187,8 @@ export function ActionDialog({
                     ...limits,
                     [field]: event.target.value.replace(/\D/g, '').slice(0, 6),
                   })
+                  // Other numbers are another request; they replace one that may still be carried out.
+                  setKey(crypto.randomUUID())
                   edit()
                 }}
               />

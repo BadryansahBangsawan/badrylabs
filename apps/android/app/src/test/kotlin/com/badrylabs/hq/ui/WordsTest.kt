@@ -52,6 +52,14 @@ class WordsTest {
 
     @Test
     @Config(qualifiers = "in")
+    fun `what was kept from another day says its day`() {
+        val now = millis("2026-12-29T17:30:00Z")
+        assertEquals("00.10", say.since(millis("2026-12-29T17:10:00Z"), now))
+        assertEquals("29 Des 23.20", say.since(millis("2026-12-29T16:20:00Z"), now))
+    }
+
+    @Test
+    @Config(qualifiers = "in")
     fun `too many attempts say when the next one counts`() {
         assertEquals("Kebanyakan nyoba. Coba lagi 40 detik lagi.", say.tooOften(40))
         assertEquals("Kebanyakan nyoba. Coba lagi 2 menit lagi.", say.tooOften(61))

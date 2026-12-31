@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -164,7 +163,7 @@ private fun SiteStories(
                 val name = stringResource(R.string.loading)
                 Column(Modifier.semantics { contentDescription = name }) { BoneRows() }
             } else {
-                Again(stringResource(R.string.stories_failed), stories::again)
+                Again(stringResource(R.string.stories_failed), onRetry = stories::again)
             }
             return@Section
         }
@@ -180,8 +179,7 @@ private fun SiteStories(
                 }
                 Text(stringResource(words), Modifier.padding(vertical = 16.dp), Hq.colors.inkSecond, style = Type.body)
             }
-            val pages = ((shown.value.total + Screens.STORIES_PER_PAGE - 1) / Screens.STORIES_PER_PAGE).toInt().coerceAtLeast(1)
-            if (pages > 1 || page > 1) Pager(page, pages, shown.value.total, onPage)
+            Pager(page, Screens.STORIES_PER_PAGE, shown.value.total, onPage)
         }
     }
 }
@@ -199,31 +197,5 @@ private fun StoryRow(story: Story, first: Boolean, now: Long) {
         RowIcon(icon, if (story.state == StoryState.NEW) Look.Fresh else Look.Plain, stringResource(name))
         RowText(story.name, story.text)
         Quiet(LocalSay.current.recent(story.createdAt, now))
-    }
-}
-
-@Composable
-private fun Pager(page: Int, pages: Int, total: Long, onPage: (Int) -> Unit) {
-    val say = LocalSay.current
-    val from = (page - 1L) * Screens.STORIES_PER_PAGE + 1
-    val to = minOf(total, page.toLong() * Screens.STORIES_PER_PAGE)
-    Row(Modifier.fillMaxWidth().padding(top = 12.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        Quiet(if (from <= to) stringResource(R.string.range, say.count(from), say.count(to), say.count(total)) else "", Modifier.weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Step(Icons.ChevronLeft, R.string.previous_page, page > 1) { onPage(page - 1) }
-            Step(Icons.ChevronRight, R.string.next_page, page < pages) { onPage(page + 1) }
-        }
-    }
-}
-
-@Composable
-private fun Step(icon: androidx.compose.ui.graphics.vector.ImageVector, name: Int, on: Boolean, onClick: () -> Unit) {
-    if (on) {
-        RoundButton(icon, stringResource(name), onClick = onClick)
-    } else {
-        // Keeps its place, says nothing.
-        Box(Modifier.size(44.dp).graphicsLayer { alpha = 0.5f }.clip(CircleShape), Alignment.Center) {
-            androidx.compose.material3.Icon(icon, null, Modifier.size(19.dp), Hq.colors.inkSecond)
-        }
     }
 }

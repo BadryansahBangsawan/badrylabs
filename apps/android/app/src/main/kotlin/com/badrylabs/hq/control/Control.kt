@@ -1,11 +1,14 @@
 package com.badrylabs.hq.control
 
 import com.badrylabs.hq.api.ActionRequest
+import com.badrylabs.hq.api.ErrorCode
 import com.badrylabs.hq.api.HqApi
 import com.badrylabs.hq.api.HqException
 import com.badrylabs.hq.api.OpsAction
 import com.badrylabs.hq.api.OpsActionResult
 import com.badrylabs.hq.api.OpsAppSlug
+import com.badrylabs.hq.api.OpsEventsPage
+import com.badrylabs.hq.api.OpsOrganizationDetail
 import com.badrylabs.hq.api.OpsRow
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -42,18 +45,29 @@ class Control(private val api: HqApi) {
         return answer
     }
 
+    /** Everything about one business. `null`: it is gone. */
+    suspend fun business(app: OpsAppSlug, id: String): OpsOrganizationDetail? = try {
+        api.organization(app, id).also { seen[app to id] = it.row() }
+    } catch (e: HqException.Refused) {
+        if (e.code != ErrorCode.not_found) throw e
+        seen.remove(app to id)
+        null
+    }
+
+    suspend fun events(app: OpsAppSlug, id: String, page: Int): OpsEventsPage = api.organizationEvents(app, id, page, PAGE)
+
     /**
-     * One row by its id. The API has no read of one row, so it is looked for by its name when that
-     * is known, and else through the whole list. `null`: it is gone.
+     * One person by their id. The API has no read of one, so they are looked for by their name when
+     * that is known, and else through the whole list. `null`: they are gone.
      */
-    suspend fun find(app: OpsAppSlug, shelf: Shelf, id: String): OpsRow? {
+    suspend fun person(app: OpsAppSlug, id: String): OpsRow? {
         val name = seen(app, id)?.name?.trim()?.take(SEARCH_MAX)
         if (!name.isNullOrEmpty()) {
-            rows(app, shelf, Question(text = name), pageSize = MOST).items.find { it.id == id }?.let { return it }
+            rows(app, Shelf.People, Question(text = name), pageSize = MOST).items.find { it.id == id }?.let { return it }
         }
         var page = 1
         while (true) {
-            val answer = rows(app, shelf, page = page++, pageSize = MOST)
+            val answer = rows(app, Shelf.People, page = page++, pageSize = MOST)
             answer.items.find { it.id == id }?.let { return it }
             if (!answer.hasMore) break
         }

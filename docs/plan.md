@@ -37,7 +37,6 @@ Both apps are connected since 2026-12-30: their operations APIs are live, the sa
 (`badrylabs-hq`). The old dashboard of CatatKerja (`/platform`) is gone since 2026-12-31; hq also changes the limits of a business.
 
 ## Known limits
-- The Android app does not have the details per app and per business yet.
 - hq cannot tell "not connected" from "does not answer" apart: one error code.
 - If the secret of an app is removed between an action without an answer and its retry, hq records it as failed.
 - The plan limits in `monitor/plan.ts` assume Workers Paid.
@@ -73,6 +72,6 @@ Gate before a merge:
 - [x] Product pages
 - [x] Site and hq live
 - [x] Details per app and per business in hq
-- [ ] The same details in the Android app
+- [x] The same details in the Android app
 - [ ] Android in internal testing
 - [ ] Anonymous count in CatatSaldo

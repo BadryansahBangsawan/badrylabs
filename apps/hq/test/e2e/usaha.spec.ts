@@ -164,6 +164,32 @@ for (const width of SIZES) {
       })
     })
 
+    // hq answers 409 to a key it has seen with other limits, however often it is asked.
+    test('sends other limits after a lost answer under a key of their own', async ({ page }) => {
+      const control = await serveControl(page)
+      await openAt(page, width, `${LIST}&buka=catatkerja.org_1`)
+      await dialog(page, SHOP).getByRole('button', { name: 'Ubah batas' }).click()
+      const ask = dialog(page, `Ubah batas ${SHOP}`)
+      await ask.getByLabel('Paling banyak karyawan').fill('25')
+      await code(page).fill('123456')
+      control.refuse = refusal(503, 'app_unavailable', 'CatatKerja nggak menjawab.')
+      await ask.getByRole('button', { name: 'Ubah batas' }).click()
+      const unknown = dialog(page, 'Hasilnya belum diketahui')
+      await expect(unknown).toBeVisible()
+      control.refuse = refusal(403, 'totp_required', 'Kodenya salah.', 'totp')
+      await unknown.getByRole('button', { name: 'Coba lagi' }).click()
+      await expect(ask.getByText('Kodenya salah atau sudah dipakai.')).toBeVisible()
+      control.refuse = null
+      await ask.getByLabel('Paling banyak karyawan').fill('30')
+      await code(page).fill('654321')
+      await ask.getByRole('button', { name: 'Ubah batas' }).click()
+      await expect(dialog(page, SHOP).getByText('Batasnya sudah diubah')).toBeVisible()
+      const keys = control.posts.map(({ key }) => key)
+      expect(keys).toHaveLength(3)
+      expect(keys[1]).toBe(keys[0])
+      expect(keys[2]).not.toBe(keys[0])
+    })
+
     test('asks to freeze before deleting, and deletes a frozen business once', async ({ page }) => {
       const control = await serveControl(page)
       control.waitMs = 100

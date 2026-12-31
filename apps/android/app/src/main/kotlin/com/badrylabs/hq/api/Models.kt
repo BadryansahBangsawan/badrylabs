@@ -115,7 +115,8 @@ data class OverviewDetail(
     val topCrashes: List<Crash>,
     val quotas: List<Quota>,
     val reviews: Reviews?,
-    val inPlay: Boolean = false,
+    /** `null`: hq does not say, so nobody knows. */
+    val inPlay: Boolean? = null,
     val installsDate: String? = null,
     val anrRate: Double? = null,
     val anrDate: String? = null,

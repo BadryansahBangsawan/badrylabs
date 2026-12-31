@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -39,6 +40,8 @@ import com.badrylabs.hq.api.AppSlug
 import com.badrylabs.hq.api.HqException
 import com.badrylabs.hq.api.Overview
 import com.badrylabs.hq.api.OverviewApp
+import com.badrylabs.hq.control.Shelf
+import com.badrylabs.hq.control.opsApp
 import com.badrylabs.hq.data.Screens
 import kotlinx.coroutines.delay
 
@@ -59,34 +62,53 @@ fun serverNow(made: Long, receivedAt: Long, everyMs: Long): Long {
     return now
 }
 
-/** `aktivitas` for all apps, `satu-app` for one: the same frame and one request. */
+/** Asked beside the first read, so the page does not wait for the app behind it or for GitHub. */
+@Composable
+private fun detailsOf(app: AppSlug): Details {
+    val screen = live(LocalHq.current.repository, Screens.details(app))
+    return Details(screen.now(), screen::again)
+}
+
+/** `aktivitas` for all apps, `satu-app` for one: the same frame. The details of an app come beside it. */
 @Composable
 fun OverviewPage(app: AppSlug?) {
     val screen = live(LocalHq.current.repository, Screens.overview(app, LocalNav.current.days))
     val (stored, refreshing, error) = screen.now()
+    val details = app?.let { detailsOf(it) }
+    val again = {
+        screen.again()
+        details?.again?.invoke()
+        Unit
+    }
     val pull = rememberPull()
-    Page(pull, refreshing, screen::again, ballFromTop = stored == null) {
+    Page(pull, refreshing, again, ballFromTop = stored == null) {
         if (stored == null) {
-            if (refreshing || error == null) Loading(chart = true) else LoadFailed(whyNothingCame(error), screen::again)
+            if (refreshing || error == null) Loading(chart = true) else LoadFailed(whyNothingCame(error), again)
             return@Page
         }
         val overview = stored.value
         val row = overview.apps.find { it.slug == app }
-        if (row?.status == OverviewApp.Status.unreleased) {
+        val repo = details?.data?.repo
+        if (row != null && (row.status == OverviewApp.Status.unreleased || (repo != null && !repo.isReleased))) {
             NotReleased(row.slug)
+            DetailGrid(listOfNotNull(siteCell(details?.data)))
+            return@Page
+        }
+        val detail = overview.detail
+        if (row != null && detail != null && details != null && row.slug in REPO_APPS) {
+            RepoPage(overview, row, detail, details, stored.at, error, pull)
             return@Page
         }
         val line = remember(overview) { if (app == null) lineOf(overview.line, overview.days, millis(overview.generatedAt)) else overview.line }
         val events = remember(overview) { overview.events.map { it.onLine() } }
         Headline(overview, stored.at, error)
         Timeline(line, events, stringResource(R.string.people_per_day), quiet = error != null, pull, Hq.colors.of(app))
-        val detail = overview.detail
-        if (row != null && detail != null) AppDetail(overview, row, detail, stored.at) else AppRows(overview, stored.at)
+        if (row != null && detail != null && details != null) AppDetail(overview, row, detail, details, stored.at, stale = error != null) else AppRows(overview, stored.at)
     }
 }
 
 @Composable
-private fun Headline(overview: Overview, receivedAt: Long, stale: HqException?) {
+fun Headline(overview: Overview, receivedAt: Long, stale: HqException?) {
     val say = LocalSay.current
     val wide = Hq.wide
     val active = overview.headline.activeThisWeek
@@ -164,16 +186,24 @@ fun stateOf(status: OverviewApp.Status): State = when (status) {
     OverviewApp.Status.unreleased -> State(R.string.state_unreleased, Icons.Clock, Hq.colors.inkSecond)
 }
 
-/** State, version and the number of businesses of the app. */
+/** State, version and the way to the businesses or people of the app, or to its place on GitHub. */
 @Composable
-private fun AppSide(overview: Overview, app: OverviewApp) {
+fun AppSide(overview: Overview, app: OverviewApp, repo: String? = null) {
     val state = stateOf(app.status)
-    Note(listOfNotNull(stringResource(state.name), app.version).joinToString(" · "), state.icon, state.color)
-    val businesses = overview.detail?.organizationsTotal ?: return
+    // An app without a server does not run anywhere.
+    val name = if (app.slug in REPO_APPS && app.status == OverviewApp.Status.up) R.string.state_released else state.name
+    Note(listOfNotNull(stringResource(name), app.version).joinToString(" · "), state.icon, state.color)
     val nav = LocalNav.current
-    Pill(stringResource(R.string.businesses, LocalSay.current.count(businesses)), icon = Icons.Store, small = true, kind = Kind.Main) {
-        nav.go(com.badrylabs.hq.nav.Destination.Users)
+    val web = LocalUriHandler.current
+    val say = LocalSay.current
+    val businesses = overview.detail?.organizationsTotal
+    val people = overview.headline.accountsTotal
+    if (businesses != null) {
+        Pill(stringResource(R.string.businesses, say.count(businesses)), icon = Icons.Store, small = true) { nav.list(app.slug, Shelf.Businesses) }
+    } else if (opsApp(app.slug) != null && people != null) {
+        Pill(stringResource(R.string.people_total, say.count(people)), icon = Icons.Users, small = true) { nav.list(app.slug, Shelf.People) }
     }
+    if (repo != null) Pill("GitHub", icon = Icons.Github, small = true) { runCatching { web.openUri(repo) } }
 }
 
 /** Every app with its state, its month and its number. A row opens the app. */

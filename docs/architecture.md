@@ -196,6 +196,8 @@ the first real run must show that the names of the report files are right (`play
 - From 840 dp a list stays beside its detail; from 768 dp the wide layout.
 - The buttons of the web dashboard and the app cannot drift apart: `apps/android/test/actions.test.ts` writes
   `web-actions.json` and a Kotlin test reads it (`bunx vitest run apps/android/test/actions.test.ts -u` rewrites it).
+  `details.test.ts` does the same for the names, groups and order of the numbers of an app (`web-details.json`).
+- The details of an app are a second read beside the overview, so a silent app leaves the rest of its page standing.
 
 ## Backup and restore
 Every night the whole database goes to R2 as one compressed file, kept 30 days. Left out: sessions and other short-lived

@@ -1,6 +1,7 @@
 package com.badrylabs.hq.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -35,6 +36,7 @@ import com.badrylabs.hq.R
 import com.badrylabs.hq.api.OpsAccount
 import com.badrylabs.hq.api.OpsAppSlug
 import com.badrylabs.hq.api.OpsOrganization
+import com.badrylabs.hq.api.OpsOrganizationDetail
 import com.badrylabs.hq.api.OpsRow
 import com.badrylabs.hq.control.Ask
 import com.badrylabs.hq.control.Deed
@@ -60,24 +62,44 @@ fun PeoplePanel(to: Destination, work: Work) {
     val shelf = if (to is Destination.Person) Shelf.People else Shelf.Businesses
     val model = viewModel(key = "one") { One(control, app, shelf, id) }
     val state by model.state.collectAsStateWithLifecycle()
-    val (row, gone, error) = state
+    val row = state.row
     val close = { nav.close(to) }
     val action = actionModel()
     var last by rememberSaveable { mutableStateOf<Deed?>(null) }
     PanelHead(stringResource(if (shelf == Shelf.People) R.string.role_user else R.string.history_business), close) {
         if (row != null) OpsTile(row, 56.dp)
     }
-    Column(Modifier.verticalScroll(rememberScrollState()).panelRoom()) {
+    val scroll = rememberScrollState()
+    Column(Modifier.verticalScroll(scroll).panelRoom()) {
         when {
-            row != null -> Content(app, row, last) {
-                last = null
-                action.open(it)
+            row != null -> {
+                val ask = { it: Ask ->
+                    last = null
+                    action.open(it)
+                }
+                Head(row, last)
+                when (row) {
+                    is OpsAccount -> {
+                        PersonFacts(row, System.currentTimeMillis())
+                        Deeds(app, row, null, ask)
+                    }
+                    is OpsOrganization -> {
+                        var tab by rememberSaveable { mutableStateOf(BusinessTab.Summary) }
+                        BusinessTabs(tab) { tab = it }
+                        if (tab == BusinessTab.History) {
+                            BusinessHistory(app, row.id) { scroll.animateScrollTo(0) }
+                        } else {
+                            BusinessSummary(app, row, state, model::load)
+                            Deeds(app, row, state.detail?.limits, ask)
+                        }
+                    }
+                }
             }
-            gone -> {
+            state.gone -> {
                 Text(stringResource(if (shelf == Shelf.People) R.string.person_gone else R.string.business_gone), Modifier.padding(vertical = 24.dp), style = Type.body)
                 Pill(stringResource(R.string.back_to_list), Modifier.fillMaxWidth(), Kind.Quiet, onClick = close)
             }
-            error != null -> LoadFailed(whyNothingCame(error), model::load)
+            state.error != null -> LoadFailed(whyNothingCame(state.error!!), model::load)
             else -> {
                 val name = stringResource(R.string.loading_detail)
                 Column(Modifier.padding(top = 24.dp).semantics { contentDescription = name }, Arrangement.spacedBy(24.dp)) {
@@ -100,17 +122,12 @@ fun PeoplePanel(to: Destination, work: Work) {
     }
 }
 
+/** Who or what it is, and what was just done to it. */
 @Composable
-private fun ColumnScope.Content(app: OpsAppSlug, row: OpsRow, last: Deed?, onAsk: (Ask) -> Unit) {
-    val nav = LocalNav.current
-    val now = System.currentTimeMillis()
-    var freezeFirst by rememberSaveable { mutableStateOf(false) }
-    val nobody = stringResource(R.string.this_account)
-    val who = whoIs(row, nobody)
-    val ask = { deed: Deed -> onAsk(askOf(app, deed, row, nobody)) }
-
+private fun ColumnScope.Head(row: OpsRow, last: Deed?) {
+    val who = whoIs(row, stringResource(R.string.this_account))
     Text(nameOf(row), Modifier.padding(top = 24.dp).semantics { heading() }, style = Type.name)
-    Summary(row, now)
+    Summary(row, System.currentTimeMillis())
     last?.let { deed ->
         Row(
             Modifier.padding(top = 12.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -121,10 +138,16 @@ private fun ColumnScope.Content(app: OpsAppSlug, row: OpsRow, last: Deed?, onAsk
             Text(stringResource(deed.done, who), style = Type.smallStrong)
         }
     }
-    when (row) {
-        is OpsAccount -> PersonFacts(row, now)
-        is OpsOrganization -> BusinessFacts(row)
-    }
+}
+
+/** Everything that can be done with it. */
+@Composable
+private fun Deeds(app: OpsAppSlug, row: OpsRow, limits: OpsOrganizationDetail.Limits?, onAsk: (Ask) -> Unit) {
+    val nav = LocalNav.current
+    var freezeFirst by rememberSaveable { mutableStateOf(false) }
+    val nobody = stringResource(R.string.this_account)
+    val who = whoIs(row, nobody)
+    val ask = { deed: Deed -> onAsk(askOf(app, deed, row, nobody, limits)) }
     Column(Modifier.padding(top = 24.dp)) {
         var first = true
         val line = @Composable { icon: ImageVector, label: String, danger: Boolean, onClick: () -> Unit ->
@@ -136,7 +159,7 @@ private fun ColumnScope.Content(app: OpsAppSlug, row: OpsRow, last: Deed?, onAsk
             // Nobody can read it while the business is frozen.
             if (!row.isStopped) line(Icons.Megaphone, stringResource(R.string.send_announcement), false) { nav.open(Destination.Announce(row.id)) }
         }
-        for (deed in deedsOf(app, row)) {
+        for (deed in deedsOf(app, row, limits)) {
             line(deed.icon, stringResource(deed.label), deed.danger) {
                 if (deed == Deed.DeleteBusiness && !row.isStopped) freezeFirst = true else ask(deed)
             }
@@ -159,6 +182,7 @@ private fun ColumnScope.Content(app: OpsAppSlug, row: OpsRow, last: Deed?, onAsk
 
 private val Deed.icon
     get() = when (this) {
+        Deed.Limits -> Icons.SlidersHorizontal
         Deed.Freeze -> Icons.Snowflake
         Deed.Activate -> Icons.Store
         Deed.DeleteBusiness, Deed.DeleteAccount -> Icons.Trash2
@@ -201,22 +225,9 @@ private fun PersonFacts(row: OpsAccount, now: Long) {
     )
 }
 
+/** What is known, by its name. A value that is still on its way is `null`. */
 @Composable
-private fun BusinessFacts(row: OpsOrganization) {
-    val say = LocalSay.current
-    ActivityBars(row.activity, 30, Modifier.padding(top = 20.dp).fillMaxWidth().height(54.dp))
-    Facts(
-        listOf(
-            stringResource(R.string.owner) to row.ownerName.ifEmpty { stringResource(R.string.nobody) },
-            stringResource(R.string.employees) to say.count(row.employees),
-            stringResource(R.string.branches) to say.count(row.branches),
-            stringResource(R.string.since) to say.fullDay(row.createdAt),
-        ),
-    )
-}
-
-@Composable
-private fun Facts(facts: List<Pair<String, String>>) = Column(Modifier.padding(top = 31.dp)) {
+fun Facts(facts: List<Pair<String, String?>>, modifier: Modifier = Modifier.padding(top = 31.dp)) = Column(modifier) {
     facts.forEachIndexed { i, (name, value) ->
         if (i > 0) Rule()
         Row(
@@ -225,7 +236,11 @@ private fun Facts(facts: List<Pair<String, String>>) = Column(Modifier.padding(t
             Alignment.CenterVertically,
         ) {
             Text(name, color = Hq.colors.inkSecond, style = Type.body)
-            Text(value, Modifier.weight(1f), style = Type.strong, textAlign = TextAlign.End)
+            if (value == null) {
+                Box(Modifier.weight(1f), Alignment.CenterEnd) { Bone(Modifier.size(56.dp, 16.dp)) }
+            } else {
+                Text(value, Modifier.weight(1f), style = Type.strong, textAlign = TextAlign.End)
+            }
         }
     }
 }

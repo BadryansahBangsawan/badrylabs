@@ -156,18 +156,18 @@ fun AlertsPopover(onClose: () -> Unit) {
                 }
             }
             refreshing || error == null -> BoneRows()
-            else -> Again(stringResource(R.string.load_failed), screen::again)
+            else -> Again(stringResource(R.string.load_failed), onRetry = screen::again)
         }
     }
 }
 
 /** A part of a screen that could not be loaded, in one line. */
 @Composable
-fun Again(text: String, onRetry: () -> Unit) = Row(
+fun Again(text: String, busy: Boolean = false, onRetry: () -> Unit) = Row(
     Modifier.fillMaxWidth().heightIn(min = 72.dp),
     Arrangement.spacedBy(12.dp),
     Alignment.CenterVertically,
 ) {
     Text(text, Modifier.weight(1f), style = Type.body)
-    Pill(stringResource(R.string.retry), kind = Kind.Quiet, small = true, onClick = onRetry)
+    Pill(stringResource(R.string.retry), kind = Kind.Quiet, small = true, busy = busy, onClick = onRetry)
 }

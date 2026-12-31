@@ -114,6 +114,9 @@ fun Change(delta: Long?) {
 @Composable
 fun Staleness(reason: HqException, at: Long) {
     val c = Hq.colors
-    val words = if (isOffline(reason)) R.string.offline_since else R.string.failed_since
-    Note(stringResource(words, LocalSay.current.clock(at)), Icons.WifiOff, c.danger, c.danger, strong = true)
+    Note(oldSince(reason, at), Icons.WifiOff, c.danger, c.danger, strong = true)
 }
+
+@Composable
+fun oldSince(reason: HqException, at: Long): String =
+    stringResource(if (isOffline(reason)) R.string.offline_since else R.string.failed_since, LocalSay.current.since(at, System.currentTimeMillis()))

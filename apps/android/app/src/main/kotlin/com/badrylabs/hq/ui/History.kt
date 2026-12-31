@@ -142,7 +142,7 @@ fun HistoryPage(app: AppSlug?) {
             item("end", "end") {
                 Box(Modifier.column()) {
                     if (state.moreFailed) {
-                        Again(stringResource(R.string.more_failed), model::more)
+                        Again(stringResource(R.string.more_failed), onRetry = model::more)
                     } else if (state.hasMore) {
                         val name = stringResource(R.string.loading_more)
                         Column(Modifier.padding(top = 12.dp).semantics { contentDescription = name }) { BoneRows() }

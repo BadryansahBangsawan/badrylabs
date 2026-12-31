@@ -12,6 +12,7 @@ import com.badrylabs.hq.api.HqException
 import com.badrylabs.hq.api.HqJson
 import com.badrylabs.hq.api.OpsAction
 import com.badrylabs.hq.api.OpsAppSlug
+import com.badrylabs.hq.api.OpsOrganizationDetail
 import java.text.Normalizer
 import java.util.UUID
 import kotlinx.coroutines.launch
@@ -33,9 +34,12 @@ sealed interface Ask {
         val id: String,
         val who: String,
         val employees: Long = 0,
+        val branches: Long = 0,
         val email: String? = null,
+        /** What a business may have at most, for [Deed.Limits]. */
+        val limits: OpsOrganizationDetail.Limits? = null,
     ) : Ask {
-        override val action get() = deed.action(id)
+        override val action get() = deed.action(this)
         override val typed get() = who.takeIf { deed.typed != null }
     }
 
@@ -54,10 +58,28 @@ sealed interface Ask {
     }
 }
 
+/** The two numbers of [Deed.Limits] as they are typed. */
+@Serializable
+data class TypedLimits(val employees: String, val branches: String) {
+    /** `null` as long as one of them is not a limit. */
+    val read: OpsOrganizationDetail.Limits?
+        get() = OpsOrganizationDetail.Limits(limitOf(employees) ?: return null, limitOf(branches) ?: return null)
+
+    companion object {
+        /** The contract takes nothing above it. */
+        const val MOST = 100_000L
+
+        fun limitOf(typed: String): Long? = typed.toLongOrNull()?.takeIf { it in 1..MOST }
+
+        /** Only digits, and no more of them than the largest limit has. */
+        fun digits(typed: String) = typed.filter { it in '0'..'9' }.take(6)
+    }
+}
+
 private fun plain(name: String) = Normalizer.normalize(name, Normalizer.Form.NFC).trim()
 
 /**
- * The one way to every action on an app. All tries of one opened sheet carry the same key, so the
+ * The one way to every action on an app. All tries of the same request carry the same key, so the
  * app does it once at most. The sheet with its key, and a request that has no answer yet, are in the
  * saved state: turning the phone or a new process goes on where it was.
  */
@@ -67,12 +89,16 @@ class ActionModel(private val control: Control, private val saved: SavedStateHan
         val ask: Ask,
         val key: String,
         val name: String = "",
+        val limits: TypedLimits? = null,
         /** What was sent, for as long as nobody knows how it ended. */
         val sent: ActionRequest? = null,
         /** A try with this key may have been carried out, whatever a later one was told. */
         val unsure: Boolean = sent != null,
     ) {
         val nameFits get() = ask.typed.let { it == null || plain(it) == plain(name) }
+
+        /** What goes out; `null` while a limit is not a number that can be one. */
+        val action: OpsAction? get() = if (limits == null) ask.action else limits.read?.let { (ask as Ask.Do).copy(limits = it).action }
     }
 
     class Done(val ask: Ask, val recipients: Long?)
@@ -114,7 +140,9 @@ class ActionModel(private val control: Control, private val saved: SavedStateHan
     fun open(ask: Ask, earlierKey: String? = null) {
         if (busy) return
         clean()
-        put(Sheet(ask, earlierKey ?: UUID.randomUUID().toString(), unsure = earlierKey != null))
+        // It starts with the limits of now.
+        val limits = (ask as? Ask.Do)?.limits?.let { TypedLimits(it.employees.toString(), it.branches.toString()) }
+        put(Sheet(ask, earlierKey ?: UUID.randomUUID().toString(), limits = limits, unsure = earlierKey != null))
     }
 
     fun close() {
@@ -143,6 +171,15 @@ class ActionModel(private val control: Control, private val saved: SavedStateHan
         edited()
     }
 
+    fun typeLimits(typed: TypedLimits) {
+        val sheet = opened ?: return
+        if (busy || sheet.limits == null) return
+        val limits = TypedLimits(TypedLimits.digits(typed.employees), TypedLimits.digits(typed.branches))
+        // Other numbers are another request. The one without an answer may still be carried out: these replace it.
+        put(if (sheet.unsure && limits != sheet.limits) sheet.copy(limits = limits, key = UUID.randomUUID().toString(), unsure = false) else sheet.copy(limits = limits))
+        edited()
+    }
+
     fun typeCode(text: String) {
         if (busy) return
         code = text
@@ -157,8 +194,9 @@ class ActionModel(private val control: Control, private val saved: SavedStateHan
         val sheet = opened ?: return
         if (busy) return
         checked = true
-        if (!sheet.nameFits || code.length < CODE) return
-        send(sheet, ActionRequest(sheet.ask.action, code, sheet.name.takeIf { sheet.ask.typed != null }), online)
+        val action = sheet.action
+        if (action == null || !sheet.nameFits || code.length < CODE) return
+        send(sheet, ActionRequest(action, code, sheet.name.takeIf { sheet.ask.typed != null }), online)
     }
 
     /** The same key and the same body as before. */

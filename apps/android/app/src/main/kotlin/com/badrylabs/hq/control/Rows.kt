@@ -8,6 +8,7 @@ import com.badrylabs.hq.api.OpsAccountsPage
 import com.badrylabs.hq.api.OpsAction
 import com.badrylabs.hq.api.OpsAppSlug
 import com.badrylabs.hq.api.OpsOrganization
+import com.badrylabs.hq.api.OpsOrganizationDetail
 import com.badrylabs.hq.api.OpsOrganizationsPage
 import com.badrylabs.hq.api.OpsRow
 import kotlinx.serialization.Serializable
@@ -16,14 +17,20 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class Shelf { People, Businesses }
 
-/** The chips above a list. [counted] stands behind the number of rows it leaves. */
-enum class Filter(val wire: String, @param:StringRes val label: Int, @param:StringRes val counted: Int?, @param:StringRes val short: Int = label) {
+/**
+ * The chips above a list. [counted] stands behind the number of rows it leaves. One that comes
+ * [fromApp] has no number of its own in the list, so it only shows while it is on.
+ */
+enum class Filter(val wire: String, @param:StringRes val label: Int, @param:StringRes val counted: Int?, @param:StringRes val short: Int = label, val fromApp: Boolean = false) {
     All("all", R.string.all, null),
     Active("active", R.string.active, R.string.counted_active),
     Never("never", R.string.filter_never, R.string.counted_never),
     Disabled("disabled", R.string.filter_disabled, R.string.counted_disabled),
     Quiet("quiet", R.string.filter_quiet, R.string.counted_quiet),
     Frozen("frozen", R.string.filter_frozen, R.string.counted_frozen, R.string.filter_frozen_short),
+    Setup("setup", R.string.look_setup, R.string.counted_setup, fromApp = true),
+    Unused("unused", R.string.look_unused, R.string.counted_unused, fromApp = true),
+    Stopped("stopped", R.string.look_stopped, R.string.counted_stopped, fromApp = true),
     ;
 
     companion object {
@@ -76,6 +83,9 @@ fun sourcesOf(app: OpsAppSlug?, shelf: Shelf, business: String?): List<OpsAppSlu
     app != null -> listOf(app)
     else -> OpsAppSlug.entries
 }
+
+/** The part of the details that a list has too. */
+fun OpsOrganizationDetail.row() = OpsOrganization(id, name, ownerName, employees, branches, OpsOrganization.Status.valueOf(status.name), createdAt, lastActiveAt, activity)
 
 /** What an answered action made of a row; `null` when the row is gone. */
 fun OpsRow.after(action: OpsAction): OpsRow? {
