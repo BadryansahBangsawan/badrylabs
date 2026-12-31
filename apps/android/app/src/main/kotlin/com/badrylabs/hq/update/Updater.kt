@@ -118,7 +118,7 @@ class Updater(
     fun start() {
         val before = current.getAndUpdate { if (it.step.running) it else it.copy(step = Step.Loading(0)) }
         if (before.step.running) return
-        scope.launch { run()?.let(::step) }
+        scope.launch { step(run() ?: Step.Idle) }
     }
 
     fun startIfAllowed() {

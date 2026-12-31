@@ -1,6 +1,5 @@
 package com.badrylabs.hq
 
-import androidx.compose.ui.test.assertIsNotEnabled
 import com.badrylabs.hq.nav.Destination
 import com.badrylabs.hq.update.Trouble
 import kotlinx.coroutines.CompletableDeferred
@@ -77,7 +76,6 @@ class UpdateTest : HqTest() {
         // The file is here already, so this needs no network.
         tap("Coba lagi")
         handed(2)
-        see("Memasang…").assertIsNotEnabled()
         assertEquals(1, synchronized(server.requests) { server.requests.count { "release/1000" in it } })
     }
 
