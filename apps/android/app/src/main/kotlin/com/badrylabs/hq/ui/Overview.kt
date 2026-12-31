@@ -95,6 +95,10 @@ fun OverviewPage(app: AppSlug?) {
             return@Page
         }
         val detail = overview.detail
+        if (row != null && detail != null && details != null && row.slug in REPO_APPS) {
+            RepoPage(overview, row, detail, details, stored.at, error, pull)
+            return@Page
+        }
         val line = remember(overview) { if (app == null) lineOf(overview.line, overview.days, millis(overview.generatedAt)) else overview.line }
         val events = remember(overview) { overview.events.map { it.onLine() } }
         Headline(overview, stored.at, error)
@@ -187,7 +191,7 @@ fun stateOf(status: OverviewApp.Status): State = when (status) {
 fun AppSide(overview: Overview, app: OverviewApp, repo: String? = null) {
     val state = stateOf(app.status)
     // An app without a server does not run anywhere.
-    val name = if (opsApp(app.slug) == null && app.status == OverviewApp.Status.up) R.string.state_released else state.name
+    val name = if (app.slug in REPO_APPS && app.status == OverviewApp.Status.up) R.string.state_released else state.name
     Note(listOfNotNull(stringResource(name), app.version).joinToString(" · "), state.icon, state.color)
     val nav = LocalNav.current
     val web = LocalUriHandler.current

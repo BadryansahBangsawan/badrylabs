@@ -676,6 +676,7 @@
         <item quantity="one">%1$s download</item>
         <item quantity="other">%1$s downloads</item>
     </plurals>
+    <string name="fourteen_days">14 days</string>
     <string name="to_look_at">Needs a look</string>
     <string name="of_businesses">of %1$s businesses</string>
     <string name="all_businesses_not">All businesses, not only %1$s</string>
@@ -689,6 +690,29 @@
     <string name="pressed_download">Tapped Download</string>
     <string name="pressed_link">Tapped its link</string>
     <string name="pressed_github">Tapped GitHub</string>
+    <string name="downloads_this_week">downloads this week</string>
+    <string name="downloads_ever">downloads in total</string>
+    <string name="weekly_later">The weekly number comes after a week</string>
+    <string name="since_start">%1$s in total</string>
+    <string name="downloads_per_day">Downloads per day</string>
+    <string name="measure_views">Repo visits</string>
+    <string name="measure_views_short">Visits</string>
+    <string name="measure_clones">Clones</string>
+    <string name="measure_issues">Open issues</string>
+    <string name="measure_issues_short">Issues</string>
+    <string name="measure_site">Opened on the site</string>
+    <string name="measure_site_short">On the site</string>
+    <string name="downloads_by_version">Downloads by version</string>
+    <string name="no_downloads">No downloads yet.</string>
+    <string name="by_file">By file</string>
+    <string name="of_version">version %1$s</string>
+    <string name="no_files">No files yet.</string>
+    <string name="came_from">Came from</string>
+    <string name="no_visits">No visits yet.</string>
+    <string name="issues_and_pulls">Issues and PRs</string>
+    <string name="unanswered">Unanswered</string>
+    <string name="open_pulls">Open PRs</string>
+    <string name="no_repo_details">No details from GitHub yet.</string>
     <string name="people_total">%1$s people</string>
     <string name="state_released">Released</string>
     <string name="not_in_play">Not on Play.</string>
