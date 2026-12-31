@@ -358,6 +358,8 @@
     <string name="change_contacts_text">As in Settings</string>
     <string name="history_org_freeze">%1$s frozen</string>
     <string name="history_org_freeze_failed">%1$s could not be frozen</string>
+    <string name="history_org_limits">Limits of %1$s changed</string>
+    <string name="history_org_limits_failed">Limits of %1$s could not be changed</string>
     <string name="history_org_activate">%1$s activated again</string>
     <string name="history_org_activate_failed">%1$s could not be activated again</string>
     <string name="history_delete">%1$s deleted</string>
@@ -559,6 +561,7 @@
     <string name="tried_freeze">Freezing a business</string>
     <string name="tried_activate">Activating a business</string>
     <string name="tried_delete_business">Deleting a business</string>
+    <string name="tried_limits">Changing the limits of a business</string>
     <string name="tried_sign_out">Signing out all devices</string>
     <string name="tried_reset">Sending a password link</string>
     <string name="tried_disable">Disabling an account</string>

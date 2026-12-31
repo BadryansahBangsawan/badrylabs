@@ -204,6 +204,7 @@ export const organizationDetail = {
     { key: 'employees', label: 'Karyawan ditambahkan', done: true },
     { key: 'employee_logins', label: 'Karyawan punya akun masuk', done: false },
   ],
+  limits: { employees: 10, branches: 5 },
   storageBytes: 12_582_912,
   notes: [],
 } satisfies Partial<OpsOrganizationDetail>

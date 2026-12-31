@@ -164,6 +164,17 @@ describe('CatatKerja', () => {
     expect((await usaha(alfa.owner.token)).status).toBe(200)
   })
 
+  it('raises the limits of one business only', async () => {
+    const limits = { employeeLimit: 40, branchLimit: 3 }
+    await once(slug, { action: 'organization.setLimits', organizationId: alfa.id, ...limits })
+    const { results } = await db()
+      .prepare(
+        'SELECT id, employee_limit AS employeeLimit, branch_limit AS branchLimit FROM organizations WHERE employee_limit = 40 OR branch_limit = 3',
+      )
+      .all()
+    expect(results).toEqual([{ id: alfa.id, ...limits }])
+  })
+
   it('signs an account out', async () => {
     expect((await profile(alfa.staff.token)).status).toBe(200)
     await once(slug, { action: 'account.signOut', accountId: alfa.staff.id })

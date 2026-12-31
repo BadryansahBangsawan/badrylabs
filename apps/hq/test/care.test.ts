@@ -54,6 +54,14 @@ describe('history', () => {
     expect(sentenceOf({ ...item, action: 'account.sendPasswordReset', target: 'Yohanes' })).toBe(
       'Tautan ganti sandi dikirim ke Yohanes',
     )
+    const limits = { ...item, action: 'organization.setLimits' }
+    expect(sentenceOf(limits)).toBe('Batas Laundry Kilat diubah')
+    expect(sentenceOf({ ...limits, target: null, result: 'failed' })).toBe(
+      'Batas usaha gagal diubah',
+    )
+    expect(sentenceOf({ ...limits, result: 'pending' })).toBe(
+      'Mengubah batas usaha: hasil belum diketahui',
+    )
     expect(sentenceOf({ ...item, action: 'site.publish', target: null })).toBe('site.publish')
     expect(sentenceOf({ ...item, label: 'Server mati' })).toBe('Server mati')
   })

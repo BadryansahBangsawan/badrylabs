@@ -359,6 +359,8 @@
     <string name="change_contacts_text">Seperti di Pengaturan</string>
     <string name="history_org_freeze">%1$s dibekukan</string>
     <string name="history_org_freeze_failed">%1$s gagal dibekukan</string>
+    <string name="history_org_limits">Batas %1$s diubah</string>
+    <string name="history_org_limits_failed">Batas %1$s gagal diubah</string>
     <string name="history_org_activate">%1$s diaktifkan lagi</string>
     <string name="history_org_activate_failed">%1$s gagal diaktifkan lagi</string>
     <string name="history_delete">%1$s dihapus</string>
@@ -560,6 +562,7 @@
     <string name="tried_freeze">Membekukan usaha</string>
     <string name="tried_activate">Mengaktifkan usaha</string>
     <string name="tried_delete_business">Menghapus usaha</string>
+    <string name="tried_limits">Mengubah batas usaha</string>
     <string name="tried_sign_out">Mengeluarkan semua perangkat</string>
     <string name="tried_reset">Mengirim tautan ganti sandi</string>
     <string name="tried_disable">Menonaktifkan akun</string>

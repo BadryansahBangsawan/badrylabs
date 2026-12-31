@@ -1,8 +1,15 @@
-import type { OpsAccount, OpsAction, OpsAppSlug, OpsOrganization } from '@badrylabs/contract'
+import type {
+  OpsAccount,
+  OpsAction,
+  OpsAppSlug,
+  OpsOrganization,
+  OpsOrganizationDetail,
+} from '@badrylabs/contract'
 import {
   KeyRound,
   LogOut,
   type LucideIcon,
+  SlidersHorizontal,
   Snowflake,
   Store,
   Trash2,
@@ -29,11 +36,35 @@ export interface ActionSpec {
   done: string
 }
 
-export function businessActions(row: OpsOrganization): ActionSpec[] {
+/** Its two numbers are typed in the dialog, which starts with the ones of now. */
+export type LimitsAction = Extract<OpsAction, { action: 'organization.setLimits' }>
+
+export function businessActions(
+  row: OpsOrganization,
+  limits?: OpsOrganizationDetail['limits'],
+): ActionSpec[] {
   const organizationId = row.id
   const { name } = row
   const typed = { label: 'Ketik nama usahanya', name }
   return [
+    ...(limits
+      ? [
+          {
+            action: {
+              action: 'organization.setLimits' as const,
+              organizationId,
+              employeeLimit: limits.employees,
+              branchLimit: limits.branches,
+            },
+            Icon: SlidersHorizontal,
+            label: 'Ubah batas',
+            title: `Ubah batas ${name}`,
+            text: `Sekarang ada ${formatCount(row.employees)} karyawan dan ${formatCount(row.branches)} cabang. Yang sudah ada nggak akan dikeluarkan.`,
+            busy: 'Lagi disimpan',
+            done: 'Batasnya sudah diubah',
+          },
+        ]
+      : []),
     row.status === 'frozen'
       ? {
           action: { action: 'organization.activate', organizationId },

@@ -6,6 +6,10 @@ const onAccount = <T extends string>(action: T) =>
 const onOrganization = <T extends string>(action: T) =>
   z.object({ action: z.literal(action), organizationId: z.string().min(1) })
 
+/** The most active employees, or branches, a business may have. */
+export const BUSINESS_LIMIT_MAX = 100_000
+const limit = z.int().min(1).max(BUSINESS_LIMIT_MAX)
+
 const announcement = z.object({
   action: z.literal('announcement.send'),
   title: z.string().trim().min(1).max(80),
@@ -22,6 +26,7 @@ export const OpsAction = named(
     onOrganization('organization.freeze'),
     onOrganization('organization.activate'),
     onOrganization('organization.delete'),
+    onOrganization('organization.setLimits').extend({ employeeLimit: limit, branchLimit: limit }),
     onAccount('account.signOut'),
     onAccount('account.sendPasswordReset'),
     onAccount('account.disable'),

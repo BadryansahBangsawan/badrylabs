@@ -128,6 +128,42 @@ for (const width of SIZES) {
       expect(control.posts).toHaveLength(1)
     })
 
+    test('changes the limits once, and the panel shows the new ones', async ({ page }) => {
+      const control = await serveControl(page)
+      control.waitMs = 100
+      await openAt(page, width, `${LIST}&buka=catatkerja.org_1`)
+      const panel = dialog(page, SHOP)
+      await expect(panel).toContainText('Karyawan6 dari 10')
+      await panel.getByRole('button', { name: 'Ubah batas' }).click()
+      const ask = dialog(page, `Ubah batas ${SHOP}`)
+      const employees = ask.getByLabel('Paling banyak karyawan')
+      await expect(employees).toHaveValue('10')
+      await employees.fill('0')
+      await code(page).fill('123456')
+      await ask.getByRole('button', { name: 'Ubah batas' }).click()
+      await expect(ask.getByText('Isi angka 1 sampai 100.000')).toBeVisible()
+      expect(control.posts).toHaveLength(0)
+      await employees.fill('25 orang')
+      await expect(employees).toHaveValue('25')
+      await ask.getByLabel('Paling banyak cabang').fill('3')
+      await pressTwice(ask.getByRole('button', { name: 'Ubah batas' }))
+      await expect(panel.getByText('Batasnya sudah diubah')).toBeVisible()
+      await expect(panel).toContainText('Karyawan6 dari 25')
+      await expect(panel.getByRole('button', { name: 'Ubah batas' })).toBeFocused()
+      expect(control.posts).toHaveLength(1)
+      expect(control.posts[0]).toMatchObject({
+        body: {
+          action: {
+            action: 'organization.setLimits',
+            organizationId: 'org_1',
+            employeeLimit: 25,
+            branchLimit: 3,
+          },
+          totp: '123456',
+        },
+      })
+    })
+
     test('asks to freeze before deleting, and deletes a frozen business once', async ({ page }) => {
       const control = await serveControl(page)
       control.waitMs = 100
