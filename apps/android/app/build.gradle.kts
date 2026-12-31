@@ -10,9 +10,10 @@ plugins {
     alias(libs.plugins.baselineprofile)
 }
 
-// The upload key of Play, named by `keystore.properties` beside this project or by the environment.
-// Without one the release stays unsigned; with half of one the build stops.
-val uploadKey: Map<String, String>? = run {
+// The key that signs a release, named by `keystore.properties` beside this project or by the
+// environment, as `scripts/release-android.ts` does. A phone takes an update only when the same key
+// signed it. Without one the release stays unsigned; with half of one the build stops.
+val releaseKey: Map<String, String>? = run {
     val file = rootDir.resolve("keystore.properties")
     val written = Properties().apply { if (file.exists()) file.inputStream().use(::load) }
     val names = mapOf(
@@ -25,7 +26,7 @@ val uploadKey: Map<String, String>? = run {
         (written.getProperty(name) ?: providers.environmentVariable(variable).orNull)?.ifBlank { null }?.let { name to it }
     }.toMap()
     val missing = names.filterKeys { it !in found }
-    require(found.isEmpty() || missing.isEmpty()) { "The upload key is incomplete: ${missing.map { "${it.key} (${it.value})" }} is missing." }
+    require(found.isEmpty() || missing.isEmpty()) { "The release key is incomplete: ${missing.map { "${it.key} (${it.value})" }} is missing." }
     found.ifEmpty { null }
 }
 
@@ -35,9 +36,9 @@ if (file("google-services.json").exists()) {
     apply(plugin = libs.plugins.google.services.get().pluginId)
     apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
     configure<ApplicationExtension> {
-        // Only what goes to the store has crashes to read, so only its mapping leaves this computer.
+        // Only a signed release has crashes to read, so only its mapping leaves this computer.
         buildTypes.configureEach {
-            configure<CrashlyticsExtension> { mappingFileUploadEnabled = name == "release" && uploadKey != null }
+            configure<CrashlyticsExtension> { mappingFileUploadEnabled = name == "release" && releaseKey != null }
         }
     }
 }
@@ -58,8 +59,8 @@ android {
         testInstrumentationRunner = "com.badrylabs.hq.HqRunner"
     }
 
-    val upload = uploadKey?.let { key ->
-        signingConfigs.create("upload") {
+    val signing = releaseKey?.let { key ->
+        signingConfigs.create("release") {
             storeFile = rootDir.resolve(key.getValue("storeFile"))
             storePassword = key.getValue("storePassword")
             keyAlias = key.getValue("keyAlias")
@@ -76,14 +77,11 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = upload
+            signingConfig = signing
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("String", "HQ_URL", "\"${providers.gradleProperty("hq.url").get()}\"")
         }
     }
-
-    // The language can be another one than the phone's, so both come with every install.
-    bundle { language { enableSplit = false } }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
