@@ -136,6 +136,27 @@ class ActionModelTest {
         assertTrue(body, """"action":"organization.setLimits","organizationId":"org_1","employeeLimit":1250,"branchLimit":4""" in body)
     }
 
+    /** hq answers 409 to a key it has seen with other limits, however often it is asked. */
+    @Test
+    fun `other limits after a lost answer go out under a key of their own`() {
+        answers += { throw IOException("gone") }
+        refuses(403, "totp_required", "totp")
+        answers += { json(OK) }
+        main.run {
+            model.open(Ask.Do(OpsAppSlug.catatkerja, Deed.Limits, "org_1", "Toko Contoh", limits = OpsOrganizationDetail.Limits(10, 3)))
+            model.typeLimits(TypedLimits("25", "8"))
+        }
+        send()
+        assertTrue(model.unknown)
+        main.run { model.retry(online = true) }
+        main.until("the code refused") { !model.busy }
+        main.run { model.typeLimits(TypedLimits("30", "8")) }
+        send()
+        assertNotNull(model.done)
+        assertEquals(keys[0], keys[1])
+        assertEquals(2, keys.toSet().size)
+    }
+
     @Test
     fun `a lost answer and a silent app are tried again with the same key and body`() {
         answers += { throw IOException("gone") }

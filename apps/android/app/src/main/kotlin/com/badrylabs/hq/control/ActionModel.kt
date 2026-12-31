@@ -79,7 +79,7 @@ data class TypedLimits(val employees: String, val branches: String) {
 private fun plain(name: String) = Normalizer.normalize(name, Normalizer.Form.NFC).trim()
 
 /**
- * The one way to every action on an app. All tries of one opened sheet carry the same key, so the
+ * The one way to every action on an app. All tries of the same request carry the same key, so the
  * app does it once at most. The sheet with its key, and a request that has no answer yet, are in the
  * saved state: turning the phone or a new process goes on where it was.
  */
@@ -174,7 +174,9 @@ class ActionModel(private val control: Control, private val saved: SavedStateHan
     fun typeLimits(typed: TypedLimits) {
         val sheet = opened ?: return
         if (busy || sheet.limits == null) return
-        put(sheet.copy(limits = TypedLimits(TypedLimits.digits(typed.employees), TypedLimits.digits(typed.branches))))
+        val limits = TypedLimits(TypedLimits.digits(typed.employees), TypedLimits.digits(typed.branches))
+        // Other numbers are another request. The one without an answer may still be carried out: these replace it.
+        put(if (sheet.unsure && limits != sheet.limits) sheet.copy(limits = limits, key = UUID.randomUUID().toString(), unsure = false) else sheet.copy(limits = limits))
         edited()
     }
 
