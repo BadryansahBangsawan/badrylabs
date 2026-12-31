@@ -718,4 +718,18 @@
     <string name="not_in_play">Not on Play.</string>
     <string name="until_day">up to %1$s</string>
     <string name="anr_rate">ANR %1$s</string>
+    <string name="tab_summary">Summary</string>
+    <string name="tab_history">History</string>
+    <string name="no_business_numbers">No numbers from this business yet.</string>
+    <string name="setup">Setup</string>
+    <string name="business_numbers">Numbers of this business</string>
+    <string name="step_branch_location">Branch location filled in</string>
+    <string name="step_employees">Employees added</string>
+    <string name="step_employee_logins">Employees can sign in</string>
+    <string name="step_done">Done</string>
+    <string name="step_open">Not yet</string>
+    <string name="storage">Storage</string>
+    <string name="notes">Notes</string>
+    <string name="no_events">Nothing recorded in this business yet.</string>
+    <string name="loading_history">Loading the history</string>
 </resources>
