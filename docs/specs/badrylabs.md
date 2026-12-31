@@ -30,7 +30,7 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
   amounts, selfies and wallet contents are never requested.
 - One owner account, sign-up closed, password plus TOTP and recovery codes. Destructive actions need the name typed and a
   fresh TOTP code.
-- Days are counted in WIB; times are shown in the viewer's zone with its name.
+- Numbers are counted per day in WIB; times, and the days that events are listed under, are in the viewer's zone.
 - Android app goes out through Google Play internal testing: updates arrive by themselves and no public listing is needed.
 
 ## Milestone 0: foundation
@@ -104,7 +104,7 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 - [x] Pairdraw and Awet: downloads per version and system, visits of the repository and where they come from, issues, clicks from
       the site
 - [x] No amount, salary, selfie or place is asked for; what an app does not know stays empty
-- [ ] The same in the Android app
+- [x] The same in the Android app
 
 ## Milestone 5: store, cost, builds
 - [ ] Crash and ANR rate from the Play Developer Reporting API; installs and rating with the date they run to (open: never ran
