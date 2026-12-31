@@ -15,6 +15,7 @@ import com.badrylabs.hq.api.OpsAppSlug
 import com.badrylabs.hq.lock.Biometrics
 import com.badrylabs.hq.nav.Destination
 import com.badrylabs.hq.ui.ThemeMode
+import com.badrylabs.hq.update.Trouble
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assume.assumeTrue
@@ -71,6 +72,37 @@ class Gallery : HqTest() {
         see("Kode pemulihan")
         tap("Lanjut")
         shot("kode-pemulihan")
+    }
+
+    @Test fun update() {
+        server.release("1.1.0", listOf("Rincian per aplikasi dan per usaha", "Batas usaha bisa diubah dari HP", "Aplikasi memperbarui dirinya sendiri"))
+        open()
+        see("Versi 1.1.0 sudah ada")
+        shot("versi-baru-ada")
+        tap("Versi 1.1.0 sudah ada")
+        see("Pasang")
+        shot("pembaruan")
+        server.fileGate = CompletableDeferred()
+        tap("Pasang")
+        see("Mengunduh 50%")
+        shot("pembaruan-mengunduh")
+        app.phone.answer = Trouble.Damaged
+        server.fileGate!!.complete(Unit)
+        see("Coba lagi")
+        shot("pembaruan-gagal")
+        app.phone.allows = false
+        tap("Coba lagi")
+        see("Buka izinnya")
+        shot("pembaruan-izin")
+        back()
+        open(Destination.Settings)
+        see("Aplikasi ini")
+        shot("pengaturan-versi", below = 3)
+    }
+
+    @Test fun tooOld() {
+        server.release("1.1.0", listOf("Rincian per aplikasi dan per usaha"), minimum = 1_000)
+        page("versi-lama", null, "Versi ini sudah lama")
     }
 
     @Test fun lock() {

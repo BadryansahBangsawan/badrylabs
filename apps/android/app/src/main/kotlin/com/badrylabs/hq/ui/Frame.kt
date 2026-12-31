@@ -216,6 +216,7 @@ private fun Aside(to: Destination, work: Work) {
     val title = when (to) {
         Destination.Alerts -> stringResource(R.string.alerts)
         Destination.Settings -> stringResource(R.string.settings)
+        Destination.Update -> stringResource(R.string.update_title)
         is Destination.ServerDown -> to.slug.title
         is Destination.App -> to.slug.title
         is Destination.BusinessPeople -> stringResource(R.string.place_users)
@@ -226,6 +227,7 @@ private fun Aside(to: Destination, work: Work) {
         when (to) {
             Destination.Alerts -> AlertsPage(nav.app)
             Destination.Settings -> SettingsPage(work)
+            Destination.Update -> UpdatePage()
             is Destination.ServerDown -> OverviewPage(to.slug)
             is Destination.App -> OverviewPage(to.slug)
             is Destination.BusinessPeople -> PeoplePage(null, to.id)

@@ -57,10 +57,15 @@ adb reverse tcp:5220 tcp:<port of hq>        # the debug app talks to localhost:
 - Screen tests: install the debug app and its test app, then
   `adb shell am instrument -w com.badrylabs.hq.dev.test/com.badrylabs.hq.HqRunner`; pictures with `-e gallery <folder>`.
 - Address of the server: `-Phq.url=` for a release, `-Phq.debugUrl=` for debug.
-- Release: raise `hq.versionCode` in `gradle.properties`, then `./gradlew bundleRelease`. It is signed when
-  `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or `HQ_KEYSTORE`, `HQ_KEYSTORE_PASSWORD`,
-  `HQ_KEY_ALIAS`, `HQ_KEY_PASSWORD` name a key, else unsigned.
-- Push and crash reports need `app/google-services.json` (git-ignored). Without it the app runs without them.
+- Release: raise `hq.versionCode` and `hq.versionName` in `gradle.properties`, add one to three lines to `release-notes.json`,
+  merge, then run `bun run release:android` on a clean `main` with `ANDROID_HOME` and `JAVA_HOME` set. It builds, signs, checks
+  and uploads; phones offer the version at the next start. `--check` stops before the upload. It needs the key
+  (`docs/architecture.md`, "Secrets") and a signed-in wrangler.
+- Before every release build with `--check`, install that file on an emulator, open it and sign in: a version that cannot start cannot
+  bring the next one either, and only a cable helps then.
+- A bad release: revert the change, raise the version again and release. Android does not install an older version.
+- First install: `adb install apps/android/app/build/outputs/apk/release/app-release.apk`.
+- Push needs `app/google-services.json` (git-ignored). Without it the app runs without push.
 
 ## Deploy
 A merge to `main` runs the checks, applies the migrations, then deploys hq and web (`.github/workflows/deploy.yml`). It needs

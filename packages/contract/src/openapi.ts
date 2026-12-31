@@ -72,6 +72,9 @@ function operation(operationId: string, endpoint: Endpoint): Json {
       [endpoint.status]: {
         description: 'OK',
         ...(endpoint.response && json(endpoint.response)),
+        ...(endpoint.file && {
+          content: { [endpoint.file]: { schema: { type: 'string', format: 'binary' } } },
+        }),
       },
       default: { description: 'Error', ...json(ApiError) },
     },

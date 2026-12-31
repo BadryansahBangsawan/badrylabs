@@ -25,8 +25,10 @@ import com.badrylabs.hq.push.Notifications
 import com.badrylabs.hq.push.PushHost
 import com.badrylabs.hq.push.PushRegistration
 import com.badrylabs.hq.ui.ThemeChoice
-import com.badrylabs.hq.update.VersionCheck
-import com.badrylabs.hq.update.playNewest
+import com.badrylabs.hq.update.Installer
+import com.badrylabs.hq.update.PhoneInstaller
+import com.badrylabs.hq.update.UpdateNews
+import com.badrylabs.hq.update.Updater
 import com.badrylabs.hq.widget.Widgets
 import com.badrylabs.hq.work.RefreshHost
 import com.badrylabs.hq.work.RefreshJob
@@ -46,7 +48,9 @@ open class HqApp : Application(), RefreshHost, PushHost {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val cache by lazy { Cache.open(this) }
 
-    val versions by lazy { VersionCheck(BuildConfig.VERSION_CODE, playNewest(this, BuildConfig.VERSION_CODE)) }
+    val updateNews by lazy { UpdateNews(this, getSharedPreferences("update", MODE_PRIVATE)) }
+    protected open val installer: Installer by lazy { PhoneInstaller(this, updateNews) }
+    val updates: Updater by lazy { Updater(BuildConfig.VERSION_CODE.toLong(), File(noBackupFilesDir, "update"), { api }, installer, scope) }
     override val session by lazy {
         SessionStore(File(noBackupFilesDir, "session"), TokenCipher(::keystoreKey), ::wipe)
     }
@@ -58,7 +62,7 @@ open class HqApp : Application(), RefreshHost, PushHost {
             BuildConfig.HQ_URL,
             ClientInfo(userAgent, BuildConfig.VERSION_CODE),
             session,
-            versions::refusedByServer,
+            updates::refusedByServer,
             onBroken = { connections.drop() },
         )
     }
@@ -77,10 +81,15 @@ open class HqApp : Application(), RefreshHost, PushHost {
         }
     }
     override val refreshJob by lazy {
-        RefreshJob(session, repository, push::register) {
+        RefreshJob(session, repository, push::register, ::lookForUpdate) {
             Widgets.redraw(this)
             notifications.fillStories()
         }
+    }
+
+    private suspend fun lookForUpdate() {
+        updates.check()
+        updates.state.value.next?.let(updateNews::offer)
     }
 
     override val notifications by lazy {
@@ -98,7 +107,9 @@ open class HqApp : Application(), RefreshHost, PushHost {
 
     override fun onCreate() {
         super.onCreate()
-        CrashReports.start(this)
+        val crashes = CrashReports(File(noBackupFilesDir, "crash.json"), BuildConfig.VERSION_NAME, Build.VERSION.SDK_INT)
+        crashes.watch()
+        scope.launch { crashes.send(api::reportCrash) }
         Notifications.createChannels(this)
         scope.launch {
             if (session.token() != null) RefreshSchedule.start(this@HqApp) else session.wipeIfSignedOut()

@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers'
 import { ApiError } from '@badrylabs/contract'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { api } from '../src/server/api'
-import { MIN_APP_VERSION, STORE_URL } from '../src/server/app-version'
+import { MIN_APP_VERSION, RELEASE_PATH } from '../src/server/app-version'
 import { freshDatabase } from './monitor-env'
 import { createOwner, ORIGIN, signedIn } from './owner'
 
@@ -26,7 +26,7 @@ const call = (method: string, path: string, headers: Record<string, string>, bod
   )
 
 describe('an app that is too old', () => {
-  it('is told to update, with the way to the store', async () => {
+  it('is told to update, with the way to the next version', async () => {
     const { bearer } = await signedIn(uri)
     for (const [method, path] of [
       ['GET', '/api/v1/sessions'],
@@ -37,7 +37,7 @@ describe('an app that is too old', () => {
       const response = await call(method, path, { ...bearer, ...old })
       expect(response.status, path).toBe(426)
       expect(ApiError.parse(await response.json()).error.code).toBe('upgrade_required')
-      expect(response.headers.get('link')).toBe(`<${STORE_URL}>; rel="latest-version"`)
+      expect(response.headers.get('link')).toBe(`<${RELEASE_PATH}>; rel="latest-version"`)
     }
     expect((await call('GET', '/api/v1/sessions', bearer)).status).toBe(200)
   })

@@ -20,7 +20,8 @@
     "test": "vitest run",
     "size": "bun scripts/size-budget.ts apps/web",
     "format": "biome check --write .",
-    "e2e:ops": "bun scripts/e2e-ops/run.ts"
+    "e2e:ops": "bun scripts/e2e-ops/run.ts",
+    "release:android": "bun scripts/release-android.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

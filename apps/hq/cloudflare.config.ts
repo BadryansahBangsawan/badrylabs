@@ -24,6 +24,8 @@ export default defineConfig({
       BETTER_AUTH_SECRET: bindings.secret(),
       ALERTS: bindings.queue({ name: 'badrylabs-alerts' }),
       BACKUPS: bindings.r2({ name: 'badrylabs-backup' }),
+      // The Android app, put there by scripts/release-android.ts.
+      RELEASES: bindings.r2({ name: 'badrylabs-releases' }),
       // The operations APIs of the two live apps, reached without the public internet.
       CATATKERJA: bindings.worker({ worker: 'catatkerja-api' }),
       CATATSALDO: bindings.worker({ worker: 'catatsaldo-api' }),

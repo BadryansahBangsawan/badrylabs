@@ -1,8 +1,9 @@
 /**
- * The public doors for error reports: `/api/errors` of the dashboard, and `/api/public/errors`,
- * which only web's Worker reaches. Neither needs a sign-in, so both are small and limited.
+ * The public doors for error reports: `/api/errors` of the dashboard, `/api/errors/android` of the
+ * app, and `/api/public/errors`, which only web's Worker reaches. None needs a sign-in, so all are
+ * small and limited.
  */
-import { ErrorReport, SiteErrorReport } from '@badrylabs/contract'
+import { AndroidCrash, ErrorReport, SiteErrorReport } from '@badrylabs/contract'
 import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { fail } from '../http'
@@ -39,12 +40,26 @@ async function take(c: Ctx, report: ErrorFrom | null, ip: string | null) {
 
 const body = (c: Ctx) => c.req.json().catch(() => null)
 
-export const errorRoutes = new Hono<{ Bindings: Env }>().post('/', tooBig, async (c) => {
-  if (c.req.header('sec-fetch-site') === 'cross-site') return notFound()
-  const report = ErrorReport.safeParse(await body(c)).data
-  const ip = c.req.header('cf-connecting-ip') ?? ''
-  return take(c, report ? { ...report, app: 'hq', side: 'browser' } : null, ip)
-})
+export const errorRoutes = new Hono<{ Bindings: Env }>()
+  .post('/', tooBig, async (c) => {
+    if (c.req.header('sec-fetch-site') === 'cross-site') return notFound()
+    const report = ErrorReport.safeParse(await body(c)).data
+    const ip = c.req.header('cf-connecting-ip') ?? ''
+    return take(c, report ? { ...report, app: 'hq', side: 'browser' } : null, ip)
+  })
+  .post('/android', tooBig, async (c) => {
+    const crash = AndroidCrash.safeParse(await body(c)).data
+    const report = crash && {
+      app: 'hq' as const,
+      side: 'app' as const,
+      message: crash.kinds.join(' < '),
+      script: crash.place,
+      line: crash.line,
+      path: `Android ${crash.android}`,
+      version: crash.versionName,
+    }
+    return take(c, report ?? null, c.req.header('cf-connecting-ip') ?? '')
+  })
 
 export const siteErrorRoutes = new Hono<{ Bindings: Env }>().post('/', tooBig, async (c) => {
   const report = SiteErrorReport.safeParse(await body(c)).data

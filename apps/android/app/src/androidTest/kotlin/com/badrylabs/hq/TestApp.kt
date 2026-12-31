@@ -5,19 +5,39 @@ import android.app.Activity
 import android.app.Application
 import android.app.LocaleManager
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.LocaleList
 import androidx.test.runner.AndroidJUnitRunner
 import com.badrylabs.hq.lock.Biometrics
+import com.badrylabs.hq.update.Installer
+import com.badrylabs.hq.update.Trouble
+import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CompletableDeferred
 
 /** The real application on a server and a finger that the test controls. */
 class TestApp : HqApp() {
     val server = FakeHq()
     val finger = FakeFinger()
+    val phone = FakePhone()
     override val biometrics: Biometrics get() = finger
+    override val installer: Installer get() = phone
     override fun engine() = server.engine
+}
+
+/** A phone that is handed a version and does what the test says. */
+class FakePhone : Installer {
+    var allows = true
+    var answer: Trouble? = null
+    val installed = CopyOnWriteArrayList<Int>()
+    override fun allowed() = allows
+    override fun accepts(file: File, versionCode: Long) = true
+    override suspend fun install(file: File, onQuestion: (Intent) -> Unit): Trouble? {
+        installed += file.length().toInt()
+        return answer
+    }
 }
 
 class FakeFinger : Biometrics {

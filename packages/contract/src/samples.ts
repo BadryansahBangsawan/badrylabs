@@ -521,6 +521,7 @@ export const samples = {
     error: fail('invalid_request', 'Isi nomor WhatsApp atau email yang benar.', 'contact'),
   },
   recordVisit: { error: fail('rate_limited', 'Terlalu sering. Coba lagi sebentar.') },
+  reportAndroidCrash: { error: fail('rate_limited', 'Terlalu sering. Coba lagi sejam lagi.') },
   getOverview: {
     normal: overview,
     /** `satu-app` of CatatKerja. */
@@ -693,6 +694,25 @@ export const samples = {
     normal: { lastRunAt: checkedAt, ageSeconds: 120 },
     error: errors.server,
   },
+  getAndroidRelease: {
+    normal: {
+      newest: {
+        versionCode: 2,
+        versionName: '1.1.0',
+        size: 6_400_000,
+        sha256: '0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0',
+        notes: {
+          id: ['Rincian per aplikasi dan per usaha', 'Batas usaha bisa diubah dari HP'],
+          en: ['Details of each app and business', 'Change the limits of a business'],
+        },
+        publishedAt: checkedAt,
+      },
+      minimum: 1,
+    },
+    empty: { newest: null, minimum: 1 },
+    error: errors.server,
+  },
+  getAndroidPackage: { error: fail('not_found', 'Versi ini tidak ada.') },
   opsHealth: { normal: health, error: errors.secret },
   opsTotals: { normal: totals, error: errors.secret },
   opsAccounts: { ...listAccounts, error: errors.secret },

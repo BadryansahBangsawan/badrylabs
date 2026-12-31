@@ -147,12 +147,77 @@ describe('old errors', () => {
   it('go thirty days after they were last seen, with the counts of their limits', async () => {
     await post(report)
     await post({ ...report, line: 8 })
+    // Every download of the Android app counts too.
+    await api.request('/api/android/release/2', {}, env)
     vi.setSystemTime(new Date('2027-01-27T05:00:00Z'))
     await post({ ...report, line: 8 })
     vi.setSystemTime(new Date('2027-01-29T17:00:00Z'))
     await runTick(monitorEnv(), new Date())
     expect((await rows()).map((row) => row.line)).toEqual([8])
     const limits = await db().select().from(schema.rateLimits)
-    expect(limits.filter((row) => row.key.startsWith('error:'))).toEqual([])
+    expect(limits.filter((row) => /^(error|apk):/.test(row.key))).toEqual([])
+  })
+})
+
+describe('a crash of the Android app', () => {
+  const crash = {
+    kinds: ['java.util.ConcurrentModificationException', 'java.lang.IllegalStateException'],
+    place: 'com.badrylabs.hq.ui.UpdateKt.Install$lambda$3',
+    line: 120,
+    versionName: '1.0.0',
+    android: 36,
+  }
+  const send = (body: unknown, ip = '198.51.100.9') =>
+    api.request(
+      '/api/errors/android',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip },
+        body: JSON.stringify(body),
+      },
+      env,
+    )
+
+  it('reaches the owner once, with its kind, place and version', async () => {
+    for (let i = 0; i < 2; i++) expect((await send(crash)).status).toBe(204)
+    expect(await rows()).toMatchObject([{ app: 'hq', side: 'app', count: 2, version: '1.0.0' }])
+    expect(await messages()).toMatchObject([
+      {
+        title: 'Aplikasi Android berhenti mendadak',
+        detail:
+          'ConcurrentModificationException < IllegalStateException\n' +
+          'UpdateKt#Install$lambda$3:120 di Android 36\nversi 1.0.0',
+      },
+    ])
+    // The row keeps the whole names.
+    expect(await rows()).toMatchObject([{ message: crash.kinds.join(' < '), script: crash.place }])
+  })
+
+  it('brings no link of a stranger into the chat of the owner', async () => {
+    const kinds = ['jahat.example.com', 'www.jahat.example.com.']
+    for (const place of ['jahat.example.com', 'a.jahat.example.com.']) {
+      expect((await send({ ...crash, kinds, place })).status).toBe(204)
+    }
+    expect(await messages()).toHaveLength(2)
+    for (const { detail } of await messages()) expect(detail).not.toMatch(/[a-z]\.[a-z]/i)
+    expect((await send({ ...crash, versionName: 'jahat.example.com' })).status).toBe(400)
+  })
+
+  it('has room for names of code only', async () => {
+    for (const wrong of [
+      { ...crash, kinds: ['Rina <rina@contoh.id>'] },
+      { ...crash, place: 'https://contoh.id/x' },
+      { ...crash, kinds: [] },
+      { ...crash, line: -1 },
+      'x',
+    ]) {
+      expect((await send(wrong)).status).toBe(400)
+    }
+    expect(await rows()).toEqual([])
+  })
+
+  it('is limited per visitor', async () => {
+    for (let i = 0; i < 10; i++) expect((await send({ ...crash, line: i })).status).toBe(204)
+    expect((await send(crash)).status).toBe(429)
   })
 })

@@ -59,6 +59,7 @@ class NoticeTest {
     @Test
     fun `a link to a person or a business leads back over the list`() {
         fun stackOf(to: Destination) = DeepLink.backStack(DeepLink.of(to)).drop(1)
+        assertEquals(listOf(Destination.Update), stackOf(Destination.Update))
         val business = Destination.Business("o/1 ?")
         val person = Destination.Person(OpsAppSlug.catatsaldo, "u/1 ?")
         assertEquals(listOf(Destination.Users, person), stackOf(person))

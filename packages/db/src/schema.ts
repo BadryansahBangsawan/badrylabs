@@ -222,7 +222,7 @@ export const appErrors = sqliteTable(
   {
     key: text('key').primaryKey(),
     app: text('app', { enum: ['web', 'hq'] }).notNull(),
-    side: text('side', { enum: ['browser', 'server'] }).notNull(),
+    side: text('side', { enum: ['browser', 'server', 'app'] }).notNull(),
     message: text('message').notNull(),
     script: text('script').notNull(),
     line: integer('line').notNull(),

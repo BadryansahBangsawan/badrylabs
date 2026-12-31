@@ -1,2 +1,4 @@
-# A crash report carries the kind of an exception as text, which no mapping file turns back.
--keepnames class * extends java.lang.Throwable
+# A crash report names the class and the function it came from. The code is no secret, and nobody has
+# to look up a mapping file first.
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable

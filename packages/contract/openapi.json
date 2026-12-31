@@ -1963,6 +1963,106 @@
         }
       }
     },
+    "/api/android/release": {
+      "get": {
+        "operationId": "getAndroidRelease",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AndroidReleases"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/android/release/{versionCode}": {
+      "get": {
+        "operationId": "getAndroidPackage",
+        "security": [],
+        "parameters": [
+          {
+            "name": "versionCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.android.package-archive": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/errors/android": {
+      "post": {
+        "operationId": "reportAndroidCrash",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AndroidCrash"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ops/v1/health": {
       "get": {
         "operationId": "opsHealth",
@@ -3786,6 +3886,45 @@
           "site"
         ]
       },
+      "AndroidCrash": {
+        "type": "object",
+        "properties": {
+          "kinds": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\w.$<>-]{1,200}$"
+            }
+          },
+          "place": {
+            "type": "string",
+            "pattern": "^[\\w.$<>-]{1,200}$"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "versionName": {
+            "type": "string",
+            "pattern": "^\\d{1,4}(\\.\\d{1,4}){2}(-[a-z]{1,10})?$"
+          },
+          "android": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "kinds",
+          "place",
+          "line",
+          "versionName",
+          "android"
+        ]
+      },
       "DayValue": {
         "type": "object",
         "properties": {
@@ -5347,6 +5486,95 @@
         },
         "required": [
           "recoveryCodes"
+        ]
+      },
+      "AndroidRelease": {
+        "type": "object",
+        "properties": {
+          "versionCode": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "versionName": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "notes": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "minItems": 1,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "en": {
+                "minItems": 1,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              }
+            },
+            "required": [
+              "id",
+              "en"
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "versionCode",
+          "versionName",
+          "size",
+          "sha256",
+          "notes",
+          "publishedAt"
+        ]
+      },
+      "AndroidReleases": {
+        "type": "object",
+        "properties": {
+          "newest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AndroidRelease"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minimum": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "newest",
+          "minimum"
         ]
       },
       "Locale": {
