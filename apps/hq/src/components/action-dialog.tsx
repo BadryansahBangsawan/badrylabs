@@ -1,12 +1,30 @@
-import type { OpsActionResult, OpsAppSlug } from '@badrylabs/contract'
+import {
+  BUSINESS_LIMIT_MAX,
+  type OpsAction,
+  type OpsActionResult,
+  type OpsAppSlug,
+} from '@badrylabs/contract'
 import { Check } from 'lucide-react'
 import { type FormEvent, type ReactNode, useRef, useState } from 'react'
 import { useAction } from '../data/control'
 import { APPS } from '../lib/apps'
 import { refusalOf, whyNotDone } from '../lib/connection'
-import { type ActionSpec, isUnknown, whyRefused } from '../lib/control-actions'
+import { type ActionSpec, isUnknown, type LimitsAction, whyRefused } from '../lib/control-actions'
+import { formatCount } from '../lib/format'
 import { CODE_LENGTH, CodeField, Field, Problem } from './field'
 import { Dialog, DialogButton, DialogButtons } from './modal'
+
+const LIMITS = [
+  ['employeeLimit', 'Paling banyak karyawan'],
+  ['branchLimit', 'Paling banyak cabang'],
+] as const
+type Limits = Record<(typeof LIMITS)[number][0], string>
+
+const limitsOf = (action: OpsAction): Limits | null =>
+  action.action === 'organization.setLimits'
+    ? { employeeLimit: String(action.employeeLimit), branchLimit: String(action.branchLimit) }
+    : null
+const isLimit = (typed: string) => Number(typed) >= 1 && Number(typed) <= BUSINESS_LIMIT_MAX
 
 const same = (typed: string, name: string) =>
   typed.normalize('NFC').trim() === name.normalize('NFC').trim()
@@ -37,6 +55,7 @@ export function ActionDialog({
   // What was asked, also when the row behind the dialog changes meanwhile.
   const [{ action, title, text, label, busy, danger = false, typed }] = useState(spec)
   const [name, setName] = useState('')
+  const [limits, setLimits] = useState(() => limitsOf(action))
   const [code, setCode] = useState('')
   const [checked, setChecked] = useState(false)
   const [offline, setOffline] = useState(false)
@@ -54,9 +73,19 @@ export function ActionDialog({
     setOffline(!navigator.onLine)
     if (!navigator.onLine) return
     running.current = true
+    const asked = limits
+      ? {
+          ...(action as LimitsAction),
+          employeeLimit: Number(limits.employeeLimit),
+          branchLimit: Number(limits.branchLimit),
+        }
+      : action
     try {
       onDone(
-        await act.mutateAsync({ key, action, totp: code, ...(typed && { confirmName: name }) }),
+        await act.mutateAsync({
+          ...{ key, action: asked, totp: code },
+          ...(typed && { confirmName: name }),
+        }),
       )
     } catch (failure) {
       setUnknown(isUnknown(failure))
@@ -102,6 +131,7 @@ export function ActionDialog({
     if (isPending) return
     setChecked(true)
     if (typed && !same(name, typed.name)) return
+    if (limits && !Object.values(limits).every(isLimit)) return
     if (code.length < CODE_LENGTH) return
     send()
   }
@@ -135,6 +165,33 @@ export function ActionDialog({
               )
             }
           />
+        )}
+        {limits && (
+          <div className="flex flex-col gap-6 md:flex-row md:gap-4">
+            {LIMITS.map(([field, label]) => (
+              <Field
+                key={field}
+                label={label}
+                name={field}
+                inputMode="numeric"
+                autoComplete="off"
+                readOnly={isPending}
+                value={limits[field]}
+                error={
+                  checked && !isLimit(limits[field])
+                    ? `Isi angka 1 sampai ${formatCount(BUSINESS_LIMIT_MAX)}`
+                    : null
+                }
+                onChange={(event) => {
+                  setLimits({
+                    ...limits,
+                    [field]: event.target.value.replace(/\D/g, '').slice(0, 6),
+                  })
+                  edit()
+                }}
+              />
+            ))}
+          </div>
         )}
         <CodeField
           value={code}

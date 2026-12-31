@@ -50,6 +50,9 @@ export const BusinessTabs = ({ tab }: { tab: BusinessTab }) => (
   </div>
 )
 
+const ofLimit = (used: number, limit: number | undefined) =>
+  limit === undefined ? formatCount(used) : `${formatCount(used)} dari ${formatCount(limit)}`
+
 const DAY_WIB = 'Asia/Jakarta'
 
 /** What a business does and is. The list knows some of it, the rest comes with the second read. */
@@ -113,8 +116,8 @@ export function BusinessSummary({
         <Facts
           facts={[
             ['Pemilik', row.ownerName || 'Belum ada'],
-            ['Karyawan', formatCount(row.employees)],
-            ['Cabang', formatCount(row.branches)],
+            ['Karyawan', ofLimit(row.employees, data?.limits?.employees)],
+            ['Cabang', ofLimit(row.branches, data?.limits?.branches)],
             ['Penyimpanan', storage],
             ['Sejak', formatFullDay(wibDay(Date.parse(row.createdAt)))],
           ]}

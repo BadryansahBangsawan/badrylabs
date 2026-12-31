@@ -476,11 +476,16 @@ data class OpsOrganizationDetail(
     val createdAt: String,
     val lastActiveAt: String?,
     val activity: List<Long>,
+    /** The most active employees and branches it may have. */
+    val limits: Limits? = null,
     val sections: List<OpsSection>,
     val setup: List<Step>,
     val storageBytes: Long?,
     val notes: List<Note>,
 ) {
+    @Serializable
+    data class Limits(val employees: Long, val branches: Long)
+
     @Serializable
     data class Step(val key: String, val label: String, val done: Boolean)
 
@@ -557,6 +562,14 @@ sealed interface OpsAction {
     @Serializable
     @SerialName("organization.delete")
     data class DeleteOrganization(val organizationId: String) : OpsAction
+
+    @Serializable
+    @SerialName("organization.setLimits")
+    data class SetLimits(
+        val organizationId: String,
+        val employeeLimit: Long,
+        val branchLimit: Long,
+    ) : OpsAction
 
     @Serializable
     @SerialName("account.signOut")

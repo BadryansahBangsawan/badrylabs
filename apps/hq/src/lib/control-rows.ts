@@ -53,6 +53,11 @@ export function rowAfter(row: Row, action: OpsAction): Row | null {
       return { ...row, status: 'disabled', devices: 0 } as OpsAccount
     case 'account.signOut':
       return { ...row, devices: 0 } as OpsAccount
+    case 'organization.setLimits': {
+      const limits = { employees: action.employeeLimit, branches: action.branchLimit }
+      // Only the second read of a business has them.
+      return 'limits' in row ? Object.assign({}, row, { limits }) : row
+    }
     case 'organization.activate':
     case 'account.enable':
       return { ...row, status: 'active' }

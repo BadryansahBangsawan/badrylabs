@@ -149,7 +149,9 @@ function Content({
   const [notice, setNotice] = useState<string | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const opener = useRef<HTMLElement | null>(null)
-  const specs = isBusiness(row) ? businessActions(row) : accountActions(app, row)
+  const specs = isBusiness(row)
+    ? businessActions(row, detail.data?.limits)
+    : accountActions(app, row)
 
   // The panel is hidden behind the dialog on a laptop, so the browser cannot give the focus back.
   const asked = useRef(false)

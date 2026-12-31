@@ -159,6 +159,8 @@ export const OpsOrganizationDetail = named(
   'OpsOrganizationDetail',
   z.object({
     ...OpsOrganization.shape,
+    /** The most active employees and branches it may have. Missing where the app has no limits. */
+    limits: z.object({ employees: count, branches: count }).optional(),
     sections: z.array(OpsSection),
     setup: z.array(
       z.object({ key: z.string().min(1), label: z.string().min(1), done: z.boolean() }),

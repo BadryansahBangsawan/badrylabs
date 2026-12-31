@@ -48,6 +48,7 @@ const TRIED: Record<string, string> = {
   'organization.freeze': 'Membekukan usaha',
   'organization.activate': 'Mengaktifkan usaha',
   'organization.delete': 'Menghapus usaha',
+  'organization.setLimits': 'Mengubah batas usaha',
   'account.signOut': 'Mengeluarkan semua perangkat',
   'account.sendPasswordReset': 'Mengirim tautan ganti sandi',
   'account.disable': 'Menonaktifkan akun',
@@ -69,6 +70,7 @@ export function sentenceOf({ action, target, label, result }: HistoryItem): stri
   if (action === 'account.sendPasswordReset') {
     return `Tautan ganti sandi ${not}dikirim${target ? ` ke ${target}` : ''}`
   }
+  if (action === 'organization.setLimits') return `Batas ${target ?? 'usaha'} ${not}diubah`
   if (action === 'account.signOut') {
     return `Semua perangkat ${target ? `${target} ` : ''}${not}dikeluarkan`
   }

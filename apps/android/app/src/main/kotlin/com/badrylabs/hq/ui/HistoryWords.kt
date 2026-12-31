@@ -16,6 +16,7 @@ private val ACTIONS = mapOf(
     "organization.freeze" to Action(Icons.Snowflake, R.string.history_org_freeze, R.string.history_org_freeze_failed, R.string.history_business, tried = R.string.tried_freeze),
     "organization.activate" to Action(Icons.Store, R.string.history_org_activate, R.string.history_org_activate_failed, R.string.history_business, tried = R.string.tried_activate),
     "organization.delete" to Action(Icons.Trash2, R.string.history_delete, R.string.history_delete_failed, R.string.history_business, tried = R.string.tried_delete_business),
+    "organization.setLimits" to Action(Icons.Settings2, R.string.history_org_limits, R.string.history_org_limits_failed, R.string.history_business, tried = R.string.tried_limits),
     "account.disable" to Action(Icons.UserX, R.string.history_disable, R.string.history_disable_failed, R.string.history_account, tried = R.string.tried_disable),
     "account.enable" to Action(Icons.User, R.string.history_org_activate, R.string.history_org_activate_failed, R.string.history_account, tried = R.string.tried_enable),
     "account.delete" to Action(Icons.Trash2, R.string.history_delete, R.string.history_delete_failed, R.string.history_account, tried = R.string.tried_delete_account),

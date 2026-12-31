@@ -83,6 +83,7 @@ fun OpsRow.after(action: OpsAction): OpsRow? {
         is OpsAction.FreezeOrganization -> action.organizationId
         is OpsAction.ActivateOrganization -> action.organizationId
         is OpsAction.DeleteOrganization -> action.organizationId
+        is OpsAction.SetLimits -> action.organizationId
         is OpsAction.SignOutAccount -> action.accountId
         is OpsAction.SendPasswordReset -> action.accountId
         is OpsAction.DisableAccount -> action.accountId

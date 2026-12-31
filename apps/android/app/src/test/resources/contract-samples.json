@@ -4967,6 +4967,10 @@
           "done": false
         }
       ],
+      "limits": {
+        "employees": 10,
+        "branches": 5
+      },
       "storageBytes": 12582912,
       "notes": []
     },
@@ -4998,6 +5002,10 @@
           "done": false
         }
       ],
+      "limits": {
+        "employees": 10,
+        "branches": 5
+      },
       "storageBytes": null,
       "notes": []
     },
@@ -5621,6 +5629,10 @@
           "done": false
         }
       ],
+      "limits": {
+        "employees": 10,
+        "branches": 5
+      },
       "storageBytes": 12582912,
       "notes": [
         {
@@ -7225,6 +7237,10 @@
           "done": false
         }
       ],
+      "limits": {
+        "employees": 10,
+        "branches": 5
+      },
       "storageBytes": 12582912,
       "notes": []
     },
@@ -7256,6 +7272,10 @@
           "done": false
         }
       ],
+      "limits": {
+        "employees": 10,
+        "branches": 5
+      },
       "storageBytes": null,
       "notes": []
     },
@@ -7879,6 +7899,10 @@
           "done": false
         }
       ],
+      "limits": {
+        "employees": 10,
+        "branches": 5
+      },
       "storageBytes": 12582912,
       "notes": [
         {

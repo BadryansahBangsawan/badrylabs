@@ -272,6 +272,8 @@ export class SampleControl {
     }))
   }
 
+  private limits = new Map<string, OpsOrganizationDetail['limits']>()
+
   /** One business, or its history when `events` holds the page that is asked for. */
   private business(id: string, events: URLSearchParams | null) {
     const row = this.businesses.find((each) => each.id === id)
@@ -282,6 +284,7 @@ export class SampleControl {
     const json: OpsOrganizationDetail = {
       ...sample,
       ...row,
+      limits: this.limits.get(id) ?? sample.limits,
       sections: this.upToToday(sample.sections),
     }
     return { status: 200, json }
@@ -374,6 +377,9 @@ export class SampleControl {
     if (!row) return fail(404, 'not_found', 'Yang dituju sudah tidak ada.')
     if (action.action === 'organization.delete' && row.status !== 'frozen') {
       return fail(409, 'conflict', 'CatatKerja menolak: keadaannya sudah berbeda.')
+    }
+    if (action.action === 'organization.setLimits') {
+      this.limits.set(row.id, { employees: action.employeeLimit, branches: action.branchLimit })
     }
     const after = <T>(rows: T[]) =>
       rows.map((each) => rowAfter(each as OpsAccount, action)).filter(Boolean) as T[]

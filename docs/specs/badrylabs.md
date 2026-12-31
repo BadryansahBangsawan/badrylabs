@@ -91,7 +91,7 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
       updated to version 2 with the session kept (open: phone, upload key, Play; the update keeps the session on the emulator)
 
 ## Milestone 4: control
-- [x] CatatKerja businesses and users: search, filter, detail, freeze, activate, sign out, reset password
+- [x] CatatKerja businesses and users: search, filter, detail, change limits, freeze, activate, sign out, reset password
 - [x] CatatSaldo users: search, sign out, disable, delete account, with the server parts this needs
 - [x] Announcements: write once, choose apps, preview with the number of recipients, confirm, sent once
 - [x] Freezing and deleting: name typed, fresh TOTP; the same request twice has one effect; logged here and in the app
