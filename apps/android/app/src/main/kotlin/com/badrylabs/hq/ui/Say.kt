@@ -102,6 +102,9 @@ class Say(private val words: Resources, private val zone: ZoneId = ZoneId.system
         if (word == null || value == null) it else words.getQuantityString(word.words, plural(value), it)
     }
 
+    /** `3 orang`, with every digit. */
+    fun counted(value: Long, unit: UnitWord): String = words.getQuantityString(unit.words, plural(value.toDouble()), count(value))
+
     private fun plural(value: Double) = if (value == 1.0) 1 else 2
 
     fun name(of: MetricWords): String = of.label?.let { words.getString(it, of.own) } ?: of.own
@@ -145,7 +148,8 @@ class Say(private val words: Resources, private val zone: ZoneId = ZoneId.system
     }
 
     /** `12 Agu 2026` */
-    fun fullDay(at: String): String = fullDay.format(dayOf(millis(at)))
+    fun fullDay(at: String): String = fullDay(dayOf(millis(at)))
+    fun fullDay(day: LocalDate): String = fullDay.format(day)
 
     fun employees(value: Long): String =
         words.getQuantityString(R.plurals.employees_count, if (value == 1L) 1 else 2, count(value))

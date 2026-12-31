@@ -1,19 +1,9 @@
 package com.badrylabs.hq.ui
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
-import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -28,52 +18,30 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.setProgress
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import com.badrylabs.hq.R
 import com.badrylabs.hq.api.DayValue
-import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 
 /** The two sizes of the drawing. */
@@ -85,9 +53,6 @@ private val Large = Sizes(312.dp, 56.dp, 64.dp, 44.dp, 3.5.dp, 36.dp, 47.dp, 19.
 /** A phone has room for what changes the line: outages and releases. A tap on a day names the rest. */
 private val PhoneKinds = setOf(LineEvent.Kind.Down, LineEvent.Kind.Release, LineEvent.Kind.App, LineEvent.Kind.Instagram)
 private val WideKinds = PhoneKinds + LineEvent.Kind.Review + LineEvent.Kind.BuildFailed
-
-/** How long an older day stays on screen after the finger has left. */
-private const val READ_MS = 3_000L
 
 /**
  * One line from edge to edge that ends in today, the ember ball. A tap or a drag sends the ball to
@@ -102,6 +67,10 @@ fun Timeline(
     quiet: Boolean,
     pull: Pull,
     color: Color = Hq.colors.ink,
+    /** What the line counts. */
+    unit: UnitWord = UnitWord.People,
+    /** The WIB day it is, for a line that may end before it. */
+    now: String? = null,
 ) {
     if (line.isEmpty()) return
     val c = Hq.colors
@@ -113,98 +82,23 @@ fun Timeline(
     val points = remember(line) { pointsOf(line) }
     val nobody = remember(line) { line.all { it.value == 0L } }
 
-    var read by remember(today) { mutableIntStateOf(today) }
-    var held by remember { mutableStateOf(false) }
-    var byTouch by remember { mutableStateOf(false) }
+    val reading = rememberReading(today)
+    val read = reading.day
     val ball = remember(today) { Animatable(1f) }
 
-    fun go(day: Int, touch: Boolean) {
-        val next = day.coerceIn(0, today)
-        byTouch = touch
-        if (next == read) return
-        read = next
-        if (touch) haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-    }
     LaunchedEffect(read, today) {
         val x = points[read].x
-        if (held) ball.animateTo(x, tween(90)) else ball.animateTo(x, Marker.Bounce)
+        if (reading.held) ball.animateTo(x, tween(90)) else ball.animateTo(x, Marker.Bounce)
     }
-    LaunchedEffect(read, held, byTouch) {
-        // A keyboard or TalkBack stays where it is until it goes on.
-        if (read == today || held || !byTouch) return@LaunchedEffect
-        delay(READ_MS)
-        read = today
-    }
-
     val value = line[read]
-    val reading = read != today
     val happened = events.filter { it.date == value.date }.map { it.label }
-    val said = stringResource(R.string.read_day, if (reading) say.day(value.date) else stringResource(R.string.today), say.people(value.value))
-    val next = stringResource(R.string.next_day)
-    val previous = stringResource(R.string.previous_day)
-
-    var focused by remember { mutableStateOf(false) }
-    val goTo by rememberUpdatedState<(Int, Boolean) -> Unit>(::go)
+    val said = stringResource(R.string.read_day, if (value.date == (now ?: line.last().date)) stringResource(R.string.today) else say.day(value.date), say.counted(value.value, unit))
     Column {
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(sizes.field)
-                .clearAndSetSemantics {
-                    contentDescription = label
-                    stateDescription = (listOf(said) + happened).joinToString()
-                    progressBarRangeInfo = ProgressBarRangeInfo(read.toFloat(), 0f..today.toFloat().coerceAtLeast(1f), (today - 1).coerceAtLeast(0))
-                    setProgress { to ->
-                        go(to.roundToInt(), touch = false)
-                        true
-                    }
-                    customActions = listOf(
-                        CustomAccessibilityAction(previous) { go(read - 1, touch = false); true },
-                        CustomAccessibilityAction(next) { go(read + 1, touch = false); true },
-                    )
-                }
-                .onKeyEvent {
-                    if (it.type != KeyEventType.KeyDown) return@onKeyEvent false
-                    val to = when (it.key) {
-                        Key.DirectionLeft -> read - 1
-                        Key.DirectionRight -> read + 1
-                        Key.PageDown -> read - 7
-                        Key.PageUp -> read + 7
-                        Key.MoveHome -> 0
-                        Key.MoveEnd -> today
-                        else -> return@onKeyEvent false
-                    }
-                    go(to, touch = false)
-                    true
-                }
-                .onFocusChanged { focused = it.isFocused }
-                .focusable()
-                .pointerInput(today, sizes) {
-                    val width = size.width - sizes.right.toPx()
-                    awaitEachGesture {
-                        val down = awaitFirstDown()
-                        val start = down.position.x
-                        // Up and down belongs to the list; only sideways reads days.
-                        val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
-                        if (drag == null) {
-                            val up = currentEvent.changes.firstOrNull { it.id == down.id }
-                            if (up != null && !up.pressed && !up.isConsumed && abs(up.position.y - down.position.y) < viewConfiguration.touchSlop) {
-                                goTo(nearestDay(start / width, today + 1), true)
-                            }
-                            return@awaitEachGesture
-                        }
-                        held = true
-                        goTo(nearestDay(drag.position.x / width, today + 1), true)
-                        try {
-                            horizontalDrag(drag.id) {
-                                it.consume()
-                                goTo(nearestDay(it.position.x / width, today + 1), true)
-                            }
-                        } finally {
-                            held = false
-                        }
-                    }
-                }
+                .reads(reading, label, (listOf(said) + happened).joinToString(), sizes.right)
                 .drawWithCache {
                     val top = sizes.top.toPx()
                     val right = size.width - sizes.right.toPx()
@@ -239,12 +133,12 @@ fun Timeline(
                         if (fall > 0) drawLine(pen, rest, here, sizes.stroke.toPx())
                         drawCircle(c.page, radius + 3.dp.toPx(), here)
                         drawCircle(c.today, radius, here)
-                        if (focused) drawCircle(c.ink, radius + 6.dp.toPx(), here, style = Stroke(2.dp.toPx()))
+                        if (reading.focused) drawCircle(c.ink, radius + 6.dp.toPx(), here, style = Stroke(2.dp.toPx()))
                     }
                 },
         ) { Pins(events, line, points, sizes, nobody) }
 
-        DayLabels(line, sizes, reading, points[read].x, (listOf(said) + if (reading) happened else emptyList()).joinToString(" · "))
+        DayLabels(line, sizes, reading.older, points[read].x, (listOf(said) + if (reading.older) happened else emptyList()).joinToString(" · "))
     }
     LaunchedEffect(pull) { snapshotFlow { pull.armed }.drop(1).collect { if (it) haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate) } }
 }
