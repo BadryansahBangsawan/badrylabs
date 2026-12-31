@@ -127,6 +127,7 @@ The full contract is `packages/contract/openapi.json`, written from the Zod sche
 | `GET/PUT /api/v1/site`, `POST /site/publish`, `/site/revert` | owner | revert publishes the older version as a new one |
 | `GET /api/v1/alerts`, `/history`, `GET/PUT /settings` | owner | |
 | `/api/v1/sessions`, `/api/v1/security/*` | owner | devices, password, authenticator, recovery codes |
+| `GET /api/android/release`, `/release/:versionCode` | public, 60 downloads per visitor and hour | the newest version of the Android app and its file, which goes on where a download broke |
 | `POST/DELETE /api/v1/devices` | owner's phone | push address |
 | `GET /api/v1/apps/:slug/accounts`, `/organizations`, `/audience` | owner | passed through, never stored |
 | `GET /api/v1/apps/:slug/organizations/:id`, `/events` | owner | one business and what happened in it; passed through, never stored |
@@ -135,7 +136,7 @@ The full contract is `packages/contract/openapi.json`, written from the Zod sche
 | `GET /api/ops/v1/health`, `/totals`, `/details`, `/accounts`, `/organizations`, `/organizations/:id`, `/organizations/:id/events`, `/audience`, `POST /actions` | lives in CatatKerja and CatatSaldo | secret per app, compared in constant time |
 
 Errors have one shape: `{ "error": { "code", "message", "field?" } }`, message in plain Indonesian. The Android app sends
-`X-App-Version`; below `MIN_APP_VERSION` it gets `426` with a link to Play. Answers carry `x-build`, so an open tab loads the
+`X-App-Version`; below `MIN_APP_VERSION` it gets `426` and shows only the way to the next version. Answers carry `x-build`, so an open tab loads the
 new version at its next navigation, but not over unsaved words.
 
 ### Details of an app
@@ -225,8 +226,9 @@ Left out: CQRS, event sourcing, more services, sharding. One person uses hq and 
 
 ## Secrets
 `cf workers secrets update <NAME> --worker badrylabs-hq`, `.dev.vars` locally (git-ignored), GitHub Actions secrets for
-deploys. Names and what each is for are in `apps/hq/.dev.vars.example`; web holds none. The Android upload key is named by
-`apps/android/keystore.properties`, outside git. Values never appear in the repo, logs or briefs.
+deploys. Names and what each is for are in `apps/hq/.dev.vars.example`; web holds none. The key that signs the
+Android app is `~/.badrylabs/hq-release.jks` on the owner's Mac, with its password in the Keychain (`badrylabs-hq-keystore`),
+and a copy of the file is on the owner's SSD, outside every repository. Values never appear in the repo, logs or briefs.
 
 Without its key a source is off and says so on the screen. Only `BETTER_AUTH_SECRET` is needed to start, and
 `TURNSTILE_SECRET_KEY` to take stories.

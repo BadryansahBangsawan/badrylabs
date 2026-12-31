@@ -31,7 +31,7 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 - One owner account, sign-up closed, password plus TOTP and recovery codes. Destructive actions need the name typed and a
   fresh TOTP code.
 - Numbers are counted per day in WIB; times, and the days that events are listed under, are in the viewer's zone.
-- Android app goes out through Google Play internal testing: updates arrive by themselves and no public listing is needed.
+- The Android app is in no store: the first install goes over a cable, then it offers and installs its own next version.
 
 ## Milestone 0: foundation
 - [x] Bun workspace with `apps/web`, `apps/hq`, `packages/contract`, `packages/db`, `packages/ui`; both apps start with one
@@ -87,8 +87,8 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
       no message ever came through Google)
 - [x] Widgets: numbers with the line, status, stories; update after a push and at most every 30 minutes otherwise
 - [ ] Predictive back, large text, TalkBack, 48 dp targets, tablets get the wide layout (open: TalkBack was never switched on)
-- [ ] Baseline profile, R8; cold start under 1 s on the owner's phone; signed bundle in Play internal testing; version 1
-      updated to version 2 with the session kept (open: phone, upload key, Play; the update keeps the session on the emulator)
+- [ ] Baseline profile, R8; cold start under 1 s on the owner's phone; signed release; version 1
+      updated itself to version 2 with the session kept (open: the phone; done on the emulator)
 
 ## Milestone 4: control
 - [x] CatatKerja businesses and users: search, filter, detail, change limits, freeze, activate, sign out, reset password
@@ -122,7 +122,7 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 | Part | Verdict | Where | Proven |
 |---|---|---|---|
 | Updates: hq reaches open tabs | must-have | M0 | 2026-12-30: `apps/hq/test/e2e/versi.spec.ts` |
-| Updates: Android through Play | must-have | M3 | parked: the owner lets site and dashboard go live before the Android app (2026-12-30) |
+| Updates: the Android app installs its own next version | must-have | M3 | 2026-12-31, on an emulator with a local hq: 1.0.0 updated itself to 1.1.0, still signed in; broken file, foreign key, no network and a no of the owner each say so and leave 1.0.0 working |
 | Backup and restore | must-have | M2 | 2026-12-30, locally: `bun run e2e:ops` fills every table, exports, restores into an empty database, compares row by row |
 | Silence of the monitor | must-have | M2 | 2026-12-30, locally: `bun run e2e:ops` stops the schedule and hq, one message each, one when it is back |
 | Errors of site and hq reach the owner | must-have | M0 | 2026-12-30: `apps/hq/test/errors.test.ts`, `server-errors.test.ts`, up to the outbox |
@@ -148,6 +148,5 @@ Read with: `docs/architecture.md`, `docs/motion.md`, `docs/design-system.md`, `d
 | Buy `badrylabs.com`, add it to the Cloudflare account that holds the apps | going live | end of M1 |
 | Telegram bot token and chat | alerts | M2 |
 | Firebase project (push, Crashlytics) | Android | M3 |
-| New app in Play Console, package `com.badrylabs.hq` | Android release | M3 |
 | Service account with Play access: "View app information" (Global) and "Reply to reviews", and the name of the reports bucket | crash, installs, reviews | M5 |
-| Upload key for Play, kept in two places | Android release | M3 |
+| Phone on the cable, once | first install of the Android app | M3 |

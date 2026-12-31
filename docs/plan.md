@@ -14,7 +14,7 @@ in `docs/specs/badrylabs.md`.
 | Anonymous count in CatatSaldo (milestone 6) | Sonnet | after the first deploy |
 
 ## Waiting for the owner
-1. Telegram bot. Later: Firebase project, Play app and upload key, Play service account.
+1. Telegram bot. Later: Firebase project, Play service account (numbers of the apps that are in Play).
 2. Listening to the six sounds, reading the privacy page.
 
 ## First deploy, in this order
@@ -73,5 +73,6 @@ Gate before a merge:
 - [x] Site and hq live
 - [x] Details per app and per business in hq
 - [x] The same details in the Android app
-- [ ] Android in internal testing
+- [x] The Android app updates itself, without a store (`docs/adr/0003-android-without-a-store.md`)
+- [ ] Android app on the owner's phone
 - [ ] Anonymous count in CatatSaldo
