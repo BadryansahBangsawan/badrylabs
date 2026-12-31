@@ -51,6 +51,9 @@ sealed interface Destination : NavKey {
     @Serializable data class Announce(val business: String) : Destination
 
     @Serializable data object Settings : Destination
+
+    /** The next version of this app. */
+    @Serializable data object Update : Destination
 }
 
 /** `badrylabs-hq://open/<place>/<value>` */
@@ -74,6 +77,7 @@ object DeepLink {
             Destination.Announcements -> listOf("announcements")
             is Destination.Announce -> listOf("business", destination.business, "announce")
             Destination.Settings -> listOf("settings")
+            Destination.Update -> listOf("update")
         }
         return BASE.toUri().buildUpon().apply { path.forEach(::appendPath) }.build()
     }
@@ -109,6 +113,7 @@ object DeepLink {
             }
             "announcements" -> listOf(Destination.Announcements)
             "settings" -> listOf(Destination.Settings)
+            "update" -> listOf(Destination.Update)
             else -> emptyList()
         }
     }

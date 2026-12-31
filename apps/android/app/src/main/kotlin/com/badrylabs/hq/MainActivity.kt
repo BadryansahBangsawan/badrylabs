@@ -39,7 +39,7 @@ import com.badrylabs.hq.ui.ThemeMode
 import com.badrylabs.hq.ui.Work
 import com.badrylabs.hq.ui.rememberNav
 import com.badrylabs.hq.ui.rememberSay
-import com.badrylabs.hq.update.storePage
+import com.badrylabs.hq.update.Step
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -95,7 +95,7 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Root() {
         val signedIn by app.session.signedIn.collectAsStateWithLifecycle(initialValue = null)
-        val version by app.versions.state.collectAsStateWithLifecycle()
+        val update by app.updates.state.collectAsStateWithLifecycle()
         val locked by app.lock.locked.collectAsStateWithLifecycle()
         val work = viewModel { Work(app.api, app.repository, app.signIn) { app.resources } }
         val entry = viewModel { Entry(app.signIn) }
@@ -105,7 +105,13 @@ class MainActivity : ComponentActivity() {
         /** The lock is opened with the password and the code instead. */
         var byCode by rememberSaveable { mutableStateOf(false) }
 
-        LaunchedEffect(Unit) { app.versions.check() }
+        LaunchedEffect(Unit) { app.updates.check() }
+        // The phone asks before it installs, on a screen of its own.
+        LaunchedEffect(update.step) {
+            val asking = (update.step as? Step.Asking)?.takeIf { !it.opened } ?: return@LaunchedEffect
+            asking.opened = true
+            runCatching { startActivity(asking.question) }
+        }
         LaunchedEffect(link) {
             val uri = link?.data
             link = null
@@ -130,8 +136,8 @@ class MainActivity : ComponentActivity() {
             if (Build.VERSION.SDK_INT >= 33) askToNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
         when {
-            // Later versions in the store come by themselves; only a refusal of the server stops the owner.
-            version.refused -> MustUpdate { runCatching { startActivity(storePage(packageName)) } }
+            // A newer version is only offered; one that hq no longer serves stops here.
+            update.tooOld -> MustUpdate()
             signedIn == null -> Unit
             signedIn == false -> EntryScreen(entry, farewell, onDone = opened)
             locked && byCode -> EntryScreen(entry, null, onCancel = { byCode = false }, onDone = opened)

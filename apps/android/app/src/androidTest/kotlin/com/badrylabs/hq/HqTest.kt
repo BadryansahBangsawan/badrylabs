@@ -63,6 +63,11 @@ abstract class HqTest {
         app.theme.set(ThemeMode.Light)
         server.reset()
         app.session.end()
+        app.phone.allows = true
+        app.phone.answer = null
+        app.phone.installed.clear()
+        // Forgets the version that the test before offered.
+        app.updates.check()
         server.requests.clear()
     }
 

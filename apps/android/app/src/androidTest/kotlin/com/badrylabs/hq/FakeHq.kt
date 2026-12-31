@@ -3,6 +3,8 @@ package com.badrylabs.hq
 import com.badrylabs.hq.api.ActionRequest
 import com.badrylabs.hq.api.Alert
 import com.badrylabs.hq.api.Alerts
+import com.badrylabs.hq.api.AndroidRelease
+import com.badrylabs.hq.api.AndroidReleases
 import com.badrylabs.hq.api.AppCheck
 import com.badrylabs.hq.api.AppDetails
 import com.badrylabs.hq.api.AppSlug
@@ -47,12 +49,19 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import io.ktor.utils.io.ByteChannel
+import io.ktor.utils.io.close
+import io.ktor.utils.io.writeFully
 import java.io.IOException
+import java.security.MessageDigest
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /** hq in memory, with the numbers of the drawings. Every name in it is invented. */
 class FakeHq {
@@ -89,6 +98,13 @@ class FakeHq {
     /** So many answers to actions get lost after the work was done. */
     var lost = 0
 
+    /** The next version of the app, and its file. */
+    lateinit var releases: AndroidReleases
+    var file = ByteArray(0)
+
+    /** While set, a file stops halfway until it completes. */
+    var fileGate: CompletableDeferred<Unit>? = null
+
     /** While set, actions wait for it. */
     var actionGate: CompletableDeferred<Unit>? = null
 
@@ -117,6 +133,15 @@ class FakeHq {
         details = SampleDetails.all()
         limits = businesses.associate { it.id to OpsOrganizationDetail.Limits(10, 5) }
         events = SampleDetails.events()
+        releases = AndroidReleases(null, 1)
+        fileGate = null
+    }
+
+    /** Offers a version with a file of its own; [notes] are said in both languages. */
+    fun release(name: String, notes: List<String>, minimum: Long = 1) {
+        file = ByteArray(400_000) { (it % 251).toByte() }
+        val sum = MessageDigest.getInstance("SHA-256").digest(file).joinToString("") { "%02x".format(it) }
+        releases = AndroidReleases(AndroidRelease(1_000, name, file.size.toLong(), sum, AndroidRelease.Notes(notes, notes), "2026-12-31T08:00:00Z"), minimum)
     }
 
     fun refuse(path: String, status: Int, code: String = "internal", field: String? = null, message: String = "Ditolak.") {
@@ -140,6 +165,17 @@ class FakeHq {
         when {
             path == "/sign-in/email" -> json("""{"twoFactorRedirect":true}""", header = "Set-Cookie" to "two_factor=abc")
             path.startsWith("/two-factor/") -> json("{}", header = "set-auth-token" to "token")
+            path == "/api/android/release" -> answer(releases)
+            path == "/api/android/release/1000" -> {
+                val body = ByteChannel(autoFlush = true)
+                CoroutineScope(Dispatchers.IO).launch {
+                    body.writeFully(file.copyOf(file.size / 2))
+                    fileGate?.await()
+                    body.writeFully(file.copyOfRange(file.size / 2, file.size))
+                    body.close(null)
+                }
+                respond(body)
+            }
             path == "/overview" -> {
                 val app = query["app"]?.let(AppSlug::valueOf)
                 answer(if (app == null) overview else Sample.of(app, overview))

@@ -331,14 +331,3 @@ fun LockScreen(onCode: () -> Unit) {
         }
     }
 }
-
-/** hq no longer serves this version, so there is nothing else to do here. */
-@Composable
-fun MustUpdate(onUpdate: () -> Unit) = Column(
-    Modifier.fillMaxSize().background(Hq.colors.page).safeDrawingPadding().verticalScroll(rememberScrollState()),
-    horizontalAlignment = Alignment.CenterHorizontally,
-) {
-    Message(stringResource(R.string.must_update), stringResource(R.string.must_update_text), { BrandMark(72.dp, tile = true) }) {
-        Pill(stringResource(R.string.update), icon = Icons.Download, onClick = onUpdate)
-    }
-}

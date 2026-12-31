@@ -38,7 +38,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.badrylabs.hq.BuildConfig
 import com.badrylabs.hq.R
 import com.badrylabs.hq.api.AppCheck
 import com.badrylabs.hq.api.AppSlug
@@ -68,6 +67,7 @@ fun SettingsPage(work: Work) {
             Column(Modifier.column().padding(top = 56.dp), Arrangement.spacedBy(24.dp)) {
                 ThisPhone()
                 Appearance()
+                VersionSection()
                 Leave(work)
             }
             return@Page
@@ -83,6 +83,7 @@ fun SettingsPage(work: Work) {
             ThisPhone()
             ContactLinks(settings, work)
             Appearance()
+            VersionSection()
             Leave(work)
         }
         if (Hq.wide) {
@@ -350,12 +351,10 @@ private fun Leave(work: Work) {
     // Leaving in the middle of a save would lose it.
     val saving by work.saving.collectAsStateWithLifecycle()
     var going by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        Quiet(stringResource(R.string.version, BuildConfig.VERSION_NAME), Modifier.weight(1f, fill = false))
+    Row(Modifier.fillMaxWidth(), Arrangement.End) {
         Pill(
             stringResource(if (going) R.string.signing_out else R.string.sign_out),
-            Modifier.padding(start = 12.dp),
-            Kind.Quiet, Icons.LogOut,
+            Modifier, Kind.Quiet, Icons.LogOut,
             busy = going || saving > 0, small = true, color = Hq.colors.danger,
         ) {
             going = true
