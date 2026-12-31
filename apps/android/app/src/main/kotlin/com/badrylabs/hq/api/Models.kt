@@ -341,6 +341,26 @@ data class SignedInDevices(val items: List<SignedInDevice>)
 @Serializable
 data class Heartbeat(val lastRunAt: String?, val ageSeconds: Long?)
 
+/** The newest version of this app, and the oldest `versionCode` that hq still serves. */
+@Serializable
+data class AndroidReleases(val newest: AndroidRelease?, val minimum: Long)
+
+@Serializable
+data class AndroidRelease(
+    val versionCode: Long,
+    val versionName: String,
+    /** Bytes of the file. */
+    val size: Long,
+    /** SHA-256 of the file, in hex. */
+    val sha256: String,
+    val notes: Notes,
+    val publishedAt: String,
+) {
+    /** What changed, one to three lines in each language. */
+    @Serializable
+    data class Notes(val id: List<String>, val en: List<String>)
+}
+
 @Serializable
 enum class HistoryActor { owner, system }
 

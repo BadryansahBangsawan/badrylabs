@@ -44,11 +44,12 @@ class ContractTest {
     }.toMap()
 
     @Test
-    fun `the app has a call for every operation of the owner`() {
+    fun `the app has a call for every operation of the owner and for its next version`() {
         val owner = operations.filterValues { operation ->
             operation.json["security"]!!.jsonArray.any { "bearer" in it.jsonObject }
         }.keys
-        assertEquals(owner.sorted(), Endpoints.all.map { it.id }.sorted())
+        assertEquals((owner + "getAndroidRelease").sorted(), Endpoints.all.map { it.id }.sorted())
+        assertEquals(operations["getAndroidPackage"]!!.path, Endpoints.ANDROID_PACKAGE)
     }
 
     @Test

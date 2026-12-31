@@ -3,11 +3,14 @@ package com.badrylabs.hq.api
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
+import io.ktor.client.request.prepareGet
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
@@ -15,8 +18,13 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.content.TextContent
 import io.ktor.http.encodeURLPathPart
+import io.ktor.utils.io.readAvailable
+import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
@@ -172,6 +180,49 @@ class HqApi(
         mapOf("audience" to audience.name, "organizationId" to organizationId),
     )
 
+    suspend fun androidRelease() = call(Endpoints.getAndroidRelease)
+
+    /**
+     * Writes the file of a version to [to], after what is there already. [onBytes] hears how much
+     * of it there is. The token stays here: the file is for everybody.
+     */
+    suspend fun downloadAndroid(versionCode: Long, to: File, onBytes: (Long) -> Unit) {
+        val there = to.length()
+        try {
+            http.prepareGet(base + Endpoints.ANDROID_PACKAGE.replace("{versionCode}", "$versionCode")) {
+                timeout {
+                    requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
+                    socketTimeoutMillis = DOWNLOAD_SILENCE_MS
+                }
+                header(HttpHeaders.UserAgent, client.userAgent)
+                header("X-App-Version", client.versionCode)
+                if (there > 0) header(HttpHeaders.Range, "bytes=$there-")
+            }.execute { response ->
+                val status = response.status.value
+                if (status != 200 && status != 206) throw refusal(status, Answer(response.headers, response.bodyAsText()))
+                // A server that sends it from the start gets a file from the start.
+                val goesOn = status == 206
+                var bytes = if (goesOn) there else 0
+                val body = response.bodyAsChannel()
+                val buffer = ByteArray(64 * 1024)
+                withContext(Dispatchers.IO) {
+                    FileOutputStream(to, goesOn).use { out ->
+                        while (true) {
+                            val read = body.readAvailable(buffer)
+                            if (read < 0) break
+                            out.write(buffer, 0, read)
+                            bytes += read
+                            onBytes(bytes)
+                        }
+                    }
+                }
+            }
+        } catch (e: IOException) {
+            onBroken()
+            throw HqException.Unreachable(e)
+        }
+    }
+
     /** [idempotencyKey] stays the same while the owner repeats one intent, so it happens once. */
     suspend fun runAction(app: OpsAppSlug, request: ActionRequest, idempotencyKey: String) = call(
         Endpoints.runAction,
@@ -286,6 +337,9 @@ class HqApi(
     private companion object {
         /** Longer than hq itself waits for the app: checking the name, then the action. */
         const val ACTION_TIMEOUT_MS = 45_000L
+
+        /** A download may take long, but not without a byte. */
+        const val DOWNLOAD_SILENCE_MS = 20_000L
     }
 
     private fun wire(state: StoryState) = HqJson.encodeToString(StoryState.serializer(), state).trim('"')
