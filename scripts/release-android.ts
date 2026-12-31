@@ -9,7 +9,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -146,6 +146,9 @@ async function release(checkOnly: boolean) {
   const old = versionProblem(wanted, (await live()).newest)
   if (old) throw new Error(old)
 
+  if (!existsSync(join(ANDROID, 'app/google-services.json'))) {
+    say('There is no app/google-services.json, so this version gets no push messages')
+  }
   say(`Building ${wanted.versionName} (${wanted.versionCode})`)
   const { file, built } = build()
   const wrong = buildProblem(built, wanted)

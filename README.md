@@ -61,6 +61,8 @@ adb reverse tcp:5220 tcp:<port of hq>        # the debug app talks to localhost:
   merge, then run `bun run release:android` on a clean `main` with `ANDROID_HOME` and `JAVA_HOME` set. It builds, signs, checks
   and uploads; phones offer the version at the next start. `--check` stops before the upload. It needs the key
   (`docs/architecture.md`, "Secrets") and a signed-in wrangler.
+- Before every release build with `--check`, install that file on an emulator, open it and sign in: a version that cannot start cannot
+  bring the next one either, and only a cable helps then.
 - A bad release: revert the change, raise the version again and release. Android does not install an older version.
 - First install: `adb install apps/android/app/build/outputs/apk/release/app-release.apk`.
 - Push needs `app/google-services.json` (git-ignored). Without it the app runs without push.
