@@ -76,6 +76,9 @@ One timeline from edge to edge, one huge number per screen, no sidebar, no cards
 
 ### Android only
 - Wide layout from 768 dp; from 840 dp the open row stays beside its list. Without an open row the list keeps the full width.
+- Every panel is 480 dp wide, a business too: beside its list there is no room for the 560 of the web.
+- The app keeps its last answers for days, so numbers that could not be renewed say from when they are, with the day when it
+  is not today. The details of an app say it for themselves, because they are a read of their own.
 - Widgets: the week with its line, state of the apps, unread stories. Their words are drawn, because a launcher has no Geist.
   Status says "Dicek 20.43", since a widget cannot count minutes. Data older than an hour shows its time and no longer claims
   that all is running. With no unread story the ember widget turns calm. Widgets follow the phone's dark mode.
