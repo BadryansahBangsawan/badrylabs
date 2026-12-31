@@ -115,9 +115,9 @@ class ListsTest {
     @Test
     fun `one person is found on a later page, and somebody who is gone is not`() {
         people = 230
-        assertNotNull(runBlocking { control.find(OpsAppSlug.catatkerja, Shelf.People, "u215") })
+        assertNotNull(runBlocking { control.person(OpsAppSlug.catatkerja, "u215") })
         assertEquals(3, server.requests.size)
-        assertNull(runBlocking { control.find(OpsAppSlug.catatkerja, Shelf.People, "u999") })
+        assertNull(runBlocking { control.person(OpsAppSlug.catatkerja, "u999") })
         assertTrue(server.requests.size == 6)
     }
 }

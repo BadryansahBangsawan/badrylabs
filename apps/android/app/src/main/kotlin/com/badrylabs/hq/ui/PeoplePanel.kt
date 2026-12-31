@@ -60,7 +60,7 @@ fun PeoplePanel(to: Destination, work: Work) {
     val shelf = if (to is Destination.Person) Shelf.People else Shelf.Businesses
     val model = viewModel(key = "one") { One(control, app, shelf, id) }
     val state by model.state.collectAsStateWithLifecycle()
-    val (row, gone, error) = state
+    val row = state.row
     val close = { nav.close(to) }
     val action = actionModel()
     var last by rememberSaveable { mutableStateOf<Deed?>(null) }
@@ -73,11 +73,11 @@ fun PeoplePanel(to: Destination, work: Work) {
                 last = null
                 action.open(it)
             }
-            gone -> {
+            state.gone -> {
                 Text(stringResource(if (shelf == Shelf.People) R.string.person_gone else R.string.business_gone), Modifier.padding(vertical = 24.dp), style = Type.body)
                 Pill(stringResource(R.string.back_to_list), Modifier.fillMaxWidth(), Kind.Quiet, onClick = close)
             }
-            error != null -> LoadFailed(whyNothingCame(error), model::load)
+            state.error != null -> LoadFailed(whyNothingCame(state.error!!), model::load)
             else -> {
                 val name = stringResource(R.string.loading_detail)
                 Column(Modifier.padding(top = 24.dp).semantics { contentDescription = name }, Arrangement.spacedBy(24.dp)) {

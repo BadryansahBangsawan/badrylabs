@@ -1,6 +1,7 @@
 package com.badrylabs.hq.data
 
 import com.badrylabs.hq.api.Alerts
+import com.badrylabs.hq.api.AppDetails
 import com.badrylabs.hq.api.AppSlug
 import com.badrylabs.hq.api.HistoryItem
 import com.badrylabs.hq.api.HistoryPage
@@ -29,6 +30,9 @@ class Screen<T>(
 object Screens {
     fun overview(app: AppSlug? = null, days: Int = 30) =
         Screen("overview:${app?.name.orEmpty()}:$days", Overview.serializer(), { it.overview(days, app) })
+
+    /** What takes a second read: the app itself or GitHub, and the site. */
+    fun details(app: AppSlug) = Screen("details:${app.name}", AppDetails.serializer(), { it.appDetails(app) })
 
     /** As many stories as there are apps beside them. */
     const val STORIES_PER_PAGE = 5

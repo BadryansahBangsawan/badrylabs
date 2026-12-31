@@ -8,6 +8,7 @@ import com.badrylabs.hq.api.OpsAccountsPage
 import com.badrylabs.hq.api.OpsAction
 import com.badrylabs.hq.api.OpsAppSlug
 import com.badrylabs.hq.api.OpsOrganization
+import com.badrylabs.hq.api.OpsOrganizationDetail
 import com.badrylabs.hq.api.OpsOrganizationsPage
 import com.badrylabs.hq.api.OpsRow
 import kotlinx.serialization.Serializable
@@ -76,6 +77,9 @@ fun sourcesOf(app: OpsAppSlug?, shelf: Shelf, business: String?): List<OpsAppSlu
     app != null -> listOf(app)
     else -> OpsAppSlug.entries
 }
+
+/** The part of the details that a list has too. */
+fun OpsOrganizationDetail.row() = OpsOrganization(id, name, ownerName, employees, branches, OpsOrganization.Status.valueOf(status.name), createdAt, lastActiveAt, activity)
 
 /** What an answered action made of a row; `null` when the row is gone. */
 fun OpsRow.after(action: OpsAction): OpsRow? {

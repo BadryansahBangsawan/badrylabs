@@ -74,7 +74,7 @@ class Announcements(private val api: HqApi, private val control: Control, privat
         if (business != null && businessName == null && naming?.isActive != true) {
             naming = viewModelScope.launch {
                 businessName = try {
-                    control.find(WORKPLACE, Shelf.Businesses, business)?.name
+                    control.business(WORKPLACE, business)?.name
                 } catch (_: HqException) {
                     null
                 }

@@ -3,7 +3,10 @@ package com.badrylabs.hq.control
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.badrylabs.hq.api.HqException
+import com.badrylabs.hq.api.OpsAction
 import com.badrylabs.hq.api.OpsAppSlug
+import com.badrylabs.hq.api.OpsEventsPage
+import com.badrylabs.hq.api.OpsOrganizationDetail
 import com.badrylabs.hq.api.OpsRow
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -136,23 +139,32 @@ class Lists(private val control: Control, apps: List<OpsAppSlug>, private val sh
     }
 }
 
-/** One person or business. */
+/**
+ * One person or business. What a list knows of a business shows at once; everything else about it
+ * comes with a read of its own.
+ */
 class One(private val control: Control, private val app: OpsAppSlug, private val shelf: Shelf, private val id: String) : ViewModel() {
-    data class State(val row: OpsRow?, val gone: Boolean = false, val error: HqException? = null)
+    data class State(
+        val row: OpsRow?,
+        /** Of a business only. */
+        val detail: OpsOrganizationDetail? = null,
+        val gone: Boolean = false,
+        val error: HqException? = null,
+    )
 
     private val current = MutableStateFlow(State(control.seen(app, id)))
     val state = current.asStateFlow()
     private var job: Job? = null
 
     init {
-        if (current.value.row == null) load()
+        if (shelf == Shelf.Businesses || current.value.row == null) load()
         viewModelScope.launch {
             control.outcomes.collect { outcome ->
                 if (outcome.app != app) return@collect
                 if (outcome.done) {
                     // A deleted row stays under the panel until that closes.
                     val next = current.value.row?.let { it.after(outcome.action) ?: return@collect }
-                    current.update { it.copy(row = next) }
+                    current.update { it.copy(row = next, detail = it.detail?.after(outcome.action)) }
                 }
                 load()
             }
@@ -164,10 +176,58 @@ class One(private val control: Control, private val app: OpsAppSlug, private val
         current.update { it.copy(error = null) }
         job = viewModelScope.launch {
             current.value = try {
-                val row = control.find(app, shelf, id)
-                State(row, gone = row == null)
+                if (shelf == Shelf.Businesses) {
+                    val detail = control.business(app, id)
+                    State(detail?.row(), detail, gone = detail == null)
+                } else {
+                    val row = control.person(app, id)
+                    State(row, gone = row == null)
+                }
             } catch (e: HqException) {
                 current.value.copy(error = e)
+            }
+        }
+    }
+}
+
+private fun OpsOrganizationDetail.after(action: OpsAction) =
+    if (action is OpsAction.SetLimits && action.organizationId == id) copy(limits = OpsOrganizationDetail.Limits(action.employeeLimit, action.branchLimit)) else this
+
+/** What happened in one business, a page at a time. */
+class Events(private val control: Control, private val app: OpsAppSlug, private val id: String) : ViewModel() {
+    data class State(
+        /** The one that is asked for; [answer] may still be the one before it. */
+        val page: Int = 1,
+        val answer: OpsEventsPage? = null,
+        val at: Long = 0,
+        val loading: Boolean = true,
+        val error: HqException? = null,
+    )
+
+    private val current = MutableStateFlow(State())
+    val state = current.asStateFlow()
+    private var job: Job? = null
+
+    init {
+        load()
+        viewModelScope.launch { control.outcomes.collect { if (it.app == app) load() } }
+    }
+
+    fun turn(page: Int) {
+        current.update { it.copy(page = page) }
+        load()
+    }
+
+    fun load() {
+        // The answer for an earlier page is not waited for, so it cannot replace this one.
+        job?.cancel()
+        current.update { it.copy(loading = true, error = null) }
+        job = viewModelScope.launch {
+            val page = current.value.page
+            current.value = try {
+                State(page, control.events(app, id, page), System.currentTimeMillis(), loading = false)
+            } catch (e: HqException) {
+                current.value.copy(loading = false, error = e)
             }
         }
     }

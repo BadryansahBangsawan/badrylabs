@@ -153,6 +153,18 @@ class HqApi(
         mapOf("q" to q, "filter" to filter, "page" to page, "pageSize" to pageSize),
     )
 
+    /** Only counts: no name or address of anybody. */
+    suspend fun appDetails(app: AppSlug) = call(Endpoints.getAppDetails, mapOf("slug" to app.name))
+
+    suspend fun organization(app: OpsAppSlug, id: String) =
+        call(Endpoints.getOrganization, mapOf("slug" to app.name, "id" to id))
+
+    suspend fun organizationEvents(app: OpsAppSlug, id: String, page: Int = 1, pageSize: Int = 20) = call(
+        Endpoints.listOrganizationEvents,
+        mapOf("slug" to app.name, "id" to id),
+        mapOf("page" to page, "pageSize" to pageSize),
+    )
+
     /** How many people an announcement would reach now. */
     suspend fun audience(app: OpsAppSlug, audience: OpsAction.Audience, organizationId: String? = null) = call(
         Endpoints.getAudience,
