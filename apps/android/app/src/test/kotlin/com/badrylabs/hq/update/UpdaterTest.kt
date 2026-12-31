@@ -72,6 +72,7 @@ class UpdaterTest {
         var allows = true
         var fits = true
         var answer: Trouble? = null
+        var surprise: Exception? = null
         var question: Intent? = null
         var gate: CompletableDeferred<Unit>? = null
         val handed = MutableStateFlow(emptyList<ByteArray>())
@@ -82,6 +83,7 @@ class UpdaterTest {
             handed.value += file.readBytes()
             question?.let(onQuestion)
             gate?.await()
+            surprise?.let { throw it }
             return answer
         }
     }
@@ -302,5 +304,27 @@ class UpdaterTest {
         for (name in listOf("1.apk", "2.apk", "3.apk")) File(folder, name).writeText("x")
         updater.check()
         assertEquals(listOf("2.apk"), folder.list()!!.toList())
+    }
+
+    @Test
+    fun `looking again while one is installed does not take its file away`() = runBlocking {
+        phone.gate = CompletableDeferred()
+        installed()
+        newest = release.copy(versionCode = 3, versionName = "1.2.0")
+        updater.check()
+        assertTrue(File(folder, "2.apk").exists())
+        assertEquals(3L, updater.state.value.next?.versionCode)
+        phone.gate!!.complete(Unit)
+        withTimeout(10_000) { updater.state.first { !it.step.running } }
+        updater.check()
+        assertFalse("nobody needs it now", File(folder, "2.apk").exists())
+    }
+
+    @Test
+    fun `a phone that breaks in a way nobody foresaw is a failure, not the end of the app`() {
+        phone.surprise = IllegalStateException("too many sessions")
+        assertEquals(Trouble.Failed, failed().trouble)
+        phone.surprise = null
+        installed(times = 2)
     }
 }

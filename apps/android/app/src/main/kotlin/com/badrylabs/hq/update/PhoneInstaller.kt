@@ -24,7 +24,10 @@ class PhoneInstaller(private val context: Context, private val news: UpdateNews)
     override fun allowed() = packages.canRequestPackageInstalls()
 
     override fun accepts(file: File, versionCode: Long): Boolean {
-        val found = packages.getPackageArchiveInfo(file.path, GET_SIGNING_CERTIFICATES) ?: return false
+        // Android 10 reads who signed a file only when it is asked in the old way as well.
+        @Suppress("DEPRECATION")
+        val certificates = GET_SIGNING_CERTIFICATES or if (Build.VERSION.SDK_INT < 30) PackageManager.GET_SIGNATURES else 0
+        val found = packages.getPackageArchiveInfo(file.path, certificates) ?: return false
         val mine = packages.getPackageInfo(context.packageName, GET_SIGNING_CERTIFICATES)
         val signers = { info: android.content.pm.PackageInfo -> info.signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet() }
         return found.packageName == context.packageName &&
@@ -60,7 +63,8 @@ class PhoneInstaller(private val context: Context, private val news: UpdateNews)
             return Trouble.NoRoom
         } catch (_: SecurityException) {
             news.handedOver(false)
-            return Trouble.NotAllowed
+            // With the permission it is a rule of the phone, and asking again would go round in a circle.
+            return if (allowed()) Trouble.Blocked else Trouble.NotAllowed
         }
         return outcome.await().also { if (it != null) news.handedOver(false) }
     }

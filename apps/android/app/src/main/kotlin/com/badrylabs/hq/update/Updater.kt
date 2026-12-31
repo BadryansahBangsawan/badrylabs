@@ -6,6 +6,7 @@ import com.badrylabs.hq.api.HqApi
 import com.badrylabs.hq.api.HqException
 import java.io.File
 import java.security.MessageDigest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,7 +107,8 @@ class Updater(
                 val next = answer.newest?.takeIf { it.versionCode > was.installed }
                 was.copy(next = next, tooOld = was.installed < answer.minimum, checkedAt = now(), checkError = null)
             }
-            tidy()
+            // A newer one can come out while this one is on its way to the phone.
+            if (!state.value.step.running) tidy()
         } catch (e: HqException) {
             current.update { it.copy(checkError = e) }
         } finally {
@@ -118,7 +120,17 @@ class Updater(
     fun start() {
         val before = current.getAndUpdate { if (it.step.running) it else it.copy(step = Step.Loading(0)) }
         if (before.step.running) return
-        scope.launch { step(run() ?: Step.Idle) }
+        scope.launch {
+            val end = try {
+                run()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Whatever the phone comes up with, the version that is here goes on.
+                Step.Failed(Trouble.Failed)
+            }
+            step(end ?: Step.Idle)
+        }
     }
 
     fun startIfAllowed() {
