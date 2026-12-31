@@ -13,7 +13,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -141,6 +145,10 @@ fun BusinessHistory(app: OpsAppSlug, id: String, onTurned: suspend () -> Unit) {
     val control = LocalHq.current.control
     val model = viewModel(key = "events") { Events(control, app, id) }
     val state by model.state.collectAsStateWithLifecycle()
+    // Kept when the phone is turned, and gone with the tab: another look starts at the newest.
+    var page by rememberSaveable { mutableIntStateOf(1) }
+    var turned by remember { mutableStateOf(false) }
+    LaunchedEffect(model) { if (model.state.value.page != page) model.turn(page) }
     val answer = state.answer
     val error = state.error
     if (answer == null) {
@@ -149,13 +157,16 @@ fun BusinessHistory(app: OpsAppSlug, id: String, onTurned: suspend () -> Unit) {
         Column(Modifier.padding(top = 28.dp).semantics { contentDescription = name }) { repeat(5) { BoneEvent() } }
         return
     }
-    LaunchedEffect(answer.page) { onTurned() }
+    LaunchedEffect(answer.page) {
+        if (turned) onTurned()
+        turned = false
+    }
     val say = LocalSay.current
     val today = say.day(state.at)
     val days = remember(answer) { answer.items.distinctBy { it.id }.groupBy { say.day(millis(it.at)) }.toList() }
     // The page that is still there while the next one is on its way steps back.
     Column(Modifier.padding(top = 20.dp).graphicsLayer { alpha = if (state.page != answer.page && error == null) 0.6f else 1f }, Arrangement.spacedBy(27.dp)) {
-        if (error != null) PartFailed(whySilent(error, app), model::load)
+        if (error != null) PartFailed(oldSince(error, state.at), model::load)
         if (days.isEmpty()) {
             Text(stringResource(if (answer.page > 1) R.string.empty_page else R.string.no_events), Modifier.padding(vertical = 12.dp), Hq.colors.inkSecond, style = Type.body)
         }
@@ -171,7 +182,11 @@ fun BusinessHistory(app: OpsAppSlug, id: String, onTurned: suspend () -> Unit) {
                 }
             }
         }
-        Pager(answer.page, answer.pageSize, answer.total, model::turn)
+        Pager(answer.page, answer.pageSize, answer.total) {
+            page = it
+            turned = true
+            model.turn(it)
+        }
     }
 }
 

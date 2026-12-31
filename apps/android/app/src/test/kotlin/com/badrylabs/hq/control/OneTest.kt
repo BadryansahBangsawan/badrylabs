@@ -101,7 +101,7 @@ class OneTest {
             json(page(page))
         }
         val events = main.run { Events(control, OpsAppSlug.catatkerja, "org_1") }
-        main.until("the first page") { !events.state.value.loading }
+        main.until("the first page") { events.state.value.answer != null }
         assertEquals("/api/v1/apps/catatkerja/organizations/org_1/events", paths.single())
         main.run { events.turn(2) }
         main.until("the second is asked") { server.requests.size == 2 }

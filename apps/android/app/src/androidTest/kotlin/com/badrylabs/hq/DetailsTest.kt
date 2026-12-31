@@ -3,10 +3,12 @@ package com.badrylabs.hq
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.badrylabs.hq.api.ActionRequest
 import com.badrylabs.hq.api.AppSlug
 import com.badrylabs.hq.api.HqJson
@@ -161,8 +163,28 @@ class DetailsTest : HqTest() {
         seeNot("Mengoreksi absen")
         named("Halaman sebelumnya").press()
         see("Mengoreksi absen").shown()
+        // Another look starts at the newest.
+        named("Halaman berikutnya").press()
+        see("21–40 dari 44").shown()
         tap("Ringkas")
         see("Bekukan usaha").shown()
+        tap("Riwayat")
+        see("Mengoreksi absen").shown()
+    }
+
+    @Test
+    fun turningThePhoneKeepsThePlaceInTheHistory() {
+        open(toko)
+        tap("Riwayat")
+        see("1–20 dari 44").performScrollTo()
+        scenario.recreate()
+        see("1–20 dari 44")
+        compose.waitForIdle()
+        see("1–20 dari 44").assertIsDisplayed()
+        // What was there stays when the next page does not come, with its time.
+        server.refuse("GET /apps/catatkerja/organizations/o1/events", 500)
+        named("Halaman berikutnya").press()
+        compose.waitUntil("since when", 10_000) { compose.onAllNodes(hasText("Gagal dimuat, data", substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

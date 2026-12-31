@@ -200,7 +200,6 @@ class Events(private val control: Control, private val app: OpsAppSlug, private 
         val page: Int = 1,
         val answer: OpsEventsPage? = null,
         val at: Long = 0,
-        val loading: Boolean = true,
         val error: HqException? = null,
     )
 
@@ -221,13 +220,13 @@ class Events(private val control: Control, private val app: OpsAppSlug, private 
     fun load() {
         // The answer for an earlier page is not waited for, so it cannot replace this one.
         job?.cancel()
-        current.update { it.copy(loading = true, error = null) }
+        current.update { it.copy(error = null) }
         job = viewModelScope.launch {
             val page = current.value.page
             current.value = try {
-                State(page, control.events(app, id, page), System.currentTimeMillis(), loading = false)
+                State(page, control.events(app, id, page), System.currentTimeMillis())
             } catch (e: HqException) {
-                current.value.copy(loading = false, error = e)
+                current.value.copy(error = e)
             }
         }
     }
