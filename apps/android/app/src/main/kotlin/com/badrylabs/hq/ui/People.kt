@@ -97,9 +97,16 @@ private fun People(app: OpsAppSlug?, shelf: Shelf, business: String?) {
     val nav = LocalNav.current
     val control = LocalHq.current.control
     var filter by rememberSaveable { mutableStateOf(nav.filter ?: Filter.All) }
-    LaunchedEffect(Unit) { nav.filter = null }
     var typed by rememberSaveable { mutableStateOf("") }
     var words by rememberSaveable { mutableStateOf("") }
+    val list = rememberLazyListState()
+    LaunchedEffect(nav.filter) {
+        filter = nav.filter ?: return@LaunchedEffect
+        nav.filter = null
+        typed = ""
+        words = ""
+        list.scrollToItem(0)
+    }
     val model = viewModel(key = "rows:$app:$shelf:$business") { Lists(control, sourcesOf(app, shelf, business), shelf, business) }
     val parts by model.parts.collectAsStateWithLifecycle()
     LaunchedEffect(model, filter, words) { model.ask(Question(filter, words)) }
@@ -119,7 +126,6 @@ private fun People(app: OpsAppSlug?, shelf: Shelf, business: String?) {
             if (Hq.wide) Modifier.width(260.dp) else Modifier,
         )
     })
-    val list = rememberLazyListState()
     FollowScroll(remember(list) { { if (list.firstVisibleItemIndex > 0) FAR else list.firstVisibleItemScrollOffset } })
     val end by remember { derivedStateOf { list.layoutInfo.let { it.totalItemsCount - (it.visibleItemsInfo.lastOrNull()?.index ?: 0) < 6 } } }
     val first = parts.first()

@@ -3,8 +3,10 @@ package com.badrylabs.hq
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
 import com.badrylabs.hq.api.ActionRequest
 import com.badrylabs.hq.api.AppSlug
 import com.badrylabs.hq.api.HqJson
@@ -58,6 +60,19 @@ class DetailsTest : HqTest() {
         seeNot("usaha belum selesai setup")
         back()
         see("Perlu dilihat")
+    }
+
+    /** From an alert, the list below is still the one the owner left. */
+    @Test
+    fun whatNeedsALookChangesAListThatIsOpenAlready() {
+        open(Destination.Users)
+        tap("Usaha")
+        see("Warung Bu Ina")
+        compose.onNode(hasContentDescription("Peringatan", substring = true)).performClick()
+        tap("Tempat foto terisi 84%")
+        tap("Setup belum selesai")
+        see("usaha belum selesai setup").shown()
+        see("Toko Sinar Pagi").shown()
     }
 
     @Test

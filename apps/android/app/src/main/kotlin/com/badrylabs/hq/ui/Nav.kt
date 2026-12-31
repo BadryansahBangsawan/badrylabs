@@ -55,11 +55,11 @@ class Nav(place: Destination = Destination.Overview, app: AppSlug? = null, days:
         place = to
     }
 
-    /** The filter a list opens with, until that list has taken it over. */
-    var filter: Filter? = null
+    /** What the list is asked to show, until it does; also when it was there already. */
+    var filter by mutableStateOf<Filter?>(null)
 
     /** The people or businesses of [app], cut down to those a number on its page was about. */
-    fun list(app: AppSlug, shelf: Shelf, filter: Filter? = null) {
+    fun list(app: AppSlug, shelf: Shelf, filter: Filter = Filter.All) {
         this.app = app
         this.shelf = shelf
         this.filter = filter
