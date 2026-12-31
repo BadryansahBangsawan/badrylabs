@@ -1,7 +1,6 @@
 package com.badrylabs.hq
 
 import android.graphics.Bitmap
-import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -13,6 +12,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.assertTextContains
 import androidx.test.platform.app.InstrumentationRegistry
+import com.badrylabs.hq.api.AppSlug
 import com.badrylabs.hq.api.OpsAppSlug
 import com.badrylabs.hq.nav.Destination
 import com.badrylabs.hq.ui.ThemeMode
@@ -26,8 +26,6 @@ import org.junit.Test
 /** Lists with their details beside them, on a tablet that is this phone with other measures. */
 class PanesTest : HqTest() {
     private val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-
-    private fun shell(command: String) = ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use { it.readBytes() }
 
     /** In dp: a pixel is one here. */
     private fun size(width: Int, height: Int) {
@@ -137,6 +135,8 @@ class PanesTest : HqTest() {
                 Triple("pengguna", Destination.Person(OpsAppSlug.catatkerja, "u1"), "rina@contoh.id"),
                 Triple("usaha", Destination.Business("o1"), "Bekukan usaha"),
                 Triple("cerita", Destination.Story("s1"), "Jawab lewat WhatsApp"),
+                Triple("app", Destination.App(AppSlug.catatkerja), "Perlu dilihat"),
+                Triple("github", Destination.App(AppSlug.pairdraw), "Datang dari"),
             )) {
                 open(to)
                 see(text)

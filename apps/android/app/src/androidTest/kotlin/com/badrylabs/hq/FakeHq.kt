@@ -4,6 +4,7 @@ import com.badrylabs.hq.api.ActionRequest
 import com.badrylabs.hq.api.Alert
 import com.badrylabs.hq.api.Alerts
 import com.badrylabs.hq.api.AppCheck
+import com.badrylabs.hq.api.AppDetails
 import com.badrylabs.hq.api.AppSlug
 import com.badrylabs.hq.api.Contacts
 import com.badrylabs.hq.api.DayValue
@@ -18,7 +19,9 @@ import com.badrylabs.hq.api.OpsAction
 import com.badrylabs.hq.api.OpsActionResult
 import com.badrylabs.hq.api.OpsAppSlug
 import com.badrylabs.hq.api.OpsAudience
+import com.badrylabs.hq.api.OpsEventsPage
 import com.badrylabs.hq.api.OpsOrganization
+import com.badrylabs.hq.api.OpsOrganizationDetail
 import com.badrylabs.hq.api.OpsOrganizationsPage
 import com.badrylabs.hq.api.Overview
 import com.badrylabs.hq.api.OverviewApp
@@ -71,6 +74,11 @@ class FakeHq {
     lateinit var devices: List<SignedInDevice>
     lateinit var people: Map<OpsAppSlug, List<OpsAccount>>
     lateinit var businesses: List<OpsOrganization>
+    lateinit var details: Map<AppSlug, AppDetails>
+
+    /** What each business may have; without it nothing can be changed. */
+    lateinit var limits: Map<String, OpsOrganizationDetail.Limits>
+    lateinit var events: List<OpsEventsPage.Event>
 
     /** The key and the body of every action that arrived. */
     val actions = mutableListOf<Pair<String, String>>()
@@ -106,6 +114,9 @@ class FakeHq {
         devices = Sample.devices()
         people = Sample.people()
         businesses = Sample.businesses()
+        details = SampleDetails.all()
+        limits = businesses.associate { it.id to OpsOrganizationDetail.Limits(10, 5) }
+        events = SampleDetails.events()
     }
 
     fun refuse(path: String, status: Int, code: String = "internal", field: String? = null, message: String = "Ditolak.") {
@@ -185,6 +196,18 @@ class FakeHq {
                     else -> answer(story)
                 }
             }
+            path.startsWith("/apps/") && path.endsWith("/details") -> answer(details.getValue(AppSlug.valueOf(path.split('/')[2])))
+            "/organizations/" in path -> {
+                val row = businesses.find { it.id == path.split('/')[4] }
+                    ?: return@MockEngine json("""{"error":{"code":"not_found","message":"Usaha ini tidak ada."}}""", 404)
+                if (path.endsWith("/events")) {
+                    val page = query["page"]!!.toInt()
+                    val size = query["pageSize"]!!.toInt()
+                    answer(OpsEventsPage(events.drop((page - 1) * size).take(size), page, size, events.size.toLong()))
+                } else {
+                    answer(SampleDetails.of(row, limits[row.id]))
+                }
+            }
             path.startsWith("/apps/") -> {
                 val app = OpsAppSlug.valueOf(path.split('/')[2])
                 val page = query["page"]?.toInt() ?: 1
@@ -211,6 +234,9 @@ class FakeHq {
                             "active" to all.filter { it.activity.takeLast(7).sum() > 0 },
                             "quiet" to all.filter { it.activity.takeLast(14).sum() == 0L },
                             "frozen" to all.filter { it.status == OpsOrganization.Status.frozen },
+                            "setup" to all.take(9),
+                            "unused" to all.drop(9).take(6),
+                            "stopped" to all.drop(15).take(2),
                         )
                         val rows = by.getValue(query["filter"] ?: "all")
                         fun n(key: String) = by.getValue(key).size.toLong()
@@ -254,6 +280,7 @@ class FakeHq {
             is OpsAction.FreezeOrganization -> business(action.organizationId) { it.copy(status = OpsOrganization.Status.frozen) }
             is OpsAction.ActivateOrganization -> business(action.organizationId) { it.copy(status = OpsOrganization.Status.active) }
             is OpsAction.DeleteOrganization -> business(action.organizationId) { null }
+            is OpsAction.SetLimits -> limits = limits + (action.organizationId to OpsOrganizationDetail.Limits(action.employeeLimit, action.branchLimit))
             is OpsAction.SignOutAccount -> person(action.accountId) { it.copy(devices = 0) }
             is OpsAction.SendPasswordReset -> Unit
             is OpsAction.DisableAccount -> person(action.accountId) { it.copy(status = OpsAccount.Status.disabled, devices = 0) }
@@ -315,7 +342,7 @@ object Sample {
             line = if (people) all.line else emptyList(),
             events = all.events.filter { it.app == slug },
             detail = if (row.status == OverviewApp.Status.unreleased) null else OverviewDetail(
-                60, 4, 12, 0.002, 86,
+                60, 4, if (slug == AppSlug.catatkerja) 35 else null, 0.002, 86,
                 listOf(OverviewDetail.Build("Rilis Android", true, ago(120), null), OverviewDetail.Build("API", false, ago(3000), null)),
                 listOf(OverviewDetail.Crash("Kamera nggak kebuka", "14", "0.3.0", 2)),
                 listOf(

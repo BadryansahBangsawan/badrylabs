@@ -123,7 +123,7 @@ abstract class HqTest {
         compose.waitUntil("the keyboard", 10_000) { "mInputShown=true" in shell("dumpsys input_method") }
     }
 
-    private fun shell(command: String): String {
+    protected fun shell(command: String): String {
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         return ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use { it.readBytes().decodeToString() }
     }

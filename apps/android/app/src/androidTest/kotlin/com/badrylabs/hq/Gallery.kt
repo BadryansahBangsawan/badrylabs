@@ -2,11 +2,12 @@ package com.badrylabs.hq
 
 import android.graphics.Bitmap
 import android.os.SystemClock
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.swipeWithVelocity
 import androidx.test.platform.app.InstrumentationRegistry
 import com.badrylabs.hq.api.AppSlug
 import com.badrylabs.hq.api.HistoryItem
@@ -37,7 +38,8 @@ class Gallery : HqTest() {
 
     private fun shot(name: String, below: Int = 0) {
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        repeat(below) { compose.onAllNodes(isRoot()).onFirst().performTouchInput { swipeUp(height * 0.8f, height * 0.1f) } }
+        // Without a fling, so no part of the page is skipped.
+        repeat(below) { compose.onAllNodes(isRoot()).onFirst().performTouchInput { swipeWithVelocity(Offset(centerX, height * 0.85f), Offset(centerX, height * 0.15f), endVelocity = 0f) } }
         for (mode in listOf(ThemeMode.Light, ThemeMode.Dark)) {
             app.theme.set(mode)
             compose.waitForIdle()
@@ -84,8 +86,16 @@ class Gallery : HqTest() {
     }
 
     @Test fun activity() = page("aktivitas", null, people, below = 1)
-    @Test fun oneApp() = page("satu-app", Destination.App(AppSlug.catatkerja), "Crash terbanyak", below = 2)
-    @Test fun gitHubApp() = page("satu-app-github", Destination.App(AppSlug.pairdraw), "bintang di GitHub")
+    @Test fun oneApp() = page("rincian-catatkerja", Destination.App(AppSlug.catatkerja), "Perlu dilihat", below = 3)
+    @Test fun familyApp() = page("rincian-catatsaldo", Destination.App(AppSlug.catatsaldo), "Kembali lagi", below = 3)
+    @Test fun gitHubApp() = page("rincian-pairdraw", Destination.App(AppSlug.pairdraw), "Datang dari", below = 3)
+
+    @Test fun silentApp() {
+        server.details = server.details.mapValues { (_, each) -> each.copy(sections = null, silent = true, repo = null) }
+        page("rincian-app-diam", Destination.App(AppSlug.catatkerja), "CatatKerja belum menjawab.", below = 1)
+        close()
+        page("rincian-github-kosong", Destination.App(AppSlug.pairdraw), "Rincian dari GitHub belum ada.", below = 1)
+    }
     @Test fun unreleased() = page("belum-rilis", Destination.App(AppSlug.awet), "Awet belum rilis")
     @Test fun alerts() = page("peringatan", Destination.Alerts, "Sudah beres")
     @Test fun history() = page("riwayat", Destination.History, "Pengaturan disimpan", below = 1)
@@ -103,7 +113,79 @@ class Gallery : HqTest() {
     }
 
     @Test fun person() = page("detail-pengguna", Destination.Person(OpsAppSlug.catatkerja, "u1"), "rina@contoh.id")
-    @Test fun business() = page("detail-usaha", Destination.Business("o1"), "Bekukan usaha")
+    @Test fun business() {
+        page("rincian-usaha-ringkas", Destination.Business("o1"), "Bekukan usaha", below = 1)
+        close()
+        open(Destination.Business("o1"))
+        see("Bekukan usaha")
+        tap("Riwayat")
+        see("Mengoreksi absen")
+        shot("rincian-usaha-riwayat")
+    }
+
+    @Test fun limits() {
+        open(Destination.Business("o1"))
+        tap("Ubah batas")
+        see("Kode autentikator")
+        shot("ubah-batas")
+        type("Paling banyak karyawan", "0")
+        type("Kode 6 angka", "407123")
+        tap("Ubah batas", front = true)
+        see("Isi angka 1 sampai 100.000")
+        shot("ubah-batas-salah")
+    }
+
+    /** Everything at its longest, in the largest letters most people take. */
+    @Test fun largeLetters() {
+        shell("settings put system font_scale 1.5")
+        try {
+            val long = "Perkumpulan Pedagang Pasar Induk Kramat Jati dan Sekitarnya Cabang Kedua Belas"
+            server.businesses = server.businesses.map { it.copy(name = long, ownerName = long, employees = 1_234_567) }
+            server.events = server.events.map { it.copy(actorName = long, label = "Mengubah ongkos pekerjaan yang sudah dibayar") }
+            page("besar-app", Destination.App(AppSlug.catatkerja), "Perlu dilihat", below = 2)
+            close()
+            page("besar-github", Destination.App(AppSlug.pairdraw), "Datang dari", below = 1)
+            close()
+            page("besar-usaha", Destination.Business("o1"), "Bekukan usaha", below = 1)
+            tap("Riwayat")
+            see("Mengubah ongkos pekerjaan yang sudah dibayar")
+            shot("besar-riwayat")
+        } finally {
+            shell("settings put system font_scale 1.0")
+        }
+    }
+
+    @Test fun english() {
+        val name = app.packageName
+        shell("cmd locale set-app-locales $name --locales en")
+        try {
+            page("en-app", Destination.App(AppSlug.catatkerja), "Needs a look", below = 2)
+            close()
+            page("en-saldo", Destination.App(AppSlug.catatsaldo), "Devices", below = 2)
+            close()
+            page("en-github", Destination.App(AppSlug.pairdraw), "Came from", below = 1)
+            close()
+            page("en-usaha", Destination.Business("o1"), "Freeze business", below = 1)
+        } finally {
+            shell("cmd locale set-app-locales $name --locales id")
+        }
+    }
+
+    @Test fun silentBusiness() {
+        server.refuse("GET /apps/catatkerja/organizations/o1", 503, "app_unavailable", message = "CatatKerja belum bisa dihubungi.")
+        open(Destination.Users)
+        tap("Usaha")
+        tap("Toko Sinar Pagi")
+        see("CatatKerja belum bisa dihubungi")
+        shot("rincian-usaha-diam")
+    }
+
+    @Test fun lookedFor() {
+        open(Destination.App(AppSlug.catatkerja))
+        tap("Setup belum selesai")
+        see("usaha belum selesai setup")
+        shot("usaha-setup-belum-selesai")
+    }
     @Test fun employees() = page("karyawan-usaha", Destination.BusinessPeople("o1"), "Andi Wijaya")
 
     @Test fun users() {
