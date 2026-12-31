@@ -226,19 +226,25 @@ test('at the end nothing asks for frames any more', async ({ page }) => {
   await reach(page, 'ketik')
   await reach(page, 'sendiri')
   await reach(page, 'lubang')
-  await page.waitForTimeout(7000)
-  const frames = await page.evaluate(async () => {
+  // The pile falls differently every time and lies still after 3 to 9 seconds. From then on a whole
+  // second goes by without a frame; a loop that never ends never has such a second.
+  const quiet = await page.evaluate(async () => {
     let asked = 0
     const real = window.requestAnimationFrame
     window.requestAnimationFrame = (run) => {
       asked++
       return real(run)
     }
-    await new Promise((done) => setTimeout(done, 1000))
+    const end = performance.now() + 15_000
+    let before = -1
+    while (performance.now() < end && before !== asked) {
+      before = asked
+      await new Promise((done) => setTimeout(done, 1000))
+    }
     window.requestAnimationFrame = real
-    return asked
+    return before === asked
   })
-  expect(frames).toBe(0)
+  expect(quiet).toBe(true)
 })
 
 test('back up the page the story is told again, without a second ball', async ({ page }) => {

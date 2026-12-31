@@ -34,7 +34,7 @@ in `docs/specs/badrylabs.md`.
 7. HSTS. Repository private again: Actions runs only while it is public (billing).
 
 Both apps are connected since 2026-12-30: their operations APIs are live, the same secrets are in hq and in the owner's Keychain
-(`badrylabs-hq`). The old dashboard of CatatKerja (`/platform`) goes when hq shows the details and the owner says so.
+(`badrylabs-hq`). The old dashboard of CatatKerja (`/platform`) is gone since 2026-12-31; hq also changes the limits of a business.
 
 ## Known limits
 - The Android app does not have the details per app and per business yet.
