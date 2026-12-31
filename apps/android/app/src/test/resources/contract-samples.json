@@ -5757,6 +5757,46 @@
       }
     }
   },
+  "getAndroidRelease": {
+    "normal": {
+      "newest": {
+        "versionCode": 2,
+        "versionName": "1.1.0",
+        "size": 6400000,
+        "sha256": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "notes": {
+          "id": [
+            "Rincian per aplikasi dan per usaha",
+            "Batas usaha bisa diubah dari HP"
+          ],
+          "en": [
+            "Details of each app and business",
+            "Change the limits of a business"
+          ]
+        },
+        "publishedAt": "2026-12-29T12:40:00Z"
+      },
+      "minimum": 1
+    },
+    "empty": {
+      "newest": null,
+      "minimum": 1
+    },
+    "error": {
+      "error": {
+        "code": "internal",
+        "message": "Ada yang rusak di server. Coba lagi."
+      }
+    }
+  },
+  "getAndroidPackage": {
+    "error": {
+      "error": {
+        "code": "not_found",
+        "message": "Versi ini tidak ada."
+      }
+    }
+  },
   "opsHealth": {
     "normal": {
       "status": "ok",

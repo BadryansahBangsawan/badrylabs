@@ -8,6 +8,7 @@ import { errorRoutes } from './errors/routes'
 import { onError } from './log'
 import { notFound } from './not-found'
 import { alertRoutes } from './routes/alerts'
+import { androidRoutes } from './routes/android'
 import { appRoutes } from './routes/apps'
 import { deviceRoutes } from './routes/devices'
 import { heartbeatRoutes } from './routes/heartbeat'
@@ -28,6 +29,8 @@ api.use('/v1/*', requireCurrentApp)
 api.route('/auth', authRoutes)
 // Public: a browser reports before anybody signed in.
 api.route('/errors', errorRoutes)
+// Public: a phone that is too old or signed out must still get the next version.
+api.route('/android', androidRoutes)
 // Keep this above every /v1 route: routes added before it would be open.
 api.use('/v1/*', requireOwner)
 api.route('/v1/apps', appRoutes)

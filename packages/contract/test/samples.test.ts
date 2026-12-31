@@ -24,7 +24,7 @@ describe('samples', () => {
   it.each(all)('%s has a normal and an error sample', (id) => {
     const variants = of(id)
     expect(ApiError.safeParse(variants.error).success).toBe(true)
-    if (endpoints[id].status !== 204) expect(variants.normal).toBeDefined()
+    if ((endpoints[id] as Endpoint).response) expect(variants.normal).toBeDefined()
   })
 
   it.each(lists)('%s also has an empty and a long-name sample', (id) => {

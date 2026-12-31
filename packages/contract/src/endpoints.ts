@@ -1,5 +1,5 @@
 /** Every row of the API table in `docs/architecture.md`. `openapi.json` is generated from this. */
-import type { z } from 'zod'
+import { z } from 'zod'
 import { ActionRequest, OpsAction, OpsActionResult } from './actions'
 import { AppSlug, Ok, OpsAppSlug } from './common'
 import { AppDetails } from './details'
@@ -36,6 +36,7 @@ import {
   SettingsInput,
   SignedInDevices,
 } from './owner'
+import { AndroidReleases } from './release'
 import { Site, SiteDraft, SiteSnapshot } from './site'
 import {
   PublicStory,
@@ -61,6 +62,8 @@ export interface Endpoint {
   params?: Record<string, z.ZodType | 'string'>
   body?: z.ZodType
   response?: z.ZodType
+  /** The media type of an answer that is a file. */
+  file?: string
   /** Needs an `Idempotency-Key` header. */
   idempotent?: true
 }
@@ -324,6 +327,21 @@ export const endpoints = {
     auth: 'public',
     status: 200,
     response: Heartbeat,
+  },
+  getAndroidRelease: {
+    method: 'get',
+    path: '/api/android/release',
+    auth: 'public',
+    status: 200,
+    response: AndroidReleases,
+  },
+  getAndroidPackage: {
+    method: 'get',
+    path: '/api/android/release/{versionCode}',
+    auth: 'public',
+    status: 200,
+    params: { versionCode: z.int().min(1) },
+    file: 'application/vnd.android.package-archive',
   },
   opsHealth: {
     method: 'get',
