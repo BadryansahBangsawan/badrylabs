@@ -668,4 +668,5 @@
     <plurals name="downloads_count">
         <item quantity="other">%1$s unduhan</item>
     </plurals>
+    <string name="all_businesses_not">Semua usaha, bukan cuma %1$s</string>
 </resources>

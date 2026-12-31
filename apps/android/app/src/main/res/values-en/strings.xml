@@ -676,4 +676,5 @@
         <item quantity="one">%1$s download</item>
         <item quantity="other">%1$s downloads</item>
     </plurals>
+    <string name="all_businesses_not">All businesses, not only %1$s</string>
 </resources>

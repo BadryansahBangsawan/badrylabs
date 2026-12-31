@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.badrylabs.hq.api.AppSlug
 import com.badrylabs.hq.api.HqJson
+import com.badrylabs.hq.control.Filter
 import com.badrylabs.hq.control.Shelf
 import com.badrylabs.hq.nav.Destination
 import kotlinx.serialization.Serializable
@@ -52,6 +53,17 @@ class Nav(place: Destination = Destination.Overview, app: AppSlug? = null, days:
     fun go(to: Destination) {
         asides.clear()
         place = to
+    }
+
+    /** The filter a list opens with, until that list has taken it over. */
+    var filter: Filter? = null
+
+    /** The people or businesses of [app], cut down to those a number on its page was about. */
+    fun list(app: AppSlug, shelf: Shelf, filter: Filter? = null) {
+        this.app = app
+        this.shelf = shelf
+        this.filter = filter
+        go(Destination.Users)
     }
 
     /**
