@@ -19,6 +19,14 @@
       }
     }
   },
+  "reportAndroidCrash": {
+    "error": {
+      "error": {
+        "code": "rate_limited",
+        "message": "Terlalu sering. Coba lagi sejam lagi."
+      }
+    }
+  },
   "getOverview": {
     "normal": {
       "generatedAt": "2026-12-29T12:40:00Z",

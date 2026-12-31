@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { ActionRequest, OpsAction, OpsActionResult } from './actions'
 import { AppSlug, Ok, OpsAppSlug } from './common'
 import { AppDetails } from './details'
+import { AndroidCrash } from './errors'
 import {
   OpsAccountsPage,
   OpsAccountsQuery,
@@ -342,6 +343,13 @@ export const endpoints = {
     status: 200,
     params: { versionCode: z.int().min(1) },
     file: 'application/vnd.android.package-archive',
+  },
+  reportAndroidCrash: {
+    method: 'post',
+    path: '/api/errors/android',
+    auth: 'public',
+    status: 204,
+    body: AndroidCrash,
   },
   opsHealth: {
     method: 'get',

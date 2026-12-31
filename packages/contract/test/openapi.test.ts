@@ -51,6 +51,7 @@ describe('openapi.json', () => {
         'POST /api/v1/apps/{slug}/actions',
         'GET /api/v1/apps/{slug}/audience',
         'GET /api/heartbeat',
+        'POST /api/errors/android',
         'GET /api/android/release',
         'GET /api/android/release/{versionCode}',
         'GET /api/ops/v1/health',

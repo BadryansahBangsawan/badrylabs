@@ -13,7 +13,8 @@ const KEEP_MS = 30 * 86_400_000
 
 export interface ErrorFrom extends ErrorReport {
   app: 'web' | 'hq'
-  side: 'browser' | 'server'
+  /** `app`: the Android app. */
+  side: 'browser' | 'server' | 'app'
 }
 
 /** Without query and fragment. A script's name stays whole: it says where to look. */
@@ -21,11 +22,15 @@ const bare = (path: string) => (path.split(/[?#]/)[0] as string).slice(0, 200)
 
 export async function recordError(env: Env, report: ErrorFrom, now = Date.now()) {
   const { app, side, line, version } = report
-  const message = cleanText(report.message)
+  // The app sends names of code and nothing else, long ones too; its schema sees to that.
+  const message = side === 'app' ? report.message : cleanText(report.message)
   const script = bare(report.script)
   const path = redact(bare(report.path))
   const key = await sha256([app, side, version, message, script, line].join('\n'))
-  const where = app === 'web' ? 'situs' : 'hq'
+  const title =
+    side === 'app'
+      ? 'Aplikasi Android berhenti mendadak'
+      : `Error baru di ${app === 'web' ? 'situs' : 'hq'} (${side})`
 
   // One batch is one transaction: the row and its message exist together or not at all.
   const [, notice] = await env.DB.batch([
@@ -57,7 +62,7 @@ export async function recordError(env: Env, report: ErrorFrom, now = Date.now())
        from app_errors where key = ?5 and count = 1`,
     ).bind(
       crypto.randomUUID(),
-      `Error baru di ${where} (${side})`,
+      title,
       `${message}\n${script}:${line} di ${path}\nversi ${version}`,
       now,
       key,

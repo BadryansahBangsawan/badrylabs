@@ -2032,6 +2032,37 @@
         }
       }
     },
+    "/api/errors/android": {
+      "post": {
+        "operationId": "reportAndroidCrash",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AndroidCrash"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ops/v1/health": {
       "get": {
         "operationId": "opsHealth",
@@ -3853,6 +3884,45 @@
           "silent",
           "repo",
           "site"
+        ]
+      },
+      "AndroidCrash": {
+        "type": "object",
+        "properties": {
+          "kinds": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[\\w.$<>-]{1,200}$"
+            }
+          },
+          "place": {
+            "type": "string",
+            "pattern": "^[\\w.$<>-]{1,200}$"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000000
+          },
+          "versionName": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9.+_-]{1,40}$"
+          },
+          "android": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "kinds",
+          "place",
+          "line",
+          "versionName",
+          "android"
         ]
       },
       "DayValue": {

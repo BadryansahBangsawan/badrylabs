@@ -521,6 +521,7 @@ export const samples = {
     error: fail('invalid_request', 'Isi nomor WhatsApp atau email yang benar.', 'contact'),
   },
   recordVisit: { error: fail('rate_limited', 'Terlalu sering. Coba lagi sebentar.') },
+  reportAndroidCrash: { error: fail('rate_limited', 'Terlalu sering. Coba lagi sejam lagi.') },
   getOverview: {
     normal: overview,
     /** `satu-app` of CatatKerja. */

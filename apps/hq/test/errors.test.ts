@@ -156,3 +156,54 @@ describe('old errors', () => {
     expect(limits.filter((row) => row.key.startsWith('error:'))).toEqual([])
   })
 })
+
+describe('a crash of the Android app', () => {
+  const crash = {
+    kinds: ['java.util.ConcurrentModificationException', 'java.lang.IllegalStateException'],
+    place: 'com.badrylabs.hq.ui.UpdateKt.Install$lambda$3',
+    line: 120,
+    versionName: '1.0.0',
+    android: 36,
+  }
+  const send = (body: unknown, ip = '198.51.100.9') =>
+    api.request(
+      '/api/errors/android',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip },
+        body: JSON.stringify(body),
+      },
+      env,
+    )
+
+  it('reaches the owner once, with its kind, place and version', async () => {
+    for (let i = 0; i < 2; i++) expect((await send(crash)).status).toBe(204)
+    expect(await rows()).toMatchObject([{ app: 'hq', side: 'app', count: 2, version: '1.0.0' }])
+    expect(await messages()).toMatchObject([
+      {
+        title: 'Aplikasi Android berhenti mendadak',
+        detail:
+          'java.util.ConcurrentModificationException < java.lang.IllegalStateException\n' +
+          'com.badrylabs.hq.ui.UpdateKt.Install$lambda$3:120 di Android 36\nversi 1.0.0',
+      },
+    ])
+  })
+
+  it('has room for names of code only', async () => {
+    for (const wrong of [
+      { ...crash, kinds: ['Rina <rina@contoh.id>'] },
+      { ...crash, place: 'https://contoh.id/x' },
+      { ...crash, kinds: [] },
+      { ...crash, line: -1 },
+      'x',
+    ]) {
+      expect((await send(wrong)).status).toBe(400)
+    }
+    expect(await rows()).toEqual([])
+  })
+
+  it('is limited per visitor', async () => {
+    for (let i = 0; i < 10; i++) expect((await send({ ...crash, line: i })).status).toBe(204)
+    expect((await send(crash)).status).toBe(429)
+  })
+})
