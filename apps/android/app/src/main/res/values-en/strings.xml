@@ -676,5 +676,22 @@
         <item quantity="one">%1$s download</item>
         <item quantity="other">%1$s downloads</item>
     </plurals>
+    <string name="to_look_at">Needs a look</string>
+    <string name="of_businesses">of %1$s businesses</string>
     <string name="all_businesses_not">All businesses, not only %1$s</string>
+    <string name="per_account">%1$s per account</string>
+    <string name="per_day">%1$s per day</string>
+    <string name="app_silent">%1$s has not answered yet.</string>
+    <string name="app_unconnected">%1$s is not connected yet.</string>
+    <string name="loading_details">Loading the details</string>
+    <string name="from_the_site">From badrylabs.com</string>
+    <string name="opened_page">Opened the page of %1$s</string>
+    <string name="pressed_download">Tapped Download</string>
+    <string name="pressed_link">Tapped its link</string>
+    <string name="pressed_github">Tapped GitHub</string>
+    <string name="people_total">%1$s people</string>
+    <string name="state_released">Released</string>
+    <string name="not_in_play">Not on Play.</string>
+    <string name="until_day">up to %1$s</string>
+    <string name="anr_rate">ANR %1$s</string>
 </resources>

@@ -668,5 +668,22 @@
     <plurals name="downloads_count">
         <item quantity="other">%1$s unduhan</item>
     </plurals>
+    <string name="to_look_at">Perlu dilihat</string>
+    <string name="of_businesses">dari %1$s usaha</string>
     <string name="all_businesses_not">Semua usaha, bukan cuma %1$s</string>
+    <string name="per_account">%1$s per akun</string>
+    <string name="per_day">%1$s per hari</string>
+    <string name="app_silent">%1$s belum menjawab.</string>
+    <string name="app_unconnected">%1$s belum tersambung.</string>
+    <string name="loading_details">Memuat rincian</string>
+    <string name="from_the_site">Dari badrylabs.com</string>
+    <string name="opened_page">Buka halaman %1$s</string>
+    <string name="pressed_download">Pencet Unduh</string>
+    <string name="pressed_link">Pencet tautannya</string>
+    <string name="pressed_github">Pencet GitHub</string>
+    <string name="people_total">%1$s pengguna</string>
+    <string name="state_released">Rilis</string>
+    <string name="not_in_play">Nggak ada di Play.</string>
+    <string name="until_day">sampai %1$s</string>
+    <string name="anr_rate">ANR %1$s</string>
 </resources>

@@ -109,7 +109,7 @@ class Group(
 )
 
 /** A number that needs a look, with the group it came from. */
-class Attention(val section: String, val metric: OpsMetric)
+data class Attention(val section: String, val metric: OpsMetric)
 
 class Groups(val looks: List<Attention>, val groups: List<Group>)
 
