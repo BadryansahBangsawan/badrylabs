@@ -5,7 +5,10 @@
 import type { ApiError } from '@badrylabs/contract'
 import { createMiddleware } from 'hono/factory'
 
-/** Raise it when an older build can no longer work with this server. */
+/**
+ * Raise it when an older build can no longer work with this server, and only once a version with
+ * that number is out: a phone that has nothing to go to is locked out.
+ */
 export const MIN_APP_VERSION = 1
 
 export const RELEASE_PATH = '/api/android/release'

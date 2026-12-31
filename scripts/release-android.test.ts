@@ -27,6 +27,12 @@ describe('the version', () => {
     expect(() => notesFor('1.0.1', { '1.0.1': { id: ['a'.repeat(101)], en: ['a'] } })).toThrow()
   })
 
+  it('is not older than what hq asks for, or no phone could sign in', () => {
+    const file = join(import.meta.dirname, '../apps/hq/src/server/app-version.ts')
+    const minimum = Number(readFileSync(file, 'utf8').match(/MIN_APP_VERSION = (\d+)/)?.[1])
+    expect(minimum).toBeLessThanOrEqual(versionIn(android('gradle.properties')).versionCode)
+  })
+
   it('follows the one that is out, in number and in name', () => {
     const live = { versionCode: 9, versionName: '1.9.0' }
     expect(versionProblem({ versionCode: 1, versionName: '1.0.0' }, null)).toBeNull()
