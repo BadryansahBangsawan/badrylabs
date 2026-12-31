@@ -5,6 +5,7 @@ import { CircleCheck, CircleDashed } from 'lucide-react'
 import { useRef } from 'react'
 import { eventsQuery } from '../data/control'
 import { APPS } from '../lib/apps'
+import { useHydrated } from '../lib/clock'
 import { appSilence, useOnline, whyNothingCame } from '../lib/connection'
 import { businessNumbers, eventIcon } from '../lib/details'
 import { formatBytes, formatCount, formatFullDay, wibDay } from '../lib/format'
@@ -52,8 +53,6 @@ export const BusinessTabs = ({ tab }: { tab: BusinessTab }) => (
 
 const ofLimit = (used: number, limit: number | undefined) =>
   limit === undefined ? formatCount(used) : `${formatCount(used)} dari ${formatCount(limit)}`
-
-const DAY_WIB = 'Asia/Jakarta'
 
 /** What a business does and is. The list knows some of it, the rest comes with the second read. */
 export function BusinessSummary({
@@ -182,6 +181,8 @@ export function BusinessHistory({ app, id, page }: { app: OpsAppSlug; id: string
     eventsQuery(app, id, page),
   )
   const top = useRef<HTMLDivElement>(null)
+  // The days of the viewer, as the times beside them. The first HTML does not know their zone.
+  const timeZone = useHydrated() ? undefined : 'Asia/Jakarta'
   if (!data) {
     return online && (isFetching || !error) ? (
       <div role="status" aria-label="Memuat riwayat" className="pt-7">
@@ -203,8 +204,8 @@ export function BusinessHistory({ app, id, page }: { app: OpsAppSlug; id: string
     )
   }
 
-  const today = dayIn(dataUpdatedAt, DAY_WIB)
-  const days = groupByDay(data.items, DAY_WIB)
+  const today = dayIn(dataUpdatedAt, timeZone)
+  const days = groupByDay(data.items, timeZone)
   return (
     <div
       ref={top}

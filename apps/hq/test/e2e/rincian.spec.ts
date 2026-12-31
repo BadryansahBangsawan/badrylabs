@@ -258,12 +258,21 @@ test('shows the notes, and a history without anything', async ({ page }) => {
 
 test.describe('far from Jakarta', () => {
   test.use({ timezoneId: 'Asia/Jayapura' })
-  test('tells the time of the viewer under the day of WIB', async ({ page }) => {
+  test('tells the time and the day of the viewer', async ({ page }) => {
     await serveControl(page)
+    // Ten past one in the night there, and still the evening before in Jakarta.
+    const late = {
+      id: 'late',
+      at: '2026-11-02T16:10:00Z',
+      actorName: 'Rina Lestari',
+      label: 'Tutup',
+    }
+    await page.route(/\/events\?/, (route) =>
+      route.fulfill({ json: { items: [late], page: 1, pageSize: 20, total: 1 } }),
+    )
     await openAt(page, 1440, `${PANEL}&tab=riwayat`)
-    const event = dialog(page, SHOP).getByRole('listitem').filter({ hasText: 'Mengoreksi absen' })
-    // 12.20 in Jakarta.
-    await expect(event.first()).toContainText('14.20')
+    const day = dialog(page, SHOP).getByRole('region', { name: /^3 Nov/ })
+    await expect(day.getByRole('listitem')).toContainText('01.10')
   })
 })
 
