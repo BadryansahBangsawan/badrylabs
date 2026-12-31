@@ -278,6 +278,17 @@ class UpdaterTest {
     }
 
     @Test
+    fun `a tap at the very moment of a failure counts`() {
+        phone.answer = Trouble.Blocked
+        // Unconfined: runs inside the update of the state, before anything after it.
+        scope.launch(Dispatchers.Unconfined) {
+            updater.state.first { it.step is Step.Failed }
+            updater.start()
+        }
+        installed(2)
+    }
+
+    @Test
     fun `looking again puts away how the last try ended`() {
         phone.answer = Trouble.Blocked
         assertEquals(Trouble.Blocked, failed().trouble)

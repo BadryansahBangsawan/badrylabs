@@ -8,9 +8,9 @@ import java.io.File
 import java.security.MessageDigest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,6 +32,8 @@ data class UpdateState(
 
 /** What happens after `Pasang`. */
 sealed interface Step {
+    val running get() = this !is Idle && this !is Failed
+
     data object Idle : Step
     data class Loading(val done: Long) : Step
 
@@ -91,14 +93,13 @@ class Updater(
 ) {
     private val current = MutableStateFlow(UpdateState(installed))
     val state = current.asStateFlow()
-    @Volatile private var job: Job? = null
 
     /** An answer that this build is too old, on any call. */
     fun refusedByServer() = current.update { it.copy(tooOld = true) }
 
     suspend fun check() {
         // Looking again also puts away how the last try ended.
-        current.update { it.copy(checking = true, step = if (job?.isActive == true) it.step else Step.Idle) }
+        current.update { it.copy(checking = true, step = if (it.step is Step.Failed) Step.Idle else it.step) }
         try {
             val answer = api().androidRelease()
             current.update { was ->
@@ -114,13 +115,10 @@ class Updater(
     }
 
     /** Loads and installs the next version. A second tap changes nothing while the first one runs. */
-    @Synchronized
     fun start() {
-        if (job?.isActive == true) return
-        job = scope.launch {
-            val failed = run()
-            if (failed != null) step(failed)
-        }
+        val before = current.getAndUpdate { if (it.step.running) it else it.copy(step = Step.Loading(0)) }
+        if (before.step.running) return
+        scope.launch { run()?.let(::step) }
     }
 
     fun startIfAllowed() {
@@ -130,7 +128,6 @@ class Updater(
     private fun step(step: Step) = current.update { it.copy(step = step) }
 
     private suspend fun run(): Step.Failed? {
-        step(Step.Loading(0))
         if (state.value.next == null) check()
         val next = state.value.next
             ?: return state.value.checkError?.let { Step.Failed(Trouble.NoAnswer, it) } ?: Step.Failed(Trouble.NothingNew)

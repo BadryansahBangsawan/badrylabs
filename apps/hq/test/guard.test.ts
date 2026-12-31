@@ -16,9 +16,17 @@ const code = async (response: Response) => ApiError.parse(await response.json())
 
 /**
  * Open on purpose. The check on bbserver has no session, and it reads only a time. A browser
- * reports its errors before anybody signed in; that door is limited, see errors.test.ts.
+ * reports its errors before anybody signed in, and so does the Android app; those doors are limited,
+ * see errors.test.ts. An app that is too old or signed out still gets its next version, which holds
+ * nothing private, see android.test.ts.
  */
-const OPEN = new Set(['/api/heartbeat', '/api/errors'])
+const OPEN = new Set([
+  '/api/heartbeat',
+  '/api/errors',
+  '/api/errors/android',
+  '/api/android/release',
+  '/api/android/release/:versionCode{[1-9][0-9]{0,8}}',
+])
 
 /** What this app serves and what the contract promises the owner, so neither can be forgotten. */
 const ownerRoutes = [
