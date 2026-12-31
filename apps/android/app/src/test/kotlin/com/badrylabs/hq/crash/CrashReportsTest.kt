@@ -110,6 +110,11 @@ class CrashReportsTest {
         reports.keep(IllegalStateException())
         reports.send(api::reportCrash)
         assertTrue(file.exists())
+        for (later in listOf(429, 500, 503)) {
+            status = later
+            reports.send(api::reportCrash)
+            assertTrue("$later is not about the report", file.exists())
+        }
         status = 204
         reports.send(api::reportCrash)
         assertFalse(file.exists())

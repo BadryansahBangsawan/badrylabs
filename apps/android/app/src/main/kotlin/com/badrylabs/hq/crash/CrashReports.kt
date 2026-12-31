@@ -31,8 +31,9 @@ class CrashReports(private val file: File, private val versionName: String, priv
         } catch (_: HqException.Unreachable) {
             // The next start tries again.
             return
-        } catch (_: HqException) {
-            // hq does not want it, and will not later.
+        } catch (e: HqException) {
+            // Too many reports or a fault of hq itself: also later. Else hq does not want this one.
+            if (e is HqException.Refused && (e.status == 429 || e.status >= 500)) return
         }
         file.delete()
     }
