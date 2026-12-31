@@ -22,7 +22,7 @@ private inline fun <reified R> endpoint(
     query: List<String> = emptyList(),
 ) = Endpoint(id, method, path, serializer<R>(), body, query)
 
-/** Every operation the app uses: those of a signed-in owner, and the way to its next version. */
+/** Every operation the app uses: those of a signed-in owner, its next version and its crashes. */
 object Endpoints {
     private const val V1 = "/api/v1"
     private val paged = listOf("page", "pageSize")
@@ -85,6 +85,8 @@ object Endpoints {
     /** Public, so an app that is too old or signed out still gets its next version. */
     val getAndroidRelease = endpoint<AndroidReleases>("getAndroidRelease", "GET", "/api/android/release")
 
+    val reportAndroidCrash = endpoint<Unit>("reportAndroidCrash", "POST", "/api/errors/android", serializer<AndroidCrash>())
+
     /** The file itself is no JSON, so it has no [Endpoint]. */
     const val ANDROID_PACKAGE = "/api/android/release/{versionCode}"
 
@@ -93,6 +95,6 @@ object Endpoints {
         revertSite, getAlerts, getHistory, getSettings, saveSettings, addDevice, removeDevice,
         listSessions, signOutSession, signOutAll, getSecurity, changePassword, startAuthenticator,
         confirmAuthenticator, createRecoveryCodes, listAccounts, listOrganizations, getOrganization,
-        listOrganizationEvents, getAppDetails, getAudience, runAction, getAndroidRelease,
+        listOrganizationEvents, getAppDetails, getAudience, runAction, getAndroidRelease, reportAndroidCrash,
     )
 }

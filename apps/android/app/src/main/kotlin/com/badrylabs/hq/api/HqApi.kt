@@ -182,6 +182,11 @@ class HqApi(
 
     suspend fun androidRelease() = call(Endpoints.getAndroidRelease)
 
+    /** Answered with nothing, and sent without the token: nobody has to be signed in to crash. */
+    suspend fun reportCrash(crash: AndroidCrash) {
+        send(HttpMethod.Post, Endpoints.reportAndroidCrash.path, body = json(crash), withToken = false)
+    }
+
     /**
      * Writes the file of a version to [to], after what is there already. [onBytes] hears how much
      * of it there is. The token stays here: the file is for everybody.

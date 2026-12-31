@@ -1,40 +1,61 @@
 package com.badrylabs.hq.crash
 
-import android.content.Context
+import com.badrylabs.hq.api.AndroidCrash
 import com.badrylabs.hq.api.HqException
-import com.google.firebase.FirebaseApp
+import com.badrylabs.hq.api.HqJson
+import java.io.File
 
 /**
- * Crashlytics takes its reports from the handler of uncaught exceptions. Without
- * `google-services.json` there is no Firebase and nothing is changed; whether anything is sent is
- * decided by `firebase_crashlytics_collection_enabled` in the manifest.
+ * Tells hq that the app stopped by itself, so the owner hears of it like of every other error. The
+ * report waits in [file] until the app is opened again; of several only the last is kept.
+ *
+ * It holds the kinds of the exceptions and a place in the code. Their messages stay here, whatever
+ * they are: those quote answers of the server, addresses and what somebody typed.
  */
-object CrashReports {
-    fun start(context: Context) {
-        if (FirebaseApp.getApps(context).isEmpty()) return
-        Thread.setDefaultUncaughtExceptionHandler(Cleaner(Thread.getDefaultUncaughtExceptionHandler() ?: return))
-    }
-}
-
-/** Hands on where the app crashed, never what it was working on. */
-class Cleaner(private val next: Thread.UncaughtExceptionHandler) : Thread.UncaughtExceptionHandler {
-    override fun uncaughtException(thread: Thread, error: Throwable) = next.uncaughtException(thread, Crash.of(error))
-}
-
-/**
- * The kind of an exception and the places in the code. Its own message is left out, whatever it is:
- * messages quote answers of the server, addresses and what somebody typed.
- */
-class Crash private constructor(kind: String, cause: Crash?) : RuntimeException(kind, cause, false, true) {
-    companion object {
-        /** More causes than this are a circle. */
-        private const val DEEPEST = 8
-
-        fun of(error: Throwable): Crash = of(error, DEEPEST)
-
-        private fun of(error: Throwable, left: Int): Crash {
-            val cause = error.cause.takeUnless { left == 0 || error is HqException }
-            return Crash(error.javaClass.name, cause?.let { of(it, left - 1) }).apply { stackTrace = error.stackTrace }
+class CrashReports(private val file: File, private val versionName: String, private val android: Int) {
+    fun watch() {
+        val next = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            // Nothing here may stand in the way of the phone's own handling.
+            runCatching { keep(error) }
+            next?.uncaughtException(thread, error)
         }
+    }
+
+    fun keep(error: Throwable) = file.writeText(HqJson.encodeToString(of(error)))
+
+    suspend fun send(report: suspend (AndroidCrash) -> Unit) {
+        val crash = runCatching { HqJson.decodeFromString<AndroidCrash>(file.readText()) }.getOrNull()
+        try {
+            if (crash != null) report(crash)
+        } catch (_: HqException.Unreachable) {
+            // The next start tries again.
+            return
+        } catch (_: HqException) {
+            // hq does not want it, and will not later.
+        }
+        file.delete()
+    }
+
+    private fun of(error: Throwable): AndroidCrash {
+        // The causes of a failed call say what was asked, and causes can go round in a circle.
+        val chain = generateSequence(error) { if (it is HqException) null else it.cause }.take(DEEPEST).toList()
+        val frames = chain.flatMap { it.stackTrace.asList() }
+        val frame = frames.firstOrNull { it.className.startsWith(OWN) } ?: frames.firstOrNull()
+        return AndroidCrash(
+            kinds = chain.map { name(it.javaClass.name) },
+            place = name(frame?.let { "${it.className}.${it.methodName}" } ?: "unknown"),
+            line = (frame?.lineNumber ?: 0).coerceAtLeast(0).toLong(),
+            versionName = versionName,
+            android = android.toLong(),
+        )
+    }
+
+    /** As the contract wants it. */
+    private fun name(text: String) = text.replace(Regex("[^\\w.$<>-]"), "_").take(200)
+
+    private companion object {
+        const val DEEPEST = 4
+        const val OWN = "com.badrylabs.hq."
     }
 }

@@ -342,6 +342,10 @@ data class SignedInDevices(val items: List<SignedInDevice>)
 data class Heartbeat(val lastRunAt: String?, val ageSeconds: Long?)
 
 /** The newest version of this app, and the oldest `versionCode` that hq still serves. */
+/** Why the app stopped by itself. Every text is a name in the code, see `CrashReports`. */
+@Serializable
+data class AndroidCrash(val kinds: List<String>, val place: String, val line: Long, val versionName: String, val android: Long)
+
 @Serializable
 data class AndroidReleases(val newest: AndroidRelease?, val minimum: Long)
 

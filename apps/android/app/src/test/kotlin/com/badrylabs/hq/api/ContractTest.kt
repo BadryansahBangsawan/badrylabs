@@ -5,6 +5,7 @@ package com.badrylabs.hq.api
 import java.io.File
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SealedSerializationApi
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.SerialKind
@@ -44,11 +45,11 @@ class ContractTest {
     }.toMap()
 
     @Test
-    fun `the app has a call for every operation of the owner and for its next version`() {
+    fun `the app has a call for every operation of the owner, for its next version and its crashes`() {
         val owner = operations.filterValues { operation ->
             operation.json["security"]!!.jsonArray.any { "bearer" in it.jsonObject }
         }.keys
-        assertEquals((owner + "getAndroidRelease").sorted(), Endpoints.all.map { it.id }.sorted())
+        assertEquals((owner + "getAndroidRelease" + "reportAndroidCrash").sorted(), Endpoints.all.map { it.id }.sorted())
         assertEquals(operations["getAndroidPackage"]!!.path, Endpoints.ANDROID_PACKAGE)
     }
 
@@ -76,7 +77,9 @@ class ContractTest {
             differs("has a body", body != null, endpoint.body != null)
             if (body != null && endpoint.body != null) compare("${endpoint.id} body", body, endpoint.body.descriptor, problems)
             val success = operation.json["responses"]!!.jsonObject.entries.first { it.key.startsWith("2") }.value
-            compare("${endpoint.id} response", success.content()!!, endpoint.response.descriptor, problems)
+            val answer = success.content()
+            differs("has an answer", answer != null, endpoint.response.descriptor != Unit.serializer().descriptor)
+            if (answer != null) compare("${endpoint.id} response", answer, endpoint.response.descriptor, problems)
         }
         compare("ApiError", schemas["ApiError"]!!.jsonObject, ApiError.serializer().descriptor, problems)
         assertEquals("", problems.joinToString("\n"))

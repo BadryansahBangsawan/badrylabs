@@ -1,5 +1,3 @@
-import com.android.build.api.dsl.ApplicationExtension
-import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import java.util.Properties
 
 plugins {
@@ -30,18 +28,8 @@ val releaseKey: Map<String, String>? = run {
     found.ifEmpty { null }
 }
 
-// Push and crash reports need the Firebase file. Without it the app builds and runs, registers no
-// device and reports nothing.
-if (file("google-services.json").exists()) {
-    apply(plugin = libs.plugins.google.services.get().pluginId)
-    apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
-    configure<ApplicationExtension> {
-        // Only a signed release has crashes to read, so only its mapping leaves this computer.
-        buildTypes.configureEach {
-            configure<CrashlyticsExtension> { mappingFileUploadEnabled = name == "release" && releaseKey != null }
-        }
-    }
-}
+// Push needs the Firebase file. Without it the app builds and runs, and registers no device.
+if (file("google-services.json").exists()) apply(plugin = libs.plugins.google.services.get().pluginId)
 
 android {
     namespace = "com.badrylabs.hq"
@@ -55,7 +43,6 @@ android {
         targetSdk = 37
         versionCode = providers.gradleProperty("hq.versionCode").get().toInt()
         versionName = providers.gradleProperty("hq.versionName").get()
-        manifestPlaceholders["crashReports"] = "false"
         testInstrumentationRunner = "com.badrylabs.hq.HqRunner"
     }
 
@@ -110,7 +97,6 @@ android {
 // The builds that are measured are release builds that may also talk to a local server.
 androidComponents {
     onVariants { variant ->
-        if (variant.buildType == "release") variant.manifestPlaceholders.put("crashReports", "true")
         if (variant.buildType == "nonMinifiedRelease" || variant.buildType == "benchmarkRelease") {
             variant.sources.manifests.addStaticManifestFile("src/debug/AndroidManifest.xml")
             variant.sources.res?.addStaticSourceDirectory("src/debug/res")
@@ -141,7 +127,6 @@ dependencies {
     implementation(libs.coroutines.play.services)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
-    implementation(libs.firebase.crashlytics)
     // Google's libraries still ask for a fragment version that breaks activity results.
     constraints { implementation(libs.fragment) }
     implementation(libs.glance.appwidget)

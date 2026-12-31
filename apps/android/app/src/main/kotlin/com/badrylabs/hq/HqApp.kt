@@ -107,7 +107,9 @@ open class HqApp : Application(), RefreshHost, PushHost {
 
     override fun onCreate() {
         super.onCreate()
-        CrashReports.start(this)
+        val crashes = CrashReports(File(noBackupFilesDir, "crash.json"), BuildConfig.VERSION_NAME, Build.VERSION.SDK_INT)
+        crashes.watch()
+        scope.launch { crashes.send(api::reportCrash) }
         Notifications.createChannels(this)
         scope.launch {
             if (session.token() != null) RefreshSchedule.start(this@HqApp) else session.wipeIfSignedOut()
